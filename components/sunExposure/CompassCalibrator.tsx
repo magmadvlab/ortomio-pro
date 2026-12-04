@@ -157,7 +157,7 @@ export function CompassCalibrator({
             <div className="absolute top-4 left-4 bg-white/90 rounded-lg p-3 shadow-lg border-2 border-blue-500">
               <div className="relative w-32 h-32">
                 {/* Cerchio bussola */}
-                <svg
+                <svg aria-hidden="true"
                   width="128"
                   height="128"
                   viewBox="0 0 128 128"

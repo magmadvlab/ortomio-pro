@@ -177,7 +177,7 @@ export function CompassObstacleSelector({
           <h3 className="font-semibold text-gray-900">🧭 Seleziona Direzione</h3>
 
           <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center">
-            <svg
+            <svg aria-hidden="true"
               ref={compassRef}
               width="400"
               height="400"

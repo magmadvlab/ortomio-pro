@@ -63,7 +63,7 @@ export default function SeasonalWindowsChart({ windows, classification }: Season
       </div>
 
       <div className="relative" style={{ height: chartHeight + 60 }}>
-        <svg width="100%" height={chartHeight + 60} viewBox={`0 0 ${totalWidth} ${chartHeight + 60}`}>
+        <svg aria-hidden="true" width="100%" height={chartHeight + 60} viewBox={`0 0 ${totalWidth} ${chartHeight + 60}`}>
           {/* Griglia orizzontale */}
           {[0, 3, 6, 9, 12].map((hours) => {
             const y = chartHeight - (hours / maxHours) * chartHeight

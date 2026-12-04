@@ -62,7 +62,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
       
       return (
           <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-              <svg className="transform -rotate-90 w-full h-full">
+              <svg aria-hidden="true" className="transform -rotate-90 w-full h-full">
                   <circle cx={size/2} cy={size/2} r={radius} stroke="#f3f4f6" strokeWidth="8" fill="transparent" />
                   <circle 
                     cx={size/2} cy={size/2} r={radius} 
