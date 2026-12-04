@@ -596,7 +596,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                               }`}>
                                 {{N: 'Azoto', P: 'Fosforo', K: 'Potassio', Micro: 'Micronutrienti', None: 'Nessuno'}[nutrientAdvice.elementFocus]}
                               </span>
-                              <span className="text-[10px] text-gray-500 uppercase">
+                              <span className="text-[10px] text-gray-500 ">
                                 {task.plantName}
                               </span>
                             </div>
@@ -636,7 +636,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                               }`}>
                                 {healthAdvice.actionType === 'Prevent' ? 'Prevenzione' : 'Monitoraggio'}
                               </span>
-                              <span className="text-[10px] text-gray-500 uppercase">
+                              <span className="text-[10px] text-gray-500 ">
                                 {task.plantName}
                               </span>
                             </div>

@@ -79,9 +79,6 @@ export default function ProductGallery() {
     <section className="border-b border-ortomio-earth/30 bg-white px-6 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-            L&rsquo;applicazione
-          </p>
           <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
             Ogni pianta ha fila, posizione e una storia propria: dalla semina al raccolto.
           </h2>

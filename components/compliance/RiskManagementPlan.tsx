@@ -382,7 +382,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="text-sm font-medium uppercase tracking-wide">
+                        <span className="text-sm font-medium ">
                           {risk.category}
                         </span>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRiskScoreColor(risk.risk_score)}`}>

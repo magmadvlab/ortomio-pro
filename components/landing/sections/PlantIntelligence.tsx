@@ -24,9 +24,6 @@ export default function PlantIntelligence() {
       <div className="mx-auto max-w-6xl">
         <SectionHeader index="05" label="plant-intel" />
         <Reveal className="max-w-3xl">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-            Piante e alberi
-          </p>
           <h2 className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
             Mappatura chirurgica e intelligenza visiva al servizio del tuo campo.
           </h2>

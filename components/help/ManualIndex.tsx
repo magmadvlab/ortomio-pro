@@ -12,7 +12,7 @@ export default function ManualIndex({ chapters }: { chapters: ManualChapter[] })
   return <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
     <header className="mb-8 max-w-3xl">
       <p className="mb-3 text-sm font-medium text-green-800">OrtoMio · aggiornato il {MANUAL_UPDATED}</p>
-      <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl"><BookOpen aria-hidden="true" className="shrink-0 text-green-800" /> Manuale passo per passo</h1>
+      <h1 className="flex items-center gap-3 text-3xl font-bold text-gray-950 sm:text-4xl"><BookOpen aria-hidden="true" className="shrink-0 text-green-800" /> Manuale passo per passo</h1>
       <p className="mt-4 text-lg leading-7 text-gray-700">Dalla prima apertura al lavoro quotidiano: dove andare, cosa compilare, quando intervenire e come verificare il risultato.</p>
       <p className="mt-3 text-sm leading-6 text-gray-600">Trova i passaggi, i campi da compilare e i controlli da fare dopo ogni operazione. Le guide indicano anche i dati e i permessi necessari.</p>
     </header>

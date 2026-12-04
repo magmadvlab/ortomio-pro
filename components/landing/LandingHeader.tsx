@@ -9,7 +9,7 @@ export default function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between">
         <Link href="/" className={`flex min-h-11 items-center gap-2 ${focus}`} aria-label="OrtoMio, homepage">
           <Image src="/logo.png" alt="" width={32} height={32} />
-          <span className="font-display text-xl font-extrabold tracking-tight text-ortomio-green-900">OrtoMio</span>
+          <span className="font-display text-xl font-extrabold text-ortomio-green-900">OrtoMio</span>
         </Link>
         <nav aria-label="Navigazione principale" className="flex items-center gap-1 sm:gap-5">
           <Link href="/#perche-ortomio" className={`hidden min-h-11 items-center px-2 text-sm text-ortomio-green-900 hover:text-ortomio-green-600 md:flex ${focus}`}>Come funziona</Link>

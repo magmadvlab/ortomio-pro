@@ -74,7 +74,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
               </svg>
               <div className="absolute flex flex-col items-center">
                   <span className="text-xl md:text-2xl font-bold text-gray-700">{Math.round(value)}%</span>
-                  <span className="text-[10px] text-gray-400 uppercase font-bold">Umidità</span>
+                  <span className="text-[10px] text-gray-400 font-bold">Umidità</span>
               </div>
           </div>
       );
@@ -165,7 +165,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
                                  */}
                                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 flex justify-between items-center">
                                    <div>
-                                       <p className="text-xs font-bold text-gray-500 uppercase mb-1">Stato Valvola</p>
+                                       <p className="text-xs font-bold text-gray-500 mb-1">Stato Valvola</p>
                                        <p className={`font-bold text-lg ${device.isValveOpen ? 'text-blue-600' : 'text-gray-400'}`}>
                                            {device.isValveOpen ? 'APERTA' : 'CHIUSA'}
                                        </p>
@@ -189,13 +189,13 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
                                  */}
                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                    <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
-                                       <p className="text-[10px] font-bold text-blue-400 uppercase mb-1">Sessione</p>
+                                       <p className="text-[10px] font-bold text-blue-400 mb-1">Sessione</p>
                                        <p className="text-lg md:text-xl font-mono font-bold text-blue-900 leading-none">
                                            {device.sessionLiters.toFixed(1)} <span className="text-xs font-sans">L</span>
                                        </p>
                                    </div>
                                    <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                       <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">Target Auto-Stop</p>
+                                       <p className="text-[10px] font-bold text-gray-400 mb-1">Target Auto-Stop</p>
                                        <p className="text-lg md:text-xl font-mono font-bold text-gray-600 leading-none">
                                            {device.targetLiters > 0 ? device.targetLiters : '∞'} <span className="text-xs font-sans">L</span>
                                        </p>
@@ -216,7 +216,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
                   {/* SETTINGS DRAWER */}
                   {editingId === device.id && (
                       <div className="bg-gray-50 p-5 border-t border-gray-100 animate-in slide-in-from-top-3">
-                          <h4 className="font-bold text-gray-700 text-sm uppercase mb-4 flex items-center gap-3">
+                          <h4 className="font-bold text-gray-700 text-sm mb-4 flex items-center gap-3">
                               <Settings size={16}/> Configurazione Automazione
                           </h4>
                           

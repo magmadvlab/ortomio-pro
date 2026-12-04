@@ -24,7 +24,7 @@ export function GuideCard({ title, description, category, icon, href = '#' }: Gu
         </div>
         <div className="flex-1">
           {category && (
-            <span className="text-xs text-gray-500 uppercase tracking-wide">
+            <span className="text-xs text-gray-500 ">
               {category}
             </span>
           )}

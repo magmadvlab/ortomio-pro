@@ -250,27 +250,27 @@ export default function AgronomicQueueTaskPanel({
       {outcomeSummary && outcomeSummary.totalCompleted > 0 && (
         <div className="grid grid-cols-1 gap-3 rounded-lg border border-emerald-100 bg-emerald-50 p-4 md:grid-cols-6">
           <div>
-            <div className="text-xs uppercase tracking-wide text-emerald-700">Completati</div>
+            <div className="text-xs text-emerald-700">Completati</div>
             <div className="text-lg font-semibold text-emerald-900">{outcomeSummary.totalCompleted}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-emerald-700">Ultimi 7 giorni</div>
+            <div className="text-xs text-emerald-700">Ultimi 7 giorni</div>
             <div className="text-lg font-semibold text-emerald-900">{outcomeSummary.completedThisWeek}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-emerald-700">Score medio</div>
+            <div className="text-xs text-emerald-700">Score medio</div>
             <div className="text-lg font-semibold text-emerald-900">{outcomeSummary.averagePriorityScore}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-emerald-700">Decisioni spiegate</div>
+            <div className="text-xs text-emerald-700">Decisioni spiegate</div>
             <div className="text-lg font-semibold text-emerald-900">{outcomeSummary.explainedDecisions}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-emerald-700">Esecuzioni verificate</div>
+            <div className="text-xs text-emerald-700">Esecuzioni verificate</div>
             <div className="text-lg font-semibold text-emerald-900">{outcomeSummary.verifiedExecutions}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-emerald-700">Risultati misurati</div>
+            <div className="text-xs text-emerald-700">Risultati misurati</div>
             <div className="text-lg font-semibold text-emerald-900">{outcomeSummary.measuredOutcomes}</div>
           </div>
         </div>
@@ -279,25 +279,25 @@ export default function AgronomicQueueTaskPanel({
       {ledgerAnalytics && ledgerAnalytics.totalEntries > 0 && (
         <div className="grid grid-cols-1 gap-3 rounded-lg border border-sky-100 bg-sky-50 p-4 md:grid-cols-5">
           <div>
-            <div className="text-xs uppercase tracking-wide text-sky-700">Tasso chiusura</div>
+            <div className="text-xs text-sky-700">Tasso chiusura</div>
             <div className="text-lg font-semibold text-sky-950">{(ledgerAnalytics.completionRate * 100).toFixed(0)}%</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-sky-700">Esecuzioni verificate</div>
+            <div className="text-xs text-sky-700">Esecuzioni verificate</div>
             <div className="text-lg font-semibold text-sky-950">{(ledgerAnalytics.verifiedExecutionRate * 100).toFixed(0)}%</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-sky-700">Esiti misurati</div>
+            <div className="text-xs text-sky-700">Esiti misurati</div>
             <div className="text-lg font-semibold text-sky-950">{(ledgerAnalytics.measuredOutcomeRate * 100).toFixed(0)}%</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-sky-700">Tempo medio chiusura</div>
+            <div className="text-xs text-sky-700">Tempo medio chiusura</div>
             <div className="text-lg font-semibold text-sky-950">
               {ledgerAnalytics.averageCompletionDays !== null ? `${ledgerAnalytics.averageCompletionDays} g` : 'n.d.'}
             </div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-sky-700">Profilo piu attivo</div>
+            <div className="text-xs text-sky-700">Profilo piu attivo</div>
             <div className="text-lg font-semibold text-sky-950">
               {ledgerAnalytics.topProfiles[0]?.profileId || 'n.d.'}
             </div>
@@ -438,35 +438,35 @@ export default function AgronomicQueueTaskPanel({
       {selectedLedgerPopulation.length > 0 && (
         <div className="grid grid-cols-1 gap-3 rounded-lg border border-amber-100 bg-amber-50 p-4 md:grid-cols-8">
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Urgenti</div>
+            <div className="text-xs text-amber-700">Urgenti</div>
             <div className="text-lg font-semibold text-amber-950">{selectedUrgentEntries.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Urgenti chiuse</div>
+            <div className="text-xs text-amber-700">Urgenti chiuse</div>
             <div className="text-lg font-semibold text-amber-950">{selectedUrgentCompleted.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Urgenti verificate</div>
+            <div className="text-xs text-amber-700">Urgenti verificate</div>
             <div className="text-lg font-semibold text-amber-950">{selectedUrgentVerified.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Urgenti evidenza forte</div>
+            <div className="text-xs text-amber-700">Urgenti evidenza forte</div>
             <div className="text-lg font-semibold text-amber-950">{selectedUrgentHighConfidence.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Urgenti con esito</div>
+            <div className="text-xs text-amber-700">Urgenti con esito</div>
             <div className="text-lg font-semibold text-amber-950">{selectedUrgentMeasured.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Outcome agronomici</div>
+            <div className="text-xs text-amber-700">Outcome agronomici</div>
             <div className="text-lg font-semibold text-amber-950">{selectedAgronomicMeasured.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Outcome positivi</div>
+            <div className="text-xs text-amber-700">Outcome positivi</div>
             <div className="text-lg font-semibold text-emerald-800">{selectedAgronomicPositive.length}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-amber-700">Outcome negativi</div>
+            <div className="text-xs text-amber-700">Outcome negativi</div>
             <div className="text-lg font-semibold text-red-800">{selectedAgronomicNegative.length}</div>
           </div>
         </div>

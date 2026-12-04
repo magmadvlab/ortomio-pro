@@ -26,9 +26,6 @@ export default function FinalCta() {
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 lg:grid-cols-[1fr_0.75fr] lg:items-end">
           <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-900">
-              Prova guidata
-            </p>
             <h2 className="mt-5 font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-6xl">
               Metti alla prova OrtoMio sul tuo campo reale.
             </h2>

@@ -595,7 +595,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                       {/* Plant Name field for manual harvest */}
                       {selectedTaskForHarvest.id === 'manual-harvest' && (
                           <div>
-                              <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Nome Pianta *</label>
+                              <label className="text-xs font-bold text-gray-500 mb-1 block">Nome Pianta *</label>
                               <input 
                                 required
                                 type="text" 
@@ -608,7 +608,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                       )}
                       <div className="flex gap-3">
                           <div className="flex-1">
-                              <label className="text-xs font-bold text-gray-500 uppercase">Quantità</label>
+                              <label className="text-xs font-bold text-gray-500 ">Quantità</label>
                               <input 
                                 required type="number" step="0.1" 
                                 value={harvestQty} onChange={e => setHarvestQty(e.target.value)}
@@ -616,7 +616,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                               />
                           </div>
                           <div>
-                              <label className="text-xs font-bold text-gray-500 uppercase">Unità</label>
+                              <label className="text-xs font-bold text-gray-500 ">Unità</label>
                               <select 
                                 value={harvestUnit} onChange={e => setHarvestUnit(e.target.value as any)}
                                 className="w-full p-3 border border-gray-300 rounded-lg bg-white outline-none"
@@ -628,7 +628,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                           </div>
                       </div>
                       <div>
-                          <label className="text-xs font-bold text-gray-500 uppercase mb-2 block">Qualità</label>
+                          <label className="text-xs font-bold text-gray-500 mb-2 block">Qualità</label>
                           <div className="flex gap-3">
                               {[1,2,3,4,5].map(s => (
                                   <button key={s} type="button" onClick={() => setHarvestRating(s)} className={`p-1 ${harvestRating >= s ? 'text-yellow-400' : 'text-gray-200'}`}>
@@ -743,13 +743,13 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div className="bg-white p-4 rounded-xl shadow-sm">
-              <p className="text-xs text-gray-500 uppercase mb-1 font-bold">Valore Generato</p>
+              <p className="text-xs text-gray-500 mb-1 font-bold">Valore Generato</p>
               <p className="text-xl md:text-2xl font-bold text-green-600">
                 €{economicData.totalValue.toFixed(2)}
               </p>
             </div>
             <div className="bg-white p-4 rounded-xl shadow-sm">
-              <p className="text-xs text-gray-500 uppercase mb-1 font-bold">Costi Stimati</p>
+              <p className="text-xs text-gray-500 mb-1 font-bold">Costi Stimati</p>
               <p className="text-xl md:text-2xl font-bold text-orange-600">
                 €{economicData.estimatedCosts.toFixed(2)}
               </p>
@@ -757,7 +757,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
           </div>
           
           <div className="bg-white p-4 rounded-xl shadow-sm">
-            <p className="text-xs text-gray-500 uppercase mb-1 font-bold">Risparmio Netto</p>
+            <p className="text-xs text-gray-500 mb-1 font-bold">Risparmio Netto</p>
             <p className="text-3xl font-bold text-emerald-600">
               €{economicData.netSavings.toFixed(2)}
             </p>

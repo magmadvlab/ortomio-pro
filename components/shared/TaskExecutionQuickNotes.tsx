@@ -69,7 +69,7 @@ export default function TaskExecutionQuickNotes({
 
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Quick payload</p>
+      <p className="text-xs font-semibold text-slate-600">Quick payload</p>
       <p className="mt-1 text-xs text-slate-600">Aggiungi note rapide coerenti con l’evidence minima richiesta.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {suggestedTokens.map((token) => (

@@ -14,9 +14,6 @@ export default function CertificationEvidence() {
         <SectionHeader index="07" label="compliance" />
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-              Cosa trovi già organizzato nel tuo archivio
-            </p>
             <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
               I tuoi dati di campo già pronti per ispezioni e certificazioni.
             </h2>

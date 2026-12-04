@@ -7,7 +7,6 @@ export default function PlanningMemory() {
           <SectionHeader index="08" label="planning" />
           <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">Come nasce il tuo piano colturale</p>
             <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">Pianificazione dinamica: le regole dell’agronomo, la potenza dell’AI.</h2>
           </div>
           <p className="self-end text-lg leading-relaxed text-gray-700">Il piano colturale non è un foglio di carta che si chiude a inizio stagione. OrtoMio combina le buone pratiche agronomiche con la simulazione di scenari previsionali, aiutandoti a pianificare ogni mossa, valutare i margini e correggere la rotta in tempo reale.</p>

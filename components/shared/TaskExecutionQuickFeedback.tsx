@@ -23,7 +23,7 @@ export default function TaskExecutionQuickFeedback({
 }: TaskExecutionQuickFeedbackProps) {
   return (
     <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Quick feedback</p>
+      <p className="text-xs font-semibold text-amber-800">Quick feedback</p>
       <p className="mt-1 text-xs text-amber-900">Registra subito l’esito percepito e se serve un follow-up.</p>
 
       <div className="mt-3 flex flex-wrap gap-2">

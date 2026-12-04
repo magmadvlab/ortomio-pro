@@ -1060,25 +1060,25 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
               {isRealFieldRow ? (
                 <div className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="bg-white/90 border border-gray-200 rounded-xl px-3 py-3">
-                    <div className="text-[11px] uppercase tracking-wide text-gray-500">Tipo</div>
+                    <div className="text-[11px] text-gray-500">Tipo</div>
                     <div className="mt-1 text-sm font-medium text-gray-900">
                       {getIrrigationTypeLabel(row?.irrigationLine?.lineType)}
                     </div>
                   </div>
                   <div className="bg-white/90 border border-gray-200 rounded-xl px-3 py-3">
-                    <div className="text-[11px] uppercase tracking-wide text-gray-500">Passo gocciolatori</div>
+                    <div className="text-[11px] text-gray-500">Passo gocciolatori</div>
                     <div className="mt-1 text-sm font-medium text-gray-900">
                       {row?.irrigationLine?.emitterSpacingCm ? `${row.irrigationLine.emitterSpacingCm} cm` : 'Non impostato'}
                     </div>
                   </div>
                   <div className="bg-white/90 border border-gray-200 rounded-xl px-3 py-3">
-                    <div className="text-[11px] uppercase tracking-wide text-gray-500">Portata emettitore</div>
+                    <div className="text-[11px] text-gray-500">Portata emettitore</div>
                     <div className="mt-1 text-sm font-medium text-gray-900">
                       {row?.irrigationLine?.emitterFlowRateLph ? `${row.irrigationLine.emitterFlowRateLph} L/h` : 'Non impostato'}
                     </div>
                   </div>
                   <div className="bg-white/90 border border-gray-200 rounded-xl px-3 py-3">
-                    <div className="text-[11px] uppercase tracking-wide text-gray-500">Diametro linea</div>
+                    <div className="text-[11px] text-gray-500">Diametro linea</div>
                     <div className="mt-1 text-sm font-medium text-gray-900">
                       {row?.irrigationLine?.pipeDiameterMm ? `${row.irrigationLine.pipeDiameterMm} mm` : 'Non impostato'}
                     </div>

@@ -35,7 +35,7 @@ export function AlertPriorityList({ alerts, highlightedGardenId, getGardenName }
 
   return (
     <div className="p-3 overflow-y-auto h-full">
-      <p className="text-xs text-green-400 font-semibold uppercase mb-2">Priorità oggi</p>
+      <p className="text-xs text-green-400 font-semibold mb-2">Priorità oggi</p>
 
       <div className="flex flex-col gap-2">
         {activeAlerts.map((alert, i) => {

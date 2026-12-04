@@ -282,7 +282,7 @@ export function FieldRowPredictionWidget({
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-medium">{action.action}</span>
-                        <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${getPriorityColor(action.priority)}`}>
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${getPriorityColor(action.priority)}`}>
                           {action.priority}
                         </span>
                       </div>

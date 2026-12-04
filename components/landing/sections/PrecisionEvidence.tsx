@@ -24,9 +24,6 @@ export default function PrecisionEvidence() {
       <div className="mx-auto max-w-6xl">
         <SectionHeader index="04" label="predictions" />
         <Reveal className="max-w-3xl">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-            Previsioni firmate
-          </p>
           <h2 className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
             Previsioni trasparenti e tracciabili. Zero stime al buio.
           </h2>

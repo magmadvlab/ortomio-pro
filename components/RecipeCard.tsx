@@ -34,7 +34,7 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
       )}
 
       <div className="mb-4">
-        <h4 className="text-xs font-bold text-gray-500 uppercase mb-2">Ingredienti</h4>
+        <h4 className="text-xs font-bold text-gray-500 mb-2">Ingredienti</h4>
         <ul className="space-y-1">
           {recipe.ingredients.map((ingredient, idx) => (
             <li key={idx} className="text-sm text-gray-700 flex items-start gap-3">
@@ -46,7 +46,7 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
       </div>
 
       <div>
-        <h4 className="text-xs font-bold text-gray-500 uppercase mb-2">Procedimento</h4>
+        <h4 className="text-xs font-bold text-gray-500 mb-2">Procedimento</h4>
         <ol className="space-y-2">
           {recipe.instructions.map((step, idx) => (
             <li key={idx} className="text-sm text-gray-700 flex gap-3">

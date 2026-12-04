@@ -221,7 +221,7 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
                           <div className="flex items-center gap-3 flex-1">
                             {getFormatIcon(format)}
                             <div>
-                              <div className="font-medium text-gray-900 uppercase">{format}</div>
+                              <div className="font-medium text-gray-900 ">{format}</div>
                               <div className="text-sm text-gray-600">{getFormatDescription(format)}</div>
                             </div>
                           </div>
@@ -547,7 +547,7 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Formato:</span>
-                    <span className="font-medium uppercase">{exportConfig.format}</span>
+                    <span className="font-medium ">{exportConfig.format}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Coordinate:</span>

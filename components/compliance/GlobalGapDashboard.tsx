@@ -635,7 +635,7 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <Clock className="h-4 w-4" />
-                            <span className="text-xs font-medium uppercase tracking-wide">
+                            <span className="text-xs font-medium ">
                               {action.priority} Priority
                             </span>
                             {action.due_date && (

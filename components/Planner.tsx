@@ -94,7 +94,7 @@ const PlantCalendar: React.FC<{ sowing: string, transplant: string, harvest: str
   if (!mounted) {
     return (
       <div className="bg-white p-4 rounded-xl border border-gray-200 mb-6 shadow-sm">
-        <h4 className="font-bold text-gray-700 mb-3 flex items-center gap-3 text-sm uppercase tracking-wider">
+        <h4 className="font-bold text-gray-700 mb-3 flex items-center gap-3 text-sm ">
           <Calendar size={16}/> Calendario Colturale
         </h4>
         <div className="h-32 flex items-center justify-center text-gray-400">
@@ -106,7 +106,7 @@ const PlantCalendar: React.FC<{ sowing: string, transplant: string, harvest: str
 
     return (
         <div className="bg-white p-4 rounded-xl border border-gray-200 mb-6 shadow-sm">
-            <h4 className="font-bold text-gray-700 mb-3 flex items-center gap-3 text-sm uppercase tracking-wider">
+            <h4 className="font-bold text-gray-700 mb-3 flex items-center gap-3 text-sm ">
                 <Calendar size={16}/> Calendario Colturale
             </h4>
             
@@ -1048,7 +1048,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
         {/* Popular Plants Tags */}
         <div className="mt-4">
           <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wider">Popolari in questo periodo:</h4>
+            <h4 className="text-sm font-bold text-gray-700 ">Popolari in questo periodo:</h4>
             <div className="flex gap-3">
               <button
                 onClick={() => setPopularPlantsSeasonOverride(prev => prev === 'summer' ? null : 'summer')}
@@ -1485,7 +1485,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 {/* ADVANCED SOIL ANALYSIS */}
                 {soilAnalysis && (soilAnalysis.hasData || specificResult.soil) && (
                     <div className={`mb-6 p-5 rounded-xl border-2 ${soilAnalysis.phStatus === 'good' ? 'bg-white border-green-100' : 'bg-white border-yellow-100'}`}>
-                        <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-3 text-sm uppercase">
+                        <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-3 text-sm ">
                             <FlaskConical size={18} className="text-purple-600"/> Analisi Compatibilità Suolo
                         </h4>
                         
@@ -1535,7 +1535,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 {/* Technical Data: Irrigation & Fertilizer */}
                 <div className="grid grid-cols-1 md:grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                     <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
-                        <h4 className="flex items-center gap-3 font-bold text-blue-800 mb-3 text-sm uppercase justify-between">
+                        <h4 className="flex items-center gap-3 font-bold text-blue-800 mb-3 text-sm justify-between">
                             <span className="flex items-center gap-3"><Droplets size={16} /> Piano Irrigazione</span>
                             <Edit3 size={14} className="opacity-50" />
                         </h4>
@@ -1564,7 +1564,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                     </div>
 
                     <div className="bg-purple-50 p-4 rounded-xl border border-purple-100 relative overflow-hidden">
-                        <h4 className="flex items-center gap-3 font-bold text-purple-800 mb-3 text-sm uppercase">
+                        <h4 className="flex items-center gap-3 font-bold text-purple-800 mb-3 text-sm ">
                             <FlaskConical size={16} /> Nutrizione
                         </h4>
                         
@@ -1582,7 +1582,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                             <div className={`p-2 rounded-lg transition-colors ${fertRecommendation?.type === 'Organic' ? 'bg-white shadow-sm border border-purple-200' : 'opacity-80'}`}>
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <p className="font-bold text-purple-900 text-xs uppercase mb-0.5">Organico (Bio)</p>
+                                        <p className="font-bold text-purple-900 text-xs mb-0.5">Organico (Bio)</p>
                                         <p className="font-medium text-purple-950 leading-tight">{specificResult.fertilizer.organicType}</p>
                                     </div>
                                     {fertRecommendation?.type === 'Organic' && garden?.soilType && <CheckCircle size={16} className="text-purple-600 shrink-0"/>}
@@ -1601,7 +1601,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                             <div className={`p-2 rounded-lg transition-colors ${fertRecommendation?.type === 'Classic' ? 'bg-white shadow-sm border border-purple-200' : 'opacity-80'}`}>
                                  <div className="flex justify-between items-start">
                                     <div>
-                                        <p className="font-bold text-purple-900 text-xs uppercase mb-0.5">Minerale (Classico)</p>
+                                        <p className="font-bold text-purple-900 text-xs mb-0.5">Minerale (Classico)</p>
                                         <p className="font-medium text-purple-950 leading-tight">{specificResult.fertilizer.classicType}</p>
                                     </div>
                                      {fertRecommendation?.type === 'Classic' && garden?.soilType && <CheckCircle size={16} className="text-purple-600 shrink-0"/>}
@@ -1693,7 +1693,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
                 {/* Advanced Settings: Succession & Reminders - Hidden by default, show in collapsible section */}
                 <details className="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6">
-                     <summary className="font-bold text-gray-700 mb-3 text-sm uppercase flex items-center gap-3 cursor-pointer">
+                     <summary className="font-bold text-gray-700 mb-3 text-sm flex items-center gap-3 cursor-pointer">
                         <Settings size={16}/> Opzioni Avanzate
                      </summary>
 
@@ -2040,7 +2040,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                   </div>
                 )}
 
-                <h4 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Scegli come iniziare:</h4>
+                <h4 className="text-sm font-bold text-gray-500 mb-3">Scegli come iniziare:</h4>
                 <div className="grid grid-cols-1 md:grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="bg-white p-4 rounded-xl border-2 border-orange-100 hover:border-orange-300 transition-all shadow-sm flex flex-col justify-between">
                         <div>
@@ -2079,7 +2079,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
                             {!isIndoorSeed && (
                                 <div className="mb-4">
-                                    <p className="text-xs text-gray-400 uppercase">Periodo Semina</p>
+                                    <p className="text-xs text-gray-400 ">Periodo Semina</p>
                                     <p className="font-medium text-gray-800">{specificResult.seedSowingWindow}</p>
                                 </div>
                             )}
@@ -2102,7 +2102,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                                 <span className="font-bold">Dalla Piantina</span>
                             </div>
                             <div className="mb-4">
-                                <p className="text-xs text-gray-400 uppercase">Periodo Trapianto</p>
+                                <p className="text-xs text-gray-400 ">Periodo Trapianto</p>
                                 <p className="font-medium text-gray-800">{specificResult.transplantWindow}</p>
                             </div>
                         </div>
@@ -2442,11 +2442,11 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                             <div className="bg-gray-50 p-3 rounded border border-gray-100">
-                                <span className="text-gray-400 block text-[10px] uppercase font-bold">Finestra Semina</span>
+                                <span className="text-gray-400 block text-[10px] font-bold">Finestra Semina</span>
                                 <span className="text-sm font-semibold text-gray-700">{plant.plantingWindow}</span>
                             </div>
                             <div className="bg-gray-50 p-3 rounded border border-gray-100">
-                                <span className="text-gray-400 block text-[10px] uppercase font-bold">Raccolta</span>
+                                <span className="text-gray-400 block text-[10px] font-bold">Raccolta</span>
                                 <span className="text-sm font-semibold text-gray-700">{plant.harvestTime}</span>
                             </div>
                         </div>

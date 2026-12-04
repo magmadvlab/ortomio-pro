@@ -304,7 +304,7 @@ export function QuickHarvestForm({ task, onHarvest, onSkip }: QuickHarvestFormPr
           />
 
           <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50/70 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Quick execution fields</p>
+            <p className="text-xs font-semibold text-amber-800">Quick execution fields</p>
             <p className="mt-1 text-xs text-amber-900">
               Registra i segnali minimi che rendono più utile il raccolto come evidence di qualità.
             </p>

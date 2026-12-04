@@ -116,7 +116,7 @@ export function ConsumerSidebar() {
               {group.collapsible ? (
                 <button
                   onClick={() => toggleGroup(group.title)}
-                  className="w-full flex items-center justify-between px-2 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700 transition-colors"
+                  className="w-full flex items-center justify-between px-2 py-2 text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors"
                 >
                   <span>{group.title}</span>
                   {isCollapsed ? (
@@ -126,7 +126,7 @@ export function ConsumerSidebar() {
                   )}
                 </button>
               ) : (
-                <h3 className="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <h3 className="px-2 text-xs font-semibold text-gray-500 ">
                   {group.title}
                 </h3>
               )}

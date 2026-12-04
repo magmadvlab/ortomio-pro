@@ -41,7 +41,7 @@ export function SuccessionSuggestionsPanel({ garden, tasks }: SuccessionSuggesti
                   </h4>
                   <p className="text-sm text-gray-600">{suggestion.reason}</p>
                 </div>
-                <span className="text-xs font-bold uppercase bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                <span className="text-xs font-bold bg-purple-100 text-purple-700 px-2 py-1 rounded">
                   {suggestion.daysUntilSpaceFree} giorni
                 </span>
               </div>
