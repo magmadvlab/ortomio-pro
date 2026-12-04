@@ -180,7 +180,7 @@ export const AccessoriesSuggestionsSection: React.FC<AccessoriesSuggestionsSecti
   }
 
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-xl border-2 border-purple-200 mb-4">
+    <div className="bg-purple-50 p-4 rounded-xl border-2 border-purple-200 mb-4">
       <div className="flex items-center gap-3 mb-3">
         <Package size={20} className="text-purple-600" />
         <h3 className="text-lg font-bold text-gray-800">Accessori Consigliati</h3>
@@ -244,7 +244,7 @@ export const AccessoriesSuggestionsSection: React.FC<AccessoriesSuggestionsSecti
                     setSelectedSuggestion(suggestion);
                     setShowForm(true);
                   }}
-                  className="mt-3 w-full flex items-center justify-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
+                  className="mt-3 w-full flex items-center justify-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium active:scale-[0.98]"
                 >
                   <Plus size={16} />
                   Aggiungi Accessorio

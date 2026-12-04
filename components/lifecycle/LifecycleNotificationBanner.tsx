@@ -123,7 +123,7 @@ export const LifecycleNotificationBanner: React.FC<LifecycleNotificationBannerPr
               <div className="flex gap-2">
                 <button
                   onClick={() => handleAction(notification)}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   {notification.notification_type === 'germination' && 'Registra'}
                   {notification.notification_type === 'transplant' && 'Trapianta'}
@@ -132,7 +132,7 @@ export const LifecycleNotificationBanner: React.FC<LifecycleNotificationBannerPr
                 </button>
                 <button
                   onClick={() => handleDismiss(notification)}
-                  className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
                 >
                   Dopo
                 </button>

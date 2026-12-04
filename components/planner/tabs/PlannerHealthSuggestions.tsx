@@ -112,10 +112,10 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
         try {
           const taskTemplate = await plantHealthMonitoringService.createTaskFromAction(alert, action, garden)
           await onCreateTask(taskTemplate as Omit<GardenTask, 'id'>)
-          window.alert('✅ Task aggiunto al planner!')
+          window.alert('Task aggiunto al planner!')
         } catch (error) {
           console.error('Error creating task:', error)
-          window.alert('❌ Errore nella creazione del task')
+          window.alert('Errore nella creazione del task')
         }
         break
     }
@@ -145,7 +145,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
         ]
       }
       
-      window.alert(`🤖 Analisi AI Completata!\n\nDiagnosi: ${analysisResult.diagnosis}\nSeverità: ${analysisResult.severity}\nConfidenza: ${(analysisResult.confidence * 100).toFixed(0)}%\n\nRaccomandazioni:\n${analysisResult.recommendations.join('\n')}`)
+      window.alert(`Analisi AI Completata!\n\nDiagnosi: ${analysisResult.diagnosis}\nSeverità: ${analysisResult.severity}\nConfidenza: ${(analysisResult.confidence * 100).toFixed(0)}%\n\nRaccomandazioni:\n${analysisResult.recommendations.join('\n')}`)
     }, 3000)
   }
 
@@ -167,14 +167,14 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
     console.log('Consultation request:', consultationRequest)
     
     setShowAgronomistModal(false)
-    window.alert('📞 Richiesta di consulto inviata!\n\nUn agronomo ti contatterà entro 24 ore per discutere il problema.')
+    window.alert('Richiesta di consulto inviata!\n\nUn agronomo ti contatterà entro 24 ore per discutere il problema.')
   }
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Analisi salute piante in corso...</p>
         </div>
       </div>
@@ -310,7 +310,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                       setSelectedAlert(alert)
                       setShowPhotoAnalysisModal(true)
                     }}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                   >
                     <Camera size={16} />
                     Analisi AI con Foto
@@ -323,7 +323,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                       setSelectedAlert(alert)
                       setShowAgronomistModal(true)
                     }}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                   >
                     <Phone size={16} />
                     Contatta Agronomo
@@ -336,7 +336,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                     plantHealthMonitoringService.dismissAlert(alert.id)
                     setHealthAlerts(prev => prev.filter(a => a.id !== alert.id))
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
                 >
                   <CheckCircle size={16} />
                   Risolto
@@ -381,7 +381,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                   />
                   <label
                     htmlFor="photo-upload"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer active:scale-[0.98]"
                   >
                     <Camera size={16} />
                     Seleziona Foto
@@ -389,7 +389,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                 </div>
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <h4 className="font-medium text-blue-900 mb-2">💡 Suggerimenti per foto ottimali:</h4>
+                  <h4 className="font-medium text-blue-900 mb-2">Suggerimenti per foto ottimali:</h4>
                   <ul className="text-sm text-blue-800 space-y-1">
                     <li>• Scatta in buona luce naturale</li>
                     <li>• Includi foglie sane e malate per confronto</li>
@@ -402,7 +402,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
               <div className="flex gap-3 justify-end mt-6">
                 <button
                   onClick={() => setShowPhotoAnalysisModal(false)}
-                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Annulla
                 </button>
@@ -441,7 +441,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                 </div>
 
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                  <h4 className="font-medium text-yellow-900 mb-2">📞 Cosa aspettarsi:</h4>
+                  <h4 className="font-medium text-yellow-900 mb-2">Cosa aspettarsi:</h4>
                   <ul className="text-sm text-yellow-800 space-y-1">
                     <li>• Risposta entro 24 ore</li>
                     <li>• Consulto telefonico o video</li>
@@ -455,7 +455,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
               <div className="flex gap-3 justify-end mt-6">
                 <button
                   onClick={() => setShowAgronomistModal(false)}
-                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Annulla
                 </button>
@@ -464,7 +464,7 @@ export default function PlannerHealthSuggestions({ garden, tasks, onCreateTask }
                     const message = (document.getElementById('agronomist-message') as HTMLTextAreaElement)?.value || ''
                     handleAgronomistContact(message)
                   }}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
                 >
                   Richiedi Consulto
                 </button>

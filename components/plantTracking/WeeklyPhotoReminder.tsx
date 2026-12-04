@@ -113,7 +113,7 @@ export const WeeklyPhotoReminder: React.FC<WeeklyPhotoReminderProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => handleTakePhoto(nextReminder.taskId)}
-              className="flex items-center gap-3 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+              className="flex items-center gap-3 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm active:scale-[0.98]"
             >
               <Camera size={14} />
               Scatta Foto Ora

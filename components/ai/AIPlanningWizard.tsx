@@ -253,14 +253,14 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
               <div className="flex gap-3">
                 <button
                   onClick={() => setCurrentStep('crop')}
-                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Indietro
                 </button>
                 <button
                   onClick={() => setCurrentStep('details')}
                   disabled={!request.surfaceHectares || request.surfaceHectares <= 0}
-                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   Continua
                 </button>
@@ -284,7 +284,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
 
             <div className="max-w-4xl mx-auto space-y-8">
               {/* Sezione Analisi Immagini AI */}
-              <div className="bg-gradient-to-r from-blue-50 to-green-50 p-4 sm:p-4 sm:p-6 rounded-xl border border-blue-200">
+              <div className="bg-blue-50 p-4 sm:p-4 sm:p-6 rounded-xl border border-blue-200">
                 <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-3">
                   <Camera size={20} />
                   Analisi AI con Immagini (Opzionale)
@@ -296,7 +296,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Analisi Terreno */}
                   <div className="bg-white p-4 rounded-lg border border-gray-200">
-                    <h4 className="font-medium text-gray-800 mb-2">📸 Foto Terreno</h4>
+                    <h4 className="font-medium text-gray-800 mb-2">Foto Terreno</h4>
                     <p className="text-xs text-gray-600 mb-3">
                       Analisi tipo suolo, drenaggio, idoneità
                     </p>
@@ -327,7 +327,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
 
                   {/* Layout Aereo */}
                   <div className="bg-white p-4 rounded-lg border border-gray-200">
-                    <h4 className="font-medium text-gray-800 mb-2">🛰️ Foto Aerea</h4>
+                    <h4 className="font-medium text-gray-800 mb-2">Foto Aerea</h4>
                     <p className="text-xs text-gray-600 mb-3">
                       Suggerimenti layout e zonizzazione
                     </p>
@@ -357,7 +357,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
 
                   {/* Riconoscimento Varietà */}
                   <div className="bg-white p-4 rounded-lg border border-gray-200">
-                    <h4 className="font-medium text-gray-800 mb-2">🌱 Foto Varietà</h4>
+                    <h4 className="font-medium text-gray-800 mb-2">Foto Varietà</h4>
                     <p className="text-xs text-gray-600 mb-3">
                       Identificazione varietà e caratteristiche
                     </p>
@@ -388,7 +388,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
 
                 {isAnalyzingImages && (
                   <div className="mt-4 flex items-center justify-center gap-3 text-blue-600">
-                    <Loader2 size={16} className="animate-spin" />
+                    <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                     <span className="text-sm">Analisi AI in corso...</span>
                   </div>
                 )}
@@ -473,16 +473,16 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
               {/* Riepilogo Analisi AI */}
               {(soilAnalysis || layoutSuggestion || varietyRecognition) && (
                 <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                  <h4 className="font-medium text-green-800 mb-2">🤖 Analisi AI Completate</h4>
+                  <h4 className="font-medium text-green-800 mb-2">Analisi AI Completate</h4>
                   <div className="space-y-2 text-sm text-green-700">
                     {soilAnalysis && (
-                      <div>✅ Terreno analizzato: {soilAnalysis.suitability} per {request.cropName}</div>
+                      <div>Terreno analizzato: {soilAnalysis.suitability} per {request.cropName}</div>
                     )}
                     {layoutSuggestion && (
-                      <div>✅ Layout ottimizzato: {layoutSuggestion.efficiency_score}% efficienza</div>
+                      <div>Layout ottimizzato: {layoutSuggestion.efficiency_score}% efficienza</div>
                     )}
                     {varietyRecognition && (
-                      <div>✅ Varietà identificata: {varietyRecognition.identified_variety}</div>
+                      <div>Varietà identificata: {varietyRecognition.identified_variety}</div>
                     )}
                   </div>
                 </div>
@@ -500,18 +500,18 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
               <div className="flex gap-3">
                 <button
                   onClick={() => setCurrentStep('surface')}
-                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Indietro
                 </button>
                 <button
                   onClick={handleGeneratePlan}
                   disabled={isGenerating || isAnalyzingImages}
-                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                  className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
                   {isGenerating ? (
                     <>
-                      <Loader2 size={16} className="animate-spin" />
+                      <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                       Generazione...
                     </>
                   ) : (
@@ -534,18 +534,18 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
       case 'generating':
         return (
           <div className="text-center py-12">
-            <Loader2 size={64} className="mx-auto text-green-600 animate-spin mb-6" />
+            <Loader2 size={64} className="mx-auto text-green-600 animate-spin mb-6 motion-reduce:animate-none" />
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4">
               Generazione piano in corso...
             </h2>
             <div className="max-w-md mx-auto space-y-3 text-gray-600">
-              <p>🧠 Analisi dati climatici e agronomici</p>
-              <p>📊 Calcolo scaglionamento integrato con memoria processi</p>
-              <p>⚙️ Coordinamento risorse tra tutti i lotti</p>
-              <p>💰 Stima costi e ricavi per ogni processo</p>
-              <p>⚠️ Simulazione conflitti operativi</p>
-              <p>🎯 Ottimizzazioni AI personalizzate</p>
-              <p>📋 Generazione calendario integrato</p>
+              <p>Analisi dati climatici e agronomici</p>
+              <p>Calcolo scaglionamento integrato con memoria processi</p>
+              <p>Coordinamento risorse tra tutti i lotti</p>
+              <p>Stima costi e ricavi per ogni processo</p>
+              <p>Simulazione conflitti operativi</p>
+              <p>Ottimizzazioni AI personalizzate</p>
+              <p>Generazione calendario integrato</p>
             </div>
           </div>
         );
@@ -631,7 +631,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
                   // Implementa download PDF
                   console.log('Download PDF:', generatedPlan);
                 }}
-                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-3"
+                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 <Download size={16} />
                 Scarica PDF
@@ -641,7 +641,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
                   // Implementa visualizzazione dettagliata
                   console.log('View details:', generatedPlan);
                 }}
-                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-3"
+                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 <Eye size={16} />
                 Vedi Dettagli
@@ -652,7 +652,7 @@ export const AIPlanningWizard: React.FC<AIPlanningWizardProps> = ({
                   onPlanGenerated?.(generatedPlan);
                   onClose?.();
                 }}
-                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-3"
+                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 <CheckCircle size={16} />
                 Applica Piano

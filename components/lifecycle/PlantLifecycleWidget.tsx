@@ -109,7 +109,7 @@ export const PlantLifecycleWidget: React.FC<PlantLifecycleWidgetProps> = ({
     return (
       <div className="bg-white rounded-xl border-2 border-gray-200 p-6 shadow-sm">
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="animate-spin text-green-600" size={32} />
+          <Loader2 className="animate-spin text-green-600 motion-reduce:animate-none" size={32} />
         </div>
       </div>
     );
@@ -198,20 +198,20 @@ export const PlantLifecycleWidget: React.FC<PlantLifecycleWidgetProps> = ({
                   </div>
                   <p className="text-sm text-gray-700">
                     {notification.notification_type === 'germination' && (
-                      <>✅ Dovrebbe essere germinata! Controlla e registra.</>
+                      <>Dovrebbe essere germinata! Controlla e registra.</>
                     )}
                     {notification.notification_type === 'transplant' && (
-                      <>🌱 Pronta per il trapianto! {notification.days_until_transplant !== undefined && notification.days_until_transplant < 0 && `(${Math.abs(notification.days_until_transplant)} giorni fa)`}</>
+                      <>Pronta per il trapianto! {notification.days_until_transplant !== undefined && notification.days_until_transplant < 0 && `(${Math.abs(notification.days_until_transplant)} giorni fa)`}</>
                     )}
                     {notification.notification_type === 'harvest' && (
-                      <>🧺 Pronta per la raccolta! {notification.days_until_harvest !== undefined && notification.days_until_harvest < 0 && `(${Math.abs(notification.days_until_harvest)} giorni fa)`}</>
+                      <>Pronta per la raccolta! {notification.days_until_harvest !== undefined && notification.days_until_harvest < 0 && `(${Math.abs(notification.days_until_harvest)} giorni fa)`}</>
                     )}
                   </p>
                   <div className="flex gap-2 mt-2">
                     {notification.notification_type === 'germination' && (
                       <button
                         onClick={() => handleMarkGerminated(notification as any)}
-                        className="text-xs px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                        className="text-xs px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
                       >
                         Registra Germinazione
                       </button>
@@ -219,7 +219,7 @@ export const PlantLifecycleWidget: React.FC<PlantLifecycleWidgetProps> = ({
                     {notification.notification_type === 'transplant' && (
                       <button
                         onClick={() => handleMarkTransplanted(notification as any)}
-                        className="text-xs px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                        className="text-xs px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-[0.98]"
                       >
                         Registra Trapianto
                       </button>
@@ -227,7 +227,7 @@ export const PlantLifecycleWidget: React.FC<PlantLifecycleWidgetProps> = ({
                     {notification.notification_type === 'harvest' && (
                       <button
                         onClick={() => handleMarkHarvested(notification as any)}
-                        className="text-xs px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                        className="text-xs px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700 active:scale-[0.98]"
                       >
                         Registra Raccolta
                       </button>
@@ -348,7 +348,7 @@ export const PlantLifecycleWidget: React.FC<PlantLifecycleWidgetProps> = ({
       {events.length > (compact ? 3 : 5) && (
         <button
           onClick={() => setShowAll(!showAll)}
-          className="w-full mt-4 px-4 py-2 text-sm font-medium text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+          className="w-full mt-4 px-4 py-2 text-sm font-medium text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
         >
           {showAll ? 'Mostra meno' : `Mostra altre ${events.length - (compact ? 3 : 5)} colture`}
         </button>

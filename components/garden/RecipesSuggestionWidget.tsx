@@ -52,7 +52,7 @@ export default function RecipesSuggestionWidget({
           <ChefHat className="text-orange-600" size={20} />
           <span className="text-sm font-medium text-orange-800">Caricamento ricette...</span>
         </div>
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-3 bg-orange-200 rounded mb-2"></div>
           <div className="h-3 bg-orange-200 rounded w-3/4"></div>
         </div>
@@ -119,7 +119,7 @@ export default function RecipesSuggestionWidget({
       <div className="mt-3 pt-3 border-t border-orange-200">
         <div className="flex items-center justify-between">
           <span className="text-xs text-orange-700">
-            💡 Valorizza il tuo raccolto con ricette tradizionali
+            Valorizza il tuo raccolto con ricette tradizionali
           </span>
           <Link
             href="/app/recipes"

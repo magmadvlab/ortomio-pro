@@ -267,14 +267,14 @@ export const AddStructureModal: React.FC<AddStructureModalProps> = ({
               <div className="flex justify-end gap-3 pt-4">
                 <button
                   onClick={handleClose}
-                  className="px-6 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-6 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={handleStartConfiguration}
                   disabled={selectedStructures.size === 0}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   Continua ({selectedStructures.size} selezionate)
                 </button>
@@ -359,13 +359,13 @@ export const AddStructureModal: React.FC<AddStructureModalProps> = ({
                     setCurrentStep('select');
                     setCurrentConfiguring(null);
                   }}
-                  className="px-6 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-6 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors active:scale-[0.98]"
                 >
                   Indietro
                 </button>
                 <button
                   onClick={handleNextConfiguration}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   {Array.from(selectedStructures).indexOf(currentConfiguring) === selectedStructures.size - 1
                     ? 'Salva Tutto'

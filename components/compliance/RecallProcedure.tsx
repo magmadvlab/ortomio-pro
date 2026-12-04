@@ -285,7 +285,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-1/2"></div>
           <div className="space-y-3">
@@ -318,7 +318,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
             <button
               onClick={startSimulation}
               disabled={!!activeTest}
-              className="flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <Play size={16} />
               Simula Richiamo
@@ -326,7 +326,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <FileText size={16} />
               {saving ? 'Salvando...' : 'Salva Procedura'}
@@ -350,7 +350,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
             <button
               onClick={generateWithAI}
               disabled={generatingAI}
-              className="flex items-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+              className="flex items-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 whitespace-nowrap active:scale-[0.98]"
             >
               <RotateCcw size={16} />
               {generatingAI ? 'Generando...' : 'Genera bozza con AI'}
@@ -406,7 +406,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
         <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <Timer className="h-6 w-6 text-orange-600 animate-pulse" />
+              <Timer className="h-6 w-6 text-orange-600 animate-pulse motion-reduce:animate-none" />
               <div>
                 <h3 className="text-lg font-semibold text-orange-900">
                   Simulazione Richiamo in Corso
@@ -418,7 +418,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
             </div>
             <button
               onClick={completeSimulation}
-              className="flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
             >
               <CheckCircle size={16} />
               Completa Test
@@ -639,7 +639,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
                 {!activeTest ? (
                   <button
                     onClick={startSimulation}
-                    className="flex items-center gap-3 px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors mx-auto"
+                    className="flex items-center gap-3 px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors mx-auto active:scale-[0.98]"
                   >
                     <Play size={20} />
                     Avvia Simulazione
@@ -667,7 +667,7 @@ export default function RecallProcedure({ gardenId, procedureId, onSave }: Recal
                     </div>
                     <button
                       onClick={completeSimulation}
-                      className="mt-4 flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors mx-auto"
+                      className="mt-4 flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors mx-auto active:scale-[0.98]"
                     >
                       <CheckCircle size={16} />
                       Completa Test

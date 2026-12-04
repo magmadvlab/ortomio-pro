@@ -144,10 +144,10 @@ export const AIActionButton: React.FC<AIActionButtonProps> = ({
           <button
             onClick={() => setShowOptions(!showOptions)}
             disabled={isLoading}
-            className="bg-green-600 hover:bg-green-700 text-white p-3 rounded-full shadow-lg transition-all duration-200 flex items-center gap-3"
+            className="bg-green-600 hover:bg-green-700 text-white p-3 rounded-full shadow-lg transition-all duration-200 flex items-center gap-3 active:scale-[0.98]"
           >
             {isLoading ? (
-              <Loader2 size={20} className="animate-spin" />
+              <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
             ) : (
               <Bot size={20} />
             )}
@@ -194,7 +194,7 @@ export const AIActionButton: React.FC<AIActionButtonProps> = ({
         className={`inline-flex items-center gap-1 px-2 py-1 text-xs bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors ${className}`}
       >
         {isLoading ? (
-          <Loader2 size={12} className="animate-spin" />
+          <Loader2 size={12} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
         ) : (
           <Sparkles size={12} />
         )}
@@ -209,10 +209,10 @@ export const AIActionButton: React.FC<AIActionButtonProps> = ({
       <button
         onClick={() => setShowOptions(!showOptions)}
         disabled={isLoading}
-        className="inline-flex items-center gap-3 px-4 py-3 text-base bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+        className="inline-flex items-center gap-3 px-4 py-3 text-base bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm active:scale-[0.98]"
       >
         {isLoading ? (
-          <Loader2 size={16} className="animate-spin" />
+          <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
         ) : (
           <Bot size={16} />
         )}

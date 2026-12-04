@@ -89,7 +89,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
               <h2 className="text-lg md:text-xl font-bold text-gray-700">Nessun Dispositivo</h2>
               <p className="text-gray-500 mt-2">Collega il tuo Arduino/ESP32 per vedere i dati in tempo reale qui.</p>
               <div className="mt-6 p-4 bg-blue-50 text-blue-800 text-sm rounded-xl border border-blue-100">
-                  <p className="font-bold mb-1">💡 Modalità Demo Attiva</p>
+                  <p className="font-bold mb-1">Modalità Demo Attiva</p>
                   <p>In questa demo, i dispositivi verranno simulati automaticamente.</p>
               </div>
           </div>
@@ -143,9 +143,9 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
                               <button 
                                 onClick={() => handleAnalyze(device)}
                                 disabled={analyzingId === device.id}
-                                className="mt-4 text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1.5 rounded-full flex items-center gap-3 hover:bg-purple-100 transition-colors"
+                                className="mt-4 text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1.5 rounded-full flex items-center gap-3 hover:bg-purple-100 transition-colors active:scale-[0.98]"
                               >
-                                  {analyzingId === device.id ? <Loader2 size={12} className="animate-spin"/> : <Sparkles size={12}/>}
+                                  {analyzingId === device.id ? <Loader2 size={12} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]"/> : <Sparkles size={12}/>}
                                   AI ANALISI
                               </button>
                           </div>
@@ -206,7 +206,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
 
                       {/* AI ADVICE RESULT */}
                       {aiAdvice[device.id] && (
-                          <div className="mt-4 bg-purple-50 p-3 rounded-xl border border-purple-100 text-sm text-purple-900 animate-in fade-in">
+                          <div className="mt-4 bg-purple-50 p-3 rounded-xl border border-purple-100 text-sm text-purple-900 animate-in fade-in motion-reduce:animate-none">
                               <span className="font-bold flex items-center gap-3 mb-1"><Bot size={14}/> Consiglio AI:</span>
                               {aiAdvice[device.id]}
                           </div>
@@ -215,7 +215,7 @@ const SmartHub: React.FC<SmartHubProps> = ({ devices, onToggleValve, onUpdateDev
 
                   {/* SETTINGS DRAWER */}
                   {editingId === device.id && (
-                      <div className="bg-gray-50 p-5 border-t border-gray-100 animate-in slide-in-from-top-3">
+                      <div className="bg-gray-50 p-5 border-t border-gray-100 animate-in slide-in-from-top-3 motion-reduce:animate-none">
                           <h4 className="font-bold text-gray-700 text-sm mb-4 flex items-center gap-3">
                               <Settings size={16}/> Configurazione Automazione
                           </h4>

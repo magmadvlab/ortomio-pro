@@ -33,7 +33,7 @@ export function SuccessionSuggestionsPanel({ garden, tasks }: SuccessionSuggesti
           const transplantStr = suggestion.transplantDate.toLocaleDateString('it-IT')
 
           return (
-            <div key={idx} className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-2xl p-5 shadow-sm">
+            <div key={idx} className="bg-purple-50 border border-purple-200 rounded-2xl p-5 shadow-sm">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1">
                   <h4 className="font-bold text-lg text-gray-800 mb-1">
@@ -63,7 +63,7 @@ export function SuccessionSuggestionsPanel({ garden, tasks }: SuccessionSuggesti
 
               <Link
                 href="/app/planner"
-                className="w-full py-2 bg-purple-600 text-white rounded-lg font-bold hover:bg-purple-700 flex items-center justify-center gap-3 text-sm"
+                className="w-full py-2 bg-purple-600 text-white rounded-lg font-bold hover:bg-purple-700 flex items-center justify-center gap-3 text-sm active:scale-[0.98]"
               >
                 <ArrowRight size={16} />
                 Pianifica Successione

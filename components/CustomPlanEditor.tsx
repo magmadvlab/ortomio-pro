@@ -165,14 +165,14 @@ const CustomPlanEditor: React.FC<CustomPlanEditorProps> = ({
         <div className="flex gap-3 pt-4">
           <button
             onClick={handleSave}
-            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-3"
+            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-3 active:scale-[0.98]"
           >
             <Save size={18} />
             Salva
           </button>
           <button
             onClick={onCancel}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 active:scale-[0.98]"
           >
             Annulla
           </button>

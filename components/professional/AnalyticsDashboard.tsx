@@ -468,7 +468,7 @@ export function AnalyticsDashboard({ garden }: AnalyticsDashboardProps) {
 
         {suggestions.length === 0 ? (
           <p className="text-gray-600 text-center py-8">
-            ✅ Nessun suggerimento. Il tuo orto è ottimizzato!
+            Nessun suggerimento. Il tuo orto è ottimizzato!
           </p>
         ) : (
           <div className="space-y-3">
@@ -581,7 +581,7 @@ export function AnalyticsDashboard({ garden }: AnalyticsDashboardProps) {
           <Calendar size={20} />
           Previsioni Prossimi 30 Giorni
         </h3>
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg">
+        <div className="bg-green-50 p-6 rounded-lg">
           <div className="grid grid-cols-1 md:grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
               <p className="text-3xl font-bold text-green-600 mb-2">

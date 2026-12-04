@@ -208,7 +208,7 @@ export default function AgronomicQueueTaskPanel({
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center gap-3 text-gray-700">
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
           <div>
             <h2 className="font-semibold">Task Trasversali</h2>
             <p className="text-sm text-gray-500">Costruzione della coda agronomica in corso...</p>
@@ -561,10 +561,10 @@ export default function AgronomicQueueTaskPanel({
                 <button
                   onClick={() => handleCreateTask(draft.id)}
                   disabled={Boolean(creatingIds[draft.id])}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]"
                 >
                   {creatingIds[draft.id] ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   ) : (
                     <Plus className="h-4 w-4" />
                   )}

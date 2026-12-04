@@ -347,14 +347,14 @@ export const BedManager: React.FC<BedManagerProps> = ({
         <div className="ml-auto flex items-center gap-3">
           <button
             onClick={handleBulkAdd}
-            className="flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-[0.98]"
           >
             <Layers size={18} />
             Aggiungi Multipli
           </button>
           <button
             onClick={handleNew}
-            className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
           >
             <Plus size={18} />
             Nuovo Letto
@@ -489,21 +489,21 @@ export const BedManager: React.FC<BedManagerProps> = ({
                   <div className="flex items-center gap-3 ml-4">
                     <button
                       onClick={() => setRowsModalBed(bed)}
-                      className="p-3 text-gray-700 hover:bg-gray-50 rounded"
+                      className="p-3 text-gray-700 hover:bg-gray-50 rounded active:scale-[0.98]"
                       title="Gestisci Filari"
                     >
                       <Layers size={18} />
                     </button>
                     <button
                       onClick={() => handleEdit(bed)}
-                      className="p-3 text-blue-600 hover:bg-blue-50 rounded"
+                      className="p-3 text-blue-600 hover:bg-blue-50 rounded active:scale-[0.98]"
                       title="Modifica"
                     >
                       <Edit2 size={18} />
                     </button>
                     <button
                       onClick={() => handleDelete(bed.id)}
-                      className="p-3 text-red-600 hover:bg-red-50 rounded"
+                      className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                       title="Elimina"
                     >
                       <Trash2 size={18} />

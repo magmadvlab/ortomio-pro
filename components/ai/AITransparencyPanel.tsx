@@ -34,7 +34,7 @@ export default function AITransparencyPanel({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6">
+        <div className="bg-purple-600 text-white p-6">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className="bg-white/20 p-3 rounded-lg">
@@ -194,7 +194,7 @@ export default function AITransparencyPanel({
                 {/* Weather Data */}
                 {transparencyLog.weather_data_used && (
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-2">☁️ Dati Meteo</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Dati Meteo</h4>
                     <div className="bg-blue-50 rounded-lg p-4">
                       <pre className="text-xs text-gray-700 overflow-x-auto">
                         {JSON.stringify(transparencyLog.weather_data_used, null, 2)}
@@ -206,7 +206,7 @@ export default function AITransparencyPanel({
                 {/* Soil Data */}
                 {transparencyLog.soil_data_used && (
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-2">🌱 Dati Suolo</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Dati Suolo</h4>
                     <div className="bg-green-50 rounded-lg p-4">
                       <pre className="text-xs text-gray-700 overflow-x-auto">
                         {JSON.stringify(transparencyLog.soil_data_used, null, 2)}
@@ -218,7 +218,7 @@ export default function AITransparencyPanel({
                 {/* Plant Health Data */}
                 {transparencyLog.plant_health_data_used && (
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-2">🌿 Dati Salute Piante</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Dati Salute Piante</h4>
                     <div className="bg-emerald-50 rounded-lg p-4">
                       <pre className="text-xs text-gray-700 overflow-x-auto">
                         {JSON.stringify(transparencyLog.plant_health_data_used, null, 2)}
@@ -230,7 +230,7 @@ export default function AITransparencyPanel({
                 {/* Historical Data */}
                 {transparencyLog.historical_data_used && (
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-2">📊 Dati Storici</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Dati Storici</h4>
                     <div className="bg-purple-50 rounded-lg p-4">
                       <pre className="text-xs text-gray-700 overflow-x-auto">
                         {JSON.stringify(transparencyLog.historical_data_used, null, 2)}
@@ -242,7 +242,7 @@ export default function AITransparencyPanel({
                 {/* User Preferences */}
                 {transparencyLog.user_preferences_used && (
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-2">👤 Preferenze Utente</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Preferenze Utente</h4>
                     <div className="bg-orange-50 rounded-lg p-4">
                       <pre className="text-xs text-gray-700 overflow-x-auto">
                         {JSON.stringify(transparencyLog.user_preferences_used, null, 2)}
@@ -363,7 +363,7 @@ export default function AITransparencyPanel({
             <span>Generato: {new Date(transparencyLog.logged_at).toLocaleString('it-IT')}</span>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
             >
               Chiudi
             </button>

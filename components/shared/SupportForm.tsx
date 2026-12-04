@@ -205,11 +205,11 @@ const SupportForm: React.FC = () => {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
       >
         {isSubmitting ? (
           <>
-            <Loader2 size={20} className="animate-spin" />
+            <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
             Invio in corso...
           </>
         ) : (

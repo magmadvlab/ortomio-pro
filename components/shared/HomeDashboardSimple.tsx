@@ -30,9 +30,9 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
   useEffect(() => {
     const loadGardens = async () => {
       try {
-        console.log('🔍 Loading gardens...')
+        console.log('Loading gardens...')
         const loadedGardens = await storageProvider.getGardens()
-        console.log('🔍 Loaded gardens:', loadedGardens.length)
+        console.log('Loaded gardens:', loadedGardens.length)
         
         if (loadedGardens.length > 0 && !activeGarden) {
           setActiveGarden(loadedGardens[0])
@@ -51,9 +51,9 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
     const loadTasksForGarden = async () => {
       if (activeGarden) {
         try {
-          console.log('🔍 Loading tasks for garden:', activeGarden.id)
+          console.log('Loading tasks for garden:', activeGarden.id)
           const loadedTasks = await storageProvider.getTasks(activeGarden.id)
-          console.log('🔍 Loaded tasks:', loadedTasks?.length || 0)
+          console.log('Loaded tasks:', loadedTasks?.length || 0)
           setGardenTasks(loadedTasks || [])
         } catch (error) {
           console.error('Error loading tasks for garden:', error)
@@ -70,7 +70,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="animate-spin h-8 w-8 text-green-600 mx-auto mb-4" />
+          <Loader2 className="animate-spin h-8 w-8 text-green-600 mx-auto mb-4 motion-reduce:animate-none" />
           <p className="text-gray-600">Caricamento dashboard...</p>
         </div>
       </div>
@@ -87,7 +87,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
               <p className="text-gray-600 mb-6">Crea il tuo primo orto per iniziare</p>
               <button 
                 onClick={() => setShowGardenWizard(true)}
-                className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors"
+                className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 <Plus size={20} />
                 Crea il tuo orto
@@ -101,7 +101,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
           <GardenTypeWizard
             onComplete={async (garden) => {
               try {
-                console.log('✅ Garden created:', garden)
+                console.log('Garden created:', garden)
                 setActiveGarden(garden)
                 setShowGardenWizard(false)
               } catch (error) {
@@ -122,7 +122,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
   })
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 pb-20">
+    <div className="min-h-screen bg-blue-50 via-white pb-20">
       <main className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto">
         {/* Garden Card */}
         <div className="bg-white rounded-xl border-2 border-green-200 p-6 shadow-sm">
@@ -203,7 +203,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
                         const updatedTasks = await storageProvider.getTasks(activeGarden.id)
                         setGardenTasks(updatedTasks || [])
                       }}
-                      className="flex-1 bg-green-600 text-white px-3 py-2 rounded text-sm font-medium hover:bg-green-700 transition-colors"
+                      className="flex-1 bg-green-600 text-white px-3 py-2 rounded text-sm font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
                     >
                       Completa
                     </button>
@@ -215,7 +215,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
                         const updatedTasks = await storageProvider.getTasks(activeGarden.id)
                         setGardenTasks(updatedTasks || [])
                       }}
-                      className="px-3 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-50 transition-colors"
+                      className="px-3 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-50 transition-colors active:scale-[0.98]"
                     >
                       Rimanda
                     </button>
@@ -236,7 +236,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Link
               href="/app/garden/create"
-              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               <Plus size={24} className="text-green-600 mb-2" />
               <span className="text-sm font-medium text-gray-900">Nuovo Task</span>
@@ -244,7 +244,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
             
             <Link
               href="/app/garden?tab=calendar"
-              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               <Calendar size={24} className="text-blue-600 mb-2" />
               <span className="text-sm font-medium text-gray-900">Calendario</span>
@@ -252,7 +252,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
             
             <Link
               href="/app/garden?tab=list"
-              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               <Package size={24} className="text-purple-600 mb-2" />
               <span className="text-sm font-medium text-gray-900">Tutti i Task</span>
@@ -260,7 +260,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
             
             <Link
               href="/app/settings"
-              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               <Wrench size={24} className="text-gray-600 mb-2" />
               <span className="text-sm font-medium text-gray-900">Impostazioni</span>
@@ -268,7 +268,7 @@ export function HomeDashboardSimple({ garden }: HomeDashboardProps) {
 
             <Link
               href="/farm"
-              className="flex flex-col items-center p-4 border border-green-200 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
+              className="flex flex-col items-center p-4 border border-green-200 rounded-lg bg-green-50 hover:bg-green-100 transition-colors active:scale-[0.98]"
             >
               <span className="text-2xl mb-2">🌾</span>
               <span className="text-sm font-medium text-green-900">Command Center</span>

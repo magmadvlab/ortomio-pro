@@ -85,7 +85,7 @@ export function DatabaseConnectionStatus() {
     return (
       <div className="fixed bottom-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm">
         <div className="flex items-center gap-2">
-          <Database className="animate-spin" size={16} />
+          <Database className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" size={16} />
           <span className="text-sm text-gray-600">Checking database connection...</span>
         </div>
       </div>
@@ -104,7 +104,7 @@ export function DatabaseConnectionStatus() {
             <HardDrive size={16} className="text-gray-600" />
           )}
           <span className="font-semibold text-sm">
-            {status.isRemote ? '☁️ Remote Database' : '💾 Local Database'}
+            {status.isRemote ? 'Remote Database' : 'Local Database'}
           </span>
           {status.isConnected ? (
             <Wifi size={14} className="text-green-600" />
@@ -120,9 +120,9 @@ export function DatabaseConnectionStatus() {
           <div className="flex items-center gap-1">
             Bio/Traditional columns: 
             {status.hasNewColumns ? (
-              <span className="text-green-600 font-semibold">✅ Present</span>
+              <span className="text-green-600 font-semibold">Present</span>
             ) : (
-              <span className="text-red-600 font-semibold">❌ Missing</span>
+              <span className="text-red-600 font-semibold">Missing</span>
             )}
           </div>
         </div>
@@ -135,7 +135,7 @@ export function DatabaseConnectionStatus() {
         
         {status.isRemote && status.isConnected && (
           <div className="text-xs text-green-600 bg-green-50 p-2 rounded">
-            🎉 Connected to production database!
+            Connected to production database!
           </div>
         )}
       </div>

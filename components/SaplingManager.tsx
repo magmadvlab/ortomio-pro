@@ -291,7 +291,7 @@ const SaplingManager: React.FC<SaplingManagerProps> = ({
           <button
             onClick={() => setIsCreating(!isCreating)}
             disabled={!canCreateBatch || isSubmitting}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex-1 sm:flex-none"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex-1 sm:flex-none active:scale-[0.98]"
           >
             + Nuovo Alberello
           </button>
@@ -424,14 +424,14 @@ const SaplingManager: React.FC<SaplingManagerProps> = ({
               <button
                 onClick={handleCreateBatch}
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-400"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-400 active:scale-[0.98]"
               >
                 Crea
               </button>
               <button
                 onClick={resetForm}
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg font-bold hover:bg-gray-400 disabled:bg-gray-200"
+                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg font-bold hover:bg-gray-400 disabled:bg-gray-200 active:scale-[0.98]"
               >
                 Annulla
               </button>
@@ -494,7 +494,7 @@ const SaplingManager: React.FC<SaplingManagerProps> = ({
                     {!batch.plantingDate && batch.phase === 'Purchased' && (
                       <button
                         onClick={() => void handleRecordPlanting(batch)}
-                        className="px-4 py-3 text-base bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700"
+                        className="px-4 py-3 text-base bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 active:scale-[0.98]"
                       >
                         Registra Messa a Dimora
                       </button>
@@ -502,7 +502,7 @@ const SaplingManager: React.FC<SaplingManagerProps> = ({
                     {readiness && !batch.specializedCropId && onCreateOrchard && (
                       <button
                         onClick={() => void handleCreateOrchard(batch)}
-                        className="px-4 py-3 text-base bg-purple-600 text-white rounded-lg text-sm font-semibold hover:bg-purple-700"
+                        className="px-4 py-3 text-base bg-purple-600 text-white rounded-lg text-sm font-semibold hover:bg-purple-700 active:scale-[0.98]"
                       >
                         Crea Impianto
                       </button>

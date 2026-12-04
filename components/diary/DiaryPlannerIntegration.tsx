@@ -247,15 +247,15 @@ export default function DiaryPlannerIntegration({
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento insights AI...</p>
         </div>
         
         {/* Skeleton placeholder per migliorare UX */}
         <div className="space-y-4">
-          <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
-          <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
-          <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse motion-reduce:animate-none"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4 motion-reduce:animate-none"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2 motion-reduce:animate-none"></div>
         </div>
       </div>
     )
@@ -264,7 +264,7 @@ export default function DiaryPlannerIntegration({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-6">
+      <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="bg-indigo-600 p-2 rounded-lg">
@@ -272,7 +272,7 @@ export default function DiaryPlannerIntegration({
             </div>
             <div>
               <h2 className="text-xl font-bold text-indigo-900">
-                🤖 AI Insights & Pianificazione
+                AI Insights & Pianificazione
               </h2>
               <p className="text-indigo-700">
                 Analisi intelligente dei dati del diario con suggerimenti per il futuro
@@ -282,7 +282,7 @@ export default function DiaryPlannerIntegration({
           
           <button
             onClick={() => setShowPlannerChat(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors active:scale-[0.98]"
           >
             <MessageSquare size={16} />
             Chat AI
@@ -379,7 +379,7 @@ export default function DiaryPlannerIntegration({
                   {insight.actionable && (
                     <button
                       onClick={() => handleAskAI(insight)}
-                      className="flex items-center gap-1 px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm"
+                      className="flex items-center gap-1 px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm active:scale-[0.98]"
                     >
                       <Bot size={14} />
                       Chiedi AI
@@ -407,7 +407,7 @@ export default function DiaryPlannerIntegration({
           </div>
           <button
             onClick={() => setShowPlannerChat(true)}
-            className="flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
+            className="flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm active:scale-[0.98]"
           >
             <Calendar size={14} />
             Pianifica Prossime

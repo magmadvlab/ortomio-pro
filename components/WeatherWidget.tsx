@@ -263,7 +263,7 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
-        <Loader2 className="animate-spin mx-auto mb-2 text-green-600" size={24} />
+        <Loader2 className="animate-spin mx-auto mb-2 text-green-600 motion-reduce:animate-none" size={24} />
         <p className="text-gray-600">Caricamento previsioni...</p>
       </div>
     );

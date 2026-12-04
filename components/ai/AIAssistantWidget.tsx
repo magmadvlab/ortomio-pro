@@ -157,7 +157,7 @@ export const AIAssistantWidget: React.FC<AIAssistantWidgetProps> = ({
     return (
       <button
         onClick={onToggle}
-        className="fixed bottom-6 right-6 bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg transition-all duration-200 z-50"
+        className="fixed bottom-6 right-6 bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg transition-all duration-200 z-50 active:scale-[0.98]"
         aria-label="Apri assistente AI"
       >
         <MessageCircle size={24} />
@@ -204,7 +204,7 @@ export const AIAssistantWidget: React.FC<AIAssistantWidgetProps> = ({
               <button
                 key={index}
                 onClick={() => handleSuggestionClick(suggestion)}
-                className="w-full text-left p-3 bg-blue-50 hover:bg-blue-100 rounded-lg text-sm text-blue-800 transition-colors"
+                className="w-full text-left p-3 bg-blue-50 hover:bg-blue-100 rounded-lg text-sm text-blue-800 transition-colors active:scale-[0.98]"
               >
                 <Lightbulb size={14} className="inline mr-2" />
                 {suggestion}
@@ -262,7 +262,7 @@ export const AIAssistantWidget: React.FC<AIAssistantWidgetProps> = ({
               
               {message.feedback && (
                 <div className="text-xs mt-2 opacity-70">
-                  Feedback: {message.feedback === 'helpful' ? '👍 Utile' : '👎 Non utile'}
+                  Feedback: {message.feedback === 'helpful' ? 'Utile' : 'Non utile'}
                 </div>
               )}
             </div>
@@ -272,7 +272,7 @@ export const AIAssistantWidget: React.FC<AIAssistantWidgetProps> = ({
         {isLoading && (
           <div className="flex justify-start">
             <div className="bg-gray-100 p-3 rounded-lg">
-              <Loader2 size={16} className="animate-spin text-gray-600" />
+              <Loader2 size={16} className="animate-spin text-gray-600 motion-reduce:animate-none" />
             </div>
           </div>
         )}
@@ -324,7 +324,7 @@ export const AIAssistantWidget: React.FC<AIAssistantWidgetProps> = ({
           <button
             onClick={() => sendMessage(input)}
             disabled={isLoading || (!input.trim())}
-            className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors active:scale-[0.98]"
           >
             <Send size={20} />
           </button>

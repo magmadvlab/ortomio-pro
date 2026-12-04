@@ -214,7 +214,7 @@ const PlantingWizard: React.FC<PlantingWizardProps> = ({
               
               {method === 'Sapling' && (
                 <p className="text-xs text-blue-600 bg-blue-50 p-3 rounded-lg">
-                  💡 Ideale per: Frutteti, Uliveti, Vigneti, Alberi da frutto esotici
+                  Ideale per: Frutteti, Uliveti, Vigneti, Alberi da frutto esotici
                 </p>
               )}
 
@@ -294,13 +294,13 @@ const PlantingWizard: React.FC<PlantingWizardProps> = ({
                 ) : season === 'Summer' && method === 'Seed' && locationType !== 'Tray' ? (
                   <>
                     <option value="Ground">Piena Terra</option>
-                    <option value="Tray">📦 Vassoio per Semina</option>
+                    <option value="Tray">Vassoio per Semina</option>
                     <option value="Pot">Vaso</option>
                     <option value="RaisedBed">Letto/Cassone</option>
                   </>
                 ) : method === 'Seed' ? (
                   <>
-                    <option value="Tray">📦 Vassoio per Semina</option>
+                    <option value="Tray">Vassoio per Semina</option>
                     <option value="Pot">Vaso (posizione finale al trapianto)</option>
                     <option value="RaisedBed">Letto/Cassone (posizione finale al trapianto)</option>
                   </>
@@ -315,7 +315,7 @@ const PlantingWizard: React.FC<PlantingWizardProps> = ({
               
               {method === 'Seed' && locationType === 'Tray' && (
                 <p className="text-xs text-blue-600 bg-blue-50 p-3 rounded-lg">
-                  💡 I semi verranno seminati nel vassoio. Dovrai trapiantarli quando avranno 2-3 foglie vere.
+                  I semi verranno seminati nel vassoio. Dovrai trapiantarli quando avranno 2-3 foglie vere.
                 </p>
               )}
             </div>
@@ -396,14 +396,14 @@ const PlantingWizard: React.FC<PlantingWizardProps> = ({
           {step > 1 && (
             <button
               onClick={handleBack}
-              className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-colors"
+              className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Indietro
             </button>
           )}
           <button
             onClick={handleNext}
-            className="flex-1 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3"
+            className="flex-1 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
           >
             {step === 4 ? 'Aggiungi al Diario' : 'Avanti'}
             {step < 4 && <ArrowRight size={18} />}

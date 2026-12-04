@@ -12,7 +12,7 @@ const FarmCommandCenter = dynamic(() =>
     loading: () => (
       <div className="flex min-h-[360px] items-center justify-center">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-emerald-700" />
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-emerald-700 motion-reduce:animate-none" />
           <p className="text-sm text-gray-600">Caricamento centro operativo...</p>
         </div>
       </div>
@@ -25,7 +25,7 @@ const AIPredictionsDashboard = dynamic(() =>
     ssr: false,
     loading: () => (
       <div className="flex min-h-[360px] items-center justify-center">
-        <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-blue-600" />
+        <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-blue-600 motion-reduce:animate-none" />
         <p className="text-sm text-gray-600">Caricamento predizioni AI...</p>
       </div>
     ),

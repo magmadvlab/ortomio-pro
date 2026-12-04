@@ -167,7 +167,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
           </div>
           <button
             onClick={handleCreateProduct}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuovo Prodotto
@@ -217,7 +217,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
               />
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]">
               <Filter size={16} />
               Filtri
             </button>
@@ -229,7 +229,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
           {loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="animate-pulse">
+                <div key={i} className="animate-pulse motion-reduce:animate-none">
                   <div className="h-20 bg-gray-100 rounded-lg"></div>
                 </div>
               ))}
@@ -245,7 +245,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
               </p>
               <button
                 onClick={handleCreateProduct}
-                className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+                className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Aggiungi Prodotto
               </button>
@@ -324,21 +324,21 @@ export default function ProductManager({ garden }: ProductManagerProps) {
                       <div className="flex items-center gap-2 ml-4">
                         <button
                           onClick={() => handleViewProduct(product)}
-                          className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
                           title="Visualizza dettagli"
                         >
                           <Eye size={16} />
                         </button>
                         <button
                           onClick={() => handleEditProduct(product)}
-                          className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                          className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
                           title="Modifica"
                         >
                           <Edit size={16} />
                         </button>
                         <button
                           onClick={() => handleDeleteProduct(product.id)}
-                          className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                           title="Elimina"
                         >
                           <Trash2 size={16} />
@@ -465,7 +465,7 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={20} className="text-gray-500" />
           </button>
@@ -539,7 +539,7 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
         <div className="flex justify-between p-6 border-t border-gray-200">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             {isReadOnly ? 'Chiudi' : 'Annulla'}
           </button>
@@ -548,11 +548,11 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
             <button
               onClick={handleSave}
               disabled={saving || !formData.name}
-              className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {saving ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent motion-reduce:animate-none"></div>
                   Salvando...
                 </>
               ) : (

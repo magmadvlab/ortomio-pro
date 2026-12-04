@@ -63,7 +63,7 @@ export function ConsumerDashboard() {
 
   if (showOnboarding || gardens.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
+      <div className="min-h-screen bg-green-50 via-white">
         <GardenOnboarding
           onComplete={handleOnboardingComplete}
           onCancel={handleOnboardingCancel}
@@ -75,11 +75,11 @@ export function ConsumerDashboard() {
   const coordinates = activeGarden.coordinates
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
+    <div className="min-h-screen bg-green-50 via-white">
       {/* Header migliorato */}
       <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
         <h1 className="text-xl md:text-2xl sm:text-3xl font-bold text-green-900 mb-1">
-          🌱 Benvenuto nel tuo Orto!
+          Benvenuto nel tuo Orto!
         </h1>
         <p className="text-green-700 text-sm sm:text-base">
           Scopri cosa fare oggi e nuove ricette per i tuoi raccolti

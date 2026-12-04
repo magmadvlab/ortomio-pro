@@ -59,7 +59,7 @@ export function CropDetailModal({ crop, open, onClose }: CropDetailModalProps) {
               </div>
               <button
                 onClick={onClose}
-                className="text-white/80 hover:text-white transition-colors p-3 rounded-lg hover:bg-white/10"
+                className="text-white/80 hover:text-white transition-colors p-3 rounded-lg hover:bg-white/10 active:scale-[0.98]"
               >
                 <X size={24} />
               </button>
@@ -132,7 +132,7 @@ export function CropDetailModal({ crop, open, onClose }: CropDetailModalProps) {
                   </div>
 
                   {/* Timing */}
-                  <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-200">
+                  <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
                     <div className="flex items-center gap-3 mb-2">
                       <Calendar className="text-blue-600" size={20} />
                       <h4 className="font-semibold text-gray-900">Tempistiche</h4>
@@ -237,7 +237,7 @@ export function CropDetailModal({ crop, open, onClose }: CropDetailModalProps) {
                   </div>
 
                   {/* Temperature */}
-                  <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-200">
+                  <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
                     <div className="flex items-center gap-3 mb-2">
                       <Thermometer className="text-blue-600" size={20} />
                       <h4 className="font-semibold text-gray-900">Temperatura</h4>
@@ -303,7 +303,7 @@ export function CropDetailModal({ crop, open, onClose }: CropDetailModalProps) {
                   </div>
 
                   {/* Spacing */}
-                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-200">
+                  <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
                     <div className="flex items-center gap-3 mb-2">
                       <ArrowRight className="text-purple-600" size={20} />
                       <h4 className="font-semibold text-gray-900">Spaziatura</h4>
@@ -349,7 +349,7 @@ export function CropDetailModal({ crop, open, onClose }: CropDetailModalProps) {
 
                 {/* Hardening */}
                 {crop.hardening && (
-                  <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-4 border border-indigo-200">
+                  <div className="bg-indigo-50 rounded-xl p-4 border border-indigo-200">
                     <div className="flex items-start gap-3">
                       <Sun className="text-indigo-600 flex-shrink-0 mt-0.5" size={18} />
                       <div className="w-full">
@@ -416,7 +416,7 @@ export function CropDetailModal({ crop, open, onClose }: CropDetailModalProps) {
           <div className="flex justify-end">
             <button
               onClick={onClose}
-              className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-medium transition-colors"
+              className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-medium transition-colors active:scale-[0.98]"
             >
               Chiudi
             </button>

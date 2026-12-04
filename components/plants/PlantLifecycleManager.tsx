@@ -521,7 +521,7 @@ export default function PlantLifecycleManager({
                           </div>
                           <button
                             onClick={() => handleQuickOperation(suggestion.template)}
-                            className="px-3 py-1 bg-white text-current rounded text-sm hover:bg-opacity-80 transition-colors"
+                            className="px-3 py-1 bg-white text-current rounded text-sm hover:bg-opacity-80 transition-colors active:scale-[0.98]"
                           >
                             Esegui Ora
                           </button>
@@ -538,7 +538,7 @@ export default function PlantLifecycleManager({
                   <h3 className="font-semibold text-gray-900">Operazioni Recenti</h3>
                   <button
                     onClick={() => setShowAddOperation(true)}
-                    className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 transition-colors"
+                    className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 transition-colors active:scale-[0.98]"
                   >
                     <Plus size={16} />
                     Aggiungi
@@ -581,7 +581,7 @@ export default function PlantLifecycleManager({
                     <button
                       key={template.id}
                       onClick={() => handleQuickOperation(template)}
-                      className="flex flex-col items-center gap-2 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                      className="flex flex-col items-center gap-2 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
                     >
                       {getOperationIcon(template.type)}
                       <span className="text-sm font-medium">{template.name}</span>
@@ -628,7 +628,7 @@ export default function PlantLifecycleManager({
                 
                 <button
                   onClick={() => setShowAddOperation(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   <Plus size={16} />
                   Aggiungi
@@ -888,7 +888,7 @@ export default function PlantLifecycleManager({
                 <button
                   onClick={handleAddOperation}
                   disabled={!selectedTemplate || !newOperation.operationDate}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {editingOperationId ? 'Salva Modifiche' : 'Aggiungi Operazione'}
                 </button>

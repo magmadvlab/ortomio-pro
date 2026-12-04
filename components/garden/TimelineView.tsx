@@ -283,7 +283,7 @@ export function TimelineView({ tasks }: TimelineViewProps) {
       </div>
       
       {/* Legenda Completa in Fondo */}
-      <div className="bg-gradient-to-r from-green-50 via-blue-50 to-orange-50 rounded-xl border border-gray-200 p-4">
+      <div className="bg-green-50 rounded-xl border border-gray-200 p-4">
         <h3 className="text-sm font-bold text-gray-700 mb-3">Legenda</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="flex items-center gap-3">

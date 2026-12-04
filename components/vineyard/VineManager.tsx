@@ -643,7 +643,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 motion-reduce:animate-none"></div>
       </div>
     )
   }
@@ -686,7 +686,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
           
           <button
             onClick={() => setShowBatchModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             <Upload size={18} />
             Crea Fila
@@ -694,7 +694,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuova Vite
@@ -885,14 +885,14 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 onClick={() => setShowBatchModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
               >
                 <Upload size={20} />
                 Crea Fila
               </button>
               <button
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 active:scale-[0.98]"
               >
                 <Plus size={20} />
                 Registra Prima Vite
@@ -1235,7 +1235,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
                       </div>
                       <button
                         onClick={() => setShowQuickEntry(prev => !prev)}
-                        className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                        className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm active:scale-[0.98]"
                       >
                         {showQuickEntry ? 'Chiudi' : 'Registra Intervento'}
                       </button>
@@ -1372,7 +1372,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
                           <button
                             onClick={registerVineOperation}
                             disabled={savingEntry}
-                            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 active:scale-[0.98]"
                           >
                             {savingEntry ? 'Salvataggio...' : 'Salva Intervento'}
                           </button>
@@ -1407,7 +1407,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
 
                   {operationsLoading ? (
                     <div className="text-center py-10">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-3"></div>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-3 motion-reduce:animate-none"></div>
                       <p className="text-gray-600 text-sm">Caricamento operazioni...</p>
                     </div>
                   ) : filteredOperations.length === 0 ? (
@@ -1543,9 +1543,9 @@ function AddVineModal({ onClose, onCreate }: AddVineModalProps) {
 
   return (
     <AppModal isOpen onClose={onClose} fullScreenOnMobile panelClassName="bg-white shadow-2xl w-full max-w-lg sm:rounded-2xl">
-      <div className="flex-shrink-0 bg-gradient-to-r from-purple-600 to-green-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
+      <div className="flex-shrink-0 bg-purple-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
         <h2 className="text-xl font-bold">Nuova Vite</h2>
-        <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors">
+        <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]">
           <X size={20} />
         </button>
       </div>
@@ -1586,11 +1586,11 @@ function AddVineModal({ onClose, onCreate }: AddVineModalProps) {
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" />
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+          <button type="button" onClick={onClose} className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]">
             Annulla
           </button>
           <button type="submit" disabled={loading}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors">
+            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors active:scale-[0.98]">
             {loading ? 'Creazione...' : 'Crea Vite'}
           </button>
         </div>
@@ -1721,12 +1721,12 @@ function BatchAddVineModal({ existingVines, existingFieldRows, onClose, onBatchA
       fullScreenOnMobile
       panelClassName="bg-white shadow-2xl w-full max-w-2xl sm:rounded-2xl"
     >
-      <div className="flex-shrink-0 bg-gradient-to-r from-blue-600 to-green-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
+      <div className="flex-shrink-0 bg-blue-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
           <div>
             <h2 className="text-xl font-bold">Crea Fila di Viti</h2>
             <p className="text-blue-100 text-sm">Genera automaticamente una fila intera</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors">
+          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]">
             <X size={20} />
           </button>
         </div>
@@ -1939,11 +1939,11 @@ function BatchAddVineModal({ existingVines, existingFieldRows, onClose, onBatchA
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]">
               Annulla
             </button>
             <button type="submit" disabled={loading}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center gap-2">
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center gap-2 active:scale-[0.98]">
               {loading ? 'Creazione...' : `Crea ${totalVines} Viti`}
             </button>
           </div>

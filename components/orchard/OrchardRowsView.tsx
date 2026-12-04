@@ -665,7 +665,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Rows3 className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <Rows3 className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento filari...</p>
         </div>
       </div>
@@ -682,7 +682,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
         </div>
         <button
           onClick={onNavigateToTree}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <TreePine size={16} />
           Gestisci Alberi
@@ -748,7 +748,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
               type="button"
               onClick={handleApplyDefaultsToRows}
               disabled={applyDefaultsLoading || !orchardRowIrrigationDefaults || realRowsWithoutIrrigation.length === 0}
-              className="shrink-0 px-4 py-2 bg-white text-cyan-700 border border-cyan-300 rounded-lg hover:bg-cyan-100 disabled:opacity-50 transition-colors"
+              className="shrink-0 px-4 py-2 bg-white text-cyan-700 border border-cyan-300 rounded-lg hover:bg-cyan-100 disabled:opacity-50 transition-colors active:scale-[0.98]"
             >
               {applyDefaultsLoading ? 'Assegnazione...' : `Assegna a ${realRowsWithoutIrrigation.length} senza impianto`}
             </button>
@@ -756,7 +756,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
               type="button"
               onClick={handleSaveOrchardDefaults}
               disabled={orchardDefaultsSaving}
-              className="shrink-0 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 transition-colors"
+              className="shrink-0 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 transition-colors active:scale-[0.98]"
             >
               {orchardDefaultsSaving ? 'Salvataggio...' : 'Salva Profilo'}
             </button>
@@ -854,7 +854,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
               type="button"
               onClick={handleBackfillLegacyRows}
               disabled={backfillLoading}
-              className="shrink-0 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors"
+              className="shrink-0 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors active:scale-[0.98]"
             >
               {backfillLoading ? 'Allineamento...' : 'Allinea Adesso'}
             </button>
@@ -955,7 +955,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
           </p>
           <button
             onClick={onNavigateToTree}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={20} />
             Crea Prima Fila
@@ -1032,7 +1032,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
               </div>
             </div>
 
-            <div className="px-4 py-4 border-b border-gray-100 bg-gradient-to-r from-slate-50 via-white to-blue-50/60">
+            <div className="px-4 py-4 border-b border-gray-100 bg-slate-50 via-white">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Droplets className="text-blue-600" size={16} />
@@ -1049,7 +1049,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
                     <button
                       type="button"
                       onClick={() => handleOpenIrrigationModal(row!)}
-                      className="px-3 py-1.5 text-xs font-medium rounded-full border border-blue-200 text-blue-700 bg-white hover:bg-blue-50 transition-colors"
+                      className="px-3 py-1.5 text-xs font-medium rounded-full border border-blue-200 text-blue-700 bg-white hover:bg-blue-50 transition-colors active:scale-[0.98]"
                     >
                       {row?.irrigationLine ? 'Parametri' : 'Crea impianto'}
                     </button>
@@ -1182,7 +1182,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
                   type="button"
                   onClick={() => onSelectTree(tree.id)}
                   aria-label={`Apri dettaglio ${tree.treeNumber}`}
-                  className="group px-3 py-2 bg-orange-50 text-orange-700 text-sm rounded border border-orange-200 hover:bg-orange-100 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  className="group px-3 py-2 bg-orange-50 text-orange-700 text-sm rounded border border-orange-200 hover:bg-orange-100 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400 active:scale-[0.98]"
                 >
                   <div className="flex items-center gap-2">
                     <span>{tree.treeNumber} ({tree.variety})</span>
@@ -1205,7 +1205,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
           fullScreenOnMobile
           panelClassName="bg-white shadow-2xl w-full max-w-2xl sm:rounded-2xl"
         >
-          <div className="flex-shrink-0 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
+          <div className="flex-shrink-0 bg-blue-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
             <div>
               <h2 className="text-xl font-bold">
                 {selectedRowForIrrigation.irrigationLine ? 'Impianto irriguo del filare' : 'Crea impianto irriguo'}
@@ -1217,7 +1217,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
                 setSelectedRowForIrrigation(null)
                 setIrrigationReplacementMode(false)
               }}
-              className="p-2 hover:bg-white/20 rounded-full transition-colors"
+              className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
             >
               <X size={20} />
             </button>
@@ -1331,7 +1331,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
 
                     setIrrigationReplacementMode(true)
                   }}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 transition-colors active:scale-[0.98]"
                 >
                   <Droplets size={16} />
                   {irrigationReplacementMode ? 'Mantieni impianto esistente' : 'Crea nuovo impianto'}
@@ -1347,7 +1347,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
                   setSelectedRowForIrrigation(null)
                   setIrrigationReplacementMode(false)
                 }}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
@@ -1355,7 +1355,7 @@ export default function OrchardRowsView({ orchard, orchardId, gardenId, onOrchar
                 type="button"
                 onClick={handleSaveIrrigationConfig}
                 disabled={irrigationSaving}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors active:scale-[0.98]"
               >
                 {irrigationSaving
                   ? 'Salvataggio...'

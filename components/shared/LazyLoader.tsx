@@ -56,7 +56,7 @@ export default function LazyLoader({
   const defaultFallback = (
     <div className="flex items-center justify-center p-8">
       <div className="flex items-center gap-3 text-gray-500">
-        <Loader2 className="animate-spin" size={20} />
+        <Loader2 className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" size={20} />
         <span>Caricamento...</span>
       </div>
     </div>

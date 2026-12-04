@@ -153,7 +153,7 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento alberelli...</p>
         </div>
       </div>
@@ -168,7 +168,7 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
         <button
           type="button"
           onClick={() => void loadSaplings()}
-          className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-white hover:bg-red-800"
+          className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-white hover:bg-red-800 active:scale-[0.98]"
         >
           Riprova
         </button>
@@ -193,7 +193,7 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
           
           <button
             onClick={() => setIsAdding(true)}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
           >
             <Plus size={16} />
             Aggiungi Alberello
@@ -356,7 +356,7 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
                       <div className="mt-3 pt-3 border-t border-gray-200">
                         <button
                           onClick={() => handleUpdate(sapling.id, { status: 'ready_to_plant' })}
-                          className="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700 transition-colors"
+                          className="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           Segna come Pronto
                         </button>
@@ -370,13 +370,13 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
                             status: 'planted',
                             plantingDate: new Date().toISOString().split('T')[0]
                           })}
-                          className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 transition-colors"
+                          className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 transition-colors active:scale-[0.98]"
                         >
                           Segna come Piantato
                         </button>
                         <button
                           onClick={() => handleUpdate(sapling.id, { status: 'nursery' })}
-                          className="bg-gray-600 text-white px-4 py-2 rounded text-sm hover:bg-gray-700 transition-colors"
+                          className="bg-gray-600 text-white px-4 py-2 rounded text-sm hover:bg-gray-700 transition-colors active:scale-[0.98]"
                         >
                           Rimetti in Vivaio
                         </button>
@@ -401,7 +401,7 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
               {filter === 'all' && (
                 <button
                   onClick={() => setIsAdding(true)}
-                  className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                  className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   Aggiungi Primo Alberello
                 </button>
@@ -585,13 +585,13 @@ export default function SaplingDashboard({ garden, plantName, variety }: Sapling
                     setIsAdding(false)
                     setEditingId(null)
                   }}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   {isAdding ? 'Aggiungi' : 'Salva'}
                 </button>

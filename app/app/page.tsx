@@ -22,7 +22,7 @@ export default function AppPage() {
     
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        console.log(`🔄 Refresh attempt ${attempt}/${maxRetries}`)
+        console.log(`Refresh attempt ${attempt}/${maxRetries}`)
         
         // Wait before retry (except first attempt)
         if (attempt > 1) {
@@ -30,17 +30,17 @@ export default function AppPage() {
         }
         
         const updatedGardens = await storageProvider.getGardens()
-        console.log(`✅ Refresh successful: ${updatedGardens.length} gardens found`)
+        console.log(`Refresh successful: ${updatedGardens.length} gardens found`)
         
         // Verify expected garden is present if ID provided
         if (expectedGardenId) {
           const found = updatedGardens.find(g => g.id === expectedGardenId)
           if (found) {
-            console.log(`✅ Confirmed garden ${expectedGardenId} in database`)
+            console.log(`Confirmed garden ${expectedGardenId} in database`)
             setGardens(updatedGardens)
             return
           } else if (attempt < maxRetries) {
-            console.log(`⚠️ Garden ${expectedGardenId} not yet visible, retrying...`)
+            console.log(`Garden ${expectedGardenId} not yet visible, retrying...`)
             continue
           }
         }
@@ -49,9 +49,9 @@ export default function AppPage() {
         setGardens(updatedGardens)
         return
       } catch (error) {
-        console.error(`❌ Refresh attempt ${attempt} failed:`, error)
+        console.error(`Refresh attempt ${attempt} failed:`, error)
         if (attempt === maxRetries) {
-          console.log('⚠️ All refresh attempts failed, keeping optimistic state')
+          console.log('All refresh attempts failed, keeping optimistic state')
         }
       }
     }
@@ -64,22 +64,22 @@ export default function AppPage() {
 
     const loadData = async () => {
       try {
-        console.log('🔍 Loading gardens...')
+        console.log('Loading gardens...')
         const loadedGardens = await storageProvider.getGardens()
-        console.log('✅ Gardens loaded:', loadedGardens.length, loadedGardens)
+        console.log('Gardens loaded:', loadedGardens.length, loadedGardens)
         setGardens(loadedGardens)
         
         if (loadedGardens.length > 0) {
           const lastId = localStorage.getItem('ortoLastUsedGardenId')
           const firstGarden = loadedGardens.find(item => item.id === lastId) ?? loadedGardens[0]
-          console.log('✅ Setting active garden:', firstGarden.name, firstGarden.id)
+          console.log('Setting active garden:', firstGarden.name, firstGarden.id)
           setActiveGarden(firstGarden)
           
         } else {
-          console.log('❌ No gardens found!')
+          console.log('No gardens found!')
         }
       } catch (error) {
-        console.error('❌ Error loading data:', error)
+        console.error('Error loading data:', error)
       } finally {
         setLoading(false)
       }
@@ -130,7 +130,7 @@ export default function AppPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento OrtoMio PRO...</p>
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function AppPage() {
 
   // Se non ci sono giardini, mostra un messaggio per crearne uno
   if (gardens.length === 0) {
-    console.log('⚠️ Rendering: No gardens found, showing create garden message')
+    console.log('Rendering: No gardens found, showing create garden message')
     return (
       <>
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -148,7 +148,7 @@ export default function AppPage() {
             <p className="text-gray-600 mb-6">Crea il tuo primo orto per iniziare</p>
             <button 
               onClick={() => setShowGardenWizard(true)}
-              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Crea il tuo orto
             </button>
@@ -159,16 +159,16 @@ export default function AppPage() {
         {showGardenWizard && (
           <GardenTypeWizard
             onComplete={async (garden) => {
-              console.log('✅ Garden saved and returned from wizard:', garden.id);
+              console.log('Garden saved and returned from wizard:', garden.id);
               
               // OPTIMISTIC UPDATE: Add garden to state immediately
-              console.log('🚀 Optimistic update: Adding garden to state')
+              console.log('Optimistic update: Adding garden to state')
               setGardens(prev => [...prev, garden])
               setActiveGarden(garden)
               setShowGardenWizard(false)
               
               // Background refresh with retry logic to confirm
-              console.log('🔄 Starting background refresh with retry...')
+              console.log('Starting background refresh with retry...')
               await refreshGardensWithRetry(garden.id)
             }}
             onCancel={() => setShowGardenWizard(false)}

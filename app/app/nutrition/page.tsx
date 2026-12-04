@@ -301,7 +301,7 @@ export default function NutritionPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <button 
                 onClick={() => openPlanner({ viewMode: 'treatments' })}
-                className="flex items-center gap-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
+                className="flex items-center gap-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <Plus className="text-green-600" size={20} />
                 <div className="text-left">
@@ -322,7 +322,7 @@ export default function NutritionPage() {
                     }
                   })
                 }
-                className="flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                className="flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <Droplets className="text-blue-600" size={20} />
                 <div className="text-left">
@@ -333,7 +333,7 @@ export default function NutritionPage() {
               
               <button
                 onClick={() => setActiveTab('analytics')}
-                className="flex items-center gap-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
+                className="flex items-center gap-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <Leaf className="text-purple-600" size={20} />
                 <div className="text-left">

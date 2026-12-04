@@ -75,7 +75,7 @@ export default function MobileTabNavigation({
         {/* Current Tab Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-between px-4 py-4 border border-gray-300 rounded-lg bg-white text-gray-900 font-medium hover:bg-gray-50 transition-colors shadow-sm touch-manipulation"
+          className="w-full flex items-center justify-between px-4 py-4 border border-gray-300 rounded-lg bg-white text-gray-900 font-medium hover:bg-gray-50 transition-colors shadow-sm touch-manipulation active:scale-[0.98]"
           style={{ minHeight: '56px' }}
           aria-expanded={isOpen}
           aria-haspopup="true"
@@ -118,7 +118,7 @@ export default function MobileTabNavigation({
                 <span className="font-semibold text-gray-700">Seleziona sezione</span>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1 hover:bg-gray-200 rounded-full transition-colors"
+                  className="p-1 hover:bg-gray-200 rounded-full transition-colors active:scale-[0.98]"
                   aria-label="Chiudi menu"
                 >
                   <X size={16} className="text-gray-500" />
@@ -205,7 +205,7 @@ export default function MobileTabNavigation({
       {/* Mobile: Current Tab Indicator */}
       <div className="block md:hidden mt-3">
         <div className="flex items-center gap-3 px-4 py-2 bg-green-50 border border-green-200 rounded-lg">
-          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse motion-reduce:animate-none"></div>
           <span className="font-medium text-green-800">
             Sezione attiva: {currentTab?.label}
           </span>

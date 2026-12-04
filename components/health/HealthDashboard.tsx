@@ -140,11 +140,11 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
   const generalStatus = getGeneralStatus()
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 p-4 space-y-6">
+    <div className="min-h-screen bg-green-50 via-white p-4 space-y-6">
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-4 py-4 sticky top-0 z-10 relative -mx-4 -mt-4 mb-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900">💚 Salute Orto</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Salute Orto</h1>
           <ContextualTip
             id="health-intro"
             title="Monitora la salute del tuo orto"
@@ -156,7 +156,7 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
 
       {/* WIDGET METEO PROATTIVO */}
       {weather && (
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white shadow-lg">
+        <div className="bg-blue-500 rounded-xl p-5 text-white shadow-lg">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h3 className="text-sm font-medium opacity-90">Condizioni Oggi</h3>
@@ -171,19 +171,19 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
           {/* Alert meteo proattivi */}
           {weather.rainMm > 5 && (
             <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3 mt-3">
-              <p className="text-sm font-medium">⚠️ Pioggia prevista oggi</p>
+              <p className="text-sm font-medium">Pioggia prevista oggi</p>
               <p className="text-xs opacity-90 mt-1">Evita irrigazione, controlla ristagni d'acqua</p>
             </div>
           )}
           {weather.temp > 30 && (
             <div className="bg-orange-500/30 backdrop-blur-sm rounded-lg p-3 mt-3">
-              <p className="text-sm font-medium">🌡️ Temperature elevate</p>
+              <p className="text-sm font-medium">Temperature elevate</p>
               <p className="text-xs opacity-90 mt-1">Aumenta l'irrigazione, proteggi le piantine dal sole diretto</p>
             </div>
           )}
           {weather.temp < 5 && (
             <div className="bg-blue-500/30 backdrop-blur-sm rounded-lg p-3 mt-3">
-              <p className="text-sm font-medium">❄️ Rischio gelo</p>
+              <p className="text-sm font-medium">Rischio gelo</p>
               <p className="text-xs opacity-90 mt-1">Proteggi le piante sensibili con teli o rientrale</p>
             </div>
           )}
@@ -275,7 +275,7 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
           <div className="flex items-center gap-3 mb-4">
             <AlertTriangle className="text-orange-600" size={24} />
             <h2 className="text-lg md:text-xl font-bold text-orange-900">
-              ⚠️ RICHIEDE ATTENZIONE ({needsAttentionCount})
+              RICHIEDE ATTENZIONE ({needsAttentionCount})
             </h2>
           </div>
           <div className="space-y-4">
@@ -300,7 +300,7 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
                   </p>
                 )}
                     <div className="bg-white/70 rounded-lg p-3 mt-3">
-                      <p className="text-xs font-semibold text-gray-700 mb-1">💡 Consiglio:</p>
+                      <p className="text-xs font-semibold text-gray-700 mb-1">Consiglio:</p>
                       <p className="text-sm text-gray-900">
                         {alert.action || 'Verifica le condizioni della pianta e agisci tempestivamente.'}
                       </p>
@@ -308,13 +308,13 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
                   </div>
                 </div>
                 <div className="flex gap-3 mt-4">
-                  <button className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                  <button className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors active:scale-[0.98]">
                     Segna come risolto
                   </button>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors active:scale-[0.98]">
                     Vedi trattamento
                   </button>
-                  <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300 transition-colors">
+                  <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300 transition-colors active:scale-[0.98]">
                     Ignora
                   </button>
                 </div>
@@ -328,7 +328,7 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
       {healthyCount > 0 && (
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
-            ✅ IN SALUTE ({healthyCount})
+            IN SALUTE ({healthyCount})
             </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
             {activePlants.slice(0, healthyCount).map((task, idx) => (
@@ -357,10 +357,10 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
       )}
       
       {/* HAI UN DUBBIO? */}
-      <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl border-2 border-purple-200 p-6">
+      <div className="bg-purple-50 rounded-xl border-2 border-purple-200 p-6">
         <div className="flex items-center gap-3 mb-4">
           <Camera className="text-purple-600" size={24} />
-          <h2 className="text-lg md:text-xl font-bold text-gray-900">📸 HAI UN DUBBIO?</h2>
+          <h2 className="text-lg md:text-xl font-bold text-gray-900">HAI UN DUBBIO?</h2>
         </div>
         <p className="text-gray-700 mb-4">
           Scatta una foto e la nostra AI analizzerà la pianta per te

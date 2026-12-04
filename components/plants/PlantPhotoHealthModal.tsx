@@ -39,12 +39,12 @@ const PlantPhotoHealthModal: React.FC<PlantPhotoHealthModalProps> = ({
       if (!db) throw new Error('Archivio non disponibile.')
       const {error} = await db.rpc('record_plant_health_observation', {p_plant:plant.id,p_score:healthScore,p_notes:notes})
       if (error) throw error
-      alert('✅ Stato salute salvato con successo!');
+      alert('Stato salute salvato con successo!');
       onSuccess();
       onClose();
     } catch (error) {
       console.error('Error saving photo and health:', error);
-      alert('❌ Errore nel salvataggio');
+      alert('Errore nel salvataggio');
     } finally {
       setSaving(false);
     }
@@ -67,12 +67,12 @@ const PlantPhotoHealthModal: React.FC<PlantPhotoHealthModalProps> = ({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-4 text-white flex items-center justify-between">
+        <div className="bg-blue-500 p-4 text-white flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold">📸 Foto & Salute</h3>
+            <h3 className="text-lg font-bold">Foto & Salute</h3>
             <p className="text-sm text-blue-100">{plant.plantCode} - {plant.plantName}</p>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-white/20 rounded">
+          <button onClick={onClose} className="p-1 hover:bg-white/20 rounded active:scale-[0.98]">
             <X size={20} />
           </button>
         </div>
@@ -157,14 +157,14 @@ const PlantPhotoHealthModal: React.FC<PlantPhotoHealthModalProps> = ({
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
             Annulla
           </button>
           <button
             onClick={handleSave}
             disabled={saving || (healthScore === plant.healthScore && !notes.trim())}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             {saving ? 'Salvataggio...' : 'Salva'}
           </button>

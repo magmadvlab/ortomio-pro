@@ -24,18 +24,18 @@ export default function DensityCalculator() {
   }
   
   const cropTypes: Array<{ value: CropType; label: string }> = [
-    { value: 'apple', label: '🍎 Melo' },
-    { value: 'pear', label: '🍐 Pero' },
-    { value: 'peach', label: '🍑 Pesco' },
-    { value: 'apricot', label: '🍊 Albicocco' },
-    { value: 'cherry', label: '🍒 Ciliegio' },
-    { value: 'plum', label: '🫐 Susino' },
-    { value: 'citrus', label: '🍋 Agrumi' },
-    { value: 'walnut', label: '🌰 Noce' },
+    { value: 'apple', label: 'Melo' },
+    { value: 'pear', label: 'Pero' },
+    { value: 'peach', label: 'Pesco' },
+    { value: 'apricot', label: 'Albicocco' },
+    { value: 'cherry', label: 'Ciliegio' },
+    { value: 'plum', label: 'Susino' },
+    { value: 'citrus', label: 'Agrumi' },
+    { value: 'walnut', label: 'Noce' },
     { value: 'hazelnut', label: 'Nocciolo' },
     { value: 'almond', label: 'Mandorlo' },
-    { value: 'olive', label: '🫒 Olivo' },
-    { value: 'grape', label: '🍇 Vite' }
+    { value: 'olive', label: 'Olivo' },
+    { value: 'grape', label: 'Vite' }
   ]
   
   // Ottieni forme di allevamento per la coltura selezionata
@@ -226,7 +226,7 @@ export default function DensityCalculator() {
       {/* Bottone Calcola */}
       <button
         onClick={handleCalculate}
-        className="w-full bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 font-medium"
+        className="w-full bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 font-medium active:scale-[0.98]"
       >
         <Calculator size={20} />
         Calcola Densità Ottimale
@@ -305,7 +305,7 @@ export default function DensityCalculator() {
               <h4 className="font-medium text-gray-900 mb-3">Soluzioni Alternative</h4>
               <div className="space-y-2">
                 {result.alternatives.map((alt, index) => (
-                  <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+                  <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors active:scale-[0.98]">
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-medium text-gray-900">{alt.plantsPerHectare} piante/ha</span>
                       <span className="text-sm text-gray-600">

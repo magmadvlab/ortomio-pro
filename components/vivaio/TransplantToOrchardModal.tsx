@@ -55,9 +55,9 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
 
   const loadFieldRows = useCallback(async () => {
     try {
-      console.log('🌾 TransplantModal: Caricamento filari per orto:', garden.name, garden.id)
+      console.log('TransplantModal: Caricamento filari per orto:', garden.name, garden.id)
       const rows = await storageProvider.getFieldRows?.(garden.id) || []
-      console.log('🌾 TransplantModal: Filari caricati:', rows.length, rows.map(r => ({ id: r.id, name: r.name, cultivar: r.cultivar })))
+      console.log('TransplantModal: Filari caricati:', rows.length, rows.map(r => ({ id: r.id, name: r.name, cultivar: r.cultivar })))
       setFieldRows(rows)
 
       // Auto-select compatible row if available
@@ -66,16 +66,16 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
         !row.cultivar // Empty row
       )
       if (compatibleRow) {
-        console.log('🎯 TransplantModal: Filare compatibile trovato:', compatibleRow.name, compatibleRow.cultivar)
+        console.log('TransplantModal: Filare compatibile trovato:', compatibleRow.name, compatibleRow.cultivar)
         setSelectedFieldRow(compatibleRow.id)
         if (compatibleRow.plant_spacing) {
           setPlantSpacing(Number(compatibleRow.plant_spacing) || 50)
         }
       } else {
-        console.log('⚠️ TransplantModal: Nessun filare compatibile trovato per:', batch.plantName)
+        console.log('TransplantModal: Nessun filare compatibile trovato per:', batch.plantName)
       }
     } catch (error) {
-      console.error('❌ TransplantModal: Errore caricamento filari:', error)
+      console.error('TransplantModal: Errore caricamento filari:', error)
     }
   }, [garden, storageProvider, batch.plantName])
 
@@ -108,7 +108,7 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
       return
     }
     
-    console.log('🚀 TransplantModal: Inizio trapianto:', {
+    console.log('TransplantModal: Inizio trapianto:', {
       batch: batch.plantName,
       quantity: quantityToTransplant,
       fieldRow: selectedFieldRow,
@@ -124,10 +124,10 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
         throw new Error('Filare non trovato')
       }
       
-      console.log('✅ TransplantModal: Filare trovato:', fieldRow.name, fieldRow)
+      console.log('TransplantModal: Filare trovato:', fieldRow.name, fieldRow)
       
       // 2. Pianifica trapianto
-      console.log('📋 TransplantModal: Pianificazione trapianto...')
+      console.log('TransplantModal: Pianificazione trapianto...')
       const operation = await transplantOrchestrationService.planTransplant(
         batch,
         selectedFieldRow,
@@ -137,10 +137,10 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
         startingPosition
       )
       
-      console.log('✅ TransplantModal: Operazione pianificata:', operation)
+      console.log('TransplantModal: Operazione pianificata:', operation)
       
       // 3. Esegui trapianto
-      console.log('🌱 TransplantModal: Esecuzione trapianto...')
+      console.log('TransplantModal: Esecuzione trapianto...')
       const result = await transplantOrchestrationService.executeTransplant(
         operation,
         batch,
@@ -148,25 +148,25 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
         garden // PASSA IL GARDEN PER COORDINATE
       )
       
-      console.log('✅ TransplantModal: Trapianto eseguito:', result)
+      console.log('TransplantModal: Trapianto eseguito:', result)
       
       if (result.success) {
         // 4. Salva piante nel database
-        console.log('💾 TransplantModal: Salvataggio piante nel database...')
+        console.log('TransplantModal: Salvataggio piante nel database...')
         for (const plant of result.plantsCreated) {
           await storageProvider.createIndividualPlant?.(plant)
-          console.log('✅ TransplantModal: Pianta salvata:', plant.plantCode)
+          console.log('TransplantModal: Pianta salvata:', plant.plantCode)
         }
         
         // 5. Aggiorna batch vivaio
-        console.log('🔄 TransplantModal: Aggiornamento batch vivaio...')
+        console.log('TransplantModal: Aggiornamento batch vivaio...')
         await transplantOrchestrationService.updateVivaioAfterTransplant(
           batch.id,
           quantityToTransplant
         )
         
         // 6. Aggiorna filare con nuova configurazione
-        console.log('🔄 TransplantModal: Aggiornamento filare...')
+        console.log('TransplantModal: Aggiornamento filare...')
         const updatedFieldRow: Partial<FieldRow> & {
           // Nessun campo FieldRow corrispondente: metadata extra non persistito dallo schema attuale.
           last_transplant?: { date: string; batchId: string; quantity: number; operationId: string }
@@ -185,21 +185,21 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
         }
         
         await storageProvider.updateFieldRow?.(selectedFieldRow, updatedFieldRow)
-        console.log('✅ TransplantModal: Filare aggiornato:', updatedFieldRow)
+        console.log('TransplantModal: Filare aggiornato:', updatedFieldRow)
         
         // 7. Callback con risultato
         onTransplantComplete(result)
         
         // 8. Messaggio di successo migliorato
-        const successMessage = `✅ Trapianto completato con successo!\n\n` +
+        const successMessage = `Trapianto completato con successo!\n\n` +
               `🌱 ${result.plantsCreated.length} piante create nell'orto\n` +
-              `🤖 Orchestrator attivato per monitoraggio automatico\n` +
-              `📍 Posizioni: ${startingPosition} → ${startingPosition + quantityToTransplant - 1}\n` +
-              `🔍 Vai a "Ispeziona Piante" per monitoraggio individuale\n\n` +
-              `💡 Le piante sono ora visibili nella pagina Piante con codici univoci!`
+              `Orchestrator attivato per monitoraggio automatico\n` +
+              `Posizioni: ${startingPosition} → ${startingPosition + quantityToTransplant - 1}\n` +
+              `Vai a "Ispeziona Piante" per monitoraggio individuale\n\n` +
+              `Le piante sono ora visibili nella pagina Piante con codici univoci!`
         
         alert(successMessage)
-        console.log('🎉 TransplantModal: Trapianto completato con successo!')
+        console.log('TransplantModal: Trapianto completato con successo!')
         
         onClose()
       } else {
@@ -207,8 +207,8 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
       }
       
     } catch (error) {
-      console.error('❌ TransplantModal: Errore trapianto:', error)
-      alert(`❌ Errore durante il trapianto:\n${error instanceof Error ? error.message : 'Errore sconosciuto'}\n\nControlla la console per dettagli tecnici.`)
+      console.error('TransplantModal: Errore trapianto:', error)
+      alert(`Errore durante il trapianto:\n${error instanceof Error ? error.message : 'Errore sconosciuto'}\n\nControlla la console per dettagli tecnici.`)
     } finally {
       setLoading(false)
     }
@@ -363,7 +363,7 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
             <div className="flex items-center gap-3 mb-3">
               <Calculator className="text-green-600" size={20} />
               <h3 className="font-semibold text-green-900">Calcoli Automatici</h3>
-              {calculating && <Loader2 className="animate-spin text-green-600" size={16} />}
+              {calculating && <Loader2 className="animate-spin text-green-600 motion-reduce:animate-none" size={16} />}
             </div>
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
@@ -399,12 +399,12 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
                 {canFitInRow ? (
                   <div className="flex items-center gap-2 text-green-700">
                     <CheckCircle size={16} />
-                    <span className="text-sm">✅ Le piante si adattano perfettamente al filare</span>
+                    <span className="text-sm">Le piante si adattano perfettamente al filare</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 text-red-700">
                     <AlertTriangle size={16} />
-                    <span className="text-sm">⚠️ Spazio insufficiente nel filare (serve {estimatedRowLength.toFixed(1)}m, disponibili {selectedRow.length_meters}m)</span>
+                    <span className="text-sm">Spazio insufficiente nel filare (serve {estimatedRowLength.toFixed(1)}m, disponibili {selectedRow.length_meters}m)</span>
                   </div>
                 )}
               </div>
@@ -436,7 +436,7 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
           <div className="flex gap-3 justify-end">
             <button
               onClick={onClose}
-              className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -444,11 +444,11 @@ export const TransplantToOrchardModal: React.FC<TransplantToOrchardModalProps> =
             <button
               onClick={handleTransplant}
               disabled={!selectedFieldRow || !canFitInRow || loading || (quantityToTransplant || 0) <= 0}
-              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 className="animate-spin" size={16} />
+                  <Loader2 className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" size={16} />
                   Trapiantando...
                 </>
               ) : (

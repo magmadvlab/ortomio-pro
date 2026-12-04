@@ -69,7 +69,7 @@ export const AeroponicMonitorWidget: React.FC<AeroponicMonitorWidgetProps> = ({
         {needsCleaning && (
           <div className="bg-yellow-50 border border-yellow-full max-w-sm rounded-lg p-3">
             <div className="text-sm text-yellow-full max-w-sm">
-              ⚠️ Pulizia ugelli necessaria ({daysSinceLastClean} giorni dall'ultima pulizia)
+              Pulizia ugelli necessaria ({daysSinceLastClean} giorni dall'ultima pulizia)
             </div>
           </div>
         )}

@@ -148,7 +148,7 @@ export const GardenStructuresEditor: React.FC<GardenStructuresEditorProps> = ({
           </div>
           <button
             onClick={onCancel}
-            className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             aria-label="Chiudi"
           >
             <X size={20} className="text-gray-500" />
@@ -159,7 +159,7 @@ export const GardenStructuresEditor: React.FC<GardenStructuresEditorProps> = ({
         <div className="p-6">
           <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm text-blue-800">
-              <strong>💡 Aggiungi o modifica le strutture del tuo orto.</strong> Puoi configurare più tipi di strutture contemporaneamente. 
+              <strong>Aggiungi o modifica le strutture del tuo orto.</strong> Puoi configurare più tipi di strutture contemporaneamente. 
               La superficie totale verrà calcolata automaticamente sommando tutti gli elementi.
             </p>
           </div>
@@ -239,7 +239,7 @@ export const GardenStructuresEditor: React.FC<GardenStructuresEditorProps> = ({
         <div className="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg font-medium transition-colors"
+            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg font-medium transition-colors active:scale-[0.98]"
             disabled={loading}
           >
             Annulla
@@ -247,7 +247,7 @@ export const GardenStructuresEditor: React.FC<GardenStructuresEditorProps> = ({
           <button
             onClick={handleSave}
             disabled={loading || calculatedSizeSqMeters <= 0}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-3 transition-colors"
+            className="px-6 py-2 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-3 transition-colors active:scale-[0.98]"
           >
             <Save size={18} />
             {loading ? 'Salvataggio...' : 'Salva Modifiche'}

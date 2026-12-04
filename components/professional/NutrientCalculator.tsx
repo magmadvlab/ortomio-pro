@@ -131,7 +131,7 @@ export function NutrientCalculator() {
         <button
           onClick={handleCalculate}
           disabled={calculating}
-          className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+          className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium active:scale-[0.98]"
         >
           {calculating ? 'Calcolo in corso…' : 'Calcola fabbisogno'}
         </button>

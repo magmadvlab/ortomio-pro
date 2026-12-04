@@ -101,7 +101,7 @@ export function SeedlingReadyWidget({ garden, onOpenManager }: SeedlingReadyWidg
             </div>
             <button
               onClick={handleOpenManager}
-              className="bg-white text-green-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-green-50 transition-colors flex items-center gap-3"
+              className="bg-white text-green-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-green-50 transition-colors flex items-center gap-3 active:scale-[0.98]"
             >
               Apri
               <ChevronRight size={16} />

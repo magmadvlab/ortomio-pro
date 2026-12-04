@@ -163,7 +163,7 @@ export function StatsTab() {
 
       {/* Sezione PRO */}
       {isPro && (
-        <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl border border-purple-200 p-6">
+        <div className="bg-purple-50 rounded-xl border border-purple-200 p-6">
           <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-3">
             <TrendingUp size={20} className="text-purple-600" />
             Analytics Avanzate (PRO)

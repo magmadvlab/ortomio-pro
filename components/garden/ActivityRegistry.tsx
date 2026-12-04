@@ -366,7 +366,7 @@ export default function ActivityRegistry({
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              📋 Registro Attività
+              Registro Attività
             </h2>
             <p className="text-gray-600 mt-1">
               Cronologia completa di tutte le attività dell'orto
@@ -398,7 +398,7 @@ export default function ActivityRegistry({
             
             <button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Download size={16} />
               Esporta
@@ -569,7 +569,7 @@ export default function ActivityRegistry({
                   <div
                     key={activity.id}
                     onClick={() => handleActivityClick(activity)}
-                    className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 cursor-pointer transition-colors"
+                    className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 cursor-pointer transition-colors active:scale-[0.98]"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">

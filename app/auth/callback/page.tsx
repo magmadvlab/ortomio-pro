@@ -74,14 +74,14 @@ function AuthCallbackContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <AlertCircle size={64} className="text-red-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Link non valido</h1>
           <p className="text-gray-600 mb-6">{error}</p>
           <Link
             href="/forgot-password"
-            className="inline-block py-3 px-6 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+            className="inline-block py-3 px-6 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Richiedi un nuovo link
           </Link>
@@ -91,9 +91,9 @@ function AuthCallbackContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-        <Loader2 size={64} className="animate-spin text-green-600 mx-auto mb-4" />
+        <Loader2 size={64} className="animate-spin text-green-600 mx-auto mb-4 motion-reduce:animate-none" />
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Accesso in verifica...</h1>
         <p className="text-gray-600">Stiamo completando la procedura in modo sicuro.</p>
       </div>
@@ -105,8 +105,8 @@ export default function AuthCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50">
-          <Loader2 size={64} className="animate-spin text-green-600" />
+        <div className="min-h-screen flex items-center justify-center bg-green-50">
+          <Loader2 size={64} className="animate-spin text-green-600 motion-reduce:animate-none" />
         </div>
       }
     >

@@ -75,12 +75,12 @@ const PlantHarvestModal: React.FC<PlantHarvestModalProps> = ({
         });
       }
 
-      alert(`✅ Raccolto registrato: ${quantity}${unit} di ${plant.plantName}!`);
+      alert(`Raccolto registrato: ${quantity}${unit} di ${plant.plantName}!`);
       onSuccess();
       onClose();
     } catch (error) {
       console.error('Error saving harvest:', error);
-      alert('❌ Errore nel salvataggio del raccolto');
+      alert('Errore nel salvataggio del raccolto');
     } finally {
       setSaving(false);
     }
@@ -99,10 +99,10 @@ const PlantHarvestModal: React.FC<PlantHarvestModalProps> = ({
         {/* Header */}
         <div className="bg-gradient-to-r from-green-500 to-green-600 p-4 text-white flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold">🌾 Registra Raccolto</h3>
+            <h3 className="text-lg font-bold">Registra Raccolto</h3>
             <p className="text-sm text-green-100">{plant.plantCode} - {plant.plantName}</p>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-white/20 rounded">
+          <button onClick={onClose} className="p-1 hover:bg-white/20 rounded active:scale-[0.98]">
             <X size={20} />
           </button>
         </div>
@@ -189,14 +189,14 @@ const PlantHarvestModal: React.FC<PlantHarvestModalProps> = ({
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
             <p className="text-xs text-gray-500 mt-1">
-              💡 Scrivi "completo" o "finale" per segnare la pianta come raccolta
+              Scrivi "completo" o "finale" per segnare la pianta come raccolta
             </p>
           </div>
 
           {/* Context Info */}
           {gardenCoordinates && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-700">
-              <div className="font-medium mb-1">📊 Contesto Automatico</div>
+              <div className="font-medium mb-1">Contesto Automatico</div>
               <div>Verranno registrati: data/ora, meteo, temperatura, fase lunare</div>
             </div>
           )}
@@ -207,16 +207,16 @@ const PlantHarvestModal: React.FC<PlantHarvestModalProps> = ({
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
             Annulla
           </button>
           <button
             onClick={handleSave}
             disabled={saving || !quantity || Number(quantity) <= 0}
-            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
-            {saving ? 'Salvataggio...' : '🌾 Registra Raccolto'}
+            {saving ? 'Salvataggio...' : 'Registra Raccolto'}
           </button>
         </div>
       </div>

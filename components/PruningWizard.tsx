@@ -168,7 +168,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
             <div>
               <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Tipo di Potatura</h3>
               <div className="space-y-3">
-                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 active:scale-[0.98]">
                   <input
                     type="radio"
                     name="pruningType"
@@ -184,7 +184,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
                     </div>
                   </div>
                 </label>
-                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 active:scale-[0.98]">
                   <input
                     type="radio"
                     name="pruningType"
@@ -200,7 +200,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
                     </div>
                   </div>
                 </label>
-                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 active:scale-[0.98]">
                   <input
                     type="radio"
                     name="pruningType"
@@ -225,7 +225,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
             <div>
               <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Stagione</h3>
               <div className="space-y-3">
-                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 active:scale-[0.98]">
                   <input
                     type="radio"
                     name="pruningSeason"
@@ -241,7 +241,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
                     </div>
                   </div>
                 </label>
-                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                <label className="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 active:scale-[0.98]">
                   <input
                     type="radio"
                     name="pruningSeason"
@@ -377,7 +377,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
           <div className="flex justify-between mt-6">
             <button
               onClick={() => step > 1 ? setStep(step - 1) : onCancel()}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3"
+              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3 active:scale-[0.98]"
             >
               <ChevronLeft size={18} />
               {step === 1 ? 'Annulla' : 'Indietro'}
@@ -385,7 +385,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
             {step < 5 ? (
               <button
                 onClick={() => setStep(step + 1)}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-3"
+                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-3 active:scale-[0.98]"
               >
                 Avanti
                 <ChevronRight size={18} />
@@ -393,7 +393,7 @@ const PruningWizard: React.FC<PruningWizardProps> = ({ task, onComplete, onCance
             ) : (
               <button
                 onClick={handleSubmit}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-3"
+                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-3 active:scale-[0.98]"
               >
                 <CheckCircle size={18} />
                 Conferma Potatura

@@ -180,14 +180,14 @@ const LifecycleFlowGuide: React.FC<LifecycleFlowGuideProps> = ({
         <div className="flex gap-3">
           <button
             onClick={handleAdvance}
-            className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors"
+            className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             {suggestedAction}
           </button>
           {onViewSuggestedTasks && (
             <button
               onClick={onViewSuggestedTasks}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-colors active:scale-[0.98]"
             >
               Vedi Task
             </button>

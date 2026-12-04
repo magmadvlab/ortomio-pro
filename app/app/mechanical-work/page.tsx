@@ -196,7 +196,7 @@ function MechanicalWorkContent() {
           type="button"
           onClick={() => openMechanicalExecution()}
           disabled={!activeGarden}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]"
         >
           <Plus size={18} />
           Registra lavorazione
@@ -287,7 +287,7 @@ function MechanicalWorkContent() {
                 type="button"
                 onClick={() => setShowExecutionForm(false)}
                 aria-label="Chiudi registrazione lavorazione"
-                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 active:scale-[0.98]"
               >
                 <X size={20} />
               </button>
@@ -357,7 +357,7 @@ function WorkRegister({ works, onCreate }: { works: MechanicalWorkRecord[]; onCr
         <button
           type="button"
           onClick={onCreate}
-          className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm text-white hover:bg-green-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm text-white hover:bg-green-700 active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuova
@@ -377,7 +377,7 @@ function EmptyRegister({ onCreate }: { onCreate: () => void }) {
       <button
         type="button"
         onClick={onCreate}
-        className="mt-4 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+        className="mt-4 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 active:scale-[0.98]"
       >
         Registra prima lavorazione
       </button>
@@ -448,7 +448,7 @@ export default function MechanicalWorkPage() {
     <Suspense fallback={
       <div className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
         <div className="text-center">
-          <Tractor className="mx-auto mb-3 h-12 w-12 animate-pulse text-gray-400" />
+          <Tractor className="mx-auto mb-3 h-12 w-12 animate-pulse text-gray-400 motion-reduce:animate-none" />
           <p className="text-gray-600">Caricamento...</p>
         </div>
       </div>

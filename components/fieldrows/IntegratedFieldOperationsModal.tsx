@@ -294,8 +294,8 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
       )
       
       if (result.success) {
-        alert(`✅ Operazione completata con successo!\n\n` +
-              `📊 Statistiche:\n` +
+        alert(`Operazione completata con successo!\n\n` +
+              `Statistiche:\n` +
               `• ${result.operationsCreated} operazioni create\n` +
               `• ${result.plantsAffected} piante coinvolte\n` +
               `• ${result.fieldRowsAffected} filari interessati\n` +
@@ -310,7 +310,7 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
       
     } catch (error) {
       console.error('Operation error:', error)
-      alert(`❌ Errore durante l'operazione:\n${error instanceof Error ? error.message : 'Errore sconosciuto'}`)
+      alert(`Errore durante l'operazione:\n${error instanceof Error ? error.message : 'Errore sconosciuto'}`)
     } finally {
       setLoading(false)
     }
@@ -689,7 +689,7 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
           <div className="flex gap-3 justify-end">
             <button
               onClick={onClose}
-              className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -697,11 +697,11 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
             <button
               onClick={handleExecuteOperation}
               disabled={selectedFieldRows.length === 0 || loading}
-              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 className="animate-spin" size={16} />
+                  <Loader2 className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" size={16} />
                   Eseguendo...
                 </>
               ) : (

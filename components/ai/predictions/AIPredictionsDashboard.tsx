@@ -101,7 +101,7 @@ export default function AIPredictionsDashboard() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Brain className="w-16 h-16 text-blue-600 animate-pulse mx-auto mb-4" />
+          <Brain className="w-16 h-16 text-blue-600 animate-pulse mx-auto mb-4 motion-reduce:animate-none" />
           <p className="text-gray-600">Caricamento predizioni AI...</p>
         </div>
       </div>
@@ -144,7 +144,7 @@ export default function AIPredictionsDashboard() {
               <button
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2 active:scale-[0.98]"
               >
                 <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                 Aggiorna

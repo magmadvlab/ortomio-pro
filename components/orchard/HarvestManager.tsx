@@ -134,7 +134,7 @@ export default function HarvestManager({ orchardId, gardenId }: HarvestManagerPr
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Calendar className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <Calendar className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento programmi raccolta...</p>
         </div>
       </div>
@@ -154,7 +154,7 @@ export default function HarvestManager({ orchardId, gardenId }: HarvestManagerPr
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuovo Programma
@@ -277,7 +277,7 @@ export default function HarvestManager({ orchardId, gardenId }: HarvestManagerPr
           {schedules.length === 0 && (
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Crea Primo Programma
@@ -424,18 +424,18 @@ export default function HarvestManager({ orchardId, gardenId }: HarvestManagerPr
                     setSelectedSchedule(schedule)
                     setShowScheduleModal(true)
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors active:scale-[0.98]"
                 >
                   <Eye size={14} />
                   Dettagli
                 </button>
                 {schedule.status === 'planned' && (
-                  <button className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                  <button className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors active:scale-[0.98]">
                     <Play size={14} />
                   </button>
                 )}
                 {schedule.status === 'in_progress' && (
-                  <button className="px-3 py-2 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors">
+                  <button className="px-3 py-2 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors active:scale-[0.98]">
                     <Edit size={14} />
                   </button>
                 )}
@@ -524,11 +524,11 @@ function CreateHarvestScheduleModal({ orchardId, onClose, onCreate }: CreateHarv
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-        <div className="flex-shrink-0 bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-4 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-green-600 text-white px-6 py-4 flex items-center justify-between">
           <h2 className="text-2xl font-bold">Nuovo Programma Raccolta</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={24} />
           </button>
@@ -761,13 +761,13 @@ function CreateHarvestScheduleModal({ orchardId, onClose, onCreate }: CreateHarv
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="px-6 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Crea Programma
             </button>
@@ -793,14 +793,14 @@ function HarvestScheduleDetailModal({ schedule, gardenId, onClose }: HarvestSche
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
-        <div className="flex-shrink-0 bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-4 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-green-600 text-white px-6 py-4 flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold">{schedule.name}</h2>
             <p className="text-green-100">{schedule.variety}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={24} />
           </button>
@@ -1185,7 +1185,7 @@ function HarvestRecordsTab({ records }: { records: TreeHarvestRecord[] }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-gray-900">Registrazioni Raccolta</h3>
-        <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]">
           <Plus size={16} />
           Nuova Registrazione
         </button>
@@ -1196,7 +1196,7 @@ function HarvestRecordsTab({ records }: { records: TreeHarvestRecord[] }) {
           <Calendar className="mx-auto text-gray-400 mb-4" size={48} />
           <h4 className="text-lg font-semibold text-gray-900 mb-2">Nessuna registrazione</h4>
           <p className="text-gray-600 mb-4">Le registrazioni delle raccolte appariranno qui</p>
-          <button className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+          <button className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]">
             <Plus size={20} />
             Prima Registrazione
           </button>

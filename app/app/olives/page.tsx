@@ -280,7 +280,7 @@ export default function OlivesPage() {
           </p>
           <button
             onClick={() => setShowWizard(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={18} />
             Configura Oliveto
@@ -380,14 +380,14 @@ export default function OlivesPage() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/app/mechanical-work?filter=Pruning"
-                  className="flex items-center gap-2 px-3 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm active:scale-[0.98]"
                 >
                   <Scissors size={16} />
                   Potature
                 </Link>
                 <Link
                   href="/app/harvest"
-                  className="flex items-center gap-2 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm active:scale-[0.98]"
                 >
                   <Calendar size={16} />
                   Raccolti
@@ -490,7 +490,7 @@ export default function OlivesPage() {
             {selectedGardenId && (
               <button
                 onClick={() => setShowWizard(true)}
-                className="inline-flex items-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 <Plus size={18} />
                 Nuovo Oliveto
@@ -546,7 +546,7 @@ export default function OlivesPage() {
           )}
 
           {selectedGarden?.oliveGroveConfig && (
-            <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg shadow-md p-6 mb-6 border border-green-200">
+            <div className="bg-green-50 rounded-lg shadow-md p-6 mb-6 border border-green-200">
               <div className="flex items-start gap-3">
                 <Info className="text-green-600 flex-shrink-0 mt-1" size={24} />
                 <div>

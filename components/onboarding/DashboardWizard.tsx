@@ -107,7 +107,7 @@ export function DashboardWizard({ onComplete, onSkip }: DashboardWizardProps) {
         </div>
         <button
           onClick={onSkip}
-          className="p-3 hover:bg-white/50 rounded-lg transition-colors"
+          className="p-3 hover:bg-white/50 rounded-lg transition-colors active:scale-[0.98]"
           aria-label="Salta configurazione"
         >
           <X size={20} className="text-gray-600" />
@@ -213,7 +213,7 @@ export function DashboardWizard({ onComplete, onSkip }: DashboardWizardProps) {
               <div className="space-y-3">
                 <button
                   onClick={handleLocationClick}
-                  className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+                  className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   <MapPin size={20} />
                   Usa la mia posizione attuale
@@ -240,7 +240,7 @@ export function DashboardWizard({ onComplete, onSkip }: DashboardWizardProps) {
           {currentStep > 0 && (
             <button
               onClick={handleBack}
-              className="px-4 py-2 border-2 border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium flex items-center gap-3"
+              className="px-4 py-2 border-2 border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium flex items-center gap-3 active:scale-[0.98]"
             >
               <ArrowLeft size={18} />
               Indietro

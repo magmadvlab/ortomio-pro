@@ -162,7 +162,7 @@ const GlobalSearch: React.FC = () => {
               setResults([]);
               setShowResults(false);
             }}
-            className="absolute right-3 top-3/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded transition-colors"
+            className="absolute right-3 top-3/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded transition-colors active:scale-[0.98]"
           >
             <X size={16} className="text-gray-400" />
           </button>
@@ -174,13 +174,13 @@ const GlobalSearch: React.FC = () => {
         <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 max-h-96 overflow-y-auto z-50">
           {isSearching ? (
             <div className="p-8 flex items-center justify-center">
-              <Loader2 size={24} className="animate-spin text-green-600" />
+              <Loader2 size={24} className="animate-spin text-green-600 motion-reduce:animate-none" />
             </div>
           ) : results.length > 0 || navigationMatches.length > 0 ? (
             <div className="p-3">
               {navigationMatches.length > 0 && <div className="mb-4">
                 <h4 className="px-4 py-3 text-xs font-bold text-gray-500">Navigazione</h4>
-                {navigationMatches.map(capability => <button key={capability.id} onClick={() => { router.push(capability.route!); setShowResults(false); setQuery('') }} className="w-full rounded-lg px-4 py-3 text-left hover:bg-green-50">
+                {navigationMatches.map(capability => <button key={capability.id} onClick={() => { router.push(capability.route!); setShowResults(false); setQuery('') }} className="w-full rounded-lg px-4 py-3 text-left hover:bg-green-50 active:scale-[0.98]">
                   <p className="text-sm font-semibold text-gray-900">{capability.label}</p>
                   <p className="mt-0.5 truncate text-xs text-gray-600">{capability.description}</p>
                 </button>)}
@@ -195,7 +195,7 @@ const GlobalSearch: React.FC = () => {
                       <button
                         key={result.id}
                         onClick={() => handleResultClick(result)}
-                        className="w-full text-left px-4 py-3 text-base hover:bg-green-50 rounded-lg transition-colors flex items-start gap-3"
+                        className="w-full text-left px-4 py-3 text-base hover:bg-green-50 rounded-lg transition-colors flex items-start gap-3 active:scale-[0.98]"
                       >
                         <div className="mt-0.5">{getTypeIcon(result.type)}</div>
                         <div className="flex-1 min-w-0">
@@ -221,7 +221,7 @@ const GlobalSearch: React.FC = () => {
               {results.length > 10 && (
                 <button
                   onClick={handleSearchSubmit}
-                  className="w-full mt-2 px-4 py-2 text-sm font-semibold text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                  className="w-full mt-2 px-4 py-2 text-sm font-semibold text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
                 >
                   Vedi tutti i risultati ({results.length})
                 </button>

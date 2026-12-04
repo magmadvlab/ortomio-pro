@@ -117,7 +117,7 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
   if (loading) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-1/2"></div>
         </div>
@@ -139,7 +139,7 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuova Lettura
@@ -269,13 +269,13 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
             <button
               onClick={addReading}
               disabled={!newReading.fliesCount || !newReading.temperature || saving}
-              className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:bg-gray-300"
+              className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:bg-gray-300 active:scale-[0.98]"
             >
               {saving ? 'Salvando...' : 'Salva Lettura'}
             </button>
             <button
               onClick={() => setShowForm(false)}
-              className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -294,7 +294,7 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
             {readings.slice().reverse().map((reading) => {
               const risk = getRiskLevel(reading.adults_captured)
               return (
-                <div key={reading.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <div key={reading.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
                       <Calendar className="text-gray-400" size={16} />
@@ -382,7 +382,7 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 border border-green-200 rounded-lg bg-green-50">
-            <h4 className="font-semibold text-green-900 mb-2">🌿 Metodi Biologici</h4>
+            <h4 className="font-semibold text-green-900 mb-2">Metodi Biologici</h4>
             <ul className="space-y-1 text-sm text-green-800">
               <li>• Trappole cromotropiche gialle</li>
               <li>• Trappole a feromoni</li>
@@ -392,7 +392,7 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
           </div>
 
           <div className="p-4 border border-blue-200 rounded-lg bg-blue-50">
-            <h4 className="font-semibold text-blue-900 mb-2">⚗️ Metodi Convenzionali</h4>
+            <h4 className="font-semibold text-blue-900 mb-2">Metodi Convenzionali</h4>
             <ul className="space-y-1 text-sm text-blue-800">
               <li>• Dimetoato (dove permesso)</li>
               <li>• Fosmet</li>
@@ -405,7 +405,7 @@ export default function OliveFlyMonitor({ oliveGroveId, oliveGroveName }: OliveF
 
       {/* Tips */}
       <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <h4 className="font-semibold text-red-900 mb-2">💡 Consigli per il Monitoraggio</h4>
+        <h4 className="font-semibold text-red-900 mb-2">Consigli per il Monitoraggio</h4>
         <ul className="space-y-2 text-sm text-red-800">
           <li>• Installa 1 trappola ogni 1-2 ettari di oliveto</li>
           <li>• Posiziona le trappole a 1.5-2m di altezza sul lato sud delle piante</li>

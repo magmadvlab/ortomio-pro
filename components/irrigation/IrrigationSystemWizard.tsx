@@ -555,11 +555,11 @@ export function IrrigationSystemWizard({ gardenId, initialSystem, onComplete, on
                                 : 'border-gray-200 hover:border-gray-300'
                             }`}
                           >
-                            {type === 'Manual' && '💧 Manuale (tubo/annaffiatoio)'}
-                            {type === 'Drip' && '💦 Goccia (drip irrigation)'}
-                            {type === 'Sprinkler' && '🌧️ Irrigatori (sprinkler)'}
-                            {type === 'Micro' && '🌊 Micro-irrigazione'}
-                            {type === 'Soaker' && '🚿 Tubo poroso (soaker hose)'}
+                            {type === 'Manual' && 'Manuale (tubo/annaffiatoio)'}
+                            {type === 'Drip' && 'Goccia (drip irrigation)'}
+                            {type === 'Sprinkler' && 'Irrigatori (sprinkler)'}
+                            {type === 'Micro' && 'Micro-irrigazione'}
+                            {type === 'Soaker' && 'Tubo poroso (soaker hose)'}
                           </button>
                         ))}
                     </div>
@@ -584,12 +584,12 @@ export function IrrigationSystemWizard({ gardenId, initialSystem, onComplete, on
                         onChange={(e) => setFormData(prev => ({ ...prev, waterSource: (e.target.value || undefined) as IrrigationWaterSource | undefined }))}
                       >
                         <option value="">Seleziona fonte acqua...</option>
-                        <option value="Municipal">🏙️ Acquedotto comunale</option>
-                        <option value="Consortium">🚜 Consorzio di Bonifica</option>
-                        <option value="Well">🕳️ Pozzo privato</option>
-                        <option value="Rainwater">🌧️ Raccolta acqua piovana</option>
-                        <option value="River">🌊 Fiume/Canale</option>
-                        <option value="Pond">🏞️ Laghetto/Cisterna</option>
+                        <option value="Municipal">Acquedotto comunale</option>
+                        <option value="Consortium">Consorzio di Bonifica</option>
+                        <option value="Well">Pozzo privato</option>
+                        <option value="Rainwater">Raccolta acqua piovana</option>
+                        <option value="River">Fiume/Canale</option>
+                        <option value="Pond">Laghetto/Cisterna</option>
                       </Select>
                     </div>
 

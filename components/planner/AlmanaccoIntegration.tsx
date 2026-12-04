@@ -201,7 +201,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
 
   if (loading) {
     return (
-      <div className="animate-pulse">
+      <div className="animate-pulse motion-reduce:animate-none">
         <div className="h-4 bg-gray-200 rounded mb-2"></div>
         <div className="h-4 bg-gray-200 rounded mb-2"></div>
         <div className="h-4 bg-gray-200 rounded"></div>
@@ -220,7 +220,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
 
   if (compact) {
     return (
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-4 border border-green-200">
+      <div className="bg-green-50 rounded-lg p-4 border border-green-200">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-semibold text-gray-900 flex items-center gap-2">
             <Calendar className="text-green-600" size={18} />
@@ -254,7 +254,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-6 border border-green-200">
+      <div className="bg-green-50 rounded-lg p-6 border border-green-200">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             <Calendar className="text-green-600" size={24} />
@@ -333,7 +333,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                🌱 Semina
+                Semina
               </h4>
               <ul className="space-y-1">
                 {almanaccoData.lunarAdvice.sowing.map((advice, index) => (
@@ -347,7 +347,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
             
             <div>
               <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                🌿 Trapianto
+                Trapianto
               </h4>
               <ul className="space-y-1">
                 {almanaccoData.lunarAdvice.transplanting.map((advice, index) => (
@@ -361,7 +361,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
             
             <div>
               <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                🌾 Raccolta
+                Raccolta
               </h4>
               <ul className="space-y-1">
                 {almanaccoData.lunarAdvice.harvesting.map((advice, index) => (
@@ -375,7 +375,7 @@ export const AlmanaccoIntegration: React.FC<AlmanaccoIntegrationProps> = ({
             
             <div>
               <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                ✂️ Potatura
+                Potatura
               </h4>
               <ul className="space-y-1">
                 {almanaccoData.lunarAdvice.pruning.map((advice, index) => (

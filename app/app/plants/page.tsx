@@ -102,7 +102,7 @@ export default function PlantsPage() {
             <p className="text-gray-600 mb-6">Crea il tuo primo orto per iniziare</p>
             <button
               onClick={() => setShowGardenWizard(true)}
-              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Crea il tuo orto
             </button>
@@ -114,7 +114,7 @@ export default function PlantsPage() {
           <GardenTypeWizard
             onComplete={async (garden) => {
               try {
-                console.log('✅ Garden created:', garden)
+                console.log('Garden created:', garden)
                 const updatedGardens = await storageProvider.getGardens()
                 setGardens(updatedGardens)
                 setShowGardenWizard(false)
@@ -148,7 +148,7 @@ export default function PlantsPage() {
             <div className="flex items-center gap-4">
               <Link
                 href={`/app/garden/rows?garden=${activeGarden.id}`}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
                 title="Torna ai filari"
               >
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -158,9 +158,9 @@ export default function PlantsPage() {
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
                   {fieldRowParam ? (
-                    <>🌾 Piante del Filare - {activeGarden.name}</>
+                    <>Piante del Filare - {activeGarden.name}</>
                   ) : (
-                    <>🌱 Gestione Piante Professionale</>
+                    <>Gestione Piante Professionale</>
                   )}
                 </h1>
                 <p className="text-gray-600 mt-1">
@@ -175,7 +175,7 @@ export default function PlantsPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowAddPlant(true)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
               >
                 <Plus size={16} />
                 Aggiungi Pianta
@@ -288,7 +288,7 @@ export default function PlantsPage() {
                   </div>
                   <Link
                     href={`/app/plants?tab=plants&garden=${activeGarden.id}`}
-                    className="px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                   >
                     Vedi Tutte
                   </Link>
@@ -302,14 +302,14 @@ export default function PlantsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-                      🔍 Monitoraggio Piante Individuali
+                      Monitoraggio Piante Individuali
                     </h2>
                     <p className="text-gray-600 mt-1">Sistema avanzato per tracciare ogni singola pianta</p>
                   </div>
                   <div className="flex gap-3">
                     <button
                       onClick={() => setShowAddPlant(true)}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
                     >
                       <Plus size={16} />
                       Aggiungi Pianta
@@ -437,7 +437,7 @@ export default function PlantsPage() {
                   </p>
                   <Link
                     href="/app/orchard"
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                   >
                     Apri Frutteto
                     <ArrowRight size={16} />
@@ -445,7 +445,7 @@ export default function PlantsPage() {
                 </div>
 
                 {/* Vigneto */}
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-xl p-6">
+                <div className="bg-purple-50 border border-purple-200 rounded-xl p-6">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="text-purple-600 text-2xl">🍇</div>
                     <div>
@@ -459,7 +459,7 @@ export default function PlantsPage() {
                   </p>
                   <Link
                     href="/app/vineyard"
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
                   >
                     Apri Vigneto
                     <ArrowRight size={16} />
@@ -481,7 +481,7 @@ export default function PlantsPage() {
                   </p>
                   <Link
                     href="/app/olives"
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors active:scale-[0.98]"
                   >
                     Apri Oliveto
                     <ArrowRight size={16} />

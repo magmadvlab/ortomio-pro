@@ -103,7 +103,7 @@ export function OnboardingStep4Location({ initialValue, onNext, onBack }: Onboar
           >
             {loading ? (
               <>
-                <Loader2 className="animate-spin mr-2" size={16} />
+                <Loader2 className="animate-spin mr-2 motion-reduce:animate-none" size={16} />
                 Rilevamento...
               </>
             ) : (

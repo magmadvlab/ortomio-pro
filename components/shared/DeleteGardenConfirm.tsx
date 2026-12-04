@@ -100,7 +100,7 @@ export function DeleteGardenConfirm({ gardenName, onConfirm, onCancel }: DeleteG
           <button
             onClick={onCancel}
             disabled={isDeleting}
-            className="p-3 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
+            className="p-3 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
             <X size={20} />
           </button>
@@ -165,18 +165,18 @@ export function DeleteGardenConfirm({ gardenName, onConfirm, onCancel }: DeleteG
           <button
             onClick={onCancel}
             disabled={isDeleting}
-            className="flex-1 py-3 px-4 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-3 px-4 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             Annulla
           </button>
           <button
             onClick={handleDelete}
             disabled={isDeleting || (requiresPassword && !password.trim())}
-            className="flex-1 py-3 px-4 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+            className="flex-1 py-3 px-4 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 active:scale-[0.98]"
           >
             {isDeleting ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent motion-reduce:animate-none"></div>
                 Eliminazione...
               </>
             ) : (

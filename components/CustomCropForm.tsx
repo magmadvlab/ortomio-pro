@@ -150,14 +150,14 @@ const CustomCropForm: React.FC<CustomCropFormProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50"
+            className="flex-1 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
             {loading ? 'Salvataggio...' : 'Aggiungi Coltura'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+            className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors active:scale-[0.98]"
           >
             Annulla
           </button>

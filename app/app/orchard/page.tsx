@@ -245,7 +245,7 @@ export default function OrchardPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <TreePine className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <TreePine className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento...</p>
         </div>
       </div>

@@ -62,7 +62,7 @@ export function QuickDiagnosis({ garden, tasks }: QuickDiagnosisProps) {
               setShowDiagnosis(true)
             }}
             disabled={activePlants.length > 1 && !selectedTask}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             <Camera size={20} />
             <span>Scatta Foto per Diagnosi</span>

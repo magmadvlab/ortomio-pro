@@ -368,7 +368,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
       const result = await createBulkOperation(storageProvider, garden.id, operation, photos);
       
       if (result.success) {
-        alert(`✅ Operazione completata!\n${result.operationsCreated} operazioni create su ${result.plantsAffected} piante`);
+        alert(`Operazione completata!\n${result.operationsCreated} operazioni create su ${result.plantsAffected} piante`);
         
         // Ricarica piante per aggiornare lo stato
         await loadPlants();
@@ -379,7 +379,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
           plantIds: []
         });
       } else {
-        alert(`❌ Errore nell'operazione:\n${result.errors?.join('\n')}`);
+        alert(`Errore nell'operazione:\n${result.errors?.join('\n')}`);
       }
     } catch (error) {
       console.error('Error in bulk operation:', error);
@@ -417,7 +417,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
         setSelectedRowForAssignment('');
         setSelection({ mode: 'single', plantIds: [] });
       } else {
-        alert(`❌ Errore nell'assegnazione:\n${result.errors.join('\n')}`);
+        alert(`Errore nell'assegnazione:\n${result.errors.join('\n')}`);
       }
     } catch (error) {
       console.error('Error assigning plants to row:', error);
@@ -443,7 +443,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
         // Reset
         setSelection({ mode: 'single', plantIds: [] });
       } else {
-        alert(`❌ Errore nella rimozione:\n${result.errors.join('\n')}`);
+        alert(`Errore nella rimozione:\n${result.errors.join('\n')}`);
       }
     } catch (error) {
       console.error('Error removing plants from row:', error);
@@ -455,7 +455,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento piante...</p>
         </div>
       </div>
@@ -691,7 +691,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
               setHealthFilter('all');
               setRowFilter('all');
             }}
-            className="px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
           >
             <Filter size={20} className="inline mr-2" />
             Reset Filtri
@@ -746,7 +746,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                   setSelectedOperation('watering');
                   setShowOperationModal(true);
                 }}
-                className="bg-blue-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-3"
+                className="bg-blue-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Droplets size={20} />
                 Irrigazione ({selection.plantIds.length})
@@ -757,7 +757,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                   setSelectedOperation('fertilizing');
                   setShowOperationModal(true);
                 }}
-                className="bg-green-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-green-700 transition-colors flex items-center gap-3"
+                className="bg-green-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-green-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Zap size={20} />
                 Fertilizzazione ({selection.plantIds.length})
@@ -768,7 +768,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                   setSelectedOperation('treatment');
                   setShowOperationModal(true);
                 }}
-                className="bg-orange-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-orange-700 transition-colors flex items-center gap-3"
+                className="bg-orange-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-orange-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Scissors size={20} />
                 Trattamento ({selection.plantIds.length})
@@ -779,7 +779,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                   setSelectedOperation('health');
                   setShowOperationModal(true);
                 }}
-                className="bg-purple-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-3"
+                className="bg-purple-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Camera size={20} />
                 Aggiorna Salute ({selection.plantIds.length})
@@ -790,7 +790,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
             <div className="flex flex-wrap gap-3 pt-2 border-t border-gray-200">
               <button
                 onClick={() => setShowRowAssignment(true)}
-                className="bg-indigo-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-3"
+                className="bg-indigo-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Link size={20} />
                 Assegna a Filare ({selection.plantIds.length})
@@ -798,7 +798,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
               
               <button
                 onClick={handleRemovePlantsFromRow}
-                className="bg-gray-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-3"
+                className="bg-gray-600 text-white px-4 py-2 min-h-[44px] touch-manipulation rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Unlink size={20} />
                 Rimuovi da Filare ({selection.plantIds.length})
@@ -888,7 +888,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                             <span className="text-sm font-medium">{plant.plantCode}</span>
                             {fieldRowInfo && (
                               <span className="text-xs text-blue-600">
-                                📍 Pos. {fieldRowInfo.position}
+                                Pos. {fieldRowInfo.position}
                               </span>
                             )}
                           </div>
@@ -910,7 +910,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                             setSelectedPlantForDetail(plant);
                             setShowPlantDetailModal(true);
                           }}
-                          className="mt-2 w-full px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors"
+                          className="mt-2 w-full px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           Dettagli
                         </button>
@@ -981,7 +981,7 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                               setSelectedPlantForDetail(plant);
                               setShowPlantDetailModal(true);
                             }}
-                            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
+                            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                           >
                             Dettagli
                           </button>
@@ -1042,14 +1042,14 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
                     setShowRowAssignment(false);
                     setSelectedRowForAssignment('');
                   }}
-                  className="px-4 py-2 min-h-[44px] touch-manipulation text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 min-h-[44px] touch-manipulation text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={handleAssignPlantsToRow}
                   disabled={!selectedRowForAssignment}
-                  className="px-4 py-2 min-h-[44px] touch-manipulation bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 min-h-[44px] touch-manipulation bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   Assegna
                 </button>

@@ -217,7 +217,7 @@ export function SunExposureDetailModal({ garden, onClose }: SunExposureDetailMod
         <div className="p-6 space-y-6">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="animate-spin text-green-600" size={32} />
+              <Loader2 className="animate-spin text-green-600 motion-reduce:animate-none" size={32} />
             </div>
           ) : (
             <>
@@ -269,7 +269,7 @@ export function SunExposureDetailModal({ garden, onClose }: SunExposureDetailMod
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
                   />
                   {loadingDate ? (
-                    <Loader2 className="animate-spin text-gray-400" size={20} />
+                    <Loader2 className="animate-spin text-gray-400 motion-reduce:animate-none" size={20} />
                   ) : selectedDateHours !== null ? (
                     <div className="flex items-center gap-3">
                       <span className="text-gray-700">Ore di sole:</span>

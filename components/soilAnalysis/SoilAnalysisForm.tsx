@@ -183,7 +183,7 @@ export const SoilAnalysisForm: React.FC<SoilAnalysisFormProps> = ({
               zoneId: zoneId
             });
           }}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           {showForm ? 'Annulla' : '+ Nuova Analisi'}
         </button>
@@ -463,7 +463,7 @@ export const SoilAnalysisForm: React.FC<SoilAnalysisFormProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors active:scale-[0.98]"
             >
               <Save size={16} />
               {loading ? 'Salvataggio...' : editingAnalysis ? 'Aggiorna' : 'Salva Analisi'}
@@ -474,7 +474,7 @@ export const SoilAnalysisForm: React.FC<SoilAnalysisFormProps> = ({
                 setShowForm(false);
                 setEditingAnalysis(null);
               }}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -563,13 +563,13 @@ export const SoilAnalysisForm: React.FC<SoilAnalysisFormProps> = ({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => handleEdit(analysis)}
-                    className="p-3 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                    className="p-3 text-blue-600 hover:bg-blue-50 rounded transition-colors active:scale-[0.98]"
                   >
                     Modifica
                   </button>
                   <button
                     onClick={() => handleDelete(analysis.id)}
-                    className="p-3 text-red-600 hover:bg-red-50 rounded transition-colors"
+                    className="p-3 text-red-600 hover:bg-red-50 rounded transition-colors active:scale-[0.98]"
                   >
                     Elimina
                   </button>

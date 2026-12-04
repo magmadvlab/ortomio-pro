@@ -52,7 +52,7 @@ export default function FieldRowCropHistoryPanel({
   if (loading) {
     return (
       <div className="p-4 text-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto motion-reduce:animate-none"></div>
         <p className="mt-2 text-sm text-gray-600">Caricamento storico...</p>
       </div>
     );
@@ -63,7 +63,7 @@ export default function FieldRowCropHistoryPanel({
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900">
-          📊 Storico Colture - {rowName}
+          Storico Colture - {rowName}
         </h3>
         <p className="text-sm text-gray-600 mt-1">
           Tracciamento completo e suggerimenti di rotazione
@@ -80,7 +80,7 @@ export default function FieldRowCropHistoryPanel({
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
-          📜 Storico ({history.length})
+          Storico ({history.length})
         </button>
         <button
           onClick={() => setActiveTab('suggestions')}
@@ -90,7 +90,7 @@ export default function FieldRowCropHistoryPanel({
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
-          💡 Suggerimenti ({suggestions.length})
+          Suggerimenti ({suggestions.length})
         </button>
       </div>
 
@@ -243,7 +243,7 @@ function CropHistoryCard({
           {entry.planting_context && (
             <div className="bg-gray-50 p-3 rounded-lg">
               <div className="text-xs font-medium text-gray-700 mb-2">
-                📍 Contesto di Impianto
+                Contesto di Impianto
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 {entry.planting_context.weather && (
@@ -287,7 +287,7 @@ function CropHistoryCard({
           {entry.success_factors && entry.success_factors.length > 0 && (
             <div>
               <div className="text-xs font-medium text-green-700 mb-1">
-                ✅ Fattori di Successo
+                Fattori di Successo
               </div>
               <ul className="text-sm text-gray-700 space-y-1">
                 {entry.success_factors.map((factor, i) => (
@@ -301,7 +301,7 @@ function CropHistoryCard({
           {entry.problems && entry.problems.length > 0 && (
             <div>
               <div className="text-xs font-medium text-red-700 mb-1">
-                ⚠️ Problemi Riscontrati
+                Problemi Riscontrati
               </div>
               <ul className="text-sm text-gray-700 space-y-1">
                 {entry.problems.map((problem, i) => (
@@ -314,7 +314,7 @@ function CropHistoryCard({
           {/* Notes */}
           {entry.notes && (
             <div className="text-sm text-gray-700 bg-yellow-50 p-3 rounded">
-              <span className="font-medium">📝 Note:</span> {entry.notes}
+              <span className="font-medium">Note:</span> {entry.notes}
             </div>
           )}
         </div>
@@ -366,7 +366,7 @@ function SuggestionsTab({ suggestions }: { suggestions: RotationSuggestion[] }) 
       {/* Rotation Guide */}
       <div className="mt-6 bg-gray-50 rounded-lg p-4">
         <h4 className="font-semibold text-gray-900 mb-3">
-          📚 Guida alla Rotazione Classica
+          Guida alla Rotazione Classica
         </h4>
         <div className="space-y-2 text-sm text-gray-700">
           <div className="flex items-center gap-2">

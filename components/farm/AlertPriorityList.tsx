@@ -65,7 +65,7 @@ export function AlertPriorityList({ alerts, highlightedGardenId, getGardenName }
               </div>
               <p className="text-xs text-green-100">{alert.message}</p>
               {cta && (
-                <Link href={cta.href} className="mt-2 inline-block text-[10px] bg-red-600 hover:bg-red-700 text-white rounded px-2 py-1 transition-colors">
+                <Link href={cta.href} className="mt-2 inline-block text-[10px] bg-red-600 hover:bg-red-700 text-white rounded px-2 py-1 transition-colors active:scale-[0.98]">
                   {cta.label}
                 </Link>
               )}

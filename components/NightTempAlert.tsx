@@ -95,7 +95,7 @@ const NightTempAlert: React.FC<NightTempAlertProps> = ({ analysis, plant, onSetR
             </p>
             {analysis.consecutiveSafeNights < 3 && (
               <p className="text-xs text-orange-600">
-                ⚠️ Necessarie almeno 3 notti consecutive sopra {plantMinTemp}°C per trapianto sicuro
+                Necessarie almeno 3 notti consecutive sopra {plantMinTemp}°C per trapianto sicuro
               </p>
             )}
           </div>
@@ -111,7 +111,7 @@ const NightTempAlert: React.FC<NightTempAlertProps> = ({ analysis, plant, onSetR
           {!analysis.safeForTransplant && onSetReminder && (
             <button
               onClick={onSetReminder}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-semibold hover:bg-orange-700 transition-colors"
+              className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-semibold hover:bg-orange-700 transition-colors active:scale-[0.98]"
             >
               Ricordami tra 1 settimana
             </button>

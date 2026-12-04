@@ -164,7 +164,7 @@ export default function DocumentManager({ certification, certificationName }: Do
         </div>
         <button
           onClick={() => setShowUploadModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Carica Documento
@@ -242,7 +242,7 @@ export default function DocumentManager({ certification, certificationName }: Do
               <p className="text-gray-600 mb-4">Carica il primo documento per questa certificazione</p>
               <button
                 onClick={() => setShowUploadModal(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
               >
                 Carica Documento
               </button>
@@ -387,13 +387,13 @@ export default function DocumentManager({ certification, certificationName }: Do
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowUploadModal(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
               >
                 Seleziona File
               </button>

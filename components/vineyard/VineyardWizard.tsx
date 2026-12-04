@@ -466,7 +466,7 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
                 <button
                   type="button"
                   onClick={addVariety}
-                  className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 min-h-[44px] touch-manipulation"
+                  className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 min-h-[44px] touch-manipulation active:scale-[0.98]"
                 >
                   <Plus size={20} />
                   Aggiungi Varietà
@@ -517,7 +517,7 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
                       <button
                         type="button"
                         onClick={() => removeVariety(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded min-h-[44px] min-w-[44px] touch-manipulation"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded min-h-[44px] min-w-[44px] touch-manipulation active:scale-[0.98]"
                       >
                         <Trash2 size={20} />
                       </button>
@@ -536,7 +536,7 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
                 <button
                   type="button"
                   onClick={addRootstock}
-                  className="flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 min-h-[44px] touch-manipulation"
+                  className="flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 min-h-[44px] touch-manipulation active:scale-[0.98]"
                 >
                   <Plus size={20} />
                   Aggiungi Portinnesto
@@ -587,7 +587,7 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
                       <button
                         type="button"
                         onClick={() => removeRootstock(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded min-h-[44px] min-w-[44px] touch-manipulation"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded min-h-[44px] min-w-[44px] touch-manipulation active:scale-[0.98]"
                       >
                         <Trash2 size={20} />
                       </button>
@@ -823,7 +823,7 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
             </div>
             <button
               onClick={onCancel}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               aria-label="Chiudi"
             >
               <X size={20} className="text-gray-400" />
@@ -875,7 +875,7 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
               {wizardData.step < wizardData.totalSteps ? (
                 <button
                   onClick={nextStep}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 min-h-[44px] touch-manipulation"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 min-h-[44px] touch-manipulation active:scale-[0.98]"
                 >
                   Avanti
                   <ArrowRight size={20} />
@@ -884,11 +884,11 @@ export default function VineyardWizard({ gardenId, onComplete, onCancel }: Viney
                 <button
                   onClick={handleComplete}
                   disabled={loading}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 min-h-[44px] touch-manipulation"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 min-h-[44px] touch-manipulation active:scale-[0.98]"
                 >
                   {loading ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none" />
                       Creazione...
                     </>
                   ) : (

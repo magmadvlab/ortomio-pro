@@ -106,7 +106,7 @@ export default function ProfessionalDashboard({
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 motion-reduce:animate-none"></div>
           <span className="ml-3 text-gray-600">Caricamento piano operativo...</span>
         </div>
       </div>
@@ -242,7 +242,7 @@ export default function ProfessionalDashboard({
               ) : (
                 <div className="space-y-3">
                   {section.items.map((item, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                    <div key={index} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors active:scale-[0.98]">
                       {/* Allerte */}
                       {section.id === 'alerts' && (
                         <div className="flex items-start gap-3">
@@ -419,28 +419,28 @@ export default function ProfessionalDashboard({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <button
             onClick={() => onNavigate?.('/app/registry')}
-            className="flex items-center gap-2 p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+            className="flex items-center gap-2 p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <FileText className="text-blue-600" size={16} />
             <span className="text-sm font-medium text-blue-800">Registro</span>
           </button>
           <button
             onClick={() => onNavigate?.('/app/compliance')}
-            className="flex items-center gap-2 p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
+            className="flex items-center gap-2 p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <Shield className="text-green-600" size={16} />
             <span className="text-sm font-medium text-green-800">Compliance</span>
           </button>
           <button
             onClick={() => onNavigate?.('/app/analytics')}
-            className="flex items-center gap-2 p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
+            className="flex items-center gap-2 p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <BarChart3 className="text-purple-600" size={16} />
             <span className="text-sm font-medium text-purple-800">Analytics</span>
           </button>
           <button
             onClick={() => onNavigate?.('/app/planner')}
-            className="flex items-center gap-2 p-3 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors"
+            className="flex items-center gap-2 p-3 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <Calendar className="text-orange-600" size={16} />
             <span className="text-sm font-medium text-orange-800">Planner AI</span>

@@ -88,7 +88,7 @@ export function WeatherWidget({
   if (loading) {
     return (
       <div className={`bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 text-white shadow-lg ${className}`}>
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-4 bg-white/20 rounded mb-2"></div>
           <div className="h-8 bg-white/20 rounded"></div>
         </div>

@@ -322,7 +322,7 @@ const PrescriptionMapsIntro: React.FC<PrescriptionMapsIntroProps> = ({ onClose, 
               {currentStep > 0 && (
                 <button
                   onClick={() => setCurrentStep(currentStep - 1)}
-                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Indietro
                 </button>
@@ -331,7 +331,7 @@ const PrescriptionMapsIntro: React.FC<PrescriptionMapsIntroProps> = ({ onClose, 
               {currentStep < steps.length - 1 ? (
                 <button
                   onClick={() => setCurrentStep(currentStep + 1)}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 active:scale-[0.98]"
                 >
                   Avanti
                   <ArrowRight size={16} />
@@ -339,7 +339,7 @@ const PrescriptionMapsIntro: React.FC<PrescriptionMapsIntroProps> = ({ onClose, 
               ) : (
                 <button
                   onClick={onStartWizard}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 font-semibold"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 font-semibold active:scale-[0.98]"
                 >
                   Crea Prima Mappa
                   <ArrowRight size={16} />

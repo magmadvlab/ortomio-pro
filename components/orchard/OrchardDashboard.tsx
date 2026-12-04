@@ -160,7 +160,7 @@ export default function OrchardDashboard({ gardenId, onCreateOrchard, onSelectOr
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <TreePine className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <TreePine className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento dashboard frutteto...</p>
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function OrchardDashboard({ gardenId, onCreateOrchard, onSelectOr
         </p>
         <button
           onClick={onCreateOrchard}
-          className="inline-flex items-center gap-3 px-8 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-lg font-medium"
+          className="inline-flex items-center gap-3 px-8 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-lg font-medium active:scale-[0.98]"
         >
           <Plus size={24} />
           Crea Primo Frutteto
@@ -215,7 +215,7 @@ export default function OrchardDashboard({ gardenId, onCreateOrchard, onSelectOr
         </div>
         <button
           onClick={onCreateOrchard}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuovo Frutteto
@@ -596,7 +596,7 @@ export default function OrchardDashboard({ gardenId, onCreateOrchard, onSelectOr
               <p className="text-sm text-green-700">Alberi in salute</p>
             </div>
 
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-6">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-semibold text-blue-900">Resa Media</h4>
                 <TrendingUp className="text-blue-600" size={20} />
@@ -607,7 +607,7 @@ export default function OrchardDashboard({ gardenId, onCreateOrchard, onSelectOr
               <p className="text-sm text-blue-700">Per albero</p>
             </div>
 
-            <div className="bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-200 rounded-lg p-6">
+            <div className="bg-purple-50 border border-purple-200 rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-semibold text-purple-900">Produzione Anno</h4>
                 <BarChart3 className="text-purple-600" size={20} />

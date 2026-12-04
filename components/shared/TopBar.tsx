@@ -29,14 +29,14 @@ export default function TopBar() {
       {/* Right side: Manual + Auth */}
       <div className="flex items-center gap-2 sm:gap-4">
         {section?.helpHref && <Link href={section.helpHref}
-          className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-green-800 hover:bg-green-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-800"
+          className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-green-800 hover:bg-green-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-800 active:scale-[0.98]"
           aria-label={`Guida alla sezione ${section.label}`} title={`Guida: ${section.label}`}>
           <HelpCircle size={18} aria-hidden="true" /><span className="hidden sm:inline">Guida sezione</span>
         </Link>}
         {/* Link al Manuale - Icon only on mobile */}
         <Link
           href="/app/help"
-          className="flex items-center gap-2 px-2 sm:px-4 py-2 text-sm font-medium text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+          className="flex items-center gap-2 px-2 sm:px-4 py-2 text-sm font-medium text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
           title="Manuale"
           aria-label="Apri il manuale completo"
         >

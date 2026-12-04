@@ -114,7 +114,7 @@ export default function NutritionAnalytics({ garden }: NutritionAnalyticsProps) 
   if (loading) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
@@ -136,7 +136,7 @@ export default function NutritionAnalytics({ garden }: NutritionAnalyticsProps) 
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={loadAnalytics}
-            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
+            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors active:scale-[0.98]"
           >
             Riprova
           </button>
@@ -187,7 +187,7 @@ export default function NutritionAnalytics({ garden }: NutritionAnalyticsProps) 
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <RefreshCw className={`${refreshing ? 'animate-spin' : ''}`} size={16} />
               Aggiorna
@@ -195,7 +195,7 @@ export default function NutritionAnalytics({ garden }: NutritionAnalyticsProps) 
             
             <button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
             >
               <Download size={16} />
               Esporta

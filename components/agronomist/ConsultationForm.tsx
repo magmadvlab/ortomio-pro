@@ -230,7 +230,7 @@ const ConsultationForm: React.FC<ConsultationFormProps> = ({
           <button
             type="button"
             onClick={addAdvice}
-            className="mb-2 flex items-center gap-3 px-3 py-1 text-sm bg-green-100 text-green-700 rounded-lg hover:bg-green-200"
+            className="mb-2 flex items-center gap-3 px-3 py-1 text-sm bg-green-100 text-green-700 rounded-lg hover:bg-green-200 active:scale-[0.98]"
           >
             <Plus size={16} />
             Aggiungi Consiglio
@@ -331,14 +331,14 @@ const ConsultationForm: React.FC<ConsultationFormProps> = ({
         <div className="flex gap-3">
           <button
             type="submit"
-            className="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+            className="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium active:scale-[0.98]"
           >
             Salva Consultazione
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
           >
             Annulla
           </button>

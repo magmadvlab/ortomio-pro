@@ -175,7 +175,7 @@ export default function AutomatedDiaryViewer({ gardenId, gardenName }: Automated
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Calendar className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <Calendar className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento diario...</p>
         </div>
       </div>
@@ -185,7 +185,7 @@ export default function AutomatedDiaryViewer({ gardenId, gardenName }: Automated
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-xl border border-blue-200 p-6">
+      <div className="bg-blue-50 rounded-xl border border-blue-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <Calendar className="text-blue-600" size={32} />
@@ -482,7 +482,7 @@ export default function AutomatedDiaryViewer({ gardenId, gardenName }: Automated
 
               <button
                 onClick={() => setSelectedEntry(null)}
-                className="mt-6 w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                className="mt-6 w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
               >
                 Chiudi
               </button>

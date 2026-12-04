@@ -39,7 +39,7 @@ export function GardenManager() {
 
     // Double confirmation for extra safety
     const doubleConfirm = confirm(
-      `⚠️ ULTIMA CONFERMA ⚠️\n\n` +
+      `ULTIMA CONFERMA ⚠️\n\n` +
       `Stai per eliminare definitivamente "${gardenName}" e tutti i suoi dati.\n\n` +
       `Confermi?`
     )
@@ -75,7 +75,7 @@ export function GardenManager() {
       alert(`✅ "${gardenName}" eliminato con successo`)
     } catch (error) {
       console.error('Error deleting garden:', error)
-      alert('❌ Errore durante l\'eliminazione dell\'orto')
+      alert('Errore durante l\'eliminazione dell\'orto')
     } finally {
       setDeleting(null)
     }
@@ -84,7 +84,7 @@ export function GardenManager() {
   const handleSetActive = async (garden: Garden) => {
     try {
       setActiveGarden(garden)
-      alert(`✅ Orto attivo: ${garden.name}`)
+      alert(`Orto attivo: ${garden.name}`)
     } catch (error) {
       console.error('Error setting active garden:', error)
     }
@@ -128,10 +128,10 @@ export function GardenManager() {
       }
 
       setAddingStructuresFor(null)
-      alert('✅ Strutture aggiunte con successo!')
+      alert('Strutture aggiunte con successo!')
     } catch (error) {
       console.error('Error adding structures:', error)
-      alert('❌ Errore durante l\'aggiunta delle strutture')
+      alert('Errore durante l\'aggiunta delle strutture')
     }
   }
 
@@ -161,7 +161,7 @@ export function GardenManager() {
   if (loading) {
     return (
       <div className="text-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto motion-reduce:animate-none"></div>
         <p className="text-gray-600 mt-2">Caricamento orti...</p>
       </div>
     )
@@ -179,7 +179,7 @@ export function GardenManager() {
         </p>
         <button
           onClick={() => window.location.href = '/app'}
-          className="inline-flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="inline-flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={18} />
           Crea Orto
@@ -256,7 +256,7 @@ export function GardenManager() {
                 <button
                   onClick={() => handleAddStructures(garden)}
                   disabled={isDeleting}
-                  className="w-full px-4 py-3 text-base border border-purple-600 text-purple-600 rounded-lg hover:bg-purple-50 transition-colors disabled:opacity-50 flex items-center justify-center gap-3 text-sm font-medium"
+                  className="w-full px-4 py-3 text-base border border-purple-600 text-purple-600 rounded-lg hover:bg-purple-50 transition-colors disabled:opacity-50 flex items-center justify-center gap-3 text-sm font-medium active:scale-[0.98]"
                   title="Aggiungi strutture all'orto"
                 >
                   <Layers size={16} />
@@ -269,7 +269,7 @@ export function GardenManager() {
                     <button
                       onClick={() => handleSetActive(garden)}
                       disabled={isDeleting}
-                      className="flex-1 px-4 py-3 text-base border border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50 text-sm font-medium"
+                      className="flex-1 px-4 py-3 text-base border border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50 text-sm font-medium active:scale-[0.98]"
                     >
                       Rendi Attivo
                     </button>
@@ -277,7 +277,7 @@ export function GardenManager() {
 
                   <Link
                     href={`/app/garden/rows?garden=${garden.id}`}
-                    className="px-4 py-3 text-base border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-3"
+                    className="px-4 py-3 text-base border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-3 active:scale-[0.98]"
                     title="Gestisci filari orto"
                   >
                     <Edit size={16} />
@@ -287,12 +287,12 @@ export function GardenManager() {
                   <button
                     onClick={() => handleDelete(garden.id, garden.name)}
                     disabled={isDeleting}
-                    className="px-4 py-3 text-base border border-red-600 text-red-600 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50 flex items-center gap-3"
+                    className="px-4 py-3 text-base border border-red-600 text-red-600 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50 flex items-center gap-3 active:scale-[0.98]"
                     title="Elimina orto"
                   >
                     {isDeleting ? (
                       <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600 motion-reduce:animate-none"></div>
                         Eliminazione...
                       </>
                     ) : (
@@ -311,7 +311,7 @@ export function GardenManager() {
 
       <div className="mt-6 p-4 bg-yellow-50 border border-yellow-full max-w-sm rounded-xl">
         <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-3">
-          ⚠️ Attenzione
+          Attenzione
         </h4>
         <ul className="text-sm text-gray-700 space-y-1">
           <li>• L'eliminazione di un orto è <strong>irreversibile</strong></li>

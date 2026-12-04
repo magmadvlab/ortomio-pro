@@ -112,7 +112,7 @@ const VacationMode: React.FC<VacationModeProps> = ({ garden, tasks, onUpdateGard
         {plan && (
           <button
             onClick={handleDeletePlan}
-            className="px-4 py-2 bg-red-50 text-red-600 rounded-xl text-sm font-bold hover:bg-red-100 flex items-center gap-3"
+            className="px-4 py-2 bg-red-50 text-red-600 rounded-xl text-sm font-bold hover:bg-red-100 flex items-center gap-3 active:scale-[0.98]"
           >
             <X size={18} />
             Elimina Piano
@@ -132,7 +132,7 @@ const VacationMode: React.FC<VacationModeProps> = ({ garden, tasks, onUpdateGard
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-lg mb-1">
-                {isActive ? '🌴 Sei in vacanza!' : isUpcoming ? '⏰ Vacanza in arrivo' : '✅ Vacanza completata'}
+                {isActive ? 'Sei in vacanza!' : isUpcoming ? 'Vacanza in arrivo' : 'Vacanza completata'}
               </h3>
               <p className="text-sm opacity-80">
                 {isActive 
@@ -179,7 +179,7 @@ const VacationMode: React.FC<VacationModeProps> = ({ garden, tasks, onUpdateGard
             </div>
             <button
               onClick={handleGeneratePlan}
-              className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md flex items-center justify-center gap-3"
+              className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md flex items-center justify-center gap-3 active:scale-[0.98]"
             >
               <Calendar size={18} />
               Genera Piano di Sopravvivenza
@@ -283,7 +283,7 @@ const VacationMode: React.FC<VacationModeProps> = ({ garden, tasks, onUpdateGard
           {/* Save Button */}
           <button
             onClick={handleSavePlan}
-            className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md flex items-center justify-center gap-3 mt-6"
+            className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-md flex items-center justify-center gap-3 mt-6 active:scale-[0.98]"
           >
             <Save size={18} />
             Salva Piano di Vacanza

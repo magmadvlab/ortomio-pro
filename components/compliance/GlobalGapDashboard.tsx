@@ -245,7 +245,7 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
           <div className="space-y-3">
             <div className="h-4 bg-gray-200 rounded"></div>
@@ -270,7 +270,7 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
           </p>
           <button
             onClick={loadComplianceOverview}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Riprova
           </button>
@@ -298,14 +298,14 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
           <div className="flex gap-3">
             <button
               onClick={handleExportAuditPackage}
-              className="flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
             >
               <Download size={16} />
               Export Audit
             </button>
             <button
               onClick={loadComplianceOverview}
-              className="flex items-center gap-3 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
             >
               <RotateCcw size={16} />
               Aggiorna
@@ -327,7 +327,7 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-4 border border-blue-200">
+          <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-blue-800">Moduli Completi</p>
@@ -464,7 +464,7 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
                   <button
                     onClick={generateAiAssessment}
                     disabled={generatingAssessment}
-                    className="flex items-center gap-2 px-3 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 px-3 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
                   >
                     {generatingAssessment ? 'Generando...' : 'Genera analisi AI'}
                   </button>
@@ -575,7 +575,7 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
                         {REQUIREMENT_FORM[requirement.id] ? (
                           <button
                             onClick={() => setOpenForm(requirement.id as 'AF1.2.2' | 'AF2.2' | 'AF9.1')}
-                            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors flex items-center gap-2"
+                            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
                           >
                             {requirement.action}
                           </button>
@@ -587,11 +587,11 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
                             <button
                               onClick={() => handleCreateDocument(requirement.id)}
                               disabled={creatingDocument === requirement.id}
-                              className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                              className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2 active:scale-[0.98]"
                             >
                               {creatingDocument === requirement.id ? (
                                 <>
-                                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white motion-reduce:animate-none"></div>
                                   Creando...
                                 </>
                               ) : (
@@ -651,20 +651,20 @@ Personalizza questo documento secondo le tue esigenze specifiche.`
                             {action.description}
                           </p>
                           <div className="flex items-center gap-4 text-xs">
-                            <span>⏱️ Tempo stimato: {action.estimated_completion_time}</span>
+                            <span>Tempo stimato: {action.estimated_completion_time}</span>
                             {action.responsible_person && (
-                              <span>👤 Responsabile: {action.responsible_person}</span>
+                              <span>Responsabile: {action.responsible_person}</span>
                             )}
                           </div>
                         </div>
                         <button 
                           onClick={() => handleCompleteAction(action.requirement_id)}
                           disabled={completingAction === action.requirement_id}
-                          className="ml-4 px-3 py-1 bg-white border border-current rounded text-sm hover:bg-opacity-10 transition-colors disabled:opacity-50 flex items-center gap-2"
+                          className="ml-4 px-3 py-1 bg-white border border-current rounded text-sm hover:bg-opacity-10 transition-colors disabled:opacity-50 flex items-center gap-2 active:scale-[0.98]"
                         >
                           {completingAction === action.requirement_id ? (
                             <>
-                              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current"></div>
+                              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current motion-reduce:animate-none"></div>
                               Completando...
                             </>
                           ) : (

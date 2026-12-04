@@ -125,7 +125,7 @@ const NDVIDashboard: React.FC<NDVIDashboardProps> = ({ garden }) => {
     return (
       <div className="p-6 bg-white rounded-xl border border-gray-200">
         <div className="flex items-center justify-center py-12">
-          <RefreshCw className="w-6 h-6 animate-spin text-blue-600 mr-2" />
+          <RefreshCw className="w-6 h-6 animate-spin text-blue-600 mr-2 motion-reduce:animate-none" />
           <span className="text-gray-600">Caricamento dati satellitari...</span>
         </div>
       </div>
@@ -169,7 +169,7 @@ const NDVIDashboard: React.FC<NDVIDashboardProps> = ({ garden }) => {
           </div>
           <button
             onClick={loadNDVIData}
-            className="flex items-center gap-3 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors"
+            className="flex items-center gap-3 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors active:scale-[0.98]"
           >
             <RefreshCw className="w-4 h-4" />
             Aggiorna

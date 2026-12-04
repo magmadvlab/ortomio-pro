@@ -126,7 +126,7 @@ const PlantHealthHeatmap: React.FC<PlantHealthHeatmapProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setZoomLevel(zoomLevel === 'overview' ? 'detailed' : 'overview')}
-              className="px-4 py-3 text-base border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-3"
+              className="px-4 py-3 text-base border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-3 active:scale-[0.98]"
             >
               <ZoomIn size={16} />
               {zoomLevel === 'overview' ? 'Dettaglio' : 'Panoramica'}
@@ -337,14 +337,14 @@ const PlantHealthHeatmap: React.FC<PlantHealthHeatmapProps> = ({
                     <div className="flex gap-3 pt-3">
                       <button 
                         onClick={() => setShowPhotoHealthModal(true)}
-                        className="flex-1 px-4 py-3 text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-3 text-sm"
+                        className="flex-1 px-4 py-3 text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-3 text-sm active:scale-[0.98]"
                       >
                         <Camera size={16} />
                         Foto
                       </button>
                       <button 
                         onClick={() => onShowDetails?.(selectedPlant)}
-                        className="flex-1 px-4 py-3 text-base bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-3 text-sm"
+                        className="flex-1 px-4 py-3 text-base bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-3 text-sm active:scale-[0.98]"
                       >
                         <Eye size={16} />
                         Dettagli
@@ -370,7 +370,7 @@ const PlantHealthHeatmap: React.FC<PlantHealthHeatmapProps> = ({
           <p className="text-sm text-orange-800">
             Alcune piante richiedono attenzione. Considera di fotografare e trattare le piante malate.
           </p>
-          <button className="mt-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm">
+          <button className="mt-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm active:scale-[0.98]">
             Seleziona Piante Malate
           </button>
         </div>

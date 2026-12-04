@@ -239,7 +239,7 @@ export default function CultivationMethodSelector({
 
             {/* Svantaggi principali */}
             <div>
-              <p className="font-medium text-red-700 mb-2">⚠ Considerazioni</p>
+              <p className="font-medium text-red-700 mb-2">Considerazioni</p>
               <ul className="text-sm text-gray-600 space-y-1">
                 {seedMethod.disadvantages.slice(0, 2).map((disadvantage, index) => (
                   <li key={index} className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export default function CultivationMethodSelector({
 
             {/* Svantaggi principali */}
             <div>
-              <p className="font-medium text-red-700 mb-2">⚠ Considerazioni</p>
+              <p className="font-medium text-red-700 mb-2">Considerazioni</p>
               <ul className="text-sm text-gray-600 space-y-1">
                 {transplantMethod.disadvantages.slice(0, 2).map((disadvantage, index) => (
                   <li key={index} className="flex items-center gap-3">

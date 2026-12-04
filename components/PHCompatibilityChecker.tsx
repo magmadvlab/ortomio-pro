@@ -70,7 +70,7 @@ const PHCompatibilityChecker: React.FC<PHCompatibilityCheckerProps> = ({
               <span className="text-xs text-gray-600">pH Terreno: <span className="font-bold text-gray-800">{soilPH.toFixed(1)}</span></span>
               <span className="text-xs text-gray-600">Pianta: <span className="font-bold text-gray-800">{plant.commonName}</span></span>
             </div>
-            <div className="relative h-4 bg-gradient-to-r from-red-400 via-yellow-full max-w-sm via-green-400 to-blue-400 rounded-full">
+            <div className="relative h-4 bg-red-400 via-yellow-full max-w-sm rounded-full">
               <div
                 className="absolute top-0 bottom-0 w-1 bg-black rounded-full"
                 style={{ left: `${((soilPH - 0) / 14) * 100}%` }}
@@ -97,7 +97,7 @@ const PHCompatibilityChecker: React.FC<PHCompatibilityCheckerProps> = ({
               <div className="flex items-start gap-3">
                 <Lightbulb size={16} className="text-yellow-full max-w-sm mt-0.5 flex-shrink-0" />
                 <p className="text-sm text-yellow-full max-w-sm">
-                  <span className="font-semibold">💡 Suggerimento:</span> {advice.suggestion}
+                  <span className="font-semibold">Suggerimento:</span> {advice.suggestion}
                 </p>
               </div>
             </div>
@@ -114,7 +114,7 @@ const PHCompatibilityChecker: React.FC<PHCompatibilityCheckerProps> = ({
                   <button
                     key={alt.id}
                     onClick={() => onSelectAlternative?.(alt)}
-                    className="text-left px-4 py-3 text-base bg-white border border-gray-200 rounded-lg hover:border-green-400 hover:bg-green-50 transition-colors text-sm"
+                    className="text-left px-4 py-3 text-base bg-white border border-gray-200 rounded-lg hover:border-green-400 hover:bg-green-50 transition-colors text-sm active:scale-[0.98]"
                   >
                     <p className="font-medium text-gray-800">{alt.commonName}</p>
                     <p className="text-xs text-gray-600">{alt.family}</p>

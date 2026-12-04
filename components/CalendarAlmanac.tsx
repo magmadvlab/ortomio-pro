@@ -99,11 +99,11 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
     <div className="p-4 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-col md:flex-col md:flex-row items-start sm:items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold text-gray-800">📅 Calendario</h1>
+        <h1 className="text-3xl font-bold text-gray-800">Calendario</h1>
         <div className="flex items-center gap-3 flex-wrap">
           <button
             onClick={handlePrevMonth}
-            className="p-3 rounded-lg hover:bg-green-100 transition-colors"
+            className="p-3 rounded-lg hover:bg-green-100 transition-colors active:scale-[0.98]"
             aria-label="Mese precedente"
           >
             ←
@@ -113,7 +113,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
           </h2>
           <button
             onClick={handleNextMonth}
-            className="p-3 rounded-lg hover:bg-green-100 transition-colors"
+            className="p-3 rounded-lg hover:bg-green-100 transition-colors active:scale-[0.98]"
             aria-label="Mese successivo"
           >
             →
@@ -124,7 +124,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
               setCurrentMonth(today)
               setSelectedDate(today)
             }}
-            className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Oggi
           </button>
@@ -298,11 +298,11 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <Sun className="text-orange-600" size={24} />
-                <h4 className="font-bold text-orange-900">📖 Almanacco del Giorno</h4>
+                <h4 className="font-bold text-orange-900">Almanacco del Giorno</h4>
               </div>
               <button
                 onClick={() => setShowAlmanacco(false)}
-                className="p-1 hover:bg-orange-200 rounded-full transition-colors"
+                className="p-1 hover:bg-orange-200 rounded-full transition-colors active:scale-[0.98]"
                 title="Chiudi almanacco"
               >
                 <X size={16} className="text-orange-600" />
@@ -400,7 +400,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
         {/* Detti Contadini - Solo se almanacco non è mostrato */}
         {!showAlmanacco && dettiOggi.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-            <h4 className="font-semibold text-amber-900 mb-2">📖 Detti Contadini</h4>
+            <h4 className="font-semibold text-amber-900 mb-2">Detti Contadini</h4>
             {dettiOggi.map((detto, idx) => (
               <div key={idx} className="mb-3 last:mb-0">
                 <blockquote className="relative pl-6">
@@ -437,14 +437,14 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
           return (
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="font-semibold text-green-900">📋 Task del Giorno</h4>
+                <h4 className="font-semibold text-green-900">Task del Giorno</h4>
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-1 bg-green-600 text-white rounded-full text-xs font-bold">
                     {dayTasks.length} totali
                   </span>
                   <button
                     onClick={() => onDateClick && onDateClick(selectedDate)}
-                    className="px-3 py-1 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors flex items-center gap-1"
+                    className="px-3 py-1 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors flex items-center gap-1 active:scale-[0.98]"
                     title="Aggiungi nuovo task per questo giorno"
                   >
                     <span>+</span>
@@ -458,7 +458,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                   <p className="text-gray-500 mb-2">Nessun task per questo giorno</p>
                   <button
                     onClick={() => onDateClick && onDateClick(selectedDate)}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
                   >
                     Crea il primo task
                   </button>
@@ -468,7 +468,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
               {/* Task suggeriti */}
               {suggestedTasks.length > 0 && (
                 <div>
-                  <h5 className="text-sm font-semibold text-blue-700 mb-2">💡 Suggerimenti ({suggestedTasks.length})</h5>
+                  <h5 className="text-sm font-semibold text-blue-700 mb-2">Suggerimenti ({suggestedTasks.length})</h5>
                   <div className="space-y-2">
                     {suggestedTasks.map(task => (
                       <div key={task.id} className="bg-white rounded-lg p-3 border border-blue-200">
@@ -489,7 +489,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                               setShowCompletionDialog({ task, suggestedDate: task.suggestedDate ? parseISO(task.suggestedDate) : selectedDate });
                               setCompletionDate(format(selectedDate, 'yyyy-MM-dd'));
                             }}
-                            className="ml-2 px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors"
+                            className="ml-2 px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                           >
                             Completa
                           </button>
@@ -520,7 +520,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
               {/* Task completati */}
               {completedTasks.length > 0 && (
                 <div>
-                  <h5 className="text-sm font-semibold text-gray-700 mb-2">✅ Completati ({completedTasks.length})</h5>
+                  <h5 className="text-sm font-semibold text-gray-700 mb-2">Completati ({completedTasks.length})</h5>
                   <div className="space-y-2">
                     {completedTasks.map(task => {
                       const suggestedDate = task.suggestedDate ? parseISO(task.suggestedDate) : null;
@@ -704,13 +704,13 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                   }
                   setShowCompletionDialog(null);
                 }}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Conferma
               </button>
               <button
                 onClick={() => setShowCompletionDialog(null)}
-                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>

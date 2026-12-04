@@ -86,9 +86,9 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
       </div>
 
       {/* Raccomandazioni AI */}
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 p-4 sm:p-4 sm:p-6 rounded-xl border border-green-200">
+      <div className="bg-green-50 p-4 sm:p-4 sm:p-6 rounded-xl border border-green-200">
         <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-3">
-          🤖 Raccomandazioni AI
+          Raccomandazioni AI
         </h3>
         <div className="space-y-2">
           {modifiedPlan.recommendations.map((rec, index) => (
@@ -156,7 +156,7 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
               </div>
               <button
                 onClick={() => setEditingPhase(index)}
-                className="p-3 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                className="p-3 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <Edit3 size={16} />
               </button>
@@ -352,7 +352,7 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
               </p>
               {showModifications && (
                 <div className="mt-2 text-sm text-blue-600 bg-blue-50 px-2 py-1 min-h-[44px] touch-manipulation rounded">
-                  ✏️ Piano modificato - Le modifiche saranno applicate alla conferma
+                  Piano modificato - Le modifiche saranno applicate alla conferma
                 </div>
               )}
             </div>
@@ -406,7 +406,7 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
                 // Implementa download PDF
                 console.log('Download PDF:', modifiedPlan);
               }}
-              className="px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3"
+              className="px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3 active:scale-[0.98]"
             >
               <Download size={16} />
               Scarica PDF
@@ -414,7 +414,7 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
             
             <button
               onClick={onConsultOnly}
-              className="px-4 py-2 min-h-[44px] touch-manipulation border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 flex items-center gap-3"
+              className="px-4 py-2 min-h-[44px] touch-manipulation border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 flex items-center gap-3 active:scale-[0.98]"
             >
               <Eye size={16} />
               Solo Consultazione
@@ -424,7 +424,7 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
             
             <button
               onClick={onReject}
-              className="px-4 py-2 min-h-[44px] touch-manipulation border border-red-300 text-red-600 rounded-lg hover:bg-red-50 flex items-center gap-3"
+              className="px-4 py-2 min-h-[44px] touch-manipulation border border-red-300 text-red-600 rounded-lg hover:bg-red-50 flex items-center gap-3 active:scale-[0.98]"
             >
               <X size={16} />
               Scarta Piano
@@ -432,7 +432,7 @@ export const PlanPreviewModal: React.FC<PlanPreviewModalProps> = ({
             
             <button
               onClick={() => onConfirm(modifiedPlan)}
-              className="px-6 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3"
+              className="px-6 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 active:scale-[0.98]"
             >
               <Check size={16} />
               Conferma e Applica
@@ -513,13 +513,13 @@ const PhaseEditForm: React.FC<{
       <div className="flex gap-3">
         <button
           onClick={() => onSave(editedPhase)}
-          className="px-3 py-1 min-h-[44px] touch-manipulation bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+          className="px-3 py-1 min-h-[44px] touch-manipulation bg-blue-600 text-white rounded text-sm hover:bg-blue-700 active:scale-[0.98]"
         >
           Salva
         </button>
         <button
           onClick={onCancel}
-          className="px-3 py-1 min-h-[44px] touch-manipulation border border-gray-300 rounded text-sm hover:bg-gray-50"
+          className="px-3 py-1 min-h-[44px] touch-manipulation border border-gray-300 rounded text-sm hover:bg-gray-50 active:scale-[0.98]"
         >
           Annulla
         </button>

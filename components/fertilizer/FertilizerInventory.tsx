@@ -64,7 +64,7 @@ const FertilizerInventory: React.FC<FertilizerInventoryProps> = ({ garden }) => 
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-2/3"></div>
         </div>
@@ -81,7 +81,7 @@ const FertilizerInventory: React.FC<FertilizerInventoryProps> = ({ garden }) => 
         </h3>
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-3 text-sm"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-3 text-sm active:scale-[0.98]"
         >
           <Plus size={16} />
           Aggiungi Prodotto
@@ -128,7 +128,7 @@ const FertilizerInventory: React.FC<FertilizerInventoryProps> = ({ garden }) => 
           {inventory.map((item) => (
             <div
               key={item.id}
-              className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors"
+              className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -251,14 +251,14 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onAdd, onCancel }) => {
       <div className="flex gap-3">
         <button
           type="submit"
-          className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           Aggiungi
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+          className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
         >
           Annulla
         </button>

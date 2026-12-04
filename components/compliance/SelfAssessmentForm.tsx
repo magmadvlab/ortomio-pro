@@ -200,7 +200,7 @@ export default function SelfAssessmentForm({ gardenId, assessmentId, onSave }: S
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-1/2"></div>
           <div className="space-y-3">
@@ -232,7 +232,7 @@ export default function SelfAssessmentForm({ gardenId, assessmentId, onSave }: S
           <div className="flex gap-3">
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-3 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
             >
               <Download size={16} />
               Export CSV
@@ -240,7 +240,7 @@ export default function SelfAssessmentForm({ gardenId, assessmentId, onSave }: S
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <Save size={16} />
               {saving ? 'Salvando...' : 'Salva'}
@@ -294,7 +294,7 @@ export default function SelfAssessmentForm({ gardenId, assessmentId, onSave }: S
         </div>
 
         {/* Overall Progress */}
-        <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-lg p-4 border border-blue-200">
+        <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-lg font-semibold text-gray-900">Progresso Complessivo</h3>
             <span className="text-xl md:text-2xl font-bold text-green-600">

@@ -16,7 +16,7 @@ const PrescriptionMapsSimple: React.FC<PrescriptionMapsSimpleProps> = ({ gardenI
         {/* Header */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-gradient-to-br from-green-500 to-blue-600 rounded-lg">
+            <div className="p-3 bg-green-500 rounded-lg">
               <Map className="text-white" size={24} />
             </div>
             <div>
@@ -28,7 +28,7 @@ const PrescriptionMapsSimple: React.FC<PrescriptionMapsSimpleProps> = ({ gardenI
           </div>
           
           <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-            <h3 className="font-medium text-green-900 mb-2">✅ Sistema Attivo</h3>
+            <h3 className="font-medium text-green-900 mb-2">Sistema Attivo</h3>
             <p className="text-sm text-green-700">
               Garden ID: {gardenId}
             </p>
@@ -42,7 +42,7 @@ const PrescriptionMapsSimple: React.FC<PrescriptionMapsSimpleProps> = ({ gardenI
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg md:text-xl font-semibold text-gray-900">Mappe Disponibili</h2>
-            <button className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-3">
+            <button className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-3 active:scale-[0.98]">
               <Plus size={18} />
               Nuova Mappa
             </button>
@@ -50,7 +50,7 @@ const PrescriptionMapsSimple: React.FC<PrescriptionMapsSimpleProps> = ({ gardenI
 
           <div className="grid gap-4">
             {/* Mock Map 1 */}
-            <div className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+            <div className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors active:scale-[0.98]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-3 bg-green-100 rounded-lg">
@@ -73,7 +73,7 @@ const PrescriptionMapsSimple: React.FC<PrescriptionMapsSimpleProps> = ({ gardenI
             </div>
 
             {/* Mock Map 2 */}
-            <div className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+            <div className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors active:scale-[0.98]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-3 bg-blue-100 rounded-lg">
@@ -99,7 +99,7 @@ const PrescriptionMapsSimple: React.FC<PrescriptionMapsSimpleProps> = ({ gardenI
 
         {/* Debug Info */}
         <div className="bg-yellow-50 border border-yellow-full max-w-sm rounded-lg p-4 mt-6">
-          <h3 className="font-medium text-yellow-full max-w-sm mb-2">🔧 Debug Info</h3>
+          <h3 className="font-medium text-yellow-full max-w-sm mb-2">Debug Info</h3>
           <div className="text-sm text-yellow-full max-w-sm space-y-1">
             <p>• Componente: PrescriptionMapsSimple</p>
             <p>• Garden ID: {gardenId}</p>

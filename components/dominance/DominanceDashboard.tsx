@@ -193,10 +193,10 @@ export default function DominanceDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 p-6">
+      <div className="min-h-screen bg-purple-50 p-6">
         <div className="max-w-7xl mx-auto">
           <div className="bg-white rounded-lg shadow-md p-8 text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4 motion-reduce:animate-none"></div>
             <p className="text-gray-600">Caricamento metriche dominanza...</p>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function DominanceDashboard() {
 
   if (!metrics) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 p-6">
+      <div className="min-h-screen bg-purple-50 p-6">
         <div className="max-w-7xl mx-auto">
           <div className="bg-white rounded-lg shadow-md p-8 text-center">
             <AlertTriangle className="mx-auto h-16 w-16 text-red-400 mb-4" />
@@ -222,7 +222,7 @@ export default function DominanceDashboard() {
     <div className="space-y-6">
       {/* Hero Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
+        <div className="bg-purple-500 rounded-lg p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-purple-100">Vantaggio Competitivo</p>
@@ -244,7 +244,7 @@ export default function DominanceDashboard() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+        <div className="bg-blue-500 rounded-lg p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-blue-100">Blockchain Records</p>
@@ -557,12 +557,12 @@ export default function DominanceDashboard() {
   )
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50">
+    <div className="min-h-screen bg-purple-50">
       <div className="max-w-7xl mx-auto p-6">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg">
+            <div className="p-3 bg-purple-100 rounded-lg">
               <Crown className="h-8 w-8 text-purple-600" />
             </div>
             <div>
@@ -576,12 +576,12 @@ export default function DominanceDashboard() {
           </div>
 
           {/* Strategic Badge */}
-          <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg p-4">
+          <div className="bg-purple-600 text-white rounded-lg p-4">
             <div className="flex items-center gap-3">
               <Rocket className="h-6 w-6" />
               <div>
                 <h3 className="font-semibold">
-                  🚀 Strategia Dominanza 2026 - In Esecuzione
+                  Strategia Dominanza 2026 - In Esecuzione
                 </h3>
                 <p className="text-sm text-purple-100">
                   Target: Leader Assoluto AgTech • Unicorn Status • 91% Vantaggio Competitivo

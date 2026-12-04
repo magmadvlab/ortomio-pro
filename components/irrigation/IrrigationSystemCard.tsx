@@ -44,7 +44,7 @@ export function IrrigationSystemCard({ system, onEdit, onDelete }: IrrigationSys
   return (
     <Card className="overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 px-6 py-4 border-b">
+      <div className="bg-blue-50 px-6 py-4 border-b">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="text-4xl">{typeIcons[systemType]}</div>

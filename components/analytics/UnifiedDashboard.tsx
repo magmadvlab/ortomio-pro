@@ -59,7 +59,7 @@ export const UnifiedDashboard: React.FC<UnifiedDashboardProps> = ({
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <div className="flex items-center justify-center py-12">
-          <Loader size={32} className="animate-spin text-green-600" />
+          <Loader size={32} className="animate-spin text-green-600 motion-reduce:animate-none" />
           <span className="ml-3 text-gray-600">Caricamento dati...</span>
         </div>
       </div>

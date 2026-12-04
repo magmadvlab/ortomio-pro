@@ -146,7 +146,7 @@ export default function MobileOptimizedModal({
                     touch-manipulation
                     min-w-[44px] min-h-[44px]
                     flex items-center justify-center
-                  "
+                   active:scale-[0.98]"
                   aria-label="Chiudi modal"
                 >
                   <X size={20} className="text-gray-500" />
@@ -258,7 +258,7 @@ export function MobileConfirmDialog({
               text-gray-700 font-medium
               hover:bg-gray-50 transition-colors
               min-h-[44px] touch-manipulation
-            "
+             active:scale-[0.98]"
           >
             {cancelText}
           </button>

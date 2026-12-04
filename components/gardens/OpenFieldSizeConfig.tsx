@@ -248,7 +248,7 @@ export const OpenFieldSizeConfig: React.FC<OpenFieldSizeConfigProps> = ({
             <button
               type="button"
               onClick={() => setShowAdditionalStructures(true)}
-              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Aggiungi Ora
             </button>
@@ -265,7 +265,7 @@ export const OpenFieldSizeConfig: React.FC<OpenFieldSizeConfigProps> = ({
                   showAdditionalStructures: false
                 });
               }}
-              className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+              className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Salta - Dopo
             </button>

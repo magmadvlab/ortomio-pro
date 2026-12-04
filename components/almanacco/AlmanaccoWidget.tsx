@@ -45,7 +45,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
       };
   
   const handleShare = async () => {
-    const text = `📖 Almanacco del Contadino - ${date.toLocaleDateString('it-IT', { 
+    const text = `Almanacco del Contadino - ${date.toLocaleDateString('it-IT', { 
       day: 'numeric', 
       month: 'long',
       year: 'numeric'
@@ -95,7 +95,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
           
           <button
             onClick={handleShare}
-            className="p-3 rounded-lg hover:bg-amber-100 transition-colors"
+            className="p-3 rounded-lg hover:bg-amber-100 transition-colors active:scale-[0.98]"
             aria-label="Condividi almanacco"
           >
             <Share2 size={18} className="text-amber-700" />
@@ -112,7 +112,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
           <div className="flex items-center gap-3">
             <MapPin size={16} className="text-amber-600" />
             <span className="bg-amber-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
-              📍 Tradizione {capitalize(regione!)}
+              Tradizione {capitalize(regione!)}
             </span>
           </div>
         )}
@@ -129,7 +129,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
         {/* Santo del giorno */}
         {almanacco.santo && (
           <div className="bg-white/70 rounded-lg p-3 text-sm border border-amber-200">
-            <span className="font-semibold text-amber-900">🙏 Santo del giorno:</span>{' '}
+            <span className="font-semibold text-amber-900">Santo del giorno:</span>{' '}
             <span className="text-amber-800">{almanacco.santo}</span>
           </div>
         )}
@@ -223,7 +223,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
         {almanacco.curiosita && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm text-blue-900 leading-relaxed">
-              <strong className="text-blue-900">💡 Lo sapevi?</strong>{' '}
+              <strong className="text-blue-900">Lo sapevi?</strong>{' '}
               {almanacco.curiosita}
             </p>
           </div>
@@ -233,7 +233,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
         <div className="flex gap-3 pt-2">
           <Link
             href="/app/planner?tab=calendar"
-            className="flex-1 px-4 py-2 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 transition-colors text-sm font-medium flex items-center justify-center gap-3"
+            className="flex-1 px-4 py-2 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 transition-colors text-sm font-medium flex items-center justify-center gap-3 active:scale-[0.98]"
           >
             <BookOpen size={16} />
             Vai al Calendario
@@ -242,7 +242,7 @@ const AlmanaccoWidget: React.FC<AlmanaccoWidgetProps> = ({
           
           <button
             onClick={handleShare}
-            className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-3"
+            className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-3 active:scale-[0.98]"
           >
             <Share2 size={16} />
             Condividi
@@ -278,7 +278,7 @@ function LunarAdviceBox({
   return (
     <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
       <p className="font-semibold text-indigo-900 text-sm mb-2">
-        🌙 Consigli Lunari
+        Consigli Lunari
       </p>
       <p className="text-sm text-indigo-800">
         {consiglio}

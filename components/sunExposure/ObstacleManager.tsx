@@ -146,7 +146,7 @@ export function ObstacleManager({ garden, obstacles, onObstaclesChange, classNam
           />
         </div>
         <div className="flex gap-3">
-          <label className="px-4 py-3 text-base bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer text-sm font-medium flex items-center gap-3 transition-colors">
+          <label className="px-4 py-3 text-base bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer text-sm font-medium flex items-center gap-3 transition-colors active:scale-[0.98]">
             <Upload size={16} />
             Foto 360°
             <input
@@ -160,7 +160,7 @@ export function ObstacleManager({ garden, obstacles, onObstaclesChange, classNam
           </label>
           <button
             onClick={() => setShowAddForm(!showAddForm)}
-            className="px-4 py-3 text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium flex items-center gap-3 transition-colors"
+            className="px-4 py-3 text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium flex items-center gap-3 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Aggiungi Manuale
@@ -287,13 +287,13 @@ export function ObstacleManager({ garden, obstacles, onObstaclesChange, classNam
             <button
               onClick={handleAddObstacle}
               disabled={!height || !distance}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium active:scale-[0.98]"
             >
               {editingIndex !== null ? 'Salva Modifiche' : 'Aggiungi'}
             </button>
             <button
               onClick={resetForm}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm font-medium"
+              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm font-medium active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -330,14 +330,14 @@ export function ObstacleManager({ garden, obstacles, onObstaclesChange, classNam
               <div className="flex gap-3">
                 <button
                   onClick={() => handleEditObstacle(index)}
-                  className="p-3 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                  className="p-3 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
                   aria-label="Modifica"
                 >
                   <Edit2 size={18} />
                 </button>
                 <button
                   onClick={() => handleDeleteObstacle(index)}
-                  className="p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                   aria-label="Elimina"
                 >
                   <Trash2 size={18} />
@@ -351,7 +351,7 @@ export function ObstacleManager({ garden, obstacles, onObstaclesChange, classNam
       {uploadingPhoto && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 flex items-center gap-3">
-            <Loader2 className="animate-spin text-green-600" size={24} />
+            <Loader2 className="animate-spin text-green-600 motion-reduce:animate-none" size={24} />
             <span className="text-gray-700">Analisi foto 360° in corso...</span>
           </div>
         </div>

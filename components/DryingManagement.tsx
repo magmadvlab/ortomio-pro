@@ -170,7 +170,7 @@ const DryingManagement: React.FC<DryingManagementProps> = ({
                           </div>
                           <button
                             onClick={() => onCompleteDrying(record.id)}
-                            className="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 text-sm"
+                            className="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 text-sm active:scale-[0.98]"
                           >
                             Conferma
                           </button>

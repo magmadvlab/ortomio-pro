@@ -103,7 +103,7 @@ const ContactAgronomist: React.FC<ContactAgronomistProps> = ({
           {agronomist.email && (
             <button
               onClick={handleEmail}
-              className="flex items-center justify-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center justify-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
             >
               <Mail size={18} />
               Invia Email
@@ -113,7 +113,7 @@ const ContactAgronomist: React.FC<ContactAgronomistProps> = ({
           {agronomist.phone && (
             <button
               onClick={handlePhone}
-              className="flex items-center justify-center gap-3 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center justify-center gap-3 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Phone size={18} />
               Chiama
@@ -122,7 +122,7 @@ const ContactAgronomist: React.FC<ContactAgronomistProps> = ({
 
           <button
             onClick={handleRequestConsultation}
-            className="flex items-center justify-center gap-3 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+            className="flex items-center justify-center gap-3 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
           >
             <Calendar size={18} />
             Richiedi Consultazione
@@ -130,7 +130,7 @@ const ContactAgronomist: React.FC<ContactAgronomistProps> = ({
 
           <button
             onClick={() => setShowConsultationForm(true)}
-            className="flex items-center justify-center gap-3 px-4 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="flex items-center justify-center gap-3 px-4 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
           >
             <MessageSquare size={18} />
             Registra Consultazione

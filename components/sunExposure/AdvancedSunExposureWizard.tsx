@@ -161,17 +161,17 @@ export function AdvancedSunExposureWizard({
     return (
       <div className="space-y-4">
         <h3 className="text-lg font-semibold text-gray-900">
-          ☀️ Come vuoi configurare l'esposizione solare?
+          Come vuoi configurare l'esposizione solare?
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-1 md:grid-cols-3 gap-4">
           {/* Modalità Semplice */}
           <button
             onClick={() => setMode('simple')}
-            className="p-6 border-2 border-gray-300 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+            className="p-6 border-2 border-gray-300 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left group active:scale-[0.98]"
           >
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-3 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
+              <div className="p-3 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors active:scale-[0.98]">
                 <Sliders className="text-blue-600" size={24} />
               </div>
               <h4 className="font-semibold text-gray-900">Modalità Semplice</h4>
@@ -188,13 +188,13 @@ export function AdvancedSunExposureWizard({
           {/* Modalità Avanzata */}
           <button
             onClick={() => setMode('advanced')}
-            className="p-6 border-2 border-blue-500 bg-blue-50 rounded-xl hover:bg-blue-100 transition-all text-left group relative"
+            className="p-6 border-2 border-blue-500 bg-blue-50 rounded-xl hover:bg-blue-100 transition-all text-left group relative active:scale-[0.98]"
           >
             <div className="absolute top-3 right-3 px-2 py-1 bg-blue-600 text-white text-xs font-bold rounded">
               CONSIGLIATO
             </div>
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-3 bg-blue-200 rounded-lg group-hover:bg-blue-300 transition-colors">
+              <div className="p-3 bg-blue-200 rounded-lg group-hover:bg-blue-300 transition-colors active:scale-[0.98]">
                 <Compass className="text-blue-700" size={24} />
               </div>
               <h4 className="font-semibold text-gray-900">Modalità Avanzata</h4>
@@ -211,10 +211,10 @@ export function AdvancedSunExposureWizard({
           {/* Modalità Foto 360° */}
           <button
             onClick={() => setMode('photo360')}
-            className="p-6 border-2 border-gray-300 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left group"
+            className="p-6 border-2 border-gray-300 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all text-left group active:scale-[0.98]"
           >
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-3 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
+              <div className="p-3 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors active:scale-[0.98]">
                 <Upload className="text-purple-600" size={24} />
               </div>
               <h4 className="font-semibold text-gray-900">Foto 360°</h4>
@@ -240,7 +240,7 @@ export function AdvancedSunExposureWizard({
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
-            ☀️ Modalità Semplice
+            Modalità Semplice
           </h3>
           <button
             onClick={() => setMode('select')}
@@ -253,7 +253,7 @@ export function AdvancedSunExposureWizard({
         {/* Slider Mattino */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            ☀️ Mattino
+            Mattino
           </label>
           <input
             type="range"
@@ -274,7 +274,7 @@ export function AdvancedSunExposureWizard({
         {/* Slider Mezzogiorno */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            ☀️ Mezzogiorno
+            Mezzogiorno
           </label>
           <input
             type="range"
@@ -295,7 +295,7 @@ export function AdvancedSunExposureWizard({
         {/* Slider Pomeriggio */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            ☀️ Pomeriggio
+            Pomeriggio
           </label>
           <input
             type="range"
@@ -323,13 +323,13 @@ export function AdvancedSunExposureWizard({
         <div className="flex gap-3">
           <button
             onClick={() => setMode('select')}
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
           >
             Indietro
           </button>
           <button
             onClick={handleComplete}
-            className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+            className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium active:scale-[0.98]"
           >
             Conferma
           </button>
@@ -344,7 +344,7 @@ export function AdvancedSunExposureWizard({
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
-            🧭 Modalità Avanzata - Calcolo Scientifico
+            Modalità Avanzata - Calcolo Scientifico
           </h3>
           <button
             onClick={() => setMode('select')}
@@ -361,7 +361,7 @@ export function AdvancedSunExposureWizard({
 
         {/* Risultato Calcolo Scientifico */}
         {calculatedSunHours !== null && (
-          <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <div className="flex items-center gap-3 mb-2">
               <Calculator className="text-blue-600" size={20} />
               <p className="text-sm font-semibold text-blue-900">
@@ -380,7 +380,7 @@ export function AdvancedSunExposureWizard({
         {obstacles.length === 0 && (
           <div className="bg-yellow-50 border border-yellow-full max-w-sm rounded-lg p-4">
             <p className="text-sm text-yellow-full max-w-sm">
-              ℹ️ Aggiungi almeno un ostacolo per calcolare le ore di sole con precisione scientifica.
+              Aggiungi almeno un ostacolo per calcolare le ore di sole con precisione scientifica.
             </p>
           </div>
         )}
@@ -389,14 +389,14 @@ export function AdvancedSunExposureWizard({
         <div className="flex gap-3">
           <button
             onClick={() => setMode('select')}
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
           >
             Indietro
           </button>
           <button
             onClick={handleComplete}
             disabled={obstacles.length === 0}
-            className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             Conferma
           </button>
@@ -411,7 +411,7 @@ export function AdvancedSunExposureWizard({
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
-            📸 Foto 360° - Analisi AI
+            Foto 360° - Analisi AI
           </h3>
           <button
             onClick={() => setMode('select')}
@@ -436,7 +436,7 @@ export function AdvancedSunExposureWizard({
           />
           <label
             htmlFor="photo360-upload"
-            className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 cursor-pointer transition-colors"
+            className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 cursor-pointer transition-colors active:scale-[0.98]"
           >
             Scegli Foto
           </label>
@@ -463,14 +463,14 @@ export function AdvancedSunExposureWizard({
         <div className="flex gap-3">
           <button
             onClick={() => setMode('select')}
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
           >
             Indietro
           </button>
           <button
             onClick={handleComplete}
             disabled={obstacles.length === 0}
-            className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             Conferma
           </button>

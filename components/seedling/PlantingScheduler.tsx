@@ -164,7 +164,7 @@ export default function PlantingScheduler({ garden, initialPlantName = '', initi
         <input type="date" value={plannedDate} onChange={(event) => setPlannedDate(event.target.value)} className="rounded-md border px-3 py-2 text-sm" />
       </div>
 
-      {checking && <div className="mt-4 flex items-center gap-2 text-sm text-blue-700"><Loader2 className="h-4 w-4 animate-spin" /> Analisi della finestra meteo…</div>}
+      {checking && <div className="mt-4 flex items-center gap-2 text-sm text-blue-700"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /> Analisi della finestra meteo…</div>}
       {!checking && assessment && (
         <div className={`mt-4 rounded-lg border p-4 ${statusClass}`}>
           <div className="flex items-start gap-2">
@@ -174,7 +174,7 @@ export default function PlantingScheduler({ garden, initialPlantName = '', initi
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{assessment.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
               {assessment.actions.map((action) => <p key={action} className="mt-2 text-sm">{action}</p>)}
               {assessment.status === 'POSTPONE' && assessment.recommendedDate && (
-                <button onClick={applyRecommendedDate} className="mt-3 rounded-md bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800">Usa la data consigliata</button>
+                <button onClick={applyRecommendedDate} className="mt-3 rounded-md bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800 active:scale-[0.98]">Usa la data consigliata</button>
               )}
             </div>
           </div>

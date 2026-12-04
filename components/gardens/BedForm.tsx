@@ -130,7 +130,7 @@ export const BedForm: React.FC<BedFormProps> = ({
         </h2>
         <button
           onClick={onCancel}
-          className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
         >
           <X size={20} />
         </button>
@@ -374,14 +374,14 @@ export const BedForm: React.FC<BedFormProps> = ({
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             {saving ? 'Salvataggio...' : bed ? 'Salva modifiche' : 'Crea letto'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors active:scale-[0.98]"
           >
             Annulla
           </button>

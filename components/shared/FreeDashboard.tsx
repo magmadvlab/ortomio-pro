@@ -51,7 +51,7 @@ export function FreeDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen bg-blue-50 via-white">
       {/* Header migliorato */}
       <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between mb-2">
@@ -170,7 +170,7 @@ export function FreeDashboard() {
                 </div>
                 <div className="flex-1">
                   <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-2">
-                    🎁 3 AI Credits Gratuiti!
+                    3 AI Credits Gratuiti!
                   </h2>
                   <p className="text-gray-700 mb-4">
                     Usa i tuoi crediti per provare la potenza dell'AI di OrtoMio e ricevere diagnosi personalizzate.

@@ -62,7 +62,7 @@ export default function GardenPlanningPage() {
           <p className="text-gray-600 mb-6">Crea il tuo primo orto per vedere la pianificazione ambientale</p>
           <Link
             href="/app/settings?section=gardens"
-            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Crea Orto
           </Link>
@@ -78,7 +78,7 @@ export default function GardenPlanningPage() {
           <div className="flex items-center gap-4 mb-4">
             <Link
               href={`/app/garden?garden=${selectedGarden.id}`}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               <ArrowLeft size={20} />
             </Link>

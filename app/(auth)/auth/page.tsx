@@ -328,7 +328,7 @@ function AuthPageContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
         <div className="text-center mb-8">
           <Image src="/logo.png" alt="OrtoMio" width={96} height={96} className="w-24 h-24 mx-auto mb-4 object-contain" priority />
@@ -370,7 +370,7 @@ function AuthPageContent() {
             <Shield size={20} className="text-green-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="text-sm font-semibold text-green-800 mb-1">
-                🔓 Auth Bypass Attivo
+                Auth Bypass Attivo
               </p>
               <p className="text-xs text-green-700">
                 Modalità sviluppo locale: autenticazione bypassata. Reindirizzamento automatico...
@@ -453,11 +453,11 @@ function AuthPageContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 size={20} className="animate-spin" />
+                  <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   Accesso in corso...
                 </>
               ) : (
@@ -723,11 +723,11 @@ function AuthPageContent() {
                 !Object.values(passwordRequirements).every(Boolean) ||
                 password !== confirmPassword
               }
-              className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 size={20} className="animate-spin" />
+                  <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   Registrazione in corso...
                 </>
               ) : (
@@ -750,7 +750,7 @@ function AuthPageContent() {
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /></div>}>
       <AuthPageContent />
     </Suspense>
   )

@@ -71,7 +71,7 @@ export function EnvironmentalPlanningSection({ garden, tasks }: EnvironmentalPla
   if (loading) {
     return (
       <div className="flex items-center gap-2 text-gray-600 p-4">
-        <Loader2 size={16} className="animate-spin" />
+        <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
         <span className="text-sm">Calcolo pianificazione ambientale...</span>
       </div>
     )

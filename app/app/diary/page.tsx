@@ -37,7 +37,7 @@ export default function DiaryPage() {
   if (loading) {
     return (
       <div className="p-6">
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
           <div className="h-64 bg-gray-100 rounded"></div>
         </div>

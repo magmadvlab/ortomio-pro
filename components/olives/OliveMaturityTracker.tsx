@@ -116,7 +116,7 @@ export default function OliveMaturityTracker({ oliveGroveId, oliveGroveName }: O
   if (loading) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-1/2"></div>
         </div>
@@ -138,7 +138,7 @@ export default function OliveMaturityTracker({ oliveGroveId, oliveGroveName }: O
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuova Lettura
@@ -287,13 +287,13 @@ export default function OliveMaturityTracker({ oliveGroveId, oliveGroveName }: O
             <button
               onClick={addReading}
               disabled={!newReading.jaenIndex || !newReading.invaiaturaPercentage || saving}
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300"
+              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300 active:scale-[0.98]"
             >
               {saving ? 'Salvando...' : 'Salva Lettura'}
             </button>
             <button
               onClick={() => setShowForm(false)}
-              className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -329,7 +329,7 @@ export default function OliveMaturityTracker({ oliveGroveId, oliveGroveName }: O
             {readings.slice().reverse().map((reading) => {
               const status = reading.maturity_index !== undefined ? getMaturityStatus(reading.maturity_index) : null
               return (
-                <div key={reading.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <div key={reading.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
                       <Calendar className="text-gray-400" size={16} />
@@ -411,7 +411,7 @@ export default function OliveMaturityTracker({ oliveGroveId, oliveGroveName }: O
 
       {/* Tips */}
       <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-        <h4 className="font-semibold text-green-900 mb-2">💡 Consigli Pratici</h4>
+        <h4 className="font-semibold text-green-900 mb-2">Consigli Pratici</h4>
         <ul className="space-y-2 text-sm text-green-800">
           <li>• Campiona 100 olive da diverse parti dell'oliveto</li>
           <li>• Raccogli olive da altezze diverse della chioma</li>

@@ -30,7 +30,7 @@ export function UpgradeCard({
   
   if (variant === 'banner') {
     return (
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-6">
+      <div className="bg-green-50 border border-green-200 rounded-lg p-6">
         <div className="flex items-start gap-4">
           <div className="text-3xl">🔒</div>
           <div className="flex-1">
@@ -49,7 +49,7 @@ export function UpgradeCard({
             )}
             <Link
               href="/pricing"
-              className="inline-block px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold"
+              className="inline-block px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold active:scale-[0.98]"
             >
               Upgrade to {tierName} ({tierPrice})
             </Link>
@@ -79,11 +79,11 @@ export function UpgradeCard({
           <div className="flex gap-3">
             <Link
               href="/pricing"
-              className="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold text-center"
+              className="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold text-center active:scale-[0.98]"
             >
               Upgrade to {tierName}
             </Link>
-            <button className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+            <button className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 active:scale-[0.98]">
               Chiudi
             </button>
           </div>
@@ -94,7 +94,7 @@ export function UpgradeCard({
   
   // inline (default)
   return (
-    <div className="bg-gradient-to-br from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
+    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
       <div className="flex items-start gap-3">
         <div className="text-xl md:text-2xl">🔒</div>
         <div className="flex-1">

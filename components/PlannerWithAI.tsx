@@ -106,7 +106,7 @@ export const PlannerWithAI: React.FC<PlannerWithAIProps> = ({
             {/* Bottone principale AI Planning */}
             <button
               onClick={() => setShowAIWizard(true)}
-              className="px-4 py-2 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-lg hover:from-green-700 hover:to-blue-700 transition-all duration-200 flex items-center gap-3 shadow-lg"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:from-green-700 hover:to-blue-700 transition-all duration-200 flex items-center gap-3 shadow-lg"
             >
               <Bot size={20} />
               <span className="font-medium">Pianifica con AI</span>
@@ -118,7 +118,7 @@ export const PlannerWithAI: React.FC<PlannerWithAIProps> = ({
         {/* Indicatori AI per task esistenti */}
         <div className="grid gap-4">
           {(tasks || []).filter(t => t.aiGenerated).length > 0 && (
-            <div className="bg-gradient-to-r from-blue-50 to-green-50 p-4 rounded-xl border border-blue-200">
+            <div className="bg-blue-50 p-4 rounded-xl border border-blue-200">
               <div className="flex items-center gap-3 mb-2">
                 <Bot size={20} className="text-blue-600" />
                 <h3 className="font-semibold text-blue-800">Task Generati da AI</h3>

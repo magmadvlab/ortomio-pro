@@ -100,7 +100,7 @@ const VisualSunInput: React.FC<VisualSunInputProps> = ({
       {/* Tipo Posizione */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          📍 Dove si trova questo punto?
+          Dove si trova questo punto?
         </label>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {(
@@ -133,7 +133,7 @@ const VisualSunInput: React.FC<VisualSunInputProps> = ({
       {/* Slider Sole */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          ☀️ Quando prende sole?
+          Quando prende sole?
         </label>
         <div className="space-y-3">
           <SunSlider
@@ -160,7 +160,7 @@ const VisualSunInput: React.FC<VisualSunInputProps> = ({
       {/* Ostacoli */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          🧱 Ci sono ostacoli?
+          Ci sono ostacoli?
         </label>
         <div className="flex flex-wrap gap-3">
           {[

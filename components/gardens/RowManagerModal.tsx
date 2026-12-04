@@ -290,14 +290,14 @@ export function RowManagerModal({ bed, open, onClose }: RowManagerModalProps) {
                   setShowForm(false)
                   setEditing(null)
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 flex items-center gap-3"
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 flex items-center gap-3 active:scale-[0.98]"
               >
                 <Layers size={18} />
                 Crea Multipli
               </button>
               <button
                 onClick={startNew}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 flex items-center gap-3"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 flex items-center gap-3 active:scale-[0.98]"
               >
                 <Plus size={18} />
                 Nuovo Filare
@@ -448,13 +448,13 @@ export function RowManagerModal({ bed, open, onClose }: RowManagerModalProps) {
                 <div className="mt-4 flex justify-end gap-3">
                   <button
                     onClick={() => setShowBulk(false)}
-                    className="px-4 py-2 border border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50"
+                    className="px-4 py-2 border border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 active:scale-[0.98]"
                   >
                     Annulla
                   </button>
                   <button
                     onClick={saveBulk}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 active:scale-[0.98]"
                   >
                     Crea
                   </button>
@@ -618,13 +618,13 @@ export function RowManagerModal({ bed, open, onClose }: RowManagerModalProps) {
                       setShowForm(false)
                       setEditing(null)
                     }}
-                    className="px-4 py-2 border border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50"
+                    className="px-4 py-2 border border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 active:scale-[0.98]"
                   >
                     Annulla
                   </button>
                   <button
                     onClick={saveRow}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700"
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 active:scale-[0.98]"
                   >
                     Salva
                   </button>
@@ -680,14 +680,14 @@ export function RowManagerModal({ bed, open, onClose }: RowManagerModalProps) {
                         <div className="flex items-center gap-3">
                           <button
                             onClick={() => startEdit(r)}
-                            className="p-3 text-blue-600 hover:bg-blue-50 rounded"
+                            className="p-3 text-blue-600 hover:bg-blue-50 rounded active:scale-[0.98]"
                             title="Modifica"
                           >
                             <Edit2 size={18} />
                           </button>
                           <button
                             onClick={() => deleteRow(r)}
-                            className="p-3 text-red-600 hover:bg-red-50 rounded"
+                            className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                             title="Elimina"
                           >
                             <Trash2 size={18} />

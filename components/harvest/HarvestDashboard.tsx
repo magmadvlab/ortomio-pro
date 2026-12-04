@@ -419,7 +419,7 @@ export const HarvestDashboard: React.FC<HarvestDashboardProps> = ({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento...</p>
         </div>
       </div>
@@ -556,7 +556,7 @@ export const HarvestDashboard: React.FC<HarvestDashboardProps> = ({
             setEditingHarvest(null);
             setShowModal(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
         >
           <Plus size={20} />
           Nuovo Raccolto
@@ -608,7 +608,7 @@ export const HarvestDashboard: React.FC<HarvestDashboardProps> = ({
           </p>
           <button
             onClick={() => setShowModal(true)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
           >
             Registra Primo Raccolto
           </button>
@@ -682,14 +682,14 @@ export const HarvestDashboard: React.FC<HarvestDashboardProps> = ({
                             setEditingHarvest(harvest);
                             setShowModal(true);
                           }}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded"
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded active:scale-[0.98]"
                           title="Modifica"
                         >
                           <Edit2 size={16} />
                         </button>
                         <button
                           onClick={() => handleDeleteHarvest(harvest.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded"
+                          className="p-2 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                           title="Elimina"
                         >
                           <Trash2 size={16} />

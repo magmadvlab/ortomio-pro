@@ -372,14 +372,14 @@ export default function PlannerAnalytics({ garden, tasks }: PlannerAnalyticsProp
       </div>
 
       {/* Summary Stats */}
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl border border-gray-200 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4">📊 Riepilogo Performance</h3>
+      <div className="bg-green-50 rounded-xl border border-gray-200 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Riepilogo Performance</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="text-center">
             <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getCompletionColor(analytics.completionRate)}`}>
-              {analytics.completionRate >= 80 ? '🏆 Eccellente' : 
-               analytics.completionRate >= 60 ? '👍 Buono' : '⚠️ Da migliorare'}
+              {analytics.completionRate >= 80 ? 'Eccellente' : 
+               analytics.completionRate >= 60 ? 'Buono' : 'Da migliorare'}
             </div>
             <p className="text-gray-600 text-sm mt-2">Tasso di completamento</p>
           </div>

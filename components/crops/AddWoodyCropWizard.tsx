@@ -266,7 +266,7 @@ export const AddWoodyCropWizard: React.FC<AddWoodyCropWizardProps> = ({
                     setCropType('FruitTree');
                     setStep('details');
                   }}
-                  className="p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-center"
+                  className="p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-center active:scale-[0.98]"
                 >
                   <TreePine className="mx-auto mb-2 text-green-600" size={32} />
                   <div className="font-semibold">Albero da Frutto</div>
@@ -277,7 +277,7 @@ export const AddWoodyCropWizard: React.FC<AddWoodyCropWizardProps> = ({
                     setCropType('Olive');
                     setStep('details');
                   }}
-                  className="p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-center"
+                  className="p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-center active:scale-[0.98]"
                 >
                   <CircleDot className="mx-auto mb-2 text-green-600" size={32} />
                   <div className="font-semibold">Olivo</div>
@@ -288,7 +288,7 @@ export const AddWoodyCropWizard: React.FC<AddWoodyCropWizardProps> = ({
                     setCropType('Vine');
                     setStep('details');
                   }}
-                  className="p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-center"
+                  className="p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-center active:scale-[0.98]"
                 >
                   <Grape className="mx-auto mb-2 text-green-600" size={32} />
                   <div className="font-semibold">Vite</div>
@@ -455,7 +455,7 @@ export const AddWoodyCropWizard: React.FC<AddWoodyCropWizardProps> = ({
               <div className="flex justify-between mt-6">
                 <button
                   onClick={() => setStep('type')}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3"
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3 active:scale-[0.98]"
                 >
                   <ArrowLeft size={18} />
                   Indietro
@@ -463,7 +463,7 @@ export const AddWoodyCropWizard: React.FC<AddWoodyCropWizardProps> = ({
                 <button
                   onClick={handleComplete}
                   disabled={!selectedVariety}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-3"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-3 active:scale-[0.98]"
                 >
                   Completa
                   <ArrowRight size={18} />

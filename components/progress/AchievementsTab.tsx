@@ -7,7 +7,7 @@ export function AchievementsTab() {
   return (
     <div className="space-y-6">
       {/* Messaggio Professionale */}
-      <div className="bg-gradient-to-br from-blue-50 to-green-50 rounded-xl border-2 border-blue-200 p-8 text-center">
+      <div className="bg-blue-50 rounded-xl border-2 border-blue-200 p-8 text-center">
         <Trophy size={64} className="mx-auto text-blue-600 mb-4" />
         <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">
           Modalità Professionale
@@ -44,7 +44,7 @@ export function AchievementsTab() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <a
             href="/app/analytics"
-            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors active:scale-[0.98]"
           >
             <span className="text-xl md:text-2xl">📊</span>
             <div>
@@ -55,7 +55,7 @@ export function AchievementsTab() {
           
           <a
             href="/app/certifications"
-            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors active:scale-[0.98]"
           >
             <span className="text-xl md:text-2xl">🏆</span>
             <div>
@@ -66,7 +66,7 @@ export function AchievementsTab() {
           
           <a
             href="/app/reports"
-            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors active:scale-[0.98]"
           >
             <span className="text-xl md:text-2xl">📈</span>
             <div>
@@ -77,7 +77,7 @@ export function AchievementsTab() {
           
           <a
             href="/app/diary"
-            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors active:scale-[0.98]"
           >
             <span className="text-xl md:text-2xl">📝</span>
             <div>

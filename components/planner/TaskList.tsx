@@ -170,7 +170,7 @@ export default function TaskList({ garden, tasks, onTaskUpdate, onTaskCreate, on
           
           <button
             onClick={() => setShowNewTaskForm(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuovo Task
@@ -385,7 +385,7 @@ export default function TaskList({ garden, tasks, onTaskUpdate, onTaskCreate, on
                                   )}
                                   <button
                                     onClick={() => openTaskExecution(task)}
-                                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 sm:min-h-0 sm:w-auto sm:bg-emerald-50 sm:px-3 sm:py-1.5 sm:text-xs sm:text-emerald-700 sm:hover:bg-emerald-100"
+                                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 sm:min-h-0 sm:w-auto sm:bg-emerald-50 sm:px-3 sm:py-1.5 sm:text-xs sm:text-emerald-700 sm:hover:bg-emerald-100 active:scale-[0.98]"
                                   >
                                     <Play size={14} />
                                     {operationalSummary?.mobileActionLabel ||
@@ -439,7 +439,7 @@ export default function TaskList({ garden, tasks, onTaskUpdate, onTaskCreate, on
             {!searchTerm && filter === 'all' && (
               <button
                 onClick={() => setShowNewTaskForm(true)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Aggiungi Task
               </button>
@@ -645,13 +645,13 @@ function TaskFormModal({ task, garden, onSave, onCancel }: TaskFormModalProps) {
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg transition-colors"
+              className="flex-1 px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg transition-colors active:scale-[0.98]"
             >
               {task ? 'Aggiorna' : 'Crea Task'}
             </button>

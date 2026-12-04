@@ -38,7 +38,7 @@ export function OnboardingStep7Tutorial({ onComplete, onBack }: OnboardingStep7T
     <div className="space-y-6">
       <div className="text-center">
         <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">
-          🎉 Tutto pronto!
+          Tutto pronto!
         </h3>
         <p className="text-gray-600">
           Ecco cosa puoi fare con OrtoMio

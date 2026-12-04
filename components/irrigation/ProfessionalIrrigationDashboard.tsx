@@ -122,7 +122,7 @@ export default function ProfessionalIrrigationDashboard({
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
         <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 motion-reduce:animate-none"></div>
           <span className="ml-3 text-gray-600">Caricamento dashboard...</span>
         </div>
       </div>
@@ -138,7 +138,7 @@ export default function ProfessionalIrrigationDashboard({
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={loadDashboardData}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             Riprova
           </button>
@@ -173,7 +173,7 @@ export default function ProfessionalIrrigationDashboard({
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 active:scale-[0.98]"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           Aggiorna
@@ -358,7 +358,7 @@ export default function ProfessionalIrrigationDashboard({
                       <button
                         onClick={() => schedule.id && advancedIrrigationService.executeScheduledIrrigation(schedule.id)}
                         disabled={!schedule.id}
-                        className="p-1 text-purple-600 hover:bg-purple-100 rounded transition-colors"
+                        className="p-1 text-purple-600 hover:bg-purple-100 rounded transition-colors active:scale-[0.98]"
                         title="Esegui Ora"
                       >
                         <Play size={14} />
@@ -427,12 +427,12 @@ export default function ProfessionalIrrigationDashboard({
                   <div className="mt-3 flex gap-2">
                     <button
                       onClick={() => handleStartIrrigation('zone-id', system.systemId)}
-                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       <Play size={12} />
                       Avvia
                     </button>
-                    <button className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors">
+                    <button className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors active:scale-[0.98]">
                       <Pause size={12} />
                       Pausa
                     </button>
@@ -445,7 +445,7 @@ export default function ProfessionalIrrigationDashboard({
       )}
 
       {/* Quick Actions */}
-      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200 p-6">
+      <div className="bg-blue-50 rounded-xl border border-blue-200 p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
             <Zap className="w-5 h-5 text-blue-600" />
@@ -459,7 +459,7 @@ export default function ProfessionalIrrigationDashboard({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <button
             onClick={onNavigateToZones}
-            className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors"
+            className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors active:scale-[0.98]"
           >
             <MapPin className="w-6 h-6 text-blue-600" />
             <span className="text-sm font-medium text-blue-900">Gestisci Zone</span>
@@ -467,7 +467,7 @@ export default function ProfessionalIrrigationDashboard({
 
           <button
             onClick={onNavigateToSystems}
-            className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors"
+            className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors active:scale-[0.98]"
           >
             <Settings className="w-6 h-6 text-blue-600" />
             <span className="text-sm font-medium text-blue-900">Configura Sistemi</span>
@@ -476,7 +476,7 @@ export default function ProfessionalIrrigationDashboard({
           {onNavigateToAnalytics && (
             <button
               onClick={onNavigateToAnalytics}
-              className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors"
+              className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors active:scale-[0.98]"
             >
               <BarChart3 className="w-6 h-6 text-blue-600" />
               <span className="text-sm font-medium text-blue-900">Analytics</span>
@@ -486,7 +486,7 @@ export default function ProfessionalIrrigationDashboard({
           {onNavigateToScheduler && (
             <button
               onClick={onNavigateToScheduler}
-              className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors"
+              className="flex flex-col items-center gap-2 p-4 bg-white rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors active:scale-[0.98]"
             >
               <Clock className="w-6 h-6 text-blue-600" />
               <span className="text-sm font-medium text-blue-900">Programmazione</span>
@@ -511,14 +511,14 @@ export default function ProfessionalIrrigationDashboard({
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               onClick={onNavigateToZones}
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Crea Prima Zona
             </button>
             <button
               onClick={onNavigateToSystems}
-              className="flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
             >
               <Settings size={20} />
               Configura Sistema

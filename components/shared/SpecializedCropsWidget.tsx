@@ -141,7 +141,7 @@ const SpecializedCropsWidget: React.FC<SpecializedCropsWidgetProps> = ({
     <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-100 to-purple-100 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
             <Grid size={20} className="text-purple-600" />
           </div>
           <div>

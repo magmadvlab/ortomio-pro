@@ -115,26 +115,26 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
   const getLunarAdvice = (moonPhase: MoonPhase, taskType: string) => {
     if (taskType === 'Sowing') {
       if (moonPhase.isWaxing || moonPhase.phase === 'New') {
-        return { ideal: true, advice: '🌱 Ideale per semina (Luna Crescente)' }
+        return { ideal: true, advice: 'Ideale per semina (Luna Crescente)' }
       } else {
-        return { ideal: false, advice: '⏳ Meglio aspettare Luna Crescente per semina' }
+        return { ideal: false, advice: 'Meglio aspettare Luna Crescente per semina' }
       }
     }
     if (taskType === 'Transplant') {
       if (moonPhase.isWaxing || moonPhase.phase === 'New') {
-        return { ideal: true, advice: '🌱 Ideale per trapianto (Luna Crescente)' }
+        return { ideal: true, advice: 'Ideale per trapianto (Luna Crescente)' }
       } else {
-        return { ideal: false, advice: '⏳ Meglio aspettare Luna Crescente per trapianto' }
+        return { ideal: false, advice: 'Meglio aspettare Luna Crescente per trapianto' }
       }
     }
     if (taskType === 'Harvest') {
       if (moonPhase.isWaning) {
-        return { ideal: true, advice: '🌾 Ideale per raccolta (Luna Calante)' }
+        return { ideal: true, advice: 'Ideale per raccolta (Luna Calante)' }
       } else {
-        return { ideal: false, advice: '⏳ Meglio aspettare Luna Calante per raccolta' }
+        return { ideal: false, advice: 'Meglio aspettare Luna Calante per raccolta' }
       }
     }
-    return { ideal: true, advice: '🌙 Fase lunare accettabile' }
+    return { ideal: true, advice: 'Fase lunare accettabile' }
   }
 
   // Naviga tra i mesi
@@ -252,7 +252,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
           <div className="flex items-center gap-4">
             <button
               onClick={goToPreviousMonth}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               <ChevronLeft size={20} />
             </button>
@@ -263,7 +263,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
             
             <button
               onClick={goToNextMonth}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               <ChevronRight size={20} />
             </button>
@@ -272,7 +272,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
           <div className="flex items-center gap-3">
             <button
               onClick={goToToday}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors active:scale-[0.98]"
             >
               Oggi
             </button>
@@ -283,7 +283,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
                 setNewTask(prev => ({ ...prev, date: format(new Date(), 'yyyy-MM-dd') }))
                 setShowNewTaskForm(true)
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuovo Task
@@ -503,7 +503,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
                 <button
                   type="button"
                   onClick={handleCancelForm}
-                  className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                  className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors active:scale-[0.98]"
                 >
                   Annulla
                 </button>
@@ -512,7 +512,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
                   <button
                     type="button"
                     onClick={() => openTaskExecution(editingTask)}
-                    className="px-4 py-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                    className="px-4 py-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors active:scale-[0.98]"
                   >
                     Apri esecuzione
                   </button>
@@ -525,7 +525,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
                       onTaskDelete(editingTask.id)
                       handleCancelForm()
                     }}
-                    className="px-4 py-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                    className="px-4 py-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors active:scale-[0.98]"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -533,7 +533,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
                 
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg transition-colors"
+                  className="flex-1 px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg transition-colors active:scale-[0.98]"
                 >
                   {editingTask ? 'Aggiorna' : 'Crea Task'}
                 </button>
@@ -567,7 +567,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
           <div className="space-y-3 text-sm">
             <div>
               <h4 className="font-medium text-gray-800 flex items-center gap-1">
-                🌒 Luna Crescente (ideale per):
+                Luna Crescente (ideale per):
               </h4>
               <ul className="text-gray-600 ml-4 mt-1 space-y-1">
                 <li>• Semina di piante da foglia e frutto</li>
@@ -577,7 +577,7 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
             </div>
             <div>
               <h4 className="font-medium text-gray-800 flex items-center gap-1">
-                🌘 Luna Calante (ideale per):
+                Luna Calante (ideale per):
               </h4>
               <ul className="text-gray-600 ml-4 mt-1 space-y-1">
                 <li>• Semina di piante da radice</li>

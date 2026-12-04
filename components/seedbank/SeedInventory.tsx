@@ -188,7 +188,7 @@ export default function SeedInventory({ garden, plantName, variety }: SeedInvent
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento banca semi...</p>
         </div>
       </div>
@@ -212,7 +212,7 @@ export default function SeedInventory({ garden, plantName, variety }: SeedInvent
           
           <button
             onClick={() => setIsAdding(true)}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
           >
             <Plus size={16} />
             Aggiungi Semi
@@ -386,7 +386,7 @@ export default function SeedInventory({ garden, plantName, variety }: SeedInvent
               {!searchTerm && filter === 'all' && (
                 <button
                   onClick={() => setIsAdding(true)}
-                  className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                  className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   Aggiungi Primi Semi
                 </button>
@@ -551,13 +551,13 @@ export default function SeedInventory({ garden, plantName, variety }: SeedInvent
                     setIsAdding(false)
                     setEditingId(null)
                   }}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   {isAdding ? 'Aggiungi' : 'Salva'}
                 </button>

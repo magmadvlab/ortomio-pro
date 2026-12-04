@@ -105,7 +105,7 @@ export function PlantCard({ plant, gardenContext, onHarvest, onViewDetails }: Pl
         {isMature && !plant.task.harvestLogId && (
           <button
             onClick={() => onHarvest(plant.task)}
-            className="flex-1 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 flex items-center justify-center gap-3 transition-colors"
+            className="flex-1 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 flex items-center justify-center gap-3 transition-colors active:scale-[0.98]"
           >
             <ShoppingBasket size={16} />
             Raccogli ora

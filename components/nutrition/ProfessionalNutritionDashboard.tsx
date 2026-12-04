@@ -107,7 +107,7 @@ export default function ProfessionalNutritionDashboard({
   if (loading) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
@@ -129,7 +129,7 @@ export default function ProfessionalNutritionDashboard({
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={loadDashboardData}
-            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
+            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors active:scale-[0.98]"
           >
             Riprova
           </button>
@@ -167,7 +167,7 @@ export default function ProfessionalNutritionDashboard({
           <button
             onClick={handleRefresh}
             disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
             <RefreshCw className={`${refreshing ? 'animate-spin' : ''}`} size={16} />
             Aggiorna
@@ -382,7 +382,7 @@ export default function ProfessionalNutritionDashboard({
           <div className="mt-4 pt-4 border-t border-gray-200">
             <button
               onClick={onNavigateToTreatments}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuovo Trattamento
@@ -437,7 +437,7 @@ export default function ProfessionalNutritionDashboard({
           <div className="mt-4 pt-4 border-t border-gray-200">
             <button
               onClick={onNavigateToSchedules}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuova Programmazione
@@ -542,7 +542,7 @@ export default function ProfessionalNutritionDashboard({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <button
             onClick={onNavigateToProducts}
-            className="flex items-center gap-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-left"
+            className="flex items-center gap-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-left active:scale-[0.98]"
           >
             <Package className="text-green-600" size={20} />
             <div>
@@ -553,7 +553,7 @@ export default function ProfessionalNutritionDashboard({
 
           <button
             onClick={onNavigateToTreatments}
-            className="flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-left"
+            className="flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-left active:scale-[0.98]"
           >
             <FlaskConical className="text-blue-600" size={20} />
             <div>
@@ -564,7 +564,7 @@ export default function ProfessionalNutritionDashboard({
 
           <button
             onClick={onNavigateToSchedules}
-            className="flex items-center gap-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors text-left"
+            className="flex items-center gap-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors text-left active:scale-[0.98]"
           >
             <Calendar className="text-purple-600" size={20} />
             <div>
@@ -575,7 +575,7 @@ export default function ProfessionalNutritionDashboard({
 
           <button
             onClick={onNavigateToAnalytics}
-            className="flex items-center gap-3 p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors text-left"
+            className="flex items-center gap-3 p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors text-left active:scale-[0.98]"
           >
             <BarChart3 className="text-orange-600" size={20} />
             <div>

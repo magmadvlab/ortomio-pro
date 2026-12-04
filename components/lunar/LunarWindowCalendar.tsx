@@ -43,7 +43,7 @@ export function LunarWindowCalendar({
   return (
     <Card className="overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white p-6">
+      <div className="bg-purple-500 text-white p-6">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-3 bg-white/20 rounded-lg">
             <Calendar size={24} />

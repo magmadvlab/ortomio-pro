@@ -316,14 +316,14 @@ export const AeroponicConfigForm: React.FC<AeroponicConfigFormProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+            className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 active:scale-[0.98]"
           >
             Annulla
           </button>
         )}
         <button
           type="submit"
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
         >
           Salva Configurazione
         </button>

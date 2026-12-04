@@ -258,7 +258,7 @@ const FruitTreeManagement: React.FC<FruitTreeManagementProps> = ({
         </p>
         {treeAge < fruitTreeCrop.maturityYears && (
           <p className="text-xs text-blue-600 mt-2">
-            ⚠️ Albero ancora in fase di crescita. Produzione ottimale tra {fruitTreeCrop.maturityYears} anni.
+            Albero ancora in fase di crescita. Produzione ottimale tra {fruitTreeCrop.maturityYears} anni.
           </p>
         )}
       </div>

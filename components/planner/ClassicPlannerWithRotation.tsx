@@ -246,7 +246,7 @@ export default function ClassicPlannerWithRotation() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-gradient-to-r from-green-100 to-blue-100 rounded-lg">
+          <div className="p-3 bg-green-100 rounded-lg">
             <Calendar className="h-8 w-8 text-green-600" />
           </div>
           <div>
@@ -260,7 +260,7 @@ export default function ClassicPlannerWithRotation() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuova Pianificazione
@@ -268,12 +268,12 @@ export default function ClassicPlannerWithRotation() {
       </div>
 
       {/* AI Integration Banner */}
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
+      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
         <div className="flex items-center gap-3">
           <RefreshCw className="h-6 w-6 text-green-600" />
           <div>
             <h3 className="font-semibold text-green-900">
-              🧠 Integrazione Rotazione Colture
+              Integrazione Rotazione Colture
             </h3>
             <p className="text-sm text-green-800">
               Il planner analizza automaticamente la storia dei filari e suggerisce colture ottimali • 
@@ -356,7 +356,7 @@ export default function ClassicPlannerWithRotation() {
       {/* Plans List */}
       {loading ? (
         <div className="bg-white rounded-lg shadow-md p-8 text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento pianificazioni...</p>
         </div>
       ) : filteredPlans.length === 0 ? (
@@ -370,7 +370,7 @@ export default function ClassicPlannerWithRotation() {
           </p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Crea Prima Pianificazione
           </button>
@@ -393,14 +393,14 @@ export default function ClassicPlannerWithRotation() {
                   </div>
                   
                   <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
-                    <span>📅 Pianificato: {new Date(plan.plannedPlantingDate).toLocaleDateString('it-IT')}</span>
+                    <span>Pianificato: {new Date(plan.plannedPlantingDate).toLocaleDateString('it-IT')}</span>
                     {plan.actualPlantingDate && (
-                      <span>🌱 Piantato: {new Date(plan.actualPlantingDate).toLocaleDateString('it-IT')}</span>
+                      <span>Piantato: {new Date(plan.actualPlantingDate).toLocaleDateString('it-IT')}</span>
                     )}
                     {plan.actualHarvestDate && (
-                      <span>🌾 Raccolto: {new Date(plan.actualHarvestDate).toLocaleDateString('it-IT')}</span>
+                      <span>Raccolto: {new Date(plan.actualHarvestDate).toLocaleDateString('it-IT')}</span>
                     )}
-                    <span>📦 Quantità: {plan.quantity}</span>
+                    <span>Quantità: {plan.quantity}</span>
                   </div>
 
                   {/* Rotation Info */}
@@ -456,7 +456,7 @@ export default function ClassicPlannerWithRotation() {
                   {plan.status === 'PLANNED' && (
                     <button
                       onClick={() => handleUpdateStatus(plan.id, 'PLANTED')}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       Piantato
                     </button>
@@ -464,7 +464,7 @@ export default function ClassicPlannerWithRotation() {
                   {plan.status === 'PLANTED' && (
                     <button
                       onClick={() => handleUpdateStatus(plan.id, 'GROWING')}
-                      className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
+                      className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                     >
                       In Crescita
                     </button>
@@ -472,7 +472,7 @@ export default function ClassicPlannerWithRotation() {
                   {plan.status === 'GROWING' && (
                     <button
                       onClick={() => handleUpdateStatus(plan.id, 'HARVESTED')}
-                      className="px-3 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 transition-colors"
+                      className="px-3 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 transition-colors active:scale-[0.98]"
                     >
                       Raccolto
                     </button>
@@ -534,7 +534,7 @@ export default function ClassicPlannerWithRotation() {
                       <button
                         key={index}
                         onClick={() => handleUseSuggestion(suggestion)}
-                        className="w-full text-left p-3 bg-white rounded-lg hover:bg-green-50 transition-colors"
+                        className="w-full text-left p-3 bg-white rounded-lg hover:bg-green-50 transition-colors active:scale-[0.98]"
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-medium text-gray-900">{suggestion.plantName}</span>
@@ -620,14 +620,14 @@ export default function ClassicPlannerWithRotation() {
             <div className="p-6 border-t border-gray-200 flex gap-3">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={handleCreatePlan}
                 disabled={!newPlan.plantName || !newPlan.plantFamily}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
                 Crea Pianificazione
               </button>

@@ -995,7 +995,7 @@ export default function PlantHealthPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento monitoraggio salute...</p>
         </div>
       </div>
@@ -1324,14 +1324,14 @@ export default function PlantHealthPage() {
             <div className="flex items-center gap-3">
               <a
                 href="/app/planner"
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm active:scale-[0.98]"
               >
                 <Calendar className="w-4 h-4" />
                 Vai al Planner AI
               </a>
               <a
                 href="/app/planner?tab=classic"
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm"
+                className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm active:scale-[0.98]"
               >
                 <Calendar className="w-4 h-4" />
                 Piano colturale
@@ -1450,7 +1450,7 @@ export default function PlantHealthPage() {
                             {action.type === 'photo_analysis' && (
                               <button
                                 onClick={() => handlePhotoAnalysis(alert)}
-                                className="flex items-center gap-1 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                                className="flex items-center gap-1 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 active:scale-[0.98]"
                               >
                                 <Camera className="w-3 h-3" />
                                 Foto AI
@@ -1460,7 +1460,7 @@ export default function PlantHealthPage() {
                             {action.type === 'agronomist_contact' && (
                               <button
                                 onClick={() => handleAgronomistContact(alert)}
-                                className="flex items-center gap-1 px-3 py-1 bg-purple-600 text-white rounded text-sm hover:bg-purple-700"
+                                className="flex items-center gap-1 px-3 py-1 bg-purple-600 text-white rounded text-sm hover:bg-purple-700 active:scale-[0.98]"
                               >
                                 <UserCheck className="w-3 h-3" />
                                 Agronomo
@@ -1471,7 +1471,7 @@ export default function PlantHealthPage() {
                               <button
                                 onClick={() => handleCreateActionTask(alert, action, index)}
                                 disabled={isCreating}
-                                className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]"
                               >
                                 <Eye className="w-3 h-3" />
                                 {isCreating ? 'Creo...' : 'Monitora'}
@@ -1482,7 +1482,7 @@ export default function PlantHealthPage() {
                               <button
                                 onClick={() => handleCreateActionTask(alert, action, index)}
                                 disabled={isCreating}
-                                className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]"
                               >
                                 <Plus className="w-3 h-3" />
                                 {isCreating ? 'Creo...' : 'Crea Task'}
@@ -1584,7 +1584,7 @@ export default function PlantHealthPage() {
                         </button>
                         <button
                           onClick={stopCamera}
-                          className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                          className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
                         >
                           Annulla
                         </button>
@@ -1648,7 +1648,7 @@ export default function PlantHealthPage() {
                           />
                           <button
                             onClick={() => setSelectedFiles(files => files.filter((_, i) => i !== index))}
-                            className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                            className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 active:scale-[0.98]"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -1662,7 +1662,7 @@ export default function PlantHealthPage() {
                           setCapturedImage(null)
                           setSelectedFiles([])
                         }}
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                       >
                         <RotateCcw size={16} />
                         Cambia Foto
@@ -1750,7 +1750,7 @@ export default function PlantHealthPage() {
 
                   <div className="space-y-3">
                     <div>
-                      <h6 className="font-semibold text-gray-800 mb-1">🔍 Ipotesi (non diagnosi confermata):</h6>
+                      <h6 className="font-semibold text-gray-800 mb-1">Ipotesi (non diagnosi confermata):</h6>
                       <p className="text-gray-700">{diagnosisResult.diagnosis}</p>
                       <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
                         <span>Confidenza: {Math.round(diagnosisResult.confidence * 100)}%</span>
@@ -1760,7 +1760,7 @@ export default function PlantHealthPage() {
                     </div>
 
                     <div>
-                      <h6 className="font-semibold text-gray-800 mb-1">🎯 Sintomi Identificati:</h6>
+                      <h6 className="font-semibold text-gray-800 mb-1">Sintomi Identificati:</h6>
                       <div className="flex flex-wrap gap-2">
                         {diagnosisResult.matchedSymptoms.map((symptom, idx) => (
                           <span key={idx} className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">
@@ -1771,7 +1771,7 @@ export default function PlantHealthPage() {
                     </div>
 
                     <div>
-                      <h6 className="font-semibold text-gray-800 mb-1">🌿 Trattamenti Biologici:</h6>
+                      <h6 className="font-semibold text-gray-800 mb-1">Trattamenti Biologici:</h6>
                       <div className="flex flex-wrap gap-2">
                         {diagnosisResult.organicTreatments.map((treatment, idx) => (
                           <span key={idx} className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
@@ -1782,7 +1782,7 @@ export default function PlantHealthPage() {
                     </div>
 
                     <div>
-                      <h6 className="font-semibold text-gray-800 mb-1">📋 Raccomandazioni:</h6>
+                      <h6 className="font-semibold text-gray-800 mb-1">Raccomandazioni:</h6>
                       <ul className="text-sm text-gray-700 space-y-1">
                         {diagnosisResult.recommendations.slice(0, 3).map((rec, idx) => (
                           <li key={idx}>• {rec}</li>
@@ -1792,8 +1792,8 @@ export default function PlantHealthPage() {
 
                     <div className="bg-white p-3 rounded border">
                       <div className="flex justify-between items-center text-sm">
-                        <span>💰 Costo: da calcolare su prodotto e quantita confermati</span>
-                        <span>⏱️ Durata: {diagnosisResult.severity === 'high' ? '45-90 min' : '30-60 min'}</span>
+                        <span>Costo: da calcolare su prodotto e quantita confermati</span>
+                        <span>Durata: {diagnosisResult.severity === 'high' ? '45-90 min' : '30-60 min'}</span>
                       </div>
                     </div>
                   </div>
@@ -1813,18 +1813,18 @@ export default function PlantHealthPage() {
                     setSymptomsText('')
                     setDiagnosisResult(null)
                   }}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={submitPhotoAnalysis}
                   disabled={isAnalyzing || (!capturedImage && selectedFiles.length === 0 && !symptomsText.trim())}
-                  className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
                 >
                   {isAnalyzing ? (
                     <>
-                      <Loader2 size={16} className="animate-spin" />
+                      <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                       Analisi AI...
                     </>
                   ) : (

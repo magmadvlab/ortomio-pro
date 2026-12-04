@@ -276,7 +276,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+              className="p-2 hover:bg-white/20 rounded-lg transition-colors active:scale-[0.98]"
             >
               <X size={24} />
             </button>
@@ -290,7 +290,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
             </h3>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <div className="text-green-100 text-xs mb-1">📅 Piantata il</div>
+                <div className="text-green-100 text-xs mb-1">Piantata il</div>
                 <div className="font-medium">
                   {hasValidPlantingDate ? (
                     plantingDate!.toLocaleDateString('it-IT', {
@@ -316,7 +316,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                   {/* Meteo */}
                   {typeof plant.plantingContext.weather?.temperature === 'number' && (
                     <div>
-                      <div className="text-green-100 text-xs mb-1">🌡️ Meteo Impianto</div>
+                      <div className="text-green-100 text-xs mb-1">Meteo Impianto</div>
                       <div className="font-medium">{plant.plantingContext.weather.temperature}°C</div>
                       <div className="text-green-100 text-xs mt-1">
                         {plant.plantingContext.weather.condition || 'N/D'}
@@ -332,7 +332,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                   {/* Fase Lunare */}
                   {plant.plantingContext.lunar && (
                     <div>
-                      <div className="text-green-100 text-xs mb-1">🌙 Fase Lunare</div>
+                      <div className="text-green-100 text-xs mb-1">Fase Lunare</div>
                       <div className="font-medium">
                         {plant.plantingContext.lunar.phaseEmoji || '🌙'} {plant.plantingContext.lunar.phase || 'N/D'}
                       </div>
@@ -350,12 +350,12 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                   {/* Stagione */}
                   {plant.plantingContext.season && (
                     <div>
-                      <div className="text-green-100 text-xs mb-1">🌍 Stagione</div>
+                      <div className="text-green-100 text-xs mb-1">Stagione</div>
                       <div className="font-medium capitalize">
-                        {plant.plantingContext.season === 'spring' ? '🌸 Primavera' :
-                         plant.plantingContext.season === 'summer' ? '☀️ Estate' :
-                         plant.plantingContext.season === 'autumn' ? '🍂 Autunno' : 
-                         plant.plantingContext.season === 'winter' ? '❄️ Inverno' : plant.plantingContext.season}
+                        {plant.plantingContext.season === 'spring' ? 'Primavera' :
+                         plant.plantingContext.season === 'summer' ? 'Estate' :
+                         plant.plantingContext.season === 'autumn' ? 'Autunno' : 
+                         plant.plantingContext.season === 'winter' ? 'Inverno' : plant.plantingContext.season}
                       </div>
                     </div>
                   )}
@@ -363,7 +363,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                   {/* Ore di luce */}
                   {plant.plantingContext.daylight && (
                     <div>
-                      <div className="text-green-100 text-xs mb-1">☀️ Ore di Luce</div>
+                      <div className="text-green-100 text-xs mb-1">Ore di Luce</div>
                       <div className="font-medium">
                         {typeof plant.plantingContext.daylight.hoursOfLight === 'number'
                           ? `${plant.plantingContext.daylight.hoursOfLight.toFixed(1)}h`
@@ -380,7 +380,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
               ) : (
                 <div className="col-span-2 text-center py-4">
                   <div className="text-green-100 text-sm">
-                    ℹ️ Contesto ambientale non disponibile
+                    Contesto ambientale non disponibile
                   </div>
                   <div className="text-green-100 text-xs mt-1">
                     Questa pianta è stata creata prima dell'implementazione del sistema di tracciamento
@@ -390,7 +390,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
               
               {plant.photos && plant.photos.length > 0 && (
                 <div>
-                  <div className="text-green-100 text-xs mb-1">📸 Ultima Foto</div>
+                  <div className="text-green-100 text-xs mb-1">Ultima Foto</div>
                   <div className="font-medium">
                     {(() => {
                       // Trova l'operazione più recente con foto
@@ -409,11 +409,11 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
               
               {plant.source && (
                 <div>
-                  <div className="text-green-100 text-xs mb-1">🌱 Origine</div>
+                  <div className="text-green-100 text-xs mb-1">Origine</div>
                   <div className="font-medium">
-                    {plant.source === 'seed' ? '🌾 Da seme' :
-                     plant.source === 'nursery' ? '🏪 Vivaio' :
-                     plant.source === 'transplant' ? '🔄 Trapianto' : 'N/D'}
+                    {plant.source === 'seed' ? 'Da seme' :
+                     plant.source === 'nursery' ? 'Vivaio' :
+                     plant.source === 'transplant' ? 'Trapianto' : 'N/D'}
                   </div>
                 </div>
               )}
@@ -457,7 +457,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
         <div className="flex-1 overflow-y-auto flex flex-col min-h-0">
           <PlantObservationJournal key={plant.id} plant={plant} />
         {/* Orchestratore + registrazione manuale/IOT */}
-        <div className="border-b border-gray-200 bg-gradient-to-r from-blue-50 to-emerald-50 px-6 py-4">
+        <div className="border-b border-gray-200 bg-blue-50 px-6 py-4">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div>
               <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
@@ -473,7 +473,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
             </div>
             <button
               onClick={() => setShowManualEntry(prev => !prev)}
-              className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
+              className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2 active:scale-[0.98]"
             >
               <Plus size={16} />
               Registra Intervento
@@ -576,14 +576,14 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
               <div className="md:col-span-2 flex justify-end gap-2 pt-1">
                 <button
                   onClick={() => setShowManualEntry(false)}
-                  className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50"
+                  className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50 active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={registerManualOperation}
                   disabled={savingManualEntry || !manualEntry.operationDate || !manualEntry.operationType}
-                  className="px-3 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {savingManualEntry ? 'Salvataggio...' : 'Salva Intervento'}
                 </button>
@@ -615,7 +615,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
         <div className="p-6">
           {loading ? (
             <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
               <p className="text-gray-600">Caricamento operazioni...</p>
             </div>
           ) : filteredOperations.length === 0 ? (
@@ -655,7 +655,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                           </span>
                           {operation.isFieldRowOperation && (
                             <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded">
-                              🌾 Filare
+                              Filare
                             </span>
                           )}
                         </div>
@@ -697,11 +697,11 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                       <div className="col-span-2 bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                         <div className="grid grid-cols-2 gap-3 text-xs">
                           <div>
-                            <span className="text-blue-700 font-medium">🌡️ Temperatura:</span>
+                            <span className="text-blue-700 font-medium">Temperatura:</span>
                             <span className="ml-2">{operation.context.weather?.temperature}°C</span>
                           </div>
                           <div>
-                            <span className="text-blue-700 font-medium">💧 Umidità:</span>
+                            <span className="text-blue-700 font-medium">Umidità:</span>
                             <span className="ml-2">{operation.context.weather?.humidity}%</span>
                           </div>
                           <div>
@@ -709,7 +709,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
                             <span className="ml-2">{operation.context.lunar?.phase}</span>
                           </div>
                           <div>
-                            <span className="text-blue-700 font-medium">🌍 Stagione:</span>
+                            <span className="text-blue-700 font-medium">Stagione:</span>
                             <span className="ml-2 capitalize">{operation.context.season}</span>
                           </div>
                         </div>
@@ -855,7 +855,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
             </div>
             <button
               onClick={onClose}
-              className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
             >
               Chiudi
             </button>

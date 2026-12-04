@@ -131,7 +131,7 @@ export default function PruningManager({ orchardId }: PruningManagerProps) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Scissors className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <Scissors className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento programmi potatura...</p>
         </div>
       </div>
@@ -151,7 +151,7 @@ export default function PruningManager({ orchardId }: PruningManagerProps) {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuovo Programma
@@ -223,7 +223,7 @@ export default function PruningManager({ orchardId }: PruningManagerProps) {
           {schedules.length === 0 && (
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Crea Primo Programma
@@ -335,18 +335,18 @@ export default function PruningManager({ orchardId }: PruningManagerProps) {
                     setSelectedSchedule(schedule)
                     setShowScheduleModal(true)
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors active:scale-[0.98]"
                 >
                   <Eye size={14} />
                   Dettagli
                 </button>
                 {schedule.status === 'planned' && (
-                  <button className="px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
+                  <button className="px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors active:scale-[0.98]">
                     <Play size={14} />
                   </button>
                 )}
                 {schedule.status === 'in_progress' && (
-                  <button className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                  <button className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors active:scale-[0.98]">
                     <Edit size={14} />
                   </button>
                 )}
@@ -466,7 +466,7 @@ function CreatePruningScheduleModal({ orchardId, onClose, onCreate }: CreatePrun
           <h2 className="text-2xl font-bold">Nuovo Programma Potatura</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={24} />
           </button>
@@ -592,7 +592,7 @@ function CreatePruningScheduleModal({ orchardId, onClose, onCreate }: CreatePrun
             </label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {objectives.map((objective) => (
-                <label key={objective.value} className="flex items-center gap-2 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                <label key={objective.value} className="flex items-center gap-2 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer active:scale-[0.98]">
                   <input
                     type="checkbox"
                     checked={formData.pruningObjectives?.includes(objective.value) || false}
@@ -612,7 +612,7 @@ function CreatePruningScheduleModal({ orchardId, onClose, onCreate }: CreatePrun
             </label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
               {techniques.map((technique) => (
-                <label key={technique.value} className="flex items-center gap-2 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                <label key={technique.value} className="flex items-center gap-2 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer active:scale-[0.98]">
                   <input
                     type="checkbox"
                     checked={formData.techniques?.includes(technique.value) || false}
@@ -644,13 +644,13 @@ function CreatePruningScheduleModal({ orchardId, onClose, onCreate }: CreatePrun
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="px-6 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
             >
               Crea Programma
             </button>
@@ -688,7 +688,7 @@ function PruningScheduleDetailModal({ schedule, onClose }: PruningScheduleDetail
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={24} />
           </button>
@@ -918,7 +918,7 @@ function ScheduleRecordsTab({ records }: { records: TreePruningRecord[] }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-gray-900">Registrazioni Potatura</h3>
-        <button className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]">
           <Plus size={16} />
           Nuova Registrazione
         </button>
@@ -929,7 +929,7 @@ function ScheduleRecordsTab({ records }: { records: TreePruningRecord[] }) {
           <Scissors className="mx-auto text-gray-400 mb-4" size={48} />
           <h4 className="text-lg font-semibold text-gray-900 mb-2">Nessuna registrazione</h4>
           <p className="text-gray-600 mb-4">Le registrazioni delle potature appariranno qui</p>
-          <button className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+          <button className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]">
             <Plus size={20} />
             Prima Registrazione
           </button>

@@ -467,13 +467,13 @@ export default function TreeManager({
       <div className="flex gap-2">
         <button
           onClick={() => setFilters({})}
-          className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+          className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
         >
           Pulisci Filtri
         </button>
         <button
           onClick={() => setShowFilters(false)}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           Applica
         </button>
@@ -625,7 +625,7 @@ export default function TreeManager({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <TreePine className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <TreePine className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento alberi...</p>
         </div>
       </div>
@@ -645,14 +645,14 @@ export default function TreeManager({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowBatchModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             <Upload size={16} />
             Crea Fila
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Aggiungi Albero
@@ -719,7 +719,7 @@ export default function TreeManager({
           {trees.length === 0 && (
             <button
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Aggiungi Primo Albero
@@ -910,12 +910,12 @@ function BatchAddTreeModal({ existingTrees, existingFieldRows, orchardConfig, on
       fullScreenOnMobile
       panelClassName="bg-white shadow-2xl w-full max-w-2xl sm:rounded-2xl"
     >
-      <div className="flex-shrink-0 bg-gradient-to-r from-blue-600 to-green-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
+      <div className="flex-shrink-0 bg-blue-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
           <div>
             <h2 className="text-xl font-bold">Crea Fila di Alberi</h2>
             <p className="text-blue-100 text-sm">Genera automaticamente una fila intera</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors">
+          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]">
             <X size={20} />
           </button>
         </div>
@@ -1135,11 +1135,11 @@ function BatchAddTreeModal({ existingTrees, existingFieldRows, orchardConfig, on
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]">
               Annulla
             </button>
             <button type="submit" disabled={loading}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center gap-2">
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center gap-2 active:scale-[0.98]">
               {loading ? 'Creazione...' : `Crea ${totalTrees} Alberi`}
             </button>
           </div>
@@ -1184,14 +1184,14 @@ function TreeDetailModal({ tree, onClose, onUpdate }: TreeDetailModalProps) {
       panelClassName="bg-white shadow-2xl w-full max-w-4xl sm:rounded-2xl"
     >
         {/* Header */}
-        <div className="flex-shrink-0 bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
+        <div className="flex-shrink-0 bg-green-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
           <div>
             <h2 className="text-2xl font-bold">Albero {tree.treeNumber}</h2>
             <p className="text-green-100">{tree.variety}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={24} />
           </button>
@@ -1268,7 +1268,7 @@ function TreeInfoTab({ tree, onUpdate }: { tree: OrchardTree; onUpdate: (tree: O
         <h3 className="text-lg font-semibold text-gray-900">Informazioni Albero</h3>
         <button
           onClick={() => editing ? handleSave() : setEditing(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           {editing ? <CheckCircle size={16} /> : <Edit size={16} />}
           {editing ? 'Salva' : 'Modifica'}
@@ -1505,7 +1505,7 @@ function TreePhotosTab({ photos }: { photos: TreePhoto[] }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-gray-900">Foto Albero</h3>
-        <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]">
           <Camera size={16} />
           Aggiungi Foto
         </button>
@@ -1516,7 +1516,7 @@ function TreePhotosTab({ photos }: { photos: TreePhoto[] }) {
           <Camera className="mx-auto text-gray-400 mb-4" size={48} />
           <h4 className="text-lg font-semibold text-gray-900 mb-2">Nessuna foto</h4>
           <p className="text-gray-600 mb-4">Aggiungi foto per documentare lo stato dell'albero</p>
-          <button className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+          <button className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]">
             <Camera size={20} />
             Scatta Prima Foto
           </button>
@@ -2272,7 +2272,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
   if (loading) {
     return (
       <div className="text-center py-10">
-        <Calendar className="mx-auto text-gray-400 mb-3 animate-pulse" size={40} />
+        <Calendar className="mx-auto text-gray-400 mb-3 animate-pulse motion-reduce:animate-none" size={40} />
         <p className="text-gray-600">Caricamento diario albero...</p>
       </div>
     )
@@ -2302,7 +2302,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
         </div>
         <button
           onClick={() => setShowQuickEntry(prev => !prev)}
-          className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         >
           {showQuickEntry ? 'Chiudi' : 'Registra Intervento'}
         </button>
@@ -2374,7 +2374,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
                       setEntryQuantity(String(waterEstimate.litersPerTree))
                       setEntryUnit('L')
                     }}
-                    className="px-3 py-2 text-xs font-semibold rounded-lg border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 whitespace-nowrap"
+                    className="px-3 py-2 text-xs font-semibold rounded-lg border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 whitespace-nowrap active:scale-[0.98]"
                   >
                     Usa stima
                   </button>
@@ -2470,7 +2470,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 active:scale-[0.98]"
             >
               {saving ? 'Salvataggio...' : 'Salva nel Diario'}
             </button>
@@ -2610,11 +2610,11 @@ function AddTreeModal({ onClose, onAdd }: AddTreeModalProps) {
       fullScreenOnMobile
       panelClassName="bg-white shadow-2xl w-full max-w-2xl sm:rounded-2xl"
     >
-        <div className="flex-shrink-0 bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
+        <div className="flex-shrink-0 bg-green-600 text-white px-6 py-4 flex items-center justify-between sm:rounded-t-2xl">
           <h2 className="text-xl font-bold">Aggiungi Nuovo Albero</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={20} />
           </button>
@@ -2721,13 +2721,13 @@ function AddTreeModal({ onClose, onAdd }: AddTreeModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Aggiungi Albero
             </button>

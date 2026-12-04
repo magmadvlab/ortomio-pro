@@ -171,12 +171,12 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
       setGenerationProgress(100);
       
       if (result.success) {
-        alert(`✅ Mappa prescrizione generata con successo!\n${result.stats.zonesGenerated} zone create\nQualità: ${result.quality.overallScore}%`);
+        alert(`Mappa prescrizione generata con successo!\n${result.stats.zonesGenerated} zone create\nQualità: ${result.quality.overallScore}%`);
         await loadPrescriptionMaps();
         await loadStats();
         setShowCreateModal(false);
       } else {
-        alert(`❌ Errore nella generazione:\n${result.errors?.join('\n')}`);
+        alert(`Errore nella generazione:\n${result.errors?.join('\n')}`);
       }
     } catch (error) {
       console.error('Error creating prescription map:', error);
@@ -221,7 +221,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
   const handleCreateRevision = async (map: PrescriptionMap) => {
     try {
       const revision = await prescriptionService.createPrescriptionMapRevision(map.id)
-      alert(`✅ Revisione creata: ${revision.name}`)
+      alert(`Revisione creata: ${revision.name}`)
       await loadPrescriptionMaps()
       await loadStats()
     } catch (error) {
@@ -234,7 +234,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento mappe prescrizione...</p>
         </div>
       </div>
@@ -259,7 +259,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
             <button
               onClick={() => setShowCreateModal(true)}
-              className="bg-green-600 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 sm:gap-3 font-medium shadow-sm text-sm sm:text-base touch-manipulation"
+              className="bg-green-600 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 sm:gap-3 font-medium shadow-sm text-sm sm:text-base touch-manipulation active:scale-[0.98]"
             >
               <Plus size={18} />
               <span className="sm:inline">Crea Nuova Mappa</span>
@@ -267,7 +267,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
             
             <button
               onClick={() => setShowHistoricalComparison(true)}
-              className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base touch-manipulation"
+              className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base touch-manipulation active:scale-[0.98]"
             >
               <History size={16} />
               <span className="hidden sm:inline">Confronto Storico</span>
@@ -360,13 +360,13 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
             <div className="flex gap-3 justify-center">
               <button
                 onClick={() => setShowIntro(true)}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
               >
-                📚 Guida Introduttiva
+                Guida Introduttiva
               </button>
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Crea Prima Mappa
               </button>
@@ -412,7 +412,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => handleCreateRevision(map)}
-                      className="p-3 text-violet-600 hover:text-violet-900 hover:bg-violet-100 rounded-lg transition-colors"
+                      className="p-3 text-violet-600 hover:text-violet-900 hover:bg-violet-100 rounded-lg transition-colors active:scale-[0.98]"
                       title="Nuova revisione"
                     >
                       <History size={16} />
@@ -423,7 +423,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                         setSelectedMap(map);
                         setShowCostOptimization(true);
                       }}
-                      className="p-3 text-orange-600 hover:text-orange-900 hover:bg-orange-100 rounded-lg transition-colors"
+                      className="p-3 text-orange-600 hover:text-orange-900 hover:bg-orange-100 rounded-lg transition-colors active:scale-[0.98]"
                       title="Ottimizza Costi"
                     >
                       <DollarSign size={16} />
@@ -434,7 +434,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                         setSelectedMap(map);
                         setShowZoneManagement(true);
                       }}
-                      className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
                       title="Gestisci Zone"
                     >
                       <Settings size={16} />
@@ -445,7 +445,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                         setSelectedMap(map);
                         setShowExportModal(true);
                       }}
-                      className="p-3 text-blue-600 hover:text-blue-900 hover:bg-blue-100 rounded-lg transition-colors"
+                      className="p-3 text-blue-600 hover:text-blue-900 hover:bg-blue-100 rounded-lg transition-colors active:scale-[0.98]"
                       title="Esporta"
                     >
                       <Download size={16} />
@@ -456,7 +456,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                         setSelectedMap(map);
                         setShowPreviewModal(true);
                       }}
-                      className="p-3 text-green-600 hover:text-green-900 hover:bg-green-100 rounded-lg transition-colors"
+                      className="p-3 text-green-600 hover:text-green-900 hover:bg-green-100 rounded-lg transition-colors active:scale-[0.98]"
                       title="Anteprima"
                     >
                       <Eye size={16} />
@@ -671,7 +671,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-[90vw] sm:max-w-md max-h-[90vh] overflow-y-auto w-full p-4 sm:p-6">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
               <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">
                 Generazione Mappa Prescrizione
               </h3>
@@ -955,13 +955,13 @@ const CreatePrescriptionMapModal: React.FC<CreatePrescriptionMapModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors touch-manipulation"
+              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors touch-manipulation active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors touch-manipulation"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors touch-manipulation active:scale-[0.98]"
             >
               Genera Mappa
             </button>

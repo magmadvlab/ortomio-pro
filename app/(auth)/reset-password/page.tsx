@@ -110,14 +110,14 @@ function ResetPasswordForm() {
 
   if (!validToken && error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <AlertCircle size={64} className="text-red-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Link non valido</h1>
           <p className="text-gray-600 mb-6">{error}</p>
           <Link
             href="/forgot-password"
-            className="inline-block py-3 px-6 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+            className="inline-block py-3 px-6 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Richiedi nuovo link
           </Link>
@@ -128,14 +128,14 @@ function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <CheckCircle size={64} className="text-green-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Password aggiornata!</h1>
           <p className="text-gray-600 mb-6">
             La tua password è stata aggiornata con successo. Stai per essere reindirizzato al login...
           </p>
-          <Loader2 size={24} className="animate-spin text-green-600 mx-auto" />
+          <Loader2 size={24} className="animate-spin text-green-600 mx-auto motion-reduce:animate-none" />
         </div>
       </div>
     )
@@ -143,9 +143,9 @@ function ResetPasswordForm() {
 
   if (!validToken) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-          <Loader2 size={64} className="animate-spin text-green-600 mx-auto mb-4" />
+          <Loader2 size={64} className="animate-spin text-green-600 mx-auto mb-4 motion-reduce:animate-none" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Verifica in corso...</h1>
           <p className="text-gray-600">Stiamo verificando il tuo link di reset</p>
         </div>
@@ -154,7 +154,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Nuova password</h1>
@@ -245,11 +245,11 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
           >
             {loading ? (
               <>
-                <Loader2 size={20} className="animate-spin" />
+                <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                 Aggiornamento in corso...
               </>
             ) : (
@@ -274,9 +274,9 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-          <Loader2 size={64} className="animate-spin text-green-600 mx-auto mb-4" />
+          <Loader2 size={64} className="animate-spin text-green-600 mx-auto mb-4 motion-reduce:animate-none" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Caricamento...</h1>
           <p className="text-gray-600">Preparazione della pagina di reset</p>
         </div>

@@ -225,7 +225,7 @@ export default function InventoryManager({ garden }: InventoryManagerProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => openStockModal(null, { movementType: 'purchase', notes: 'Carico merce manuale' })}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={16} />
               Carico Merce
@@ -233,7 +233,7 @@ export default function InventoryManager({ garden }: InventoryManagerProps) {
             
             <button
               onClick={exportInventory}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
             >
               <Download size={16} />
               Esporta
@@ -368,7 +368,7 @@ export default function InventoryManager({ garden }: InventoryManagerProps) {
               </select>
             )}
             
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]">
               <Filter size={16} />
               Filtri
             </button>
@@ -380,7 +380,7 @@ export default function InventoryManager({ garden }: InventoryManagerProps) {
           {loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="animate-pulse">
+                <div key={i} className="animate-pulse motion-reduce:animate-none">
                   <div className="h-20 bg-gray-100 rounded-lg"></div>
                 </div>
               ))}
@@ -518,7 +518,7 @@ function InventoryView({ inventory, onStockUpdate, onOpenStockModal, getStockSta
               <div className="flex items-center gap-2 ml-4">
                 <button
                   onClick={() => onStockUpdate(item.productId, 10, 'purchase', 'Carico manuale')}
-                  className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                  className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
                   title="Aggiungi stock"
                 >
                   <Plus size={16} />
@@ -526,7 +526,7 @@ function InventoryView({ inventory, onStockUpdate, onOpenStockModal, getStockSta
                 
                 <button
                   onClick={() => onStockUpdate(item.productId, 5, 'usage', 'Uso manuale')}
-                  className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                   title="Rimuovi stock"
                 >
                   <Minus size={16} />
@@ -534,7 +534,7 @@ function InventoryView({ inventory, onStockUpdate, onOpenStockModal, getStockSta
                 
                 <button
                   onClick={() => onOpenStockModal(item, { movementType: 'adjustment', notes: `Rettifica stock per ${item.productName}` })}
-                  className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                  className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
                   title="Rettifica stock"
                 >
                   <Edit size={16} />
@@ -707,7 +707,7 @@ function AlertsView({ inventory, onManageAlert, getStockStatus, getExpiryStatus 
                   </div>
                   <button
                     onClick={() => onManageAlert(alert.item, { movementType: 'purchase', notes: alert.action })}
-                    className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700"
+                    className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 active:scale-[0.98]"
                   >
                     Risolvi
                   </button>
@@ -734,7 +734,7 @@ function AlertsView({ inventory, onManageAlert, getStockStatus, getExpiryStatus 
                   </div>
                   <button
                     onClick={() => onManageAlert(alert.item, { movementType: 'purchase', notes: alert.action })}
-                    className="px-3 py-1 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700"
+                    className="px-3 py-1 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700 active:scale-[0.98]"
                   >
                     Gestisci
                   </button>
@@ -788,7 +788,7 @@ function StockUpdateModal({ products, selectedProduct, defaults, onClose, onUpda
           <h2 className="text-xl font-bold text-gray-800">Aggiorna Stock</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={20} className="text-gray-500" />
           </button>
@@ -862,13 +862,13 @@ function StockUpdateModal({ products, selectedProduct, defaults, onClose, onUpda
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
             >
               Aggiorna Stock
             </button>

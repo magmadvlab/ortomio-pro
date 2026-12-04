@@ -85,7 +85,7 @@ export default function QuickEventModal({ isOpen, onClose, onSave }: QuickEventM
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <X className="w-6 h-6 text-gray-600" />
           </button>
@@ -254,13 +254,13 @@ export default function QuickEventModal({ isOpen, onClose, onSave }: QuickEventM
         <div className="sticky bottom-0 bg-gray-50 border-t border-gray-200 p-6 flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors font-medium"
+            className="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors font-medium active:scale-[0.98]"
           >
             Annulla
           </button>
           <button
             onClick={handleSave}
-            className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium active:scale-[0.98]"
           >
             Salva Evento
           </button>

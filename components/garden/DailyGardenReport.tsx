@@ -139,7 +139,7 @@ export const DailyGardenReport: React.FC<DailyGardenReportProps> = ({
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       {/* Header con Data e Ora */}
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 p-3 sm:p-4 border-b border-gray-100">
+      <div className="bg-green-50 p-3 sm:p-4 border-b border-gray-100">
         <div className="flex flex-col sm:flex-col md:flex-row sm:items-center sm:justify-between gap-3 sm:gap-3">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-600 rounded-xl flex items-center justify-center flex-shrink-0">

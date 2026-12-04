@@ -156,7 +156,7 @@ export default function OnboardingTour({
           {step.action && (
             <button
               onClick={step.action.onClick}
-              className="w-full mb-4 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium"
+              className="w-full mb-4 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium active:scale-[0.98]"
             >
               {step.action.label}
             </button>
@@ -191,7 +191,7 @@ export default function OnboardingTour({
 
             <button
               onClick={handleNext}
-              className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors active:scale-[0.98]"
             >
               {isLastStep ? (
                 <>

@@ -125,7 +125,7 @@ export default function AISuggestionsWidget({
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
           <div className="space-y-3">
             <div className="h-20 bg-gray-100 rounded"></div>
@@ -244,7 +244,7 @@ export default function AISuggestionsWidget({
                         e.stopPropagation()
                         handleAccept(suggestion.id)
                       }}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors touch-manipulation"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors touch-manipulation active:scale-[0.98]"
                     >
                       <CheckCircle size={12} />
                       <span className="hidden sm:inline">Accetta</span>
@@ -256,7 +256,7 @@ export default function AISuggestionsWidget({
                         e.stopPropagation()
                         handleReject(suggestion.id)
                       }}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-gray-600 text-white text-xs rounded hover:bg-gray-700 transition-colors touch-manipulation"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-gray-600 text-white text-xs rounded hover:bg-gray-700 transition-colors touch-manipulation active:scale-[0.98]"
                     >
                       <XCircle size={12} />
                       <span className="hidden sm:inline">Rifiuta</span>
@@ -268,7 +268,7 @@ export default function AISuggestionsWidget({
                         e.stopPropagation()
                         handleViewTransparency(suggestion)
                       }}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 transition-colors touch-manipulation"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 transition-colors touch-manipulation active:scale-[0.98]"
                     >
                       <Eye size={12} />
                       <span className="hidden sm:inline">Dettagli</span>

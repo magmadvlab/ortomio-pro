@@ -33,7 +33,7 @@ export function WeatherForecast({ forecast }: WeatherForecastProps) {
         {forecast.map((day, idx) => (
           <div
             key={idx}
-            className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors active:scale-[0.98]"
           >
             <div className="flex items-center gap-3 flex-1">
               <div className="text-xl md:text-2xl">{getWeatherIcon(day.condition)}</div>

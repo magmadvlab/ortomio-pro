@@ -210,7 +210,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-8 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-1/2"></div>
           <div className="space-y-3">
@@ -243,14 +243,14 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
             <button
               onClick={generateWithAI}
               disabled={generatingAI}
-              className="flex items-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <Shield size={16} />
               {generatingAI ? 'Generando...' : 'Genera bozza con AI'}
             </button>
             <button
               onClick={exportPDF}
-              className="flex items-center gap-3 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
             >
               <Download size={16} />
               Export PDF
@@ -258,7 +258,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <Save size={16} />
               {saving ? 'Salvando...' : 'Salva Piano'}
@@ -367,7 +367,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
                 </h3>
                 <button
                   onClick={addRisk}
-                  className="flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
                 >
                   <Plus size={16} />
                   Aggiungi Rischio
@@ -398,13 +398,13 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
                     <div className="flex gap-3">
                       <button
                         onClick={() => setEditingRisk(risk)}
-                        className="p-3 text-gray-600 hover:text-gray-900 hover:bg-white hover:bg-opacity-50 rounded"
+                        className="p-3 text-gray-600 hover:text-gray-900 hover:bg-white hover:bg-opacity-50 rounded active:scale-[0.98]"
                       >
                         <Edit size={16} />
                       </button>
                       <button
                         onClick={() => deleteRisk(risk.id)}
-                        className="p-3 text-red-600 hover:text-red-900 hover:bg-white hover:bg-opacity-50 rounded"
+                        className="p-3 text-red-600 hover:text-red-900 hover:bg-white hover:bg-opacity-50 rounded active:scale-[0.98]"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -445,7 +445,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
                       {!procedure && (
                         <button
                           onClick={() => addProcedure(risk.id)}
-                          className="flex items-center gap-3 px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
+                          className="flex items-center gap-3 px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           <Plus size={14} />
                           Aggiungi Procedura
@@ -477,7 +477,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
                           </div>
                           <button
                             onClick={() => setEditingProcedure(procedure)}
-                            className="p-3 text-green-600 hover:text-green-900 hover:bg-green-100 rounded"
+                            className="p-3 text-green-600 hover:text-green-900 hover:bg-green-100 rounded active:scale-[0.98]"
                           >
                             <Edit size={14} />
                           </button>
@@ -486,7 +486,7 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
                     ) : (
                       <div className="bg-yellow-50 border border-yellow-full max-w-sm rounded p-3">
                         <p className="text-sm text-yellow-full max-w-sm">
-                          ⚠️ Nessuna procedura di controllo definita per questo rischio
+                          Nessuna procedura di controllo definita per questo rischio
                         </p>
                       </div>
                     )}
@@ -650,13 +650,13 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setEditingRisk(null)}
-                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={() => editingRisk && saveRisk(editingRisk)}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors active:scale-[0.98]"
               >
                 Salva Rischio
               </button>
@@ -762,13 +762,13 @@ export default function RiskManagementPlan({ gardenId, planId, onSave }: RiskMan
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setEditingProcedure(null)}
-                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={() => editingProcedure && saveProcedure(editingProcedure)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Salva Procedura
               </button>

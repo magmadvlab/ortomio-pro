@@ -14,7 +14,7 @@ export default function LandingFooter() {
       </div>
 
       <div className="mx-auto mt-8 flex max-w-6xl flex-col gap-2 border-t border-white/10 px-6 pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 OrtoMio — Tutti i diritti riservati.</p>
+        <p>2026 OrtoMio — Tutti i diritti riservati.</p>
         <p>
           Realizzato da{' '}
           <a

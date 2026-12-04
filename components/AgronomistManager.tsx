@@ -172,7 +172,7 @@ const AgronomistManager: React.FC<AgronomistManagerProps> = ({ onSelectAgronomis
               consultationFrequency: 'OnDemand',
             });
           }}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 active:scale-[0.98]"
         >
           <Plus size={18} />
           Aggiungi
@@ -248,7 +248,7 @@ const AgronomistManager: React.FC<AgronomistManagerProps> = ({ onSelectAgronomis
             <div className="flex gap-3">
               <button
                 onClick={handleSave}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
               >
                 Salva
               </button>
@@ -257,7 +257,7 @@ const AgronomistManager: React.FC<AgronomistManagerProps> = ({ onSelectAgronomis
                   setIsAdding(false);
                   setEditingId(null);
                 }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 active:scale-[0.98]"
               >
                 Annulla
               </button>
@@ -273,7 +273,7 @@ const AgronomistManager: React.FC<AgronomistManagerProps> = ({ onSelectAgronomis
           agronomists.map(agronomist => (
             <div
               key={agronomist.id}
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
+              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer active:scale-[0.98]"
               onClick={() => onSelectAgronomist?.(agronomist)}
             >
               <div className="flex items-start justify-between">
@@ -311,7 +311,7 @@ const AgronomistManager: React.FC<AgronomistManagerProps> = ({ onSelectAgronomis
                       e.stopPropagation();
                       startEdit(agronomist);
                     }}
-                    className="p-3 text-blue-600 hover:bg-blue-50 rounded"
+                    className="p-3 text-blue-600 hover:bg-blue-50 rounded active:scale-[0.98]"
                   >
                     <Edit2 size={16} />
                   </button>
@@ -320,7 +320,7 @@ const AgronomistManager: React.FC<AgronomistManagerProps> = ({ onSelectAgronomis
                       e.stopPropagation();
                       handleDelete(agronomist.id);
                     }}
-                    className="p-3 text-red-600 hover:bg-red-50 rounded"
+                    className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                   >
                     <Trash2 size={16} />
                   </button>

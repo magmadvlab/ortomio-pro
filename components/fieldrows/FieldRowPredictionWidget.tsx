@@ -63,7 +63,7 @@ export function FieldRowPredictionWidget({
 
   if (compact) {
     return (
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+      <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Brain className="text-blue-600" size={16} />
@@ -127,7 +127,7 @@ export function FieldRowPredictionWidget({
   return (
     <div className="bg-white rounded-xl border-2 border-gray-200 overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 text-white">
+      <div className="bg-blue-500 p-4 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Brain size={24} />

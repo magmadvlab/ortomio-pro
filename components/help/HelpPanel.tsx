@@ -133,7 +133,7 @@ export default function HelpPanel({ contextId, resources = [] }: HelpPanelProps)
                       href={resource.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors group"
+                      className="block p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors group active:scale-[0.98]"
                     >
                       <div className="flex items-start gap-3">
                         <div className="text-blue-600 mt-0.5">
@@ -168,7 +168,7 @@ export default function HelpPanel({ contextId, resources = [] }: HelpPanelProps)
                 </p>
                 <a
                   href="mailto:support@ortomio.com"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium active:scale-[0.98]"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Contatta il Supporto

@@ -108,7 +108,7 @@ export function CompassCalibrator({
           </div>
           <button
             onClick={onCancel}
-            className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <X size={20} />
           </button>
@@ -267,7 +267,7 @@ export function CompassCalibrator({
             <div className="flex items-center justify-between">
               <button
                 onClick={handleReset}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 flex items-center gap-3 transition-colors"
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 flex items-center gap-3 transition-colors active:scale-[0.98]"
               >
                 <RotateCcw size={16} />
                 Reset
@@ -276,13 +276,13 @@ export function CompassCalibrator({
               <div className="flex gap-3">
                 <button
                   onClick={onCancel}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={() => onConfirm(northOffset)}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 transition-colors"
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 transition-colors active:scale-[0.98]"
                 >
                   <Check size={16} />
                   Conferma

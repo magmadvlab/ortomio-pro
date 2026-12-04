@@ -36,7 +36,7 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
       setMessages([{
         id: '1',
         type: 'ai',
-        content: '👋 Ciao! Sono il tuo assistente AI per la pianificazione dell\'orto. Puoi chiedermi consigli su cosa piantare, quando seminare, come ottimizzare lo spazio o qualsiasi altra domanda sulla pianificazione agricola.',
+        content: 'Ciao! Sono il tuo assistente AI per la pianificazione dell\'orto. Puoi chiedermi consigli su cosa piantare, quando seminare, come ottimizzare lo spazio o qualsiasi altra domanda sulla pianificazione agricola.',
         timestamp: new Date(),
         suggestions: [
           'Cosa posso piantare questo mese?',
@@ -95,7 +95,7 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
       const errorMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'ai',
-        content: '❌ Mi dispiace, c\'è stato un errore. Riprova tra poco.',
+        content: 'Mi dispiace, c\'è stato un errore. Riprova tra poco.',
         timestamp: new Date()
       }
       setMessages(prev => [...prev, errorMessage])
@@ -115,11 +115,11 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
     return (
       <button
         onClick={onToggle}
-        className="fixed bottom-6 right-6 bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50 group"
+        className="fixed bottom-6 right-6 bg-purple-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50 group"
         title="Apri Chat AI Planner"
       >
         <MessageCircle size={24} />
-        <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center animate-pulse">
+        <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center animate-pulse motion-reduce:animate-none">
           <Bot size={12} />
         </div>
       </button>
@@ -129,7 +129,7 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
   return (
     <div className="fixed bottom-6 right-6 w-96 h-[600px] bg-white rounded-xl shadow-2xl border border-gray-200 flex flex-col z-50 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)]">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-t-xl flex items-center justify-between">
+      <div className="bg-purple-600 text-white p-4 rounded-t-xl flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="bg-white/20 p-2 rounded-lg">
             <Bot size={20} />
@@ -182,7 +182,7 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
                     <button
                       key={index}
                       onClick={() => handleSendMessage(suggestion)}
-                      className="block w-full text-left text-xs bg-white border border-gray-200 rounded-lg p-2 hover:bg-gray-50 transition-colors"
+                      className="block w-full text-left text-xs bg-white border border-gray-200 rounded-lg p-2 hover:bg-gray-50 transition-colors active:scale-[0.98]"
                     >
                       {suggestion}
                     </button>
@@ -208,7 +208,7 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
                 <span className="text-xs font-medium text-purple-600">AI Assistant</span>
               </div>
               <div className="flex items-center gap-2 mt-2">
-                <Loader2 size={16} className="animate-spin text-purple-600" />
+                <Loader2 size={16} className="animate-spin text-purple-600 motion-reduce:animate-none" />
                 <span className="text-sm">Sto pensando...</span>
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function PlannerAIChatFixed({ garden, tasks, isOpen, onToggle }: 
           <button
             onClick={() => handleSendMessage()}
             disabled={!inputValue.trim() || isLoading}
-            className="bg-purple-600 text-white p-2 rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="bg-purple-600 text-white p-2 rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors active:scale-[0.98]"
           >
             <Send size={16} />
           </button>

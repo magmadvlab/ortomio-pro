@@ -144,7 +144,7 @@ export default function PlantPhotoTimeline({
         </div>
         <button
           onClick={() => setShowUploadModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Camera size={18} />
           Aggiungi Foto
@@ -159,7 +159,7 @@ export default function PlantPhotoTimeline({
           <p className="text-sm text-gray-500 mb-4">Inizia a documentare la crescita della pianta</p>
           <button
             onClick={() => setShowUploadModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
           >
             <Camera size={18} />
             Carica Prima Foto
@@ -337,7 +337,7 @@ export default function PlantPhotoTimeline({
                   <button
                     onClick={handleUpload}
                     disabled={!selectedFile}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                   >
                     Carica Foto
                   </button>

@@ -94,11 +94,11 @@ const BackupSettings: React.FC<BackupSettingsProps> = ({
             <button
               onClick={handleExport}
               disabled={loading}
-              className="flex items-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={18} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   <span>Esportazione...</span>
                 </>
               ) : (

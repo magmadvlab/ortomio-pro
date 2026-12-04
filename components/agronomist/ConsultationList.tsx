@@ -95,7 +95,7 @@ const ConsultationList: React.FC<ConsultationListProps> = ({
               {onEdit && (
                 <button
                   onClick={() => onEdit(consultation)}
-                  className="p-3 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                  className="p-3 text-blue-600 hover:bg-blue-50 rounded transition-colors active:scale-[0.98]"
                   title="Modifica consultazione"
                 >
                   <Edit2 size={18} />

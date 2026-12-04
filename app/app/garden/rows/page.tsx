@@ -67,10 +67,10 @@ export default function GardenRowsPage() {
         const rows = await storageProvider.getFieldRows(selectedGarden.id)
         setFieldRows(rows || [])
       }
-      alert('✅ Filare eliminato con successo')
+      alert('Filare eliminato con successo')
     } catch (error) {
       console.error('Error deleting field row:', error)
-      alert('❌ Errore durante l\'eliminazione del filare')
+      alert('Errore durante l\'eliminazione del filare')
     }
   }
 
@@ -90,7 +90,7 @@ export default function GardenRowsPage() {
           <p className="text-gray-600 mb-6">Crea il tuo primo orto per gestire i filari</p>
           <Link
             href="/app/settings?section=gardens"
-            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Crea Orto
           </Link>
@@ -108,13 +108,13 @@ export default function GardenRowsPage() {
             <div className="flex items-center gap-4">
               <Link
                 href="/app"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <ArrowLeft size={20} />
               </Link>
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  🌾 Filari Campo Aperto
+                  Filari Campo Aperto
                 </h1>
                 <p className="text-gray-600 mt-1">
                   {selectedGarden.name} • {fieldRows.length} filari configurati
@@ -132,18 +132,18 @@ export default function GardenRowsPage() {
               >
                 <Brain size={16} />
                 AI Predictions
-                {predictionsLoading && <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>}
+                {predictionsLoading && <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>}
               </button>
               <Link
                 href={`/app/garden/rows/edit?garden=${selectedGarden.id}`}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
               >
                 <Plus size={16} />
                 Nuovo Filare
               </Link>
               <Link
                 href="/app/settings?section=gardens"
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 active:scale-[0.98]"
               >
                 <Settings size={16} />
                 Impostazioni Orto
@@ -181,7 +181,7 @@ export default function GardenRowsPage() {
         {/* AI Predictions Panel */}
         {showPredictions && fieldRows.length > 0 && (
           <div className="mb-8">
-            <div className="bg-gradient-to-r from-purple-500 to-blue-600 rounded-lg p-6 text-white mb-6">
+            <div className="bg-purple-500 rounded-lg p-6 text-white mb-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">
@@ -276,7 +276,7 @@ export default function GardenRowsPage() {
             </p>
             <Link
               href={`/app/garden/rows/edit?garden=${selectedGarden.id}`}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Crea Primo Filare
@@ -298,7 +298,7 @@ export default function GardenRowsPage() {
                 </div>
               </div>
               
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200 p-6 hover:shadow-lg transition-all">
+              <div className="bg-blue-50 rounded-xl border-2 border-blue-200 p-6 hover:shadow-lg transition-all">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
                     <Droplets className="text-white" size={28} />
@@ -312,7 +312,7 @@ export default function GardenRowsPage() {
                 </div>
               </div>
               
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border-2 border-purple-200 p-6 hover:shadow-lg transition-all">
+              <div className="bg-purple-50 rounded-xl border-2 border-purple-200 p-6 hover:shadow-lg transition-all">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center">
                     <span className="text-white text-2xl">🌱</span>
@@ -477,28 +477,28 @@ export default function GardenRowsPage() {
                       <div className="grid grid-cols-4 gap-2">
                         <Link
                           href={`/app/garden/rows?garden=${selectedGarden.id}`}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           <span className="text-sm">🌾</span>
                           Filari
                         </Link>
                         <Link
                           href={`/app/plants?garden=${selectedGarden.id}&fieldRow=${row.id}`}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           <span className="text-sm">🌱</span>
                           Piante
                         </Link>
                         <button
                           onClick={() => setSelectedRowForHistory(row.id)}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
                         >
                           <History size={14} />
                           Storico
                         </button>
                         <Link
                           href={`/app/garden/rows/edit?garden=${selectedGarden.id}&id=${row.id}`}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors"
+                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors active:scale-[0.98]"
                         >
                           <Edit2 size={14} />
                           Config
@@ -508,7 +508,7 @@ export default function GardenRowsPage() {
                       {/* Delete button */}
                       <button
                         onClick={() => handleDeleteRow(row.id, row.name)}
-                        className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                       >
                         <Trash2 size={14} />
                         Elimina Filare
@@ -532,7 +532,7 @@ export default function GardenRowsPage() {
                 </h2>
                 <button
                   onClick={() => setSelectedRowForHistory(null)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
                 >
                   <span className="text-2xl">×</span>
                 </button>

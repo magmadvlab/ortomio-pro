@@ -174,7 +174,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
         </div>
         <button
           onClick={() => setIsAdding(!isAdding)}
-          className="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-lg hover:bg-green-700 transition-colors flex items-center gap-3"
+          className="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-lg hover:bg-green-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
         >
           {isAdding ? <X size={18}/> : <><Plus size={18}/> Aggiungi</>}
         </button>
@@ -375,7 +375,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
               </button>
               <button
                 onClick={handleAdd}
-                className="flex-1 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700"
+                className="flex-1 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 active:scale-[0.98]"
               >
                 Aggiungi
               </button>

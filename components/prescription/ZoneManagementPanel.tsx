@@ -211,9 +211,9 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
       let message = `Validazione completata!\n\n`;
       
       if (isValid) {
-        message += '✅ Configurazione valida per l\'applicazione';
+        message += 'Configurazione valida per l\'applicazione';
       } else {
-        message += '⚠️ Problemi rilevati:';
+        message += 'Problemi rilevati:';
       }
       
       if (errors.length > 0) {
@@ -377,7 +377,7 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
             <button
               onClick={handleValidateZones}
               disabled={loading}
-              className="px-4 py-3 text-base text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 transition-colors disabled:opacity-50"
+              className="px-4 py-3 text-base text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <CheckCircle size={16} className="inline mr-2" />
               Valida
@@ -386,7 +386,7 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
             <button
               onClick={handleOptimizeZones}
               disabled={loading}
-              className="px-4 py-3 text-base text-green-600 border border-green-300 rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50"
+              className="px-4 py-3 text-base text-green-600 border border-green-300 rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               <Target size={16} className="inline mr-2" />
               Ottimizza
@@ -466,10 +466,10 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-gray-900">{selectedZone.zoneName}</h3>
                     <div className="flex items-center gap-3">
-                      <button className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                      <button className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg active:scale-[0.98]">
                         <Eye size={16} />
                       </button>
-                      <button className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                      <button className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg active:scale-[0.98]">
                         <Settings size={16} />
                       </button>
                     </div>
@@ -732,21 +732,21 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
                           <button
                             onClick={() => handleRegisterExecution('completed')}
                             disabled={executionLoading}
-                            className="px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 active:scale-[0.98]"
                           >
                             Segna completa
                           </button>
                           <button
                             onClick={() => handleRegisterExecution('partial')}
                             disabled={executionLoading}
-                            className="px-3 py-2 rounded-lg bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50"
+                            className="px-3 py-2 rounded-lg bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 active:scale-[0.98]"
                           >
                             Segna parziale
                           </button>
                           <button
                             onClick={() => handleRegisterExecution('missed')}
                             disabled={executionLoading}
-                            className="px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50"
+                            className="px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 active:scale-[0.98]"
                           >
                             Segna mancata
                           </button>
@@ -925,7 +925,7 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
                   <div className="space-y-6">
                     {loading ? (
                       <div className="text-center py-8">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
                         <p className="text-gray-600">Analisi in corso...</p>
                       </div>
                     ) : analysisError ? (
@@ -997,7 +997,7 @@ const ZoneManagementPanel: React.FC<ZoneManagementPanelProps> = ({
                       <button
                         onClick={handleOptimizeZones}
                         disabled={loading}
-                        className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                        className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
                       >
                         {loading ? 'Ottimizzazione...' : 'Avvia Ottimizzazione'}
                       </button>

@@ -103,7 +103,7 @@ export function AddItemModal({ garden, isOpen, onClose, onAddTask, selectedDate 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl sm:rounded-t-3xl">
           <div>
-            <h2 className="text-base sm:text-lg font-semibold text-gray-900">➕ Aggiungi</h2>
+            <h2 className="text-base sm:text-lg font-semibold text-gray-900">Aggiungi</h2>
             {selectedDate && (
               <p className="text-xs text-gray-600 mt-1">
                 📅 {selectedDate.toLocaleDateString('it-IT', { 
@@ -154,7 +154,7 @@ export function AddItemModal({ garden, isOpen, onClose, onAddTask, selectedDate 
                 router.push('/app/pianifica?from=modal')
                 onClose()
               }}
-              className="flex flex-col items-center justify-center p-3 sm:p-4 bg-gray-50 rounded-xl border-2 border-transparent hover:bg-orange-50 hover:border-orange-200 transition-all touch-manipulation"
+              className="flex flex-col items-center justify-center p-3 sm:p-4 bg-gray-50 rounded-xl border-2 border-transparent hover:bg-orange-50 hover:border-orange-200 transition-all touch-manipulation active:scale-[0.98]"
             >
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center mb-2 shadow-lg text-2xl">
                 🌰
@@ -200,7 +200,7 @@ export function AddItemModal({ garden, isOpen, onClose, onAddTask, selectedDate 
           {/* Suggestions Section */}
           <div className="bg-gray-50 rounded-xl p-3 sm:p-4 mb-4">
             <div className="flex items-center gap-2 mb-3 text-xs font-medium text-gray-700">
-              🌡️ Suggerimenti per la tua zona
+              Suggerimenti per la tua zona
             </div>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((suggestion) => (
@@ -210,7 +210,7 @@ export function AddItemModal({ garden, isOpen, onClose, onAddTask, selectedDate 
                     router.push(`/app/pianifica?plant=${encodeURIComponent(suggestion.name)}&from=suggestion`)
                     onClose()
                   }}
-                  className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:bg-green-50 hover:border-green-300 transition-all touch-manipulation"
+                  className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:bg-green-50 hover:border-green-300 transition-all touch-manipulation active:scale-[0.98]"
                 >
                   <span className="text-sm">{suggestion.emoji}</span>
                   <span>{suggestion.name}</span>
@@ -225,7 +225,7 @@ export function AddItemModal({ garden, isOpen, onClose, onAddTask, selectedDate 
                   router.push('/app/plants?tab=seedlings&create=true')
                   onClose()
                 }}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-orange-50 border border-orange-200 rounded-lg text-xs font-medium text-orange-700 hover:bg-orange-100 transition-all touch-manipulation"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-orange-50 border border-orange-200 rounded-lg text-xs font-medium text-orange-700 hover:bg-orange-100 transition-all touch-manipulation active:scale-[0.98]"
               >
                 <span className="text-sm">🌰</span>
                 <span>Vai al Semenzaio</span>
@@ -236,7 +236,7 @@ export function AddItemModal({ garden, isOpen, onClose, onAddTask, selectedDate 
           {/* Close Button */}
           <button
             onClick={onClose}
-            className="w-full px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors touch-manipulation"
+            className="w-full px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors touch-manipulation active:scale-[0.98]"
           >
             Chiudi
           </button>

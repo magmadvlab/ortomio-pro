@@ -595,7 +595,7 @@ export const SizeConfigurationStep: React.FC<SizeConfigurationStepProps> = ({
           </label>
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-sm text-blue-800">
-              💡 Configura le dimensioni della serra. La superficie verrà aggiunta al totale.
+              Configura le dimensioni della serra. La superficie verrà aggiunta al totale.
             </p>
           </div>
           <GreenhouseConfigForm
@@ -660,7 +660,7 @@ export const SizeConfigurationStep: React.FC<SizeConfigurationStepProps> = ({
 
       {/* Riepilogo Superficie Totale */}
       <div className="mt-6 pt-6 border-t border-gray-200">
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200 rounded-lg p-4">
+        <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <span className="text-lg font-bold text-gray-800">Superficie Totale Coltivabile:</span>
             <span className="text-xl md:text-2xl font-bold text-green-700">

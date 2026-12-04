@@ -88,7 +88,7 @@ const SoilInferenceWizard: React.FC<SoilInferenceWizardProps> = ({
               {/* Upload Foto */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  📸 Foto delle Piante Spontanee (Opzionale)
+                  Foto delle Piante Spontanee (Opzionale)
                 </label>
                 {photoPreview ? (
                   <div className="relative">
@@ -102,13 +102,13 @@ const SoilInferenceWizard: React.FC<SoilInferenceWizardProps> = ({
                         setPhoto(null);
                         setPhotoPreview(null);
                       }}
-                      className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600"
+                      className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600 active:scale-[0.98]"
                     >
                       <X size={14} />
                     </button>
                     {analyzingPhoto && (
                       <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
-                        <Loader2 className="animate-spin text-white" size={24} />
+                        <Loader2 className="animate-spin text-white motion-reduce:animate-none" size={24} />
                       </div>
                     )}
                   </div>
@@ -166,7 +166,7 @@ const SoilInferenceWizard: React.FC<SoilInferenceWizardProps> = ({
                 <button
                   onClick={handleAnalyze}
                   disabled={manualPlants.length === 0}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   Analizza
                 </button>
@@ -253,7 +253,7 @@ const SoilInferenceWizard: React.FC<SoilInferenceWizardProps> = ({
                 </button>
                 <button
                   onClick={handleApply}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   Applica al Profilo Giardino
                 </button>

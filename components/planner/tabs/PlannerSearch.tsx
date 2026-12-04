@@ -172,11 +172,11 @@ ${searchResult.harvestInstructions}
             <button
               type="submit"
               disabled={loading || !searchQuery.trim()}
-              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   Cercando...
                 </>
               ) : (
@@ -197,7 +197,7 @@ ${searchResult.harvestInstructions}
               <button
                 key={index}
                 onClick={() => setSearchQuery(search)}
-                className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition-colors"
+                className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition-colors active:scale-[0.98]"
               >
                 {search}
               </button>
@@ -277,7 +277,7 @@ ${searchResult.harvestInstructions}
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      🌱 Seme
+                      Seme
                     </button>
                     <button
                       onClick={() => setPlantingMethod('Seedling')}
@@ -287,7 +287,7 @@ ${searchResult.harvestInstructions}
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      🌿 Piantina
+                      Piantina
                     </button>
                   </div>
                 </div>
@@ -309,7 +309,7 @@ ${searchResult.harvestInstructions}
 
                 <button
                   onClick={handleAddPlant}
-                  className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-medium"
+                  className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-medium active:scale-[0.98]"
                 >
                   Aggiungi al Piano di Coltivazione
                 </button>
@@ -320,21 +320,21 @@ ${searchResult.harvestInstructions}
           {/* Detailed Instructions */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="font-semibold text-blue-800 mb-2">🌱 Piantagione</h4>
+              <h4 className="font-semibold text-blue-800 mb-2">Piantagione</h4>
               <p className="text-blue-700 text-sm leading-relaxed">
                 {searchResult.plantingInstructions}
               </p>
             </div>
 
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <h4 className="font-semibold text-green-800 mb-2">🌿 Cura</h4>
+              <h4 className="font-semibold text-green-800 mb-2">Cura</h4>
               <p className="text-green-700 text-sm leading-relaxed">
                 {searchResult.careInstructions}
               </p>
             </div>
 
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-              <h4 className="font-semibold text-orange-800 mb-2">🧺 Raccolta</h4>
+              <h4 className="font-semibold text-orange-800 mb-2">Raccolta</h4>
               <p className="text-orange-700 text-sm leading-relaxed">
                 {searchResult.harvestInstructions}
               </p>
@@ -344,7 +344,7 @@ ${searchResult.harvestInstructions}
           {/* Companion Plants */}
           {searchResult.companionPlants.length > 0 && (
             <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <h4 className="font-semibold text-purple-800 mb-2">🤝 Piante Compagne</h4>
+              <h4 className="font-semibold text-purple-800 mb-2">Piante Compagne</h4>
               <div className="flex flex-wrap gap-2">
                 {searchResult.companionPlants.map((companion, index) => (
                   <span

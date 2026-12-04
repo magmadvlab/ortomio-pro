@@ -424,7 +424,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
 
             {/* Origin Info */}
             {product.origin && (
-              <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-lg p-3 mb-4">
+              <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 mb-4">
                 <h5 className="text-sm font-medium text-indigo-900 mb-2 flex items-center gap-2">
                   {product.origin.type === 'seed' ? '🌰' : '🌱'} 
                   Origine: {product.origin.type === 'seed' ? 'Semina Diretta' : 'Trapianto Vivaio'}
@@ -493,7 +493,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
             <div className="flex gap-2">
               <button
                 onClick={() => setSelectedProduct(product)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm"
+                className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm active:scale-[0.98]"
               >
                 <Eye size={14} />
                 Vedi Tutto
@@ -501,7 +501,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
               {product.status === 'raccolto' && !product.qrCode && (
                 <button
                   onClick={() => generateQRCode(product.id)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm active:scale-[0.98]"
                 >
                   <QrCode size={14} />
                   Genera QR
@@ -513,7 +513,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
                     setSelectedProduct(product)
                     setShowQRModal(true)
                   }}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm active:scale-[0.98]"
                 >
                   <Package size={14} />
                   Condividi
@@ -525,7 +525,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
       </div>
 
       {/* Vantaggi Tracciabilità */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
         <h4 className="font-semibold text-blue-900 mb-3">Indicatori di tracciabilità</h4>
         <div className="grid md:grid-cols-2 gap-4 text-sm">
           <div className="space-y-2">
@@ -566,7 +566,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
                   <>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-bold text-gray-900">
-                  📋 Storia Completa - {selectedProduct.name}
+                  Storia Completa - {selectedProduct.name}
                 </h3>
                 <button
                   onClick={() => setSelectedProduct(null)}
@@ -690,7 +690,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
                 <p><strong>Certificazioni:</strong> {selectedProduct.certifications.join(', ')}</p>
                 {selectedProduct.origin && (
                   <>
-                    <p><strong>Origine:</strong> {selectedProduct.origin.type === 'seed' ? '🌰 Semina Diretta' : '🌱 Trapianto Vivaio'}</p>
+                    <p><strong>Origine:</strong> {selectedProduct.origin.type === 'seed' ? 'Semina Diretta' : 'Trapianto Vivaio'}</p>
                     <p><strong>Costo iniziale:</strong> €{selectedProduct.origin.cost.toFixed(2)}</p>
                     <p><strong>Data impianto:</strong> {new Date(selectedProduct.origin.date).toLocaleDateString('it-IT')}</p>
                     {selectedProduct.origin.supplier && (
@@ -712,7 +712,7 @@ export default function TraceabilityWidget({ garden, tasks, onRecordActivity }: 
 
               <button
                 onClick={() => setShowQRModal(false)}
-                className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Chiudi
               </button>

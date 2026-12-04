@@ -93,11 +93,11 @@ const DataBackup: React.FC<DataBackupProps> = ({
             <button
               onClick={handleExport}
               disabled={exporting}
-              className="flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {exporting ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={18} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   <span>Esportazione...</span>
                 </>
               ) : (
@@ -121,10 +121,10 @@ const DataBackup: React.FC<DataBackupProps> = ({
               Importa dati da un file di backup. Verrà creato un nuovo giardino con i dati importati.
             </p>
           </div>
-          <label className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+          <label className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]">
             {importing ? (
               <>
-                <Loader2 size={18} className="animate-spin" />
+                <Loader2 size={18} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                 <span>Importazione...</span>
               </>
             ) : (

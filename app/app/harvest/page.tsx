@@ -61,7 +61,7 @@ export default function HarvestPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento gestione raccolti...</p>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function HarvestPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  🌾 Gestione Raccolti
+                  Gestione Raccolti
                 </h1>
                 <p className="mt-2 text-gray-600">
                   Registra e monitora i tuoi raccolti per ottimizzare la produzione
@@ -93,7 +93,7 @@ export default function HarvestPage() {
               <div className="hidden lg:block">
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 text-green-800">
-                    <span className="text-sm font-medium">💡 Sistema Intelligente</span>
+                    <span className="text-sm font-medium">Sistema Intelligente</span>
                   </div>
                   <p className="text-xs text-green-700 mt-1">
                     Collega i raccolti alle colture piantate per analisi complete

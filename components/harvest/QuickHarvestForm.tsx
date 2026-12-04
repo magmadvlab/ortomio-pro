@@ -272,7 +272,7 @@ export function QuickHarvestForm({ task, onHarvest, onSkip }: QuickHarvestFormPr
       <div className="bg-white rounded-3xl w-full max-w-[480px] shadow-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
-          <h2 className="text-lg md:text-xl font-semibold text-gray-900">🛒 Registra Raccolto</h2>
+          <h2 className="text-lg md:text-xl font-semibold text-gray-900">Registra Raccolto</h2>
           <button
             onClick={onSkip}
             className="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
@@ -432,7 +432,7 @@ export function QuickHarvestForm({ task, onHarvest, onSkip }: QuickHarvestFormPr
           {(isHydroponic || isAquaponic || isAeroponic) && (
             <div className="mb-5 p-4 bg-blue-50 border border-blue-200 rounded-xl">
               <h3 className="text-sm font-semibold text-blue-900 mb-3">
-                💧 Dati Sistema {isHydroponic ? 'Idroponico' : isAquaponic ? 'Acquaponico' : 'Aeroponico'}
+                Dati Sistema {isHydroponic ? 'Idroponico' : isAquaponic ? 'Acquaponico' : 'Aeroponico'}
               </h3>
               
               {/* Position Fields */}
@@ -588,7 +588,7 @@ export function QuickHarvestForm({ task, onHarvest, onSkip }: QuickHarvestFormPr
           {isStrawberry && (
             <div className="mb-5 p-4 bg-pink-50 border border-pink-200 rounded-xl">
               <h3 className="text-sm font-semibold text-pink-900 mb-3">
-                🍓 Dati Fragola
+                Dati Fragola
               </h3>
               
               {/* Harvest Type and Berry Size */}
@@ -768,13 +768,13 @@ export function QuickHarvestForm({ task, onHarvest, onSkip }: QuickHarvestFormPr
                 <button
                   type="button"
                   onClick={() => setPhoto(null)}
-                  className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 transition-colors"
+                  className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 transition-colors active:scale-[0.98]"
                 >
                   <X size={16} />
                 </button>
               </div>
             ) : (
-              <label className="block border-2 border-dashed border-gray-300 rounded-xl p-6 text-center cursor-pointer hover:border-green-400 hover:bg-green-50 transition-all">
+              <label className="block border-2 border-dashed border-gray-300 rounded-xl p-6 text-center cursor-pointer hover:border-green-400 hover:bg-green-50 transition-all active:scale-[0.98]">
                 <div className="text-4xl mb-2">📷</div>
                 <div className="text-sm text-gray-600 font-medium">Tocca per aggiungere una foto</div>
                 <div className="text-xs text-gray-400 mt-1">Documenta il tuo raccolto!</div>
@@ -791,9 +791,9 @@ export function QuickHarvestForm({ task, onHarvest, onSkip }: QuickHarvestFormPr
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full px-4 py-4 bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors font-semibold text-base"
+            className="w-full px-4 py-4 bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors font-semibold text-base active:scale-[0.98]"
           >
-            💾 Salva Raccolto
+            Salva Raccolto
           </button>
         </form>
       </div>

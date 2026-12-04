@@ -219,7 +219,7 @@ export const BulkBedCreator: React.FC<BulkBedCreatorProps> = ({
         <h2 className="text-lg md:text-xl font-bold text-gray-800">Aggiungi Elementi Multipli</h2>
         <button
           onClick={onCancel}
-          className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
         >
           <X size={20} />
         </button>
@@ -234,7 +234,7 @@ export const BulkBedCreator: React.FC<BulkBedCreatorProps> = ({
               {series.length > 1 && (
                 <button
                   onClick={() => removeSeries(s.id)}
-                  className="p-3 text-red-600 hover:bg-red-50 rounded"
+                  className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -479,13 +479,13 @@ export const BulkBedCreator: React.FC<BulkBedCreatorProps> = ({
         <div className="flex gap-3 pt-4 border-t border-gray-200">
           <button
             onClick={onCancel}
-            className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+            className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors active:scale-[0.98]"
           >
             Annulla
           </button>
           <button
             onClick={handleCreate}
-            className="flex-1 flex items-center justify-center gap-3 px-6 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+            className="flex-1 flex items-center justify-center gap-3 px-6 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <CheckCircle size={18} />
             Crea Tutti ({preview.length} elementi)

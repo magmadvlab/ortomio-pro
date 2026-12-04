@@ -100,7 +100,7 @@ export function IrrigationZoneEditModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-500 to-cyan-600 text-white p-6 flex items-center justify-between -m-6 mb-6 rounded-t-xl">
+        <div className="sticky top-0 bg-blue-500 text-white p-6 flex items-center justify-between -m-6 mb-6 rounded-t-xl">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-white/20 rounded-lg">
               <Droplets size={24} />
@@ -112,7 +112,7 @@ export function IrrigationZoneEditModal({
           </div>
           <button
             onClick={onCancel}
-            className="p-3 hover:bg-white/20 rounded-lg transition-colors"
+            className="p-3 hover:bg-white/20 rounded-lg transition-colors active:scale-[0.98]"
           >
             <X size={24} />
           </button>
@@ -260,7 +260,7 @@ export function IrrigationZoneEditModal({
           </div>
 
           {/* Automazione */}
-          <label className="flex items-center gap-3 p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <label className="flex items-center gap-3 p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors active:scale-[0.98]">
             <input
               type="checkbox"
               checked={formData.isAutomated}

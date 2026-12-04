@@ -34,7 +34,7 @@ const PUBLIC_ROUTES = [
 const AuthLoadingScreen = () => (
   <div className="min-h-screen bg-gray-50 flex items-center justify-center">
     <div className="text-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4 motion-reduce:animate-none"></div>
       <h2 className="text-xl font-semibold text-gray-900 mb-2">OrtoMio AI</h2>
       <p className="text-gray-600">Verifica autenticazione...</p>
     </div>
@@ -67,13 +67,13 @@ const LoginRequiredScreen = () => {
         <div className="space-y-3">
           <button
             onClick={() => router.push('/auth')}
-            className="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
+            className="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Accedi
           </button>
           <button
             onClick={() => router.push('/auth?mode=register')}
-            className="w-full bg-white text-green-600 py-2 px-4 rounded-md border border-green-600 hover:bg-green-50 transition-colors"
+            className="w-full bg-white text-green-600 py-2 px-4 rounded-md border border-green-600 hover:bg-green-50 transition-colors active:scale-[0.98]"
           >
             Registrati
           </button>
@@ -125,7 +125,7 @@ export default function AuthGuard({ children, fallback }: AuthGuardProps) {
 
   // Se il bypass è attivo (solo sviluppo), mostra il contenuto
   if (isBypassActive()) {
-    console.warn('🔓 AUTH BYPASS ACTIVE - Development mode only')
+    console.warn('AUTH BYPASS ACTIVE - Development mode only')
     return <>{children}</>
   }
 

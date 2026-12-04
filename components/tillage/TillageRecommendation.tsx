@@ -43,7 +43,7 @@ const TillageRecommendation: React.FC<TillageRecommendationProps> = ({
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-2/3"></div>
         </div>

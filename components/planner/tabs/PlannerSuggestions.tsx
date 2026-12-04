@@ -181,7 +181,7 @@ export default function PlannerSuggestions({ garden, tasks, onAddToJournal }: Pl
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Generando suggerimenti AI...</p>
         </div>
       </div>
@@ -238,7 +238,7 @@ export default function PlannerSuggestions({ garden, tasks, onAddToJournal }: Pl
         <button
           onClick={loadSuggestions}
           disabled={loading}
-          className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+          className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors active:scale-[0.98]"
         >
           {loading ? 'Caricamento...' : 'Aggiorna Suggerimenti'}
         </button>
@@ -287,7 +287,7 @@ export default function PlannerSuggestions({ garden, tasks, onAddToJournal }: Pl
 
             {suggestion.tips && suggestion.tips.length > 0 && (
               <div className="bg-gray-50 rounded-lg p-3 mb-4">
-                <h4 className="font-medium text-gray-900 text-sm mb-2">💡 Consigli:</h4>
+                <h4 className="font-medium text-gray-900 text-sm mb-2">Consigli:</h4>
                 <ul className="text-xs text-gray-600 space-y-1">
                   {suggestion.tips.slice(0, 2).map((tip, tipIndex) => (
                     <li key={tipIndex}>• {tip}</li>
@@ -298,7 +298,7 @@ export default function PlannerSuggestions({ garden, tasks, onAddToJournal }: Pl
 
             <button
               onClick={() => setSelectedSuggestion(suggestion)}
-              className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+              className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium active:scale-[0.98]"
             >
               Aggiungi al Piano
             </button>
@@ -327,13 +327,13 @@ export default function PlannerSuggestions({ garden, tasks, onAddToJournal }: Pl
             <div className="flex gap-3">
               <button
                 onClick={() => handlePlantSuggestion(selectedSuggestion)}
-                className="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors"
+                className="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Conferma
               </button>
               <button
                 onClick={() => setSelectedSuggestion(null)}
-                className="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors"
+                className="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>

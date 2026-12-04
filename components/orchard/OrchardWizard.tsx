@@ -599,7 +599,7 @@ export default function OrchardWizard({ gardenId, garden, presetType, onComplete
           <label className="block text-sm font-medium text-gray-700 mb-3">Sistema di Allevamento</label>
           <div className="space-y-2">
             {trainingSystemOptions.map((system) => (
-              <label key={system.value} className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer min-h-[52px] touch-manipulation">
+              <label key={system.value} className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer min-h-[52px] touch-manipulation active:scale-[0.98]">
                 <input type="radio" name="trainingSystem" value={system.value}
 	                  checked={cropKind === 'vineyard' ? vineTrainingSystem === system.value : wizardData.layout?.trainingSystem === system.value}
 	                  onChange={(e) => {
@@ -814,7 +814,7 @@ export default function OrchardWizard({ gardenId, garden, presetType, onComplete
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900">{"Variet\u00e0 Principali"}</h3>
           <button type="button" onClick={addVariety}
-            className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm">
+            className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm active:scale-[0.98]">
             <Plus size={16} /> Aggiungi
           </button>
         </div>
@@ -883,7 +883,7 @@ export default function OrchardWizard({ gardenId, garden, presetType, onComplete
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900">Portinnesti</h3>
           <button type="button" onClick={addRootstock}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm active:scale-[0.98]">
             <Plus size={16} /> Aggiungi
           </button>
         </div>
@@ -1106,7 +1106,7 @@ export default function OrchardWizard({ gardenId, garden, presetType, onComplete
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] p-2 sm:p-4">
       <div className="bg-white rounded-lg sm:rounded-2xl shadow-2xl w-full max-w-[95vw] sm:max-w-4xl max-h-[95vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex-shrink-0 bg-gradient-to-r from-green-600 to-blue-600 text-white px-4 sm:px-6 py-3 sm:py-4">
+        <div className="flex-shrink-0 bg-green-600 text-white px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {getIcon()}
@@ -1115,7 +1115,7 @@ export default function OrchardWizard({ gardenId, garden, presetType, onComplete
                 <p className="text-green-100 text-sm">Passo {wizardData.step} di {wizardData.totalSteps}</p>
               </div>
             </div>
-            <button onClick={onCancel} className="p-2 hover:bg-white/20 rounded-lg transition-colors" aria-label="Chiudi">
+            <button onClick={onCancel} className="p-2 hover:bg-white/20 rounded-lg transition-colors active:scale-[0.98]" aria-label="Chiudi">
               <X size={20} className="text-white" />
             </button>
           </div>
@@ -1135,23 +1135,23 @@ export default function OrchardWizard({ gardenId, garden, presetType, onComplete
         <div className="flex-shrink-0 bg-gray-50 px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 sm:justify-between">
             <div className="flex gap-2 order-2 sm:order-1">
-              <button onClick={onCancel} className="flex-1 sm:flex-none px-4 py-3 text-gray-700 hover:bg-gray-200 rounded-lg min-h-[44px]">
+              <button onClick={onCancel} className="flex-1 sm:flex-none px-4 py-3 text-gray-700 hover:bg-gray-200 rounded-lg min-h-[44px] active:scale-[0.98]">
                 Annulla
               </button>
               {wizardData.step > 1 && (
-                <button onClick={prevStep} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-gray-700 hover:bg-gray-200 rounded-lg min-h-[44px]">
+                <button onClick={prevStep} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-gray-700 hover:bg-gray-200 rounded-lg min-h-[44px] active:scale-[0.98]">
                   <ArrowLeft size={20} /> <span className="hidden sm:inline">Indietro</span>
                 </button>
               )}
             </div>
             <div className="order-1 sm:order-2">
               {wizardData.step < wizardData.totalSteps ? (
-                <button onClick={nextStep} className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 min-h-[44px]">
+                <button onClick={nextStep} className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 min-h-[44px] active:scale-[0.98]">
                   Avanti <ArrowRight size={20} />
                 </button>
               ) : (
                 <button onClick={handleComplete} disabled={loading}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 min-h-[44px]">
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 min-h-[44px] active:scale-[0.98]">
                   {loading ? 'Creazione...' : `Crea ${cropKind === 'vineyard' ? 'Vigneto' : cropKind === 'oliveGrove' ? 'Oliveto' : 'Frutteto'}`}
                   <Check size={20} />
                 </button>

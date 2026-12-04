@@ -63,7 +63,7 @@ export default function GardenHubPage() {
           <p className="text-gray-600 mb-6">Crea il tuo primo orto per iniziare</p>
           <Link
             href="/app/settings?section=gardens"
-            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Crea Orto
           </Link>
@@ -81,7 +81,7 @@ export default function GardenHubPage() {
             <div className="flex items-center gap-4">
               <Link
                 href="/app"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <ArrowLeft size={20} />
               </Link>
@@ -96,7 +96,7 @@ export default function GardenHubPage() {
             </div>
             <Link
               href="/app/settings?section=gardens"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               title="Impostazioni Orto"
             >
               <Settings size={20} />
@@ -184,7 +184,7 @@ export default function GardenHubPage() {
             className="group"
           >
             <div className="bg-white rounded-2xl border-2 border-gray-200 hover:border-blue-500 hover:shadow-2xl transition-all duration-300 overflow-hidden h-full">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-8 text-white">
+              <div className="bg-blue-500 p-8 text-white">
                 <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Sprout size={32} />
                 </div>
@@ -273,7 +273,7 @@ export default function GardenHubPage() {
           >
             <div className="bg-white rounded-2xl border-2 border-gray-200 hover:border-purple-500 hover:shadow-2xl transition-all duration-300 overflow-hidden">
               <div className="flex flex-col md:flex-row">
-                <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-8 text-white md:w-1/3">
+                <div className="bg-purple-500 p-8 text-white md:w-1/3">
                   <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <MapPin size={32} />
                   </div>
@@ -321,7 +321,7 @@ export default function GardenHubPage() {
 
         {/* Info Box */}
         <div className="mt-8 p-6 bg-blue-50 border border-blue-200 rounded-xl">
-          <h3 className="font-semibold text-blue-900 mb-2">💡 Suggerimento</h3>
+          <h3 className="font-semibold text-blue-900 mb-2">Suggerimento</h3>
           <p className="text-blue-800 text-sm">
             <strong>Filari</strong> per gestire la struttura del campo • 
             <strong> Piante</strong> per monitorare ogni singola pianta • 

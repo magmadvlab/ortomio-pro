@@ -190,7 +190,7 @@ export default function UnifiedTimelineDiary({
     if (loading) {
       return (
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 motion-reduce:animate-none"></div>
           <span className="ml-3 text-gray-600">Caricamento diario...</span>
         </div>
       )
@@ -308,11 +308,11 @@ export default function UnifiedTimelineDiary({
           </div>
           
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowQuickEvent(true)} className="flex items-center gap-2 px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+            <button onClick={() => setShowQuickEvent(true)} className="flex items-center gap-2 px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]">
               <Plus size={16} />
               Nuova Entry
             </button>
-            <button className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+            <button className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]">
               <Download size={16} />
               Export
             </button>

@@ -138,31 +138,31 @@ export function TaskCard({
   const getWeatherSuggestion = () => {
     // Suggerimenti basati su tipo task e condizioni meteo
     if (task.taskType === 'Sowing') {
-      return '🌱 Condizioni ottimali per seminare'
+      return 'Condizioni ottimali per seminare'
     }
     if (task.taskType === 'Transplant') {
-      return '🌿 Buon momento per trapiantare'
+      return 'Buon momento per trapiantare'
     }
     if (task.taskType === 'Fertilize') {
-      return '🌿 Fertilizza nelle ore più fresche della giornata'
+      return 'Fertilizza nelle ore più fresche della giornata'
     }
     if (task.taskType === 'Irrigation') {
-      return '💧 Irriga al mattino presto o alla sera'
+      return 'Irriga al mattino presto o alla sera'
     }
     if (task.taskType === 'Pruning') {
-      return '✂️ Pota in giornate asciutte per evitare malattie'
+      return 'Pota in giornate asciutte per evitare malattie'
     }
     if (task.taskType === 'Harvest') {
-      return '🛒 Raccogli nelle ore più fresche per mantenere la qualità'
+      return 'Raccogli nelle ore più fresche per mantenere la qualità'
     }
     if (task.taskType === 'Treatment') {
-      return '🌿 Applica trattamenti nelle ore più fresche'
+      return 'Applica trattamenti nelle ore più fresche'
     }
     if (task.taskType === 'Prune') {
-      return '✂️ Pota in giornate asciutte per evitare malattie'
+      return 'Pota in giornate asciutte per evitare malattie'
     }
     // Fallback per task types non gestiti
-    return '🌱 Segui le condizioni meteo per questa attività'
+    return 'Segui le condizioni meteo per questa attività'
   }
 
   if (compact) {
@@ -179,7 +179,7 @@ export function TaskCard({
           {/* Checkbox */}
           <button
             onClick={handleComplete}
-            className="mt-0.5 flex-shrink-0 p-0.5 hover:bg-gray-100 rounded transition-colors"
+            className="mt-0.5 flex-shrink-0 p-0.5 hover:bg-gray-100 rounded transition-colors active:scale-[0.98]"
             aria-label={task.completed ? 'Segna come non completato' : 'Segna come completato'}
           >
             {task.completed ? (
@@ -230,14 +230,14 @@ export function TaskCard({
           <div className="flex gap-3">
             <button
               onClick={handleComplete}
-              className="flex-1 px-3 py-1.5 bg-green-500 text-white rounded-lg text-xs font-medium hover:bg-green-600 transition-colors"
+              className="flex-1 px-3 py-1.5 bg-green-500 text-white rounded-lg text-xs font-medium hover:bg-green-600 transition-colors active:scale-[0.98]"
             >
               ✓ Fatto
             </button>
             {onReschedule && (
               <button
                 onClick={() => onReschedule(task.id)}
-                className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-200 transition-colors"
+                className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-200 transition-colors active:scale-[0.98]"
                 title="Rimanda"
               >
                 ⏰
@@ -262,7 +262,7 @@ export function TaskCard({
         {/* Checkbox Grande Tap-Friendly */}
         <button
           onClick={handleComplete}
-          className="mt-1 flex-shrink-0 p-3 hover:bg-gray-100 rounded transition-colors"
+          className="mt-1 flex-shrink-0 p-3 hover:bg-gray-100 rounded transition-colors active:scale-[0.98]"
           aria-label={task.completed ? 'Segna come non completato' : 'Segna come completato'}
         >
           {task.completed ? (
@@ -293,7 +293,7 @@ export function TaskCard({
             <div className="relative flex-shrink-0">
               <button
                 onClick={() => setShowActions(!showActions)}
-                className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
                 aria-label="Azioni"
               >
                 <MoreVertical size={18} className="text-gray-500" />
@@ -390,7 +390,7 @@ export function TaskCard({
             <div className="flex gap-3 mt-4">
               <button
                 onClick={handleComplete}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors flex items-center justify-center gap-3"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 <CheckCircle2 size={16} />
                 Fatto
@@ -398,7 +398,7 @@ export function TaskCard({
               {onReschedule && (
                 <button
                   onClick={() => onReschedule(task.id)}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors flex items-center gap-3"
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors flex items-center gap-3 active:scale-[0.98]"
                 >
                   <Clock size={16} />
                   Rimanda

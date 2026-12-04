@@ -273,7 +273,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
           }
         }
       } catch (error) {
-        console.error('❌ HomeDashboard: Error loading gardens:', error)
+        console.error('HomeDashboard: Error loading gardens:', error)
         setGardensLoaded(true) // Mark as loaded even on error to prevent retry loop
       }
     }
@@ -507,7 +507,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 pb-20">
+    <div className="min-h-screen bg-blue-50 via-white pb-20">
       {/* Header con Garden Selector Card - Solo mobile */}
       <header className="px-4 py-3 min-h-[44px] touch-manipulation sticky top-0 z-50 bg-transparent lg:hidden">
         <GardenSelectorCard
@@ -816,7 +816,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
                             return next
                           })
                         }
-                        className="text-sm font-semibold px-4 py-2 min-h-[44px] touch-manipulation rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                        className="text-sm font-semibold px-4 py-2 min-h-[44px] touch-manipulation rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 active:scale-[0.98]"
                       >
                         {showAllBaselinePrompts ? 'Mostra meno' : `Mostra altri (${visiblePrompts.length - 6})`}
                       </button>
@@ -918,7 +918,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
 
           {/* Irrigazione */}
           <Link href="/app/irrigation">
-            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
+            <div className="bg-blue-50 rounded-xl border-2 border-blue-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
               <div className="flex items-center gap-4 mb-3">
                 <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Droplets className="text-blue-600" size={24} />
@@ -940,7 +940,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
 
           {/* NDVI Satellitare */}
           <Link href="/app/ndvi">
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl border-2 border-purple-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
+            <div className="bg-purple-50 rounded-xl border-2 border-purple-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
               <div className="flex items-center gap-4 mb-3">
                 <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Satellite className="text-purple-600" size={24} />
@@ -1006,7 +1006,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
 
           {/* Analytics */}
           <Link href="/app/analytics">
-            <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl border-2 border-pink-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
+            <div className="bg-pink-50 rounded-xl border-2 border-pink-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
               <div className="flex items-center gap-4 mb-3">
                 <div className="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                   <BarChart3 className="text-pink-600" size={24} />

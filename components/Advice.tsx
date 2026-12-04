@@ -538,7 +538,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                 disabled={loading || isAnalyzingImage}
                 className="absolute right-3 top-3/2 -translate-y-1/2 p-3 text-green-600 hover:text-green-800 disabled:opacity-50"
             >
-                {loading ? <Loader2 size={24} className="animate-spin" /> : <Search size={24} />}
+                {loading ? <Loader2 size={24} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /> : <Search size={24} />}
             </button>
         </div>
         
@@ -552,7 +552,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                 className="hidden" 
                 onChange={handleImageUpload}
               />
-              {isAnalyzingImage ? <Loader2 size={24} className="animate-spin" /> : <Camera size={24} />}
+              {isAnalyzingImage ? <Loader2 size={24} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /> : <Camera size={24} />}
             </label>
             <button
               type="button"
@@ -597,7 +597,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
                 <button
                   onClick={capturePhoto}
-                  className="bg-green-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-green-700 transition-colors flex items-center gap-3"
+                  className="bg-green-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-green-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
                 >
                   <Camera size={20} />
                   <span>Scatta Foto</span>
@@ -607,7 +607,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
           )}
 
           {advice && (
-        <div className="bg-white rounded-2xl shadow-xl border border-green-100 overflow-hidden animate-in fade-in slide-in-from-bottom-4">
+        <div className="bg-white rounded-2xl shadow-xl border border-green-100 overflow-hidden animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
           <div className="bg-green-50 p-5 border-b border-green-100">
             <div className="flex justify-between items-start mb-2">
                  <h2 className="text-lg md:text-xl md:text-xl md:text-2xl font-bold text-green-900 flex items-center gap-3 leading-none">
@@ -702,7 +702,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                 <div className="border-t border-gray-100 pt-4">
                     <h4 className="text-green-700 font-bold text-sm mb-3 flex items-center gap-3">
                         <Leaf size={16} /> Prodotti Specifici con Dosaggi
-                        {loadingPhyto && <Loader2 size={14} className="animate-spin" />}
+                        {loadingPhyto && <Loader2 size={14} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />}
                     </h4>
                     <div className="space-y-3">
                         {phytoRecommendations.map((rec, idx) => (
@@ -731,7 +731,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                                     </div>
                                     {rec.warnings && rec.warnings.length > 0 && (
                                         <div className="mt-2 p-3 bg-yellow-50 rounded border border-yellow-full max-w-sm">
-                                            <p className="text-xs text-yellow-full max-w-sm font-medium">⚠️ Avvisi:</p>
+                                            <p className="text-xs text-yellow-full max-w-sm font-medium">Avvisi:</p>
                                             <ul className="text-xs text-yellow-full max-w-sm mt-1 space-y-1">
                                                 {rec.warnings.map((w, i) => (
                                                     <li key={i}>• {w}</li>
@@ -776,7 +776,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
               </h4>
               {loadingAgronomists ? (
                 <div className="flex items-center justify-center py-4">
-                  <Loader2 size={20} className="animate-spin text-green-600" />
+                  <Loader2 size={20} className="animate-spin text-green-600 motion-reduce:animate-none" />
                 </div>
               ) : agronomists.length > 0 ? (
                 <div className="space-y-2">
@@ -792,7 +792,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                   ))}
                   <button
                     onClick={() => setShowAgronomistModal(true)}
-                    className="w-full mt-2 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3"
+                    className="w-full mt-2 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
                   >
                     <Users size={16} /> Vedi tutti
                   </button>
@@ -800,7 +800,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
               ) : (
                 <button
                   onClick={() => setShowAgronomistModal(true)}
-                  className="w-full py-3 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3"
+                  className="w-full py-3 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
                   <Plus size={16} /> Aggiungi Primo Agronomo
                 </button>
@@ -817,7 +817,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
               </p>
               <button
                 onClick={() => setShowAgronomistModal(true)}
-                className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-3"
+                className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 <Mail size={16} /> Contatta Agronomo OrtoMio
               </button>
@@ -847,7 +847,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
               <h3 className="text-lg md:text-lg md:text-xl font-bold text-green-900">Seleziona Agronomo</h3>
               <button
                 onClick={() => setShowAgronomistModal(false)}
-                className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <X size={20} />
               </button>
@@ -879,7 +879,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                             {agr.email && (
                               <a
                                 href={`mailto:${agr.email}?subject=Consulenza OrtoMio - ${advice?.problem || 'Problema Piante'}&body=${encodeURIComponent(`Ciao ${agr.name},\n\nHo bisogno di una consulenza riguardo:\n\nProblema: ${advice?.problem || query}\n\nGravità: ${advice?.severity || 'N/A'}\n\nDescrizione: ${advice?.description || query}\n\nGrazie!`)}`}
-                                className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                                className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                                 title="Invia Email"
                               >
                                 <Mail size={16} />
@@ -888,7 +888,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                             {agr.phone && (
                               <a
                                 href={`tel:${agr.phone}`}
-                                className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                                className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                                 title="Chiama"
                               >
                                 <Phone size={16} />
@@ -907,7 +907,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                         setShowAgronomistModal(false);
                         setActiveTab('agronomists');
                       }}
-                      className="py-2 px-4 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center gap-3 mx-auto"
+                      className="py-2 px-4 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center gap-3 mx-auto active:scale-[0.98]"
                     >
                       <Plus size={16} /> Aggiungi Agronomo
                     </button>
@@ -926,7 +926,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                   </p>
                   <a
                     href="mailto:agronomi@ortomio.it?subject=Richiesta Consulenza"
-                    className="block w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors text-center flex items-center justify-center gap-3"
+                    className="block w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors text-center flex items-center justify-center gap-3 active:scale-[0.98]"
                   >
                     <Mail size={16} /> Contatta Agronomi OrtoMio
                   </a>
@@ -964,7 +964,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                     };
                     loadConsultations();
                   }}
-                  className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                  className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 active:scale-[0.98]"
                 >
                   Rimuovi filtro
                 </button>
@@ -975,7 +975,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                 setShowConsultationForm(true);
                 setEditingConsultation(null);
               }}
-              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Nuova Consultazione

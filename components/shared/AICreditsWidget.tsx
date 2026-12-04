@@ -9,7 +9,7 @@ export function AICreditsWidget() {
   if (isLoading) {
     return (
       <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
           <div className="h-2 bg-gray-200 rounded w-full"></div>
         </div>

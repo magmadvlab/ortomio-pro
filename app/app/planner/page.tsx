@@ -173,7 +173,7 @@ export default function PlannerPage() {
             <p className="text-gray-600 mb-6">Crea il tuo primo orto per usare la Centrale Operativa</p>
             <button 
               onClick={() => setShowGardenWizard(true)}
-              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Crea il tuo orto
             </button>
@@ -185,7 +185,7 @@ export default function PlannerPage() {
           <GardenTypeWizard
             onComplete={async (garden) => {
               try {
-                console.log('✅ Garden created:', garden)
+                console.log('Garden created:', garden)
                 const updatedGardens = await storageProvider.getGardens()
                 setGardens(updatedGardens)
                 setShowGardenWizard(false)
@@ -205,14 +205,14 @@ export default function PlannerPage() {
 
   // Configurazione tab per il componente mobile
   const plannerTabs = [
-    { id: 'planner' as const, label: '🎯 Planner AI', icon: Target },
-    { id: 'calendar' as const, label: '📅 Calendario', icon: Calendar },
-    { id: 'ai-suggestions' as const, label: '💡 Suggerimenti AI', icon: Lightbulb },
-    { id: 'list' as const, label: '📋 Lista Task', icon: List, badge: tasks ? (tasks || []).filter(t => !t.completed).length : 0 },
-    { id: 'timeline' as const, label: '📊 Timeline', icon: Activity },
-    { id: 'rotation' as const, label: '🔄 Rotazione Colture', icon: RefreshCw },
-    { id: 'classic' as const, label: '🌱 Piano colturale', icon: Leaf },
-    { id: 'biological' as const, label: '🐛 Controllo Biologico', icon: Bug }
+    { id: 'planner' as const, label: 'Planner AI', icon: Target },
+    { id: 'calendar' as const, label: 'Calendario', icon: Calendar },
+    { id: 'ai-suggestions' as const, label: 'Suggerimenti AI', icon: Lightbulb },
+    { id: 'list' as const, label: 'Lista Task', icon: List, badge: tasks ? (tasks || []).filter(t => !t.completed).length : 0 },
+    { id: 'timeline' as const, label: 'Timeline', icon: Activity },
+    { id: 'rotation' as const, label: 'Rotazione Colture', icon: RefreshCw },
+    { id: 'classic' as const, label: 'Piano colturale', icon: Leaf },
+    { id: 'biological' as const, label: 'Controllo Biologico', icon: Bug }
   ]
 
   return (

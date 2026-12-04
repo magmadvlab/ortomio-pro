@@ -169,7 +169,7 @@ const HistoricalComparisonPanel: React.FC<HistoricalComparisonPanelProps> = ({
                   {availableMaps.map((map) => (
                     <label
                       key={map.id}
-                      className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50"
+                      className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 active:scale-[0.98]"
                     >
                       <input
                         type="checkbox"
@@ -283,11 +283,11 @@ const HistoricalComparisonPanel: React.FC<HistoricalComparisonPanelProps> = ({
               <button
                 onClick={handleRunComparison}
                 disabled={loading || selectedMaps.length < 2}
-                className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+                className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 {loading ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                     Analisi in corso...
                   </>
                 ) : (
@@ -635,7 +635,7 @@ const HistoricalComparisonPanel: React.FC<HistoricalComparisonPanelProps> = ({
                       // TODO: Implement export functionality
                       alert('Export report - funzionalità in sviluppo');
                     }}
-                    className="bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-3"
+                    className="bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
                   >
                     <Download size={16} />
                     Esporta Report

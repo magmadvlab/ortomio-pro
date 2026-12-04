@@ -110,7 +110,7 @@ export default function OrganizationManager() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 motion-reduce:animate-none"></div>
       </div>
     )
   }
@@ -143,7 +143,7 @@ export default function OrganizationManager() {
           </p>
           <button
             onClick={() => setShowCreateOrgModal(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={18} />
             Crea Organizzazione
@@ -178,7 +178,7 @@ export default function OrganizationManager() {
         </div>
         <button
           onClick={() => setShowCreateOrgModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={18} />
           Nuova Organizzazione
@@ -353,7 +353,7 @@ function MembersTab({
         <p className="text-sm text-gray-600">{members.length} membri attivi</p>
         <button
           onClick={onInvite}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <UserPlus size={18} />
           Invita Membro
@@ -400,7 +400,7 @@ function MembersTab({
                         onRefresh()
                       }
                     }}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg active:scale-[0.98]"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -631,13 +631,13 @@ function CreateOrganizationModal({
           <div className="flex items-center gap-3 mt-6 pt-6 border-t border-gray-200">
             <button
               onClick={handleSave}
-              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Crea
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -739,13 +739,13 @@ function InviteMemberModal({
           <div className="flex items-center gap-3 mt-6 pt-6 border-t border-gray-200">
             <button
               onClick={handleSave}
-              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Invia Invito
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>

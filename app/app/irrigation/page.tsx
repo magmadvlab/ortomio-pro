@@ -347,7 +347,7 @@ export default function IrrigationPage() {
                   setEditingSystem(null)
                   setShowConfigWizard(true)
                 }}
-                className="inline-flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
               >
                 <Plus size={18} />
                 Nuovo Sistema
@@ -399,7 +399,7 @@ export default function IrrigationPage() {
               <div className="lg:col-span-2">
                 {systemsLoading ? (
                   <div className="rounded-lg border border-gray-200 p-10 text-center">
-                    <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+                    <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600 motion-reduce:animate-none" />
                     <p className="text-gray-600">Caricamento sistemi...</p>
                   </div>
                 ) : systemsError ? (
@@ -421,7 +421,7 @@ export default function IrrigationPage() {
                         setEditingSystem(null)
                         setShowConfigWizard(true)
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       <Plus size={18} />
                       Crea Primo Sistema

@@ -27,7 +27,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, showBack, show
             {showBack && (
               <button
                 onClick={() => router.back()}
-                className="p-3 hover:bg-green-50 rounded-lg transition-colors"
+                className="p-3 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
                 title="Indietro"
               >
                 <ArrowLeft size={20} className="text-green-700" />
@@ -36,7 +36,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, showBack, show
             {showHome && (
               <button
                 onClick={() => router.push('/app')}
-                className="p-3 hover:bg-green-50 rounded-lg transition-colors"
+                className="p-3 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
                 title="Home"
               >
                 <Home size={20} className="text-green-700" />

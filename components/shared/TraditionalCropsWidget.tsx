@@ -33,10 +33,10 @@ const TraditionalCropsWidget: React.FC<TraditionalCropsWidgetProps> = ({
   }
 
   return (
-    <div className="bg-gradient-to-br from-green-50 to-purple-50 rounded-2xl shadow-sm border-2 border-green-200 p-5">
+    <div className="bg-green-50 rounded-2xl shadow-sm border-2 border-green-200 p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-600 to-purple-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-green-600 flex items-center justify-center">
             <Droplets size={20} className="text-white" />
           </div>
           <div>
@@ -50,7 +50,7 @@ const TraditionalCropsWidget: React.FC<TraditionalCropsWidgetProps> = ({
         {oliveCount > 0 && (
           <button
             onClick={() => onOpenManagement('Olive')}
-            className="w-full flex items-center justify-between p-4 rounded-lg border-2 border-green-300 bg-green-50 hover:bg-green-100 hover:shadow-md transition-all"
+            className="w-full flex items-center justify-between p-4 rounded-lg border-2 border-green-300 bg-green-50 hover:bg-green-100 hover:shadow-md transition-all active:scale-[0.98]"
           >
             <div className="flex items-center gap-3">
               <div className="text-green-700">
@@ -73,7 +73,7 @@ const TraditionalCropsWidget: React.FC<TraditionalCropsWidgetProps> = ({
         {vineCount > 0 && (
           <button
             onClick={() => onOpenManagement('Vine')}
-            className="w-full flex items-center justify-between p-4 rounded-lg border-2 border-purple-300 bg-purple-50 hover:bg-purple-100 hover:shadow-md transition-all"
+            className="w-full flex items-center justify-between p-4 rounded-lg border-2 border-purple-300 bg-purple-50 hover:bg-purple-100 hover:shadow-md transition-all active:scale-[0.98]"
           >
             <div className="flex items-center gap-3">
               <div className="text-purple-700">

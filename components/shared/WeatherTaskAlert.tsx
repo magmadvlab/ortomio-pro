@@ -127,14 +127,14 @@ export function WeatherTaskAlert({
                 <div className="flex gap-3 mt-3">
                   <button
                     onClick={() => handleReschedule(notification.taskId, notification.newDate)}
-                    className="flex items-center gap-3.5 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium transition-colors"
+                    className="flex items-center gap-3.5 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium transition-colors active:scale-[0.98]"
                   >
                     <Check size={16} />
                     Riprogramma
                   </button>
                   <button
                     onClick={() => handleDismiss(notification.taskId)}
-                    className="px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors"
+                    className="px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors active:scale-[0.98]"
                   >
                     Mantieni data originale
                   </button>
@@ -143,7 +143,7 @@ export function WeatherTaskAlert({
 
               {notification.newDate === 'Da decidere' && (
                 <p className="text-xs text-gray-500 mt-2 italic">
-                  ⚠️ Meteo sfavorevole per più giorni. Riprogramma manualmente quando migliora.
+                  Meteo sfavorevole per più giorni. Riprogramma manualmente quando migliora.
                 </p>
               )}
             </div>

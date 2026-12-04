@@ -62,7 +62,7 @@ export function OnboardingBanner({ onDismiss, onComplete }: OnboardingBannerProp
               </div>
               <div>
                 <h3 className="text-xl md:text-2xl font-bold text-gray-900">
-                  👋 Benvenuto in OrtoMio!
+                  Benvenuto in OrtoMio!
                 </h3>
                 <p className="text-sm text-gray-600">
                   Inizia a pianificare il tuo orto in pochi secondi

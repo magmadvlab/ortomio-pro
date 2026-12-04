@@ -15,11 +15,11 @@ export function NutritionStatsWidget({ treatments, fertilizers, loading = false 
   if (loading) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6" aria-busy="true">
-        <div className="h-5 w-52 bg-gray-200 rounded animate-pulse mb-5" />
+        <div className="h-5 w-52 bg-gray-200 rounded animate-pulse mb-5 motion-reduce:animate-none" />
         <div className="space-y-3">
-          <div className="h-4 bg-gray-100 rounded animate-pulse" />
-          <div className="h-4 bg-gray-100 rounded animate-pulse" />
-          <div className="h-4 bg-gray-100 rounded animate-pulse" />
+          <div className="h-4 bg-gray-100 rounded animate-pulse motion-reduce:animate-none" />
+          <div className="h-4 bg-gray-100 rounded animate-pulse motion-reduce:animate-none" />
+          <div className="h-4 bg-gray-100 rounded animate-pulse motion-reduce:animate-none" />
         </div>
       </div>
     )

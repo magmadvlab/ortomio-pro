@@ -63,7 +63,7 @@ export function HarvestPromptModal({ task, gardenContext, onHarvest, onSkip }: H
         <div className="bg-green-600 text-white p-4 rounded-t-xl">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg md:text-lg md:text-xl font-bold">🍅 Raccolto Pronto!</h2>
+              <h2 className="text-lg md:text-lg md:text-xl font-bold">Raccolto Pronto!</h2>
               <p className="text-sm opacity-90 mt-1">
                 {task.plantName}{task.variety ? ` (${task.variety})` : ''}
               </p>
@@ -96,7 +96,7 @@ export function HarvestPromptModal({ task, gardenContext, onHarvest, onSkip }: H
           {/* Expected Yield Hint */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-sm text-blue-900">
-              💡 Resa attesa stimata: <strong>{expectedYield.toFixed(1)} kg</strong>
+              Resa attesa stimata: <strong>{expectedYield.toFixed(1)} kg</strong>
             </p>
           </div>
           
@@ -155,7 +155,7 @@ export function HarvestPromptModal({ task, gardenContext, onHarvest, onSkip }: H
               Foto (opzionale)
             </label>
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-3 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+              <label className="flex items-center gap-3 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors active:scale-[0.98]">
                 <Camera size={18} className="text-gray-600" />
                 <span className="text-sm text-gray-700">Carica foto</span>
                 <input
@@ -212,13 +212,13 @@ export function HarvestPromptModal({ task, gardenContext, onHarvest, onSkip }: H
             <button
               type="button"
               onClick={onSkip}
-              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium active:scale-[0.98]"
             >
               Non ancora
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium active:scale-[0.98]"
             >
               Registra Raccolto
             </button>

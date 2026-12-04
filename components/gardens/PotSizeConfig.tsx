@@ -40,7 +40,7 @@ export const PotSizeConfig: React.FC<PotSizeConfigProps> = ({
     <div className="space-y-4">
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
         <p className="text-sm text-blue-800">
-          💡 Configura i tuoi vasi. Puoi aggiungere serie multiple di vasi diversi nello Step 6 (Zone Aggiuntive).
+          Configura i tuoi vasi. Puoi aggiungere serie multiple di vasi diversi nello Step 6 (Zone Aggiuntive).
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export const PotSizeConfig: React.FC<PotSizeConfigProps> = ({
           </div>
           {totalArea < 1 && (
             <p className="text-xs text-orange-600 mt-2">
-              ⚠️ Superficie molto piccola. Verifica le dimensioni inserite.
+              Superficie molto piccola. Verifica le dimensioni inserite.
             </p>
           )}
         </div>

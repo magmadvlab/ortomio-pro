@@ -121,7 +121,7 @@ export default function HealthAlertsWidget({ garden, tasks, maxAlerts = 3 }: Hea
           <Stethoscope className="text-green-600" size={24} />
           <h3 className="text-lg font-semibold text-gray-900">Salute Piante</h3>
         </div>
-        <div className="animate-pulse space-y-3">
+        <div className="animate-pulse space-y-3 motion-reduce:animate-none">
           {[1, 2, 3].map(i => (
             <div key={i} className="h-16 bg-gray-200 rounded-lg"></div>
           ))}
@@ -178,7 +178,7 @@ export default function HealthAlertsWidget({ garden, tasks, maxAlerts = 3 }: Hea
           const quickAction = getQuickAction(alert)
           
           return (
-            <div key={alert.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+            <div key={alert.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors active:scale-[0.98]">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   {/* Plant and Severity */}
@@ -239,7 +239,7 @@ export default function HealthAlertsWidget({ garden, tasks, maxAlerts = 3 }: Hea
       <div className="flex gap-3 mt-4">
         <button
           onClick={() => router.push('/app/health')}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 text-green-600 border border-green-200 rounded-lg hover:bg-green-50 transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 text-green-600 border border-green-200 rounded-lg hover:bg-green-50 transition-colors active:scale-[0.98]"
         >
           <span>Vedi Monitoraggio Completo</span>
           <ArrowRight size={16} />
@@ -247,7 +247,7 @@ export default function HealthAlertsWidget({ garden, tasks, maxAlerts = 3 }: Hea
         
         <button
           onClick={() => router.push('/app/planner')}
-          className="flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Calendar size={16} />
           <span className="hidden sm:inline">Planner</span>

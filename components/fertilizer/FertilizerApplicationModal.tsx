@@ -226,7 +226,7 @@ export function FertilizerApplicationModal({
         <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-4 rounded-t-xl sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg md:text-xl font-bold">🌱 Fertilizzazione</h2>
+              <h2 className="text-lg md:text-xl font-bold">Fertilizzazione</h2>
               <p className="text-sm opacity-90 mt-1">
                 {task.plantName}{task.variety ? ` (${task.variety})` : ''}
               </p>
@@ -256,7 +256,7 @@ export function FertilizerApplicationModal({
           {suggestedProduct && suggestedDosage && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-900 font-medium">
-                💡 Suggerito: {suggestedProduct.name}
+                Suggerito: {suggestedProduct.name}
               </p>
               <p className="text-xs text-blue-700 mt-1">
                 Dosaggio consigliato: <strong>{suggestedDosage.amount} {suggestedDosage.unit}</strong>
@@ -333,22 +333,22 @@ export function FertilizerApplicationModal({
               required
             >
               <option value="">Seleziona prodotto...</option>
-              <optgroup label="🌾 Organici">
+              <optgroup label="Organici">
                 {allFertilizers.filter(f => f.type === 'organic').map(f => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
               </optgroup>
-              <optgroup label="⚗️ Minerali">
+              <optgroup label="Minerali">
                 {allFertilizers.filter(f => f.type === 'mineral').map(f => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
               </optgroup>
-              <optgroup label="🔧 Correttivi">
+              <optgroup label="Correttivi">
                 {allFertilizers.filter(f => f.type === 'corrective').map(f => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
               </optgroup>
-              <optgroup label="💎 Microelementi">
+              <optgroup label="Microelementi">
                 {allFertilizers.filter(f => f.type === 'microelement').map(f => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
@@ -471,13 +471,13 @@ export function FertilizerApplicationModal({
             <button
               type="button"
               onClick={onSkip}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium active:scale-[0.98]"
             >
               Non adesso
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium active:scale-[0.98]"
             >
               Applica Fertilizzante
             </button>

@@ -78,7 +78,7 @@ export function FarmCommandCenter() {
   if (loading && gardens.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 text-green-400">
-        <span className="animate-pulse">Caricamento appezzamenti...</span>
+        <span className="animate-pulse motion-reduce:animate-none">Caricamento appezzamenti...</span>
       </div>
     );
   }

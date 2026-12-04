@@ -118,7 +118,7 @@ const InstallPrompt: React.FC = () => {
             <div className="flex gap-3">
               <button
                 onClick={handleInstall}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm active:scale-[0.98]"
               >
                 Installa
               </button>

@@ -19,7 +19,7 @@ export function MobileHeader({ onMenuClick }: MobileHeaderProps) {
           {/* Hamburger Menu */}
           <button
             onClick={onMenuClick}
-            className="p-3 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="p-3 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-[0.98]"
             aria-label="Apri menu"
           >
             <Menu size={24} className="text-gray-700" />
@@ -27,14 +27,14 @@ export function MobileHeader({ onMenuClick }: MobileHeaderProps) {
 
           {/* Logo/Titolo */}
           <div className="flex-1 text-center">
-            <h1 className="text-lg font-bold text-gray-900">🌱 OrtoMio</h1>
+            <h1 className="text-lg font-bold text-gray-900">OrtoMio</h1>
           </div>
 
           {/* Search & Auth */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowSearch(true)}
-              className="p-3 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              className="p-3 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-[0.98]"
               aria-label="Cerca"
             >
               <Search size={20} className="text-gray-700" />
@@ -48,7 +48,7 @@ export function MobileHeader({ onMenuClick }: MobileHeaderProps) {
         <div className="px-4 py-3 text-base flex items-center gap-3 h-14">
           <button
             onClick={() => setShowSearch(false)}
-            className="p-3 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="p-3 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-[0.98]"
             aria-label="Chiudi ricerca"
           >
             <X size={20} className="text-gray-700" />

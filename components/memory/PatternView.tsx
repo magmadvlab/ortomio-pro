@@ -85,7 +85,7 @@ const PatternView: React.FC<PatternViewProps> = ({ garden, years = 3 }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-2/3"></div>
         </div>
@@ -196,14 +196,14 @@ const PatternView: React.FC<PatternViewProps> = ({ garden, years = 3 }) => {
               <div className="flex items-center gap-3 pt-3 border-t border-gray-200">
                 <button
                   onClick={() => handleConfirmPattern(pattern.id || pattern.patternName)}
-                  className="flex items-center gap-3 px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition-colors"
+                  className="flex items-center gap-3 px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   <CheckCircle size={16} />
                   Conferma Pattern
                 </button>
                 <button
                   onClick={() => handleRejectPattern(pattern.id || pattern.patternName)}
-                  className="flex items-center gap-3 px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 transition-colors"
+                  className="flex items-center gap-3 px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 transition-colors active:scale-[0.98]"
                 >
                   <XCircle size={16} />
                   Rifiuta

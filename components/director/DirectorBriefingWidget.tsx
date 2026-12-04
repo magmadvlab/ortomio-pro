@@ -87,12 +87,12 @@ function GardenBriefing({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
             Caricamento briefing...
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="animate-pulse space-y-3">
+          <div className="animate-pulse space-y-3 motion-reduce:animate-none">
             <div className="h-4 bg-gray-200 rounded w-3/4"></div>
             <div className="h-4 bg-gray-200 rounded w-1/2"></div>
           </div>
@@ -345,7 +345,7 @@ function GardenBriefing({
                   {briefing.criticalActions.slice(0, maxActions).map((action) => (
                     <div
                       key={action.id}
-                      className="p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                      className="p-3 border rounded-lg hover:bg-muted/50 transition-colors active:scale-[0.98]"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 space-y-1">

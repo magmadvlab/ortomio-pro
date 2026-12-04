@@ -506,7 +506,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                           } as GardenTask;
                           setSelectedTaskForHarvest(manualTask);
                       }}
-                      className="w-full py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors flex items-center justify-center gap-3"
+                      className="w-full py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
                   >
                       <PlusCircle size={20} />
                       Aggiungi Raccolto Manuale
@@ -550,7 +550,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                           } as GardenTask;
                           setSelectedTaskForHarvest(manualTask);
                       }}
-                      className="w-full py-3 bg-green-50 text-green-700 rounded-xl font-semibold hover:bg-green-100 transition-colors flex items-center justify-center gap-3 border border-green-200"
+                      className="w-full py-3 bg-green-50 text-green-700 rounded-xl font-semibold hover:bg-green-100 transition-colors flex items-center justify-center gap-3 border border-green-200 active:scale-[0.98]"
                   >
                       <PlusCircle size={18} />
                       Aggiungi Raccolto Manuale
@@ -562,7 +562,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
       {/* Harvest Modal */}
       {selectedTaskForHarvest && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-               <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm animate-in zoom-in-95">
+               <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm animate-in zoom-in-95 motion-reduce:animate-none">
                   <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className="text-lg md:text-xl font-bold text-gray-800">
@@ -637,7 +637,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                               ))}
                           </div>
                       </div>
-                      <label className="block w-full p-3 border-2 border-dashed border-gray-300 rounded-xl text-center cursor-pointer hover:bg-gray-50">
+                      <label className="block w-full p-3 border-2 border-dashed border-gray-300 rounded-xl text-center cursor-pointer hover:bg-gray-50 active:scale-[0.98]">
                           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageUpload} />
                           {harvestPhoto ? <span className="text-green-600 font-bold text-sm">Foto caricata!</span> : <span className="text-gray-400 text-sm flex items-center justify-center gap-3"><Camera size={16}/> Aggiungi Foto</span>}
                       </label>
@@ -660,7 +660,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
       {/* Recipes Modal */}
       {showRecipes && recipes.length > 0 && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
+              <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 motion-reduce:animate-none">
                   <div className="flex justify-between items-start mb-4">
                       <div>
                           <h3 className="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-3">
@@ -693,7 +693,7 @@ const HarvestLog: React.FC<HarvestLogProps & { onUpdateTask: (task: GardenTask) 
                           setSelectedTaskForHarvest(null);
                           setRecipes([]);
                       }}
-                      className="w-full mt-6 py-3 bg-orange-600 text-white rounded-xl font-bold hover:bg-orange-700 transition-colors"
+                      className="w-full mt-6 py-3 bg-orange-600 text-white rounded-xl font-bold hover:bg-orange-700 transition-colors active:scale-[0.98]"
                   >
                       Chiudi
                   </button>

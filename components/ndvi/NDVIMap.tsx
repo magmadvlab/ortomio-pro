@@ -70,13 +70,13 @@ const MapControls: React.FC<{
       <div className="flex gap-3">
         <button
           onClick={handleZoomIn}
-          className="flex-1 flex items-center justify-center p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+          className="flex-1 flex items-center justify-center p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors active:scale-[0.98]"
         >
           <ZoomIn size={16} className="text-gray-700" />
         </button>
         <button
           onClick={handleZoomOut}
-          className="flex-1 flex items-center justify-center p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+          className="flex-1 flex items-center justify-center p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors active:scale-[0.98]"
         >
           <ZoomOut size={16} className="text-gray-700" />
         </button>
@@ -85,7 +85,7 @@ const MapControls: React.FC<{
       {/* Reset View */}
       <button
         onClick={onResetView}
-        className="w-full flex items-center gap-3 px-4 py-3 text-base bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm"
+        className="w-full flex items-center gap-3 px-4 py-3 text-base bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm active:scale-[0.98]"
       >
         <RotateCcw size={16} />
         Reset Vista
@@ -183,7 +183,7 @@ const NDVIMap: React.FC<NDVIMapProps> = ({ garden }) => {
       {isLoading && (
         <div className="absolute inset-0 bg-gray-100 flex items-center justify-center z-[500]">
           <div className="text-center">
-            <Satellite className="w-8 h-8 text-blue-600 mx-auto mb-2 animate-pulse" />
+            <Satellite className="w-8 h-8 text-blue-600 mx-auto mb-2 animate-pulse motion-reduce:animate-none" />
             <p className="text-sm text-gray-600">Caricamento mappa NDVI...</p>
           </div>
         </div>

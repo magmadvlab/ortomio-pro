@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4">
+    <div className="min-h-screen bg-green-50 p-4">
       <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-8">
         <Link
           href="/auth?mode=register"
@@ -100,7 +100,7 @@ export default function TermsPage() {
         <div className="mt-8 pt-6 border-t border-gray-200">
           <Link
             href="/auth?mode=register"
-            className="inline-flex items-center justify-center gap-2 w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <ArrowLeft size={20} />
             Torna alla registrazione

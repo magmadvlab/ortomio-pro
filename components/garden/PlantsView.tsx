@@ -139,7 +139,7 @@ export function PlantsView({ garden, tasks, onUpdateTask }: PlantsViewProps) {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              🌿 Nuove
+              Nuove
             </button>
             <button
               onClick={() => setStatusFilter('growing')}
@@ -149,7 +149,7 @@ export function PlantsView({ garden, tasks, onUpdateTask }: PlantsViewProps) {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              🌱 In crescita
+              In crescita
             </button>
             <button
               onClick={() => setStatusFilter('ready')}
@@ -159,7 +159,7 @@ export function PlantsView({ garden, tasks, onUpdateTask }: PlantsViewProps) {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              🥗 Pronte
+              Pronte
             </button>
           </div>
 
@@ -320,8 +320,8 @@ export function PlantsView({ garden, tasks, onUpdateTask }: PlantsViewProps) {
                     <div>
                       <span className="text-gray-600">Stato:</span>
                       <p className="font-medium text-gray-900">
-                        {detailsTask.completed ? '✅ Completato' : 
-                         detailsTask.stage === 'Harvested' ? '🛒 Raccolto' : '🌱 In crescita'}
+                        {detailsTask.completed ? 'Completato' : 
+                         detailsTask.stage === 'Harvested' ? 'Raccolto' : 'In crescita'}
                       </p>
                     </div>
                   </div>
@@ -360,7 +360,7 @@ export function PlantsView({ garden, tasks, onUpdateTask }: PlantsViewProps) {
                     <h3 className="font-semibold text-orange-900 mb-3">Informazioni Raccolto</h3>
                     <div className="text-sm">
                       <span className="text-gray-600">Stato:</span>
-                      <p className="font-medium text-gray-900">🛒 Raccolto completato</p>
+                      <p className="font-medium text-gray-900">Raccolto completato</p>
                       {detailsTask.notes && (
                         <div className="mt-2">
                           <span className="text-gray-600">Note:</span>
@@ -424,13 +424,13 @@ export function PlantsView({ garden, tasks, onUpdateTask }: PlantsViewProps) {
                     setDetailsTask(null)
                     setHarvestingTask(detailsTask)
                   }}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors active:scale-[0.98]"
                 >
                   Registra Raccolto
                 </button>
                 <button
                   onClick={() => setDetailsTask(null)}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors active:scale-[0.98]"
                 >
                   Chiudi
                 </button>

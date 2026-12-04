@@ -10,7 +10,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  console.log('🔍 Dashboard Layout with providers loading...')
+  console.log('Dashboard Layout with providers loading...')
   
   return (
     <StorageProvider>

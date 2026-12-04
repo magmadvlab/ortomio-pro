@@ -300,7 +300,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                           : 'border-gray-200 hover:border-gray-300'
                         }`}
                     >
-                      <div className="font-semibold text-gray-900 mb-1">🫒 Da Olio</div>
+                      <div className="font-semibold text-gray-900 mb-1">Da Olio</div>
                       <div className="text-sm text-gray-600">Varietà per produzione olio</div>
                     </button>
                     <button
@@ -310,7 +310,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                           : 'border-gray-200 hover:border-gray-300'
                         }`}
                     >
-                      <div className="font-semibold text-gray-900 mb-1">🫒 Da Mensa</div>
+                      <div className="font-semibold text-gray-900 mb-1">Da Mensa</div>
                       <div className="text-sm text-gray-600">Varietà per consumo diretto</div>
                     </button>
                     <button
@@ -320,7 +320,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                           : 'border-gray-200 hover:border-gray-300'
                         }`}
                     >
-                      <div className="font-semibold text-gray-900 mb-1">🫒 Dual-Purpose</div>
+                      <div className="font-semibold text-gray-900 mb-1">Dual-Purpose</div>
                       <div className="text-sm text-gray-600">Varietà per olio e mensa</div>
                     </button>
                   </div>
@@ -356,7 +356,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                           : 'border-gray-200 hover:border-gray-300'
                         }`}
                     >
-                      <div className="font-semibold text-gray-900 mb-1">🍷 Da Vino</div>
+                      <div className="font-semibold text-gray-900 mb-1">Da Vino</div>
                       <div className="text-sm text-gray-600">Varietà per produzione vino</div>
                     </button>
                     <button
@@ -366,7 +366,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                           : 'border-gray-200 hover:border-gray-300'
                         }`}
                     >
-                      <div className="font-semibold text-gray-900 mb-1">🍇 Da Tavola</div>
+                      <div className="font-semibold text-gray-900 mb-1">Da Tavola</div>
                       <div className="text-sm text-gray-600">Varietà per consumo diretto</div>
                     </button>
                   </div>
@@ -426,7 +426,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
               <div className="flex justify-between mt-6">
                 <button
                   onClick={onCancel}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3"
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3 active:scale-[0.98]"
                 >
                   <ArrowLeft size={18} />
                   Annulla
@@ -438,7 +438,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                     (orchardType === 'oliveGrove' && !oliveType) ||
                     (orchardType === 'vineyard' && !vineType)
                   }
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-3"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-3 active:scale-[0.98]"
                 >
                   Avanti
                   <ArrowRight size={18} />
@@ -694,7 +694,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
               <div className="flex justify-between mt-6">
                 <button
                   onClick={() => setStep('category')}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3"
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-3 active:scale-[0.98]"
                 >
                   <ArrowLeft size={18} />
                   Indietro
@@ -702,7 +702,7 @@ export const CreateOrchardWizard: React.FC<CreateOrchardWizardProps> = ({
                 <button
                   onClick={handleComplete}
                   disabled={isSaving}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-3"
+                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-3 active:scale-[0.98]"
                 >
                   {isSaving ? 'Salvataggio...' : 'Crea'}
                   <ArrowRight size={18} />

@@ -158,13 +158,13 @@ export function GlobalQuickActions() {
       
       {/* Actions Menu */}
       {isOpen && (
-        <div className="absolute bottom-16 right-0 flex flex-col-reverse gap-3 animate-in fade-in slide-in-from-bottom-4">
+        <div className="absolute bottom-16 right-0 flex flex-col-reverse gap-3 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
           {actions.map((action, idx) => {
             const Icon = action.icon
             return (
               <div
                 key={action.id}
-                className="flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2"
+                className="flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
                 style={{
                   animationDelay: `${idx * 50}ms`,
                 }}

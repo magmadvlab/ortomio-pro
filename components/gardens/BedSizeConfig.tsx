@@ -49,7 +49,7 @@ export const BedSizeConfig: React.FC<BedSizeConfigProps> = ({
     <div className="space-y-4">
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
         <p className="text-sm text-blue-800">
-          💡 Configura i tuoi letti/cassoni. Puoi aggiungere serie multiple di letti diversi nello Step 6 (Zone Aggiuntive).
+          Configura i tuoi letti/cassoni. Puoi aggiungere serie multiple di letti diversi nello Step 6 (Zone Aggiuntive).
         </p>
       </div>
 

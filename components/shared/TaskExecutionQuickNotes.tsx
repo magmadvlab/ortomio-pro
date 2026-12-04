@@ -77,7 +77,7 @@ export default function TaskExecutionQuickNotes({
             key={token}
             type="button"
             onClick={() => onChange(appendToken(notes, token))}
-            className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100"
+            className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100 active:scale-[0.98]"
           >
             {token}
           </button>

@@ -51,7 +51,7 @@ export function PlantSelector({
                 key={archetype.id}
                 type="button"
                 onClick={() => handleArchetypeSelect(archetype.id)}
-                className="flex flex-col items-center justify-center p-4 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-blue-500 transition-colors"
+                className="flex flex-col items-center justify-center p-4 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-blue-500 transition-colors active:scale-[0.98]"
               >
                 <span className="text-3xl mb-2">{archetype.icon}</span>
                 <span className="text-xs text-center text-gray-700">
@@ -66,9 +66,9 @@ export function PlantSelector({
             <button
               type="button"
               onClick={() => setShowSearch(true)}
-              className="w-full px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="w-full px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
-              🔍 Oppure cerca direttamente una pianta...
+              Oppure cerca direttamente una pianta...
             </button>
           </div>
         </>

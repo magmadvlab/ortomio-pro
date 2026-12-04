@@ -50,14 +50,14 @@ export function AIRequestModal({ type, onConfirm, onCancel, credits }: AIRequest
             <div className="flex gap-3">
               <button
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 text-center"
+                className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 text-center active:scale-[0.98]"
               >
                 Chiudi
               </button>
@@ -117,13 +117,13 @@ export function AIRequestModal({ type, onConfirm, onCancel, credits }: AIRequest
           <div className="flex gap-3 pt-2">
             <button
               onClick={onCancel}
-              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 active:scale-[0.98]"
             >
               Annulla
             </button>
             <button
               onClick={onConfirm}
-              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700"
+              className="flex-1 px-4 py-2 min-h-[44px] touch-manipulation bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
             >
               Conferma e procedi
             </button>

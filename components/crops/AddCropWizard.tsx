@@ -510,7 +510,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
           </div>
           <button
             onClick={onCancel}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center ml-4"
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center ml-4 active:scale-[0.98]"
             aria-label="Chiudi"
           >
             <X size={20} className="text-gray-500" />
@@ -638,14 +638,14 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
               <div className="flex flex-col sm:flex-row justify-between gap-3">
                 <button
                   onClick={onCancel}
-                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium touch-manipulation min-h-[44px]"
+                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={handleNext}
                   disabled={!cultivationMethod}
-                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   {cultivationMethod === 'seed' ? 'Vai al Semenzaio' : 'Avanti'}
                   <ArrowRight size={18} />
@@ -672,7 +672,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                   />
                   {searching && (
                     <div className="absolute right-3 top-3/2 -translate-y-1/2">
-                      <Loader2 size={20} className="animate-spin text-gray-400" />
+                      <Loader2 size={20} className="animate-spin text-gray-400 motion-reduce:animate-none" />
                     </div>
                   )}
                 </div>
@@ -700,7 +700,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                 {detectedWoodyArchetype && (
                   <div className="mt-4 bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
                     <p className="text-sm font-semibold text-purple-900 mb-2">
-                      🌳 Questa è una coltura legnosa!
+                      Questa è una coltura legnosa!
                     </p>
                     <p className="text-sm text-purple-800 mb-3">
                       Per alberi da frutto, olivi e viti è disponibile un wizard dedicato con funzionalità avanzate.
@@ -711,7 +711,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                         onClick={() => {
                           setShowWoodyWizard(true);
                         }}
-                        className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
+                        className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium active:scale-[0.98]"
                       >
                         Usa Wizard Colture Legnose
                       </button>
@@ -722,7 +722,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                           setFoundArchetype(detectedWoodyArchetype);
                           setSelectedArchetype(detectedWoodyArchetype);
                         }}
-                        className="px-4 py-2 border border-purple-300 text-purple-700 rounded-lg hover:bg-purple-50"
+                        className="px-4 py-2 border border-purple-300 text-purple-700 rounded-lg hover:bg-purple-50 active:scale-[0.98]"
                       >
                         Continua qui
                       </button>
@@ -741,7 +741,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                         key={idx}
                         type="button"
                         onClick={() => handleFuzzySuggestionSelect(suggestion)}
-                        className="w-full p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors text-left flex items-center gap-3"
+                        className="w-full p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors text-left flex items-center gap-3 active:scale-[0.98]"
                       >
                         <span className="text-xl md:text-2xl">{suggestion.archetypeIcon}</span>
                         <div className="flex-1">
@@ -798,14 +798,14 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                     </select>
                     {extractedMainName && suggestedArchetype && (
                       <p className="text-xs text-blue-600 mt-2">
-                        💡 Sembra un <strong>"{extractedMainName}"</strong>? 
+                        Sembra un <strong>"{extractedMainName}"</strong>? 
                         {extractedVariety && <span> Varietà: <strong>"{extractedVariety}"</strong></span>}
                         {' '}Abbiamo selezionato automaticamente <strong>{getArchetypeById(suggestedArchetype)?.label}</strong>.
                       </p>
                     )}
                     {!extractedMainName && !selectedArchetype && (
                       <p className="text-xs text-gray-500 mt-2">
-                        💡 Non trovi il nome? Seleziona il tipo più simile. Il sistema imparerà dai tuoi inserimenti.
+                        Non trovi il nome? Seleziona il tipo più simile. Il sistema imparerà dai tuoi inserimenti.
                       </p>
                     )}
                   </div>
@@ -815,7 +815,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
               <div className="flex flex-col sm:flex-row justify-between gap-3">
                 <button
                   onClick={() => setStep('method')}
-                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   <ArrowLeft size={18} />
                   Indietro
@@ -823,7 +823,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                 <button
                   onClick={handleNext}
                   disabled={!plantName.trim() || searching}
-                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   Avanti
                   <ArrowRight size={18} />
@@ -875,7 +875,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                   {spacingInfo && typeof spacingInfo.row === 'number' && typeof spacingInfo.between === 'number' && (
                     <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                       <p className="text-sm font-semibold text-blue-900 mb-1">
-                        📏 Distanze Consigliate:
+                        Distanze Consigliate:
                       </p>
                       <p className="text-sm text-blue-800">
                         • Sulla fila: <strong>{String(spacingInfo.row || 0)} cm</strong>
@@ -904,7 +904,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                       />
                       {calculatedPlants !== null && calculatedPlants > 0 && spacingInfo && areaSqm && parseFloat(areaSqm) > 0 && (
                         <p className="text-xs text-green-600 mt-1">
-                          💡 Con {String(areaSqm)} m² puoi piantare fino a <strong>{String(calculatedPlants)} piante</strong>
+                          Con {String(areaSqm)} m² puoi piantare fino a <strong>{String(calculatedPlants)} piante</strong>
                         </p>
                       )}
                     </div>
@@ -925,7 +925,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                       />
                       {calculatedArea !== null && calculatedArea > 0 && spacingInfo && plantCount && parseInt(plantCount) > 0 && (
                         <p className="text-xs text-green-600 mt-1">
-                          💡 Per {String(plantCount)} piante servono circa <strong>{String(calculatedArea.toFixed(2))} m²</strong>
+                          Per {String(plantCount)} piante servono circa <strong>{String(calculatedArea.toFixed(2))} m²</strong>
                         </p>
                       )}
                     </div>
@@ -935,7 +935,7 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
                   {layoutSuggestion && typeof layoutSuggestion === 'string' && (
                     <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
                       <p className="text-sm font-semibold text-green-900 mb-1">
-                        🌱 Layout Suggerito:
+                        Layout Suggerito:
                       </p>
                       <p className="text-sm text-green-800">
                         {layoutSuggestion}
@@ -1017,14 +1017,14 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
               <div className="flex flex-col sm:flex-row justify-between gap-3">
                 <button
                   onClick={() => setStep('name')}
-                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   <ArrowLeft size={18} />
                   Indietro
                 </button>
                 <button
                   onClick={handleNext}
-                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   {showAdvanced ? 'Avanti' : 'Completa'}
                   <ArrowRight size={18} />
@@ -1096,14 +1096,14 @@ export const AddCropWizard: React.FC<AddCropWizardProps> = ({
               <div className="flex flex-col sm:flex-row justify-between gap-3">
                 <button
                   onClick={() => setStep('setup')}
-                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg font-medium flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   <ArrowLeft size={18} />
                   Indietro
                 </button>
                 <button
                   onClick={handleComplete}
-                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 flex items-center justify-center gap-3 touch-manipulation min-h-[44px]"
+                  className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 flex items-center justify-center gap-3 touch-manipulation min-h-[44px] active:scale-[0.98]"
                 >
                   Completa
                   <ArrowRight size={18} />

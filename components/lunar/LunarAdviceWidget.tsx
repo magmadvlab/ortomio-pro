@@ -88,7 +88,7 @@ export function LunarAdviceWidget({
         {/* Operazioni ideali oggi */}
         <div>
           <div className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-3">
-            ✅ Ideale oggi per:
+            Ideale oggi per:
           </div>
           <div className="flex flex-wrap gap-3">
             {idealOperations.map((op, idx) => (
@@ -110,7 +110,7 @@ export function LunarAdviceWidget({
         {nextIdeal.daysFromNow > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
             <div className="text-xs font-medium text-amber-800 mb-1">
-              📅 Prossima finestra ideale
+              Prossima finestra ideale
             </div>
             <div className="text-sm text-amber-900">
               {nextIdeal.reason}
@@ -120,7 +120,7 @@ export function LunarAdviceWidget({
 
         {/* Tradizione contadina */}
         <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-600 leading-relaxed">
-          <div className="font-semibold mb-1">💡 Saggezza tradizionale</div>
+          <div className="font-semibold mb-1">Saggezza tradizionale</div>
           {isFull ? (
             <p>
               Durante la Luna Piena la vitalità è al massimo: le piante sono cariche di energia

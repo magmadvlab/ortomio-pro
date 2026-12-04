@@ -267,7 +267,7 @@ export default function DeadlineManager({ certification, certificationName }: De
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuova Scadenza
@@ -348,7 +348,7 @@ export default function DeadlineManager({ certification, certificationName }: De
             </p>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
             >
               Aggiungi Scadenza
             </button>
@@ -401,7 +401,7 @@ export default function DeadlineManager({ certification, certificationName }: De
                           <span>👤 {deadline.assignedTo}</span>
                         )}
                         {deadline.completedDate && (
-                          <span>✅ Completato: {new Date(deadline.completedDate).toLocaleDateString('it-IT')}</span>
+                          <span>Completato: {new Date(deadline.completedDate).toLocaleDateString('it-IT')}</span>
                         )}
                       </div>
                     </div>
@@ -410,7 +410,7 @@ export default function DeadlineManager({ certification, certificationName }: De
                       {deadline.status !== 'COMPLETED' && (
                         <button
                           onClick={() => markAsCompleted(deadline.id)}
-                          className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
+                          className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           Completa
                         </button>
@@ -591,14 +591,14 @@ export default function DeadlineManager({ certification, certificationName }: De
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowAddModal(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={addNewDeadline}
                 disabled={!newDeadline.title || !newDeadline.dueDate}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
                 Aggiungi
               </button>

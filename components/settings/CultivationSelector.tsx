@@ -111,7 +111,7 @@ export function CultivationSelector({
         <button
           type="button"
           onClick={() => window.open('/app/plants?tab=seedlings', '_blank')}
-          className="px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors flex items-center gap-2"
+          className="px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors flex items-center gap-2 active:scale-[0.98]"
           title="Apri Vivaio"
         >
           <ExternalLink size={16} />
@@ -194,7 +194,7 @@ export function CultivationSelector({
                 })
                 window.open(`/app/plants?tab=seedlings&${params.toString()}`, '_blank')
               }}
-              className="w-full px-3 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 rounded flex items-center gap-2"
+              className="w-full px-3 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 rounded flex items-center gap-2 active:scale-[0.98]"
             >
               <Plus size={14} />
               Crea nuovo batch nel vivaio

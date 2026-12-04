@@ -54,7 +54,7 @@ export default function RavazIndexCalculator({ vineyardId, vineyardName }: Ravaz
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-6">
+      <div className="bg-purple-50 rounded-xl border border-purple-200 p-6">
         <div className="flex items-center gap-3 mb-4">
           <Calculator className="text-purple-600" size={32} />
           <div>
@@ -124,7 +124,7 @@ export default function RavazIndexCalculator({ vineyardId, vineyardName }: Ravaz
         <button
           onClick={calculateRavazIndex}
           disabled={!pruningWeight || !grapeYield}
-          className="w-full bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
         >
           <Calculator size={20} />
           Calcola Indice di Ravaz
@@ -203,7 +203,7 @@ export default function RavazIndexCalculator({ vineyardId, vineyardName }: Ravaz
 
       {/* Tips */}
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-        <h4 className="font-semibold text-purple-900 mb-2">💡 Consigli Pratici</h4>
+        <h4 className="font-semibold text-purple-900 mb-2">Consigli Pratici</h4>
         <ul className="space-y-2 text-sm text-purple-800">
           <li>• Misura il peso del legno di potatura subito dopo la potatura invernale</li>
           <li>• Pesa l'uva al momento della vendemmia per ogni pianta campione</li>

@@ -105,7 +105,7 @@ export default function VineyardDashboard({ gardenId, onCreateVineyard, onSelect
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 motion-reduce:animate-none"></div>
       </div>
     )
   }
@@ -122,7 +122,7 @@ export default function VineyardDashboard({ gardenId, onCreateVineyard, onSelect
         </p>
         <button
           onClick={onCreateVineyard}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={20} />
           Crea Nuovo Vigneto
@@ -151,7 +151,7 @@ export default function VineyardDashboard({ gardenId, onCreateVineyard, onSelect
         
         <button
           onClick={onCreateVineyard}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuovo Vigneto
@@ -316,7 +316,7 @@ export default function VineyardDashboard({ gardenId, onCreateVineyard, onSelect
               {dashboardData.upcomingTasks.slice(0, 5).map((task) => (
                 <div
                   key={task.id}
-                  className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">

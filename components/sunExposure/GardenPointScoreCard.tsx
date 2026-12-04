@@ -80,22 +80,22 @@ const GardenPointScoreCard: React.FC<GardenPointScoreCardProps> = ({
       {/* Score Bars */}
       <div className="space-y-3">
         <ScoreBar
-          label="🍅 Orto estivo"
+          label="Orto estivo"
           value={score.scores.ortoEstivo}
           icon={<Sun size={16} className="text-yellow-full max-w-sm" />}
         />
         <ScoreBar
-          label="🥬 Foglia primavera"
+          label="Foglia primavera"
           value={score.scores.fogliaPrimavera}
           icon={<Leaf size={16} className="text-green-500" />}
         />
         <ScoreBar
-          label="🌿 Foglia estate"
+          label="Foglia estate"
           value={score.scores.fogliaEstate}
           icon={<Sprout size={16} className="text-blue-500" />}
         />
         <ScoreBar
-          label="🌿 Aromatiche"
+          label="Aromatiche"
           value={score.scores.aromatiche}
           icon={<Sprout size={16} className="text-purple-500" />}
         />

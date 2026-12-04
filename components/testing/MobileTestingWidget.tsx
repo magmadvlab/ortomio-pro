@@ -166,7 +166,7 @@ const MobileTestingWidget: React.FC<MobileTestingWidgetProps> = ({ onClose }) =>
     return (
       <button
         onClick={() => setIsVisible(true)}
-        className="fixed bottom-4 right-4 z-50 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors"
+        className="fixed bottom-4 right-4 z-50 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         title="Mobile Testing"
       >
         <Smartphone size={24} />
@@ -241,10 +241,10 @@ const MobileTestingWidget: React.FC<MobileTestingWidgetProps> = ({ onClose }) =>
           <button
             onClick={runMobileTests}
             disabled={isRunningTests}
-            className="p-3 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50"
+            className="p-3 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50 active:scale-[0.98]"
             title="Run Tests"
           >
-            {isRunningTests ? <Zap className="animate-spin" size={16} /> : <Target size={16} />}
+            {isRunningTests ? <Zap className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" size={16} /> : <Target size={16} />}
           </button>
         </div>
       </div>
@@ -262,7 +262,7 @@ const MobileTestingWidget: React.FC<MobileTestingWidgetProps> = ({ onClose }) =>
 
         {isRunningTests ? (
           <div className="text-center py-4">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500 mx-auto mb-2"></div>
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500 mx-auto mb-2 motion-reduce:animate-none"></div>
             <p className="text-sm text-gray-600">Running tests...</p>
           </div>
         ) : testResults.length === 0 ? (
@@ -305,13 +305,13 @@ const MobileTestingWidget: React.FC<MobileTestingWidgetProps> = ({ onClose }) =>
         <div className="flex gap-3">
           <button
             onClick={() => window.open('/mobile-testing-suite.html', '_blank')}
-            className="flex-1 bg-blue-600 text-white px-4 py-3 text-base rounded-lg text-sm hover:bg-blue-700 transition-colors"
+            className="flex-1 bg-blue-600 text-white px-4 py-3 text-base rounded-lg text-sm hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             Full Test Suite
           </button>
           <button
             onClick={resetSimulation}
-            className="px-4 py-3 text-base bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition-colors"
+            className="px-4 py-3 text-base bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition-colors active:scale-[0.98]"
           >
             Reset
           </button>

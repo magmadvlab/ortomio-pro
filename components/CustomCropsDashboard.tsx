@@ -59,7 +59,7 @@ const CustomCropsDashboard: React.FC<CustomCropsDashboardProps> = ({ gardenId })
     return (
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 motion-reduce:animate-none"></div>
         </div>
       </div>
     );

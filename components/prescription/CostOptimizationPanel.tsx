@@ -380,7 +380,7 @@ const CostOptimizationPanel: React.FC<CostOptimizationPanelProps> = ({
                 <button
                   onClick={handleStartOptimization}
                   disabled={optimizing}
-                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
                   {optimizing ? (
                     <>
@@ -398,7 +398,7 @@ const CostOptimizationPanel: React.FC<CostOptimizationPanelProps> = ({
                 <button
                   onClick={handleRunFullOptimization}
                   disabled={optimizing}
-                  className="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+                  className="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
                   <Target size={16} />
                   Ottimizzazione Completa
@@ -414,7 +414,7 @@ const CostOptimizationPanel: React.FC<CostOptimizationPanelProps> = ({
               <div className="p-4 bg-blue-50 border-b border-blue-200">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 motion-reduce:animate-none"></div>
                     <span className="font-medium text-blue-900">Ottimizzazione in corso</span>
                   </div>
                   <span className="text-sm text-blue-700">
@@ -733,7 +733,7 @@ const CostOptimizationPanel: React.FC<CostOptimizationPanelProps> = ({
                       // TODO: Implement export functionality
                       alert('Export ottimizzazione - funzionalità in sviluppo');
                     }}
-                    className="bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-3"
+                    className="bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-3 active:scale-[0.98]"
                   >
                     <Download size={16} />
                     Esporta Risultati

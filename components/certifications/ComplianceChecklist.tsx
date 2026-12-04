@@ -245,7 +245,7 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Aggiungi Controllo
@@ -307,10 +307,10 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
                   <div className="flex items-center gap-4 text-sm text-gray-500">
                     <span>📂 {item.category}</span>
                     {item.dueDate && (
-                      <span>📅 Scadenza: {new Date(item.dueDate).toLocaleDateString('it-IT')}</span>
+                      <span>Scadenza: {new Date(item.dueDate).toLocaleDateString('it-IT')}</span>
                     )}
                     {item.completedDate && (
-                      <span>✅ Completato: {new Date(item.completedDate).toLocaleDateString('it-IT')}</span>
+                      <span>Completato: {new Date(item.completedDate).toLocaleDateString('it-IT')}</span>
                     )}
                     {item.completedBy && (
                       <span>👤 {item.completedBy}</span>
@@ -322,7 +322,7 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
                   {item.status === 'PENDING' && (
                     <button
                       onClick={() => updateItemStatus(item.id, 'IN_PROGRESS')}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       Inizia
                     </button>
@@ -331,13 +331,13 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
                     <>
                       <button
                         onClick={() => updateItemStatus(item.id, 'COMPLETED')}
-                        className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
+                        className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                       >
                         Completa
                       </button>
                       <button
                         onClick={() => updateItemStatus(item.id, 'FAILED', 'Controllo fallito')}
-                        className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                        className="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors active:scale-[0.98]"
                       >
                         Fallito
                       </button>
@@ -346,7 +346,7 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
                   {item.status === 'FAILED' && (
                     <button
                       onClick={() => updateItemStatus(item.id, 'IN_PROGRESS')}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       Riprova
                     </button>
@@ -406,7 +406,7 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
                           {subItem.status === 'PENDING' && (
                             <button
                               onClick={() => updateItemStatus(subItem.id, 'IN_PROGRESS')}
-                              className="px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+                              className="px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                             >
                               Inizia
                             </button>
@@ -415,13 +415,13 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
                             <>
                               <button
                                 onClick={() => updateItemStatus(subItem.id, 'COMPLETED')}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors"
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                               >
                                 ✓
                               </button>
                               <button
                                 onClick={() => updateItemStatus(subItem.id, 'FAILED')}
-                                className="px-2 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
+                                className="px-2 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors active:scale-[0.98]"
                               >
                                 ✗
                               </button>
@@ -518,14 +518,14 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowAddModal(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={addNewItem}
                 disabled={!newItem.title || !newItem.description || !newItem.category}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
                 Aggiungi
               </button>
@@ -602,7 +602,7 @@ export default function ComplianceChecklist({ certificationName }: ComplianceChe
             <div className="flex justify-end mt-6">
               <button
                 onClick={() => setSelectedItem(null)}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
               >
                 Chiudi
               </button>

@@ -278,7 +278,7 @@ export function MechanicalWorkLogForm({
                 {beds.map(bed => (
                   <label
                     key={bed.id}
-                    className="flex items-center gap-3 p-2 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer"
+                    className="flex items-center gap-3 p-2 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer active:scale-[0.98]"
                   >
                     <input
                       type="checkbox"
@@ -309,7 +309,7 @@ export function MechanicalWorkLogForm({
                 {rows.map(row => (
                   <label
                     key={row.id}
-                    className="flex items-center gap-3 p-2 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer"
+                    className="flex items-center gap-3 p-2 border border-gray-300 rounded-lg hover:bg-blue-50 cursor-pointer active:scale-[0.98]"
                   >
                     <input
                       type="checkbox"
@@ -336,7 +336,7 @@ export function MechanicalWorkLogForm({
               Non hai ancora configurato aiuole o file per questo orto.
             </p>
             <p className="text-xs text-gray-500">
-              💡 Puoi comunque registrare la lavorazione specificando l'area in m².
+              Puoi comunque registrare la lavorazione specificando l'area in m².
               Per una tracciabilità più precisa, configura aiuole e file dalle impostazioni dell'orto.
             </p>
           </div>
@@ -471,14 +471,14 @@ export function MechanicalWorkLogForm({
         <button
           type="submit"
           disabled={loading}
-          className="flex-1 bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 disabled:bg-gray-400 font-medium transition-colors"
+          className="flex-1 bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 disabled:bg-gray-400 font-medium transition-colors active:scale-[0.98]"
         >
           {loading ? 'Salvataggio...' : 'Salva Lavorazione'}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="px-6 border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50 transition-colors"
+          className="px-6 border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
         >
           Annulla
         </button>

@@ -114,7 +114,7 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
           document.body.removeChild(link);
         }
       } else {
-        alert(`❌ Errore nell'export:\n${result.errors?.join('\n')}`);
+        alert(`Errore nell'export:\n${result.errors?.join('\n')}`);
       }
     } catch (error) {
       console.error('Error exporting map:', error);
@@ -611,7 +611,7 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
                           link.download = exportResult.fileName;
                           link.click();
                         }}
-                        className="flex-1 bg-green-600 text-white py-2 px-3 rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center justify-center gap-3"
+                        className="flex-1 bg-green-600 text-white py-2 px-3 rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center justify-center gap-3 active:scale-[0.98]"
                       >
                         <Download size={16} />
                         Download
@@ -623,7 +623,7 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
                           navigator.clipboard.writeText(exportResult.downloadUrl);
                           alert('Link copiato negli appunti');
                         }}
-                        className="p-3 text-green-600 border border-green-300 rounded-lg hover:bg-green-100 transition-colors"
+                        className="p-3 text-green-600 border border-green-300 rounded-lg hover:bg-green-100 transition-colors active:scale-[0.98]"
                       >
                         <Copy size={16} />
                       </button>
@@ -636,11 +636,11 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
               <button
                 onClick={handleExport}
                 disabled={exporting}
-                className="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+                className="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 {exporting ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                     Esportazione...
                   </>
                 ) : (
@@ -657,7 +657,7 @@ const MapExportModal: React.FC<MapExportModalProps> = ({
                   // TODO: Implement map preview
                   alert('Anteprima mappa - funzionalità in sviluppo');
                 }}
-                className="w-full bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors flex items-center justify-center gap-3"
+                className="w-full bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors flex items-center justify-center gap-3 active:scale-[0.98]"
               >
                 <Eye size={16} />
                 Anteprima

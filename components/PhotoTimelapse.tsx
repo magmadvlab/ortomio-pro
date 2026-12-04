@@ -63,7 +63,7 @@ const PhotoTimelapse: React.FC<PhotoTimelapseProps> = ({
   if (loading) {
     return (
       <div className="bg-white rounded-lg p-8 text-center">
-        <Loader2 className="animate-spin mx-auto mb-2 text-green-600" size={24} />
+        <Loader2 className="animate-spin mx-auto mb-2 text-green-600 motion-reduce:animate-none" size={24} />
         <p className="text-gray-600">Caricamento foto...</p>
       </div>
     );
@@ -115,13 +115,13 @@ const PhotoTimelapse: React.FC<PhotoTimelapseProps> = ({
           <>
             <button
               onClick={goToPrevious}
-              className="absolute left-2 top-3/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-3 shadow-lg"
+              className="absolute left-2 top-3/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-3 shadow-lg active:scale-[0.98]"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={goToNext}
-              className="absolute right-2 top-3/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-3 shadow-lg"
+              className="absolute right-2 top-3/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-3 shadow-lg active:scale-[0.98]"
             >
               <ChevronRight size={20} />
             </button>

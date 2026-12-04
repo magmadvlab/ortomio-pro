@@ -30,7 +30,7 @@ export default function SettingsPage() {
           const loadedGardens = await storageProvider.getGardens()
           setGardens(loadedGardens)
         } catch (error) {
-          console.error('❌ Settings: Error loading gardens:', error)
+          console.error('Settings: Error loading gardens:', error)
         } finally {
           setLoadingGardens(false)
         }
@@ -47,7 +47,7 @@ export default function SettingsPage() {
   }
 
   const handleGardenEdited = async () => {
-    console.log('✅ Garden edited')
+    console.log('Garden edited')
     // Reload gardens list
     const loadedGardens = await storageProvider.getGardens()
     setGardens(loadedGardens)
@@ -127,7 +127,7 @@ export default function SettingsPage() {
                       </h3>
                       <button
                         onClick={() => setShowGardenWizard(true)}
-                        className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors flex items-center gap-2"
+                        className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
                       >
                         <Plus size={16} />
                         Nuovo Orto
@@ -136,7 +136,7 @@ export default function SettingsPage() {
                     
                     {loadingGardens ? (
                       <div className="text-center py-8">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto motion-reduce:animate-none"></div>
                         <p className="text-sm text-gray-600 mt-2">Caricamento orti...</p>
                       </div>
                     ) : gardens.length === 0 ? (
@@ -146,7 +146,7 @@ export default function SettingsPage() {
                         <p className="text-sm text-gray-500 mb-4">Crea il tuo primo orto per iniziare</p>
                         <button
                           onClick={() => setShowGardenWizard(true)}
-                          className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium"
+                          className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium active:scale-[0.98]"
                         >
                           <Plus size={18} />
                           Crea Orto
@@ -213,7 +213,7 @@ export default function SettingsPage() {
                                   return (
                                     <Link
                                       href={href}
-                                      className="bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 text-sm font-medium"
+                                      className="bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 text-sm font-medium active:scale-[0.98]"
                                       title={`Gestisci ${label.toLowerCase()} di ${garden.name}`}
                                     >
                                       <span>{icon}</span>
@@ -223,7 +223,7 @@ export default function SettingsPage() {
                                 })()}
                                 <button
                                   onClick={() => setEditingGarden(garden)}
-                                  className="bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm font-medium"
+                                  className="bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm font-medium active:scale-[0.98]"
                                   title={`Modifica impostazioni di ${garden.name}`}
                                 >
                                   <Edit2 size={16} />
@@ -241,7 +241,7 @@ export default function SettingsPage() {
                                       }
                                     }
                                   }}
-                                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                                   title="Elimina orto"
                                 >
                                   <Trash2 size={18} />

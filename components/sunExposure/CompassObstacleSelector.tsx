@@ -174,7 +174,7 @@ export function CompassObstacleSelector({
       <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Compass Selector */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-gray-900">🧭 Seleziona Direzione</h3>
+          <h3 className="font-semibold text-gray-900">Seleziona Direzione</h3>
 
           <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center">
             <svg aria-hidden="true"
@@ -337,7 +337,7 @@ export function CompassObstacleSelector({
 
         {/* Form Parametri */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-gray-900">📏 Parametri Ostacolo</h3>
+          <h3 className="font-semibold text-gray-900">Parametri Ostacolo</h3>
 
           {/* Tipo Ostacolo */}
           <div>
@@ -407,7 +407,7 @@ export function CompassObstacleSelector({
 
           {/* Preview Calcoli */}
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-gray-700 mb-2">📊 Calcoli Automatici</p>
+            <p className="text-xs font-semibold text-gray-700 mb-2">Calcoli Automatici</p>
             <div className="space-y-1 text-xs text-gray-600">
               <p>
                 <span className="font-medium">Angolo elevazione:</span>{' '}
@@ -423,7 +423,7 @@ export function CompassObstacleSelector({
           {/* Pulsante Aggiungi */}
           <button
             onClick={addObstacle}
-            className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-3 font-medium transition-colors"
+            className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-3 font-medium transition-colors active:scale-[0.98]"
           >
             <Plus size={20} />
             Aggiungi Ostacolo
@@ -434,7 +434,7 @@ export function CompassObstacleSelector({
       {/* Lista Ostacoli */}
       {obstacles.length > 0 && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-gray-900">🏔️ Ostacoli Aggiunti ({obstacles.length})</h3>
+          <h3 className="font-semibold text-gray-900">Ostacoli Aggiunti ({obstacles.length})</h3>
 
           <div className="space-y-2">
             {obstacles.map((obs, index) => (
@@ -461,7 +461,7 @@ export function CompassObstacleSelector({
                 </div>
                 <button
                   onClick={() => removeObstacle(index)}
-                  className="p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                 >
                   <Trash2 size={16} />
                 </button>

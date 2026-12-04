@@ -37,7 +37,7 @@ const UpgradePrompt: React.FC<UpgradePromptProps> = ({
   ];
 
   const content = (
-    <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-4 sm:p-6">
+    <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-2 flex-wrap">
@@ -62,7 +62,7 @@ const UpgradePrompt: React.FC<UpgradePromptProps> = ({
           {onUpgrade && (
             <button
               onClick={onUpgrade}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg text-xs sm:text-sm transition-colors w-full sm:w-auto"
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg text-xs sm:text-sm transition-colors w-full sm:w-auto active:scale-[0.98]"
             >
               Sblocca Pro
             </button>

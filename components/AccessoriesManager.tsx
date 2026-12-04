@@ -199,7 +199,7 @@ export const AccessoriesManager: React.FC<AccessoriesManagerProps> = ({
           )}
           <button
             onClick={handleNew}
-            className="ml-auto flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="ml-auto flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
           >
             <Plus size={18} />
             Nuovo Accessorio
@@ -263,14 +263,14 @@ export const AccessoriesManager: React.FC<AccessoriesManagerProps> = ({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => handleEdit(accessory)}
-                    className="p-3 text-blue-600 hover:bg-blue-50 rounded"
+                    className="p-3 text-blue-600 hover:bg-blue-50 rounded active:scale-[0.98]"
                     title="Modifica"
                   >
                     <Edit2 size={18} />
                   </button>
                   <button
                     onClick={() => handleDelete(accessory.id)}
-                    className="p-3 text-red-600 hover:bg-red-50 rounded"
+                    className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                     title="Elimina"
                   >
                     <Trash2 size={18} />

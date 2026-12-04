@@ -31,26 +31,26 @@ export const GardenTypeWizard: React.FC<GardenTypeWizardProps> = ({ onComplete, 
     if (saving.current) return;
     saving.current = true;
     try {
-      console.log('✅ Garden created from GardenOnboarding:', garden);
-      console.log('📊 Storage provider available:', storageProvider.isAvailable());
-      console.log('🔐 About to save garden to database...');
+      console.log('Garden created from GardenOnboarding:', garden);
+      console.log('Storage provider available:', storageProvider.isAvailable());
+      console.log('About to save garden to database...');
       
 
       
       // CRITICAL: Save garden to database FIRST
       const savedGarden = await storageProvider.createGarden(garden);
-      console.log('💾 Garden saved to database successfully:', savedGarden.id);
+      console.log('Garden saved to database successfully:', savedGarden.id);
       
       setCreatedGarden(savedGarden);
       
       // Se è un orto, completa subito
       if (selectedType && !['orchard', 'oliveGrove', 'vineyard'].includes(selectedType)) {
-        console.log('🎉 Vegetable garden complete, calling onComplete');
+        console.log('Vegetable garden complete, calling onComplete');
         onComplete(savedGarden);
       }
       // Se è frutteto/oliveto/vigneto, mostra wizard configurazione
     } catch (error) {
-      console.error('❌ CRITICAL ERROR: Failed to save garden to database:', error);
+      console.error('CRITICAL ERROR: Failed to save garden to database:', error);
       console.error('Error details:', {
         message: error instanceof Error ? error.message : 'Unknown error',
         stack: error instanceof Error ? error.stack : undefined,
@@ -66,7 +66,7 @@ export const GardenTypeWizard: React.FC<GardenTypeWizardProps> = ({ onComplete, 
 
   const handleOrchardConfigComplete = () => {
     if (createdGarden) {
-      console.log('🎉 Orchard/Olive/Vineyard configuration complete, calling onComplete');
+      console.log('Orchard/Olive/Vineyard configuration complete, calling onComplete');
       onComplete(createdGarden);
     }
   };

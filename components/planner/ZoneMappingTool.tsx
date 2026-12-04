@@ -206,7 +206,7 @@ export const ZoneMappingTool: React.FC<ZoneMappingToolProps> = ({
           {!isDrawing && (
             <button
               onClick={handleStartDrawing}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               Disegna Nuova Zona
             </button>
@@ -215,13 +215,13 @@ export const ZoneMappingTool: React.FC<ZoneMappingToolProps> = ({
             <div className="flex items-center gap-3">
               <button
                 onClick={handleFinishDrawing}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
               >
                 Completa Zona ({currentPolygon.length} punti)
               </button>
               <button
                 onClick={handleCancelDrawing}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
@@ -352,7 +352,7 @@ export const ZoneMappingTool: React.FC<ZoneMappingToolProps> = ({
               <button
                 onClick={handleSaveZone}
                 disabled={loading || !formData.name}
-                className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors active:scale-[0.98]"
               >
                 <Save size={16} />
                 {loading ? 'Salvataggio...' : editingZone ? 'Aggiorna' : 'Crea Zona'}
@@ -363,7 +363,7 @@ export const ZoneMappingTool: React.FC<ZoneMappingToolProps> = ({
                   setEditingZone(null);
                   setFormData({ name: '', description: '', color: '#3b82f6' });
                 }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
@@ -399,13 +399,13 @@ export const ZoneMappingTool: React.FC<ZoneMappingToolProps> = ({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => handleEditZone(zone)}
-                    className="p-3 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                    className="p-3 text-blue-600 hover:bg-blue-50 rounded transition-colors active:scale-[0.98]"
                   >
                     <Edit2 size={16} />
                   </button>
                   <button
                     onClick={() => handleDeleteZone(zone.id)}
-                    className="p-3 text-red-600 hover:bg-red-50 rounded transition-colors"
+                    className="p-3 text-red-600 hover:bg-red-50 rounded transition-colors active:scale-[0.98]"
                   >
                     <Trash2 size={16} />
                   </button>

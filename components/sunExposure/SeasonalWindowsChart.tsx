@@ -56,9 +56,9 @@ export default function SeasonalWindowsChart({ windows, classification }: Season
           </p>
         </div>
         <div className={`px-3 py-1 rounded-full border text-sm font-medium ${getTypeBadgeColor(classification.type)}`}>
-          {classification.type === 'Estivo' && '🌞 Orto Estivo'}
-          {classification.type === 'NonEstivo' && '🌱 Orto Primaverile/Autunnale'}
-          {classification.type === 'Misto' && '🌍 Orto Misto'}
+          {classification.type === 'Estivo' && 'Orto Estivo'}
+          {classification.type === 'NonEstivo' && 'Orto Primaverile/Autunnale'}
+          {classification.type === 'Misto' && 'Orto Misto'}
         </div>
       </div>
 

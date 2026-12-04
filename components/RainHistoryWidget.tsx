@@ -33,7 +33,7 @@ const RainHistoryWidget: React.FC<RainHistoryWidgetProps> = ({ history, gardenNa
   const getInsight = () => {
     if (history.totalEffectiveWater > 30) {
       return {
-        message: '🌊 Terreno ben idratato. Sospendi irrigazione.',
+        message: 'Terreno ben idratato. Sospendi irrigazione.',
         color: 'text-green-700',
         bg: 'bg-green-50',
         border: 'border-green-200',
@@ -41,7 +41,7 @@ const RainHistoryWidget: React.FC<RainHistoryWidgetProps> = ({ history, gardenNa
     }
     if (history.totalEffectiveWater > 10) {
       return {
-        message: '💧 Irrigazione parziale sufficiente.',
+        message: 'Irrigazione parziale sufficiente.',
         color: 'text-blue-700',
         bg: 'bg-blue-50',
         border: 'border-blue-200',
@@ -49,14 +49,14 @@ const RainHistoryWidget: React.FC<RainHistoryWidgetProps> = ({ history, gardenNa
     }
     if (history.daysSinceLastRain > 5) {
       return {
-        message: '🏜️ Terreno asciutto. Irrigazione necessaria.',
+        message: 'Terreno asciutto. Irrigazione necessaria.',
         color: 'text-orange-700',
         bg: 'bg-orange-50',
         border: 'border-orange-200',
       };
     }
     return {
-      message: '✅ Condizioni normali.',
+      message: 'Condizioni normali.',
       color: 'text-gray-700',
       bg: 'bg-gray-50',
       border: 'border-gray-200',

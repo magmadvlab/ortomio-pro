@@ -150,7 +150,7 @@ const AgronomistSearch: React.FC<AgronomistSearchProps> = ({
               <button
                 onClick={handleSearch}
                 disabled={isSearching}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 active:scale-[0.98]"
               >
                 {isSearching ? 'Cercando...' : 'Cerca'}
               </button>
@@ -240,7 +240,7 @@ const AgronomistSearch: React.FC<AgronomistSearchProps> = ({
                       {!isAlreadyTrusted && (
                         <button
                           onClick={() => handleAddToTrusted(agronomist)}
-                          className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                          className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           <Plus size={16} />
                           Aggiungi ai Fiducia
@@ -249,7 +249,7 @@ const AgronomistSearch: React.FC<AgronomistSearchProps> = ({
                       {onSelectAgronomist && (
                         <button
                           onClick={() => onSelectAgronomist(agronomist)}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                         >
                           Seleziona
                         </button>

@@ -123,7 +123,7 @@ export function SaplingReadyWidget({ garden, onOpenManager, onCreateOrchard }: S
             </div>
             <button
               onClick={handleOpenManager}
-              className="bg-white text-amber-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-amber-50 transition-colors flex items-center gap-3"
+              className="bg-white text-amber-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-amber-50 transition-colors flex items-center gap-3 active:scale-[0.98]"
             >
               Apri
               <ChevronRight size={16} />
@@ -171,7 +171,7 @@ export function SaplingReadyWidget({ garden, onOpenManager, onCreateOrchard }: S
                       {onCreateOrchard && (
                         <button
                           onClick={() => onCreateOrchard(batch)}
-                          className="bg-white/20 hover:bg-white/30 px-2 py-1 rounded text-xs font-semibold"
+                          className="bg-white/20 hover:bg-white/30 px-2 py-1 rounded text-xs font-semibold active:scale-[0.98]"
                         >
                           Crea
                         </button>

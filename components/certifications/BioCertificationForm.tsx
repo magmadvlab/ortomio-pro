@@ -482,7 +482,7 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
                   </label>
                 </div>
                 <p className="text-xs text-red-700 mt-3">
-                  ⚠️ Nessuna di queste pratiche deve essere utilizzata per la certificazione biologica
+                  Nessuna di queste pratiche deve essere utilizzata per la certificazione biologica
                 </p>
               </div>
 
@@ -673,7 +673,7 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
                 setActiveSection(sections[prevIndex - 1].id);
               }
             }}
-            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]"
             disabled={activeSection === 'company'}
           >
             ← Indietro
@@ -688,7 +688,7 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
                   setActiveSection(sections[nextIndex + 1].id);
                 }
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-[0.98]"
             >
               Avanti →
             </button>
@@ -696,7 +696,7 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
             <button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
             >
               {isSaving ? 'Salvataggio...' : 'Salva Certificazione'}
             </button>

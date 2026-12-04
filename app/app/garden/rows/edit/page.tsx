@@ -86,11 +86,11 @@ export default function EditFieldRowPage() {
             const existingIrrigationConfig = existingRow.irrigationLine as Partial<LegacyIrrigationConfig> | undefined
             
             // DEBUG: Log per identificare problema persistenza irrigazione
-            console.log('🔍 IRRIGATION DEBUG - Existing row:', existingRow)
-            console.log('🔍 IRRIGATION DEBUG - Existing config:', existingIrrigationConfig)
-            console.log('🔍 IRRIGATION DEBUG - Enabled value:', existingIrrigationConfig?.enabled)
-            console.log('🔍 IRRIGATION DEBUG - Type of enabled:', typeof existingIrrigationConfig?.enabled)
-            console.log('🔍 IRRIGATION DEBUG - Boolean conversion:', Boolean(existingIrrigationConfig?.enabled))
+            console.log('IRRIGATION DEBUG - Existing row:', existingRow)
+            console.log('IRRIGATION DEBUG - Existing config:', existingIrrigationConfig)
+            console.log('IRRIGATION DEBUG - Enabled value:', existingIrrigationConfig?.enabled)
+            console.log('IRRIGATION DEBUG - Type of enabled:', typeof existingIrrigationConfig?.enabled)
+            console.log('IRRIGATION DEBUG - Boolean conversion:', Boolean(existingIrrigationConfig?.enabled))
             
             const irrigationConfig = existingIrrigationConfig ? {
               // CRITICO: Preserva esattamente lo stato enabled esistente
@@ -229,7 +229,7 @@ export default function EditFieldRowPage() {
       }
 
       // DEBUG: Verifica metodi storageProvider
-      console.log('💾 SAVE DEBUG - StorageProvider inspection:')
+      console.log('SAVE DEBUG - StorageProvider inspection:')
       console.log('- storageProvider object:', storageProvider)
       console.log('- storageProvider type:', typeof storageProvider)
       console.log('- storageProvider constructor:', storageProvider?.constructor?.name)
@@ -284,26 +284,26 @@ export default function EditFieldRowPage() {
       }
 
       // DEBUG: Log per verificare salvataggio irrigazione
-      console.log('💾 SAVE DEBUG - Form irrigation config:', fieldRowForm.irrigationConfig)
-      console.log('💾 SAVE DEBUG - Enabled value:', fieldRowForm.irrigationConfig.enabled)
-      console.log('💾 SAVE DEBUG - Final data to save:', fieldRowData)
-      console.log('💾 SAVE DEBUG - Is editing:', isEditing)
-      console.log('💾 SAVE DEBUG - Field row ID:', fieldRowId)
-      console.log('💾 SAVE DEBUG - Garden ID:', garden.id)
+      console.log('SAVE DEBUG - Form irrigation config:', fieldRowForm.irrigationConfig)
+      console.log('SAVE DEBUG - Enabled value:', fieldRowForm.irrigationConfig.enabled)
+      console.log('SAVE DEBUG - Final data to save:', fieldRowData)
+      console.log('SAVE DEBUG - Is editing:', isEditing)
+      console.log('SAVE DEBUG - Field row ID:', fieldRowId)
+      console.log('SAVE DEBUG - Garden ID:', garden.id)
 
       if (isEditing && fieldRowId) {
-        console.log('💾 SAVE DEBUG - Calling updateFieldRow...')
+        console.log('SAVE DEBUG - Calling updateFieldRow...')
         try {
           const result = await storageProvider.updateFieldRow(fieldRowId, fieldRowData)
-          console.log('💾 SAVE DEBUG - updateFieldRow result:', result)
-          console.log('💾 SAVE DEBUG - updateFieldRow completed successfully')
-          setSuccess('✅ Filare aggiornato con successo')
+          console.log('SAVE DEBUG - updateFieldRow result:', result)
+          console.log('SAVE DEBUG - updateFieldRow completed successfully')
+          setSuccess('Filare aggiornato con successo')
         } catch (updateError) {
-          console.error('💾 SAVE DEBUG - updateFieldRow failed:', updateError)
+          console.error('SAVE DEBUG - updateFieldRow failed:', updateError)
           throw updateError
         }
       } else {
-        console.log('💾 SAVE DEBUG - Calling createFieldRow...')
+        console.log('SAVE DEBUG - Calling createFieldRow...')
         try {
           const createData: Omit<FieldRow, 'id' | 'createdAt' | 'updatedAt'> = {
             gardenId: garden.id,
@@ -319,13 +319,13 @@ export default function EditFieldRowPage() {
             zoneId: fieldRowData.zoneId,
             isActive: true,
           }
-          console.log('💾 SAVE DEBUG - createFieldRow data:', createData)
+          console.log('SAVE DEBUG - createFieldRow data:', createData)
           const result = await storageProvider.createFieldRow(createData)
-          console.log('💾 SAVE DEBUG - createFieldRow result:', result)
-          console.log('💾 SAVE DEBUG - createFieldRow completed successfully')
-          setSuccess('✅ Filare creato con successo')
+          console.log('SAVE DEBUG - createFieldRow result:', result)
+          console.log('SAVE DEBUG - createFieldRow completed successfully')
+          setSuccess('Filare creato con successo')
         } catch (createError) {
-          console.error('💾 SAVE DEBUG - createFieldRow failed:', createError)
+          console.error('SAVE DEBUG - createFieldRow failed:', createError)
           throw createError
         }
       }
@@ -337,30 +337,30 @@ export default function EditFieldRowPage() {
 
     } catch (error) {
       // Enhanced error logging to capture all possible error details
-      console.error('💾 SAVE ERROR - Raw error:', error)
-      console.error('💾 SAVE ERROR - Error type:', typeof error)
-      console.error('💾 SAVE ERROR - Error constructor:', error?.constructor?.name)
-      console.error('💾 SAVE ERROR - Error toString:', error?.toString?.())
-      console.error('💾 SAVE ERROR - Error JSON:', JSON.stringify(error, Object.getOwnPropertyNames(error)))
+      console.error('SAVE ERROR - Raw error:', error)
+      console.error('SAVE ERROR - Error type:', typeof error)
+      console.error('SAVE ERROR - Error constructor:', error?.constructor?.name)
+      console.error('SAVE ERROR - Error toString:', error?.toString?.())
+      console.error('SAVE ERROR - Error JSON:', JSON.stringify(error, Object.getOwnPropertyNames(error)))
       
       if (error instanceof Error) {
-        console.error('💾 SAVE ERROR - Error message:', error.message)
-        console.error('💾 SAVE ERROR - Error stack:', error.stack)
-        console.error('💾 SAVE ERROR - Error name:', error.name)
-        console.error('💾 SAVE ERROR - Error cause:', error.cause)
+        console.error('SAVE ERROR - Error message:', error.message)
+        console.error('SAVE ERROR - Error stack:', error.stack)
+        console.error('SAVE ERROR - Error name:', error.name)
+        console.error('SAVE ERROR - Error cause:', error.cause)
       }
       
       // Check if it's a storage provider specific error
       if (error && typeof error === 'object') {
-        console.error('💾 SAVE ERROR - Object keys:', Object.keys(error))
-        console.error('💾 SAVE ERROR - Object values:', Object.values(error))
+        console.error('SAVE ERROR - Object keys:', Object.keys(error))
+        console.error('SAVE ERROR - Object values:', Object.values(error))
         
         // Check for common error properties
-        if ('code' in error) console.error('💾 SAVE ERROR - Error code:', error.code)
-        if ('status' in error) console.error('💾 SAVE ERROR - Error status:', error.status)
-        if ('statusText' in error) console.error('💾 SAVE ERROR - Error statusText:', error.statusText)
-        if ('response' in error) console.error('💾 SAVE ERROR - Error response:', error.response)
-        if ('data' in error) console.error('💾 SAVE ERROR - Error data:', error.data)
+        if ('code' in error) console.error('SAVE ERROR - Error code:', error.code)
+        if ('status' in error) console.error('SAVE ERROR - Error status:', error.status)
+        if ('statusText' in error) console.error('SAVE ERROR - Error statusText:', error.statusText)
+        if ('response' in error) console.error('SAVE ERROR - Error response:', error.response)
+        if ('data' in error) console.error('SAVE ERROR - Error data:', error.data)
       }
       
       // Try to extract meaningful error message
@@ -382,8 +382,8 @@ export default function EditFieldRowPage() {
         errorMessage = error
       }
       
-      console.error('💾 SAVE ERROR - Final error message:', errorMessage)
-      setError(`❌ Errore durante il salvataggio del filare: ${errorMessage}`)
+      console.error('SAVE ERROR - Final error message:', errorMessage)
+      setError(`Errore durante il salvataggio del filare: ${errorMessage}`)
     } finally {
       setSaving(false)
     }
@@ -404,7 +404,7 @@ export default function EditFieldRowPage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Orto non trovato</h2>
           <Link
             href="/app/garden/rows"
-            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Torna ai Filari
           </Link>
@@ -421,13 +421,13 @@ export default function EditFieldRowPage() {
           <div className="flex items-center gap-4">
             <Link
               href={`/app/garden/rows?garden=${garden.id}`}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             >
               <ArrowLeft size={20} />
             </Link>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                {isEditing ? '✏️ Modifica Filare' : '➕ Nuovo Filare'}
+                {isEditing ? 'Modifica Filare' : 'Nuovo Filare'}
               </h1>
               <p className="text-gray-600 mt-1">
                 {garden.name} • URL: /app/garden/rows/edit?garden={garden.id}{fieldRowId && `&id=${fieldRowId}`}
@@ -728,7 +728,7 @@ export default function EditFieldRowPage() {
                   {/* Automatic Calculations */}
                   {fieldRowForm.irrigationConfig.irrigationType === 'drip' && fieldRowForm.irrigationConfig.totalFlowRate > 0 && (
                     <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                      <h4 className="text-sm font-semibold text-green-800 mb-2">📊 Calcoli Automatici</h4>
+                      <h4 className="text-sm font-semibold text-green-800 mb-2">Calcoli Automatici</h4>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-green-700">
                         <div>
                           <span className="font-medium">Gocciolatori:</span>
@@ -751,7 +751,7 @@ export default function EditFieldRowPage() {
 
                   {/* Schedule */}
                   <div className="border-t border-blue-200 pt-4">
-                    <h4 className="text-sm font-semibold text-blue-800 mb-3">⏰ Programmazione Base</h4>
+                    <h4 className="text-sm font-semibold text-blue-800 mb-3">Programmazione Base</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-blue-700 mb-1">Frequenza</label>
@@ -826,18 +826,18 @@ export default function EditFieldRowPage() {
           <div className="flex items-center justify-between gap-4 mt-8 pt-6 border-t border-gray-200">
             <Link
               href={`/app/garden/rows?garden=${garden.id}`}
-              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               Annulla
             </Link>
             <button
               onClick={handleSave}
               disabled={saving || !fieldRowForm.name.trim() || fieldRowForm.lengthMeters <= 0}
-              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 active:scale-[0.98]"
             >
               {saving ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                   Salvataggio...
                 </>
               ) : (

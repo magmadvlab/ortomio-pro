@@ -291,7 +291,7 @@ export default function TreatmentPlanner({
           </div>
           <button
             onClick={handleCreateTreatment}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuovo {viewMode === 'treatments' ? 'Trattamento' : 'Programmazione'}
@@ -356,7 +356,7 @@ export default function TreatmentPlanner({
               </select>
             )}
             
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 active:scale-[0.98]">
               <Filter size={16} />
               Filtri
             </button>
@@ -368,7 +368,7 @@ export default function TreatmentPlanner({
           {loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="animate-pulse">
+                <div key={i} className="animate-pulse motion-reduce:animate-none">
                   <div className="h-20 bg-gray-100 rounded-lg"></div>
                 </div>
               ))}
@@ -383,7 +383,7 @@ export default function TreatmentPlanner({
                 </p>
                 <button
                   onClick={handleCreateTreatment}
-                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                 >
                   Nuovo Trattamento
                 </button>
@@ -416,7 +416,7 @@ export default function TreatmentPlanner({
                 </p>
                 <button
                   onClick={handleCreateTreatment}
-                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                 >
                   Nuova Programmazione
                 </button>
@@ -551,7 +551,7 @@ function TreatmentCard({
           {treatment.status === 'planned' && (
             <button
               onClick={onExecute}
-              className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+              className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
               title="Avvia trattamento"
             >
               <Play size={16} />
@@ -561,7 +561,7 @@ function TreatmentCard({
           {treatment.status === 'in_progress' && (
             <button
               onClick={onComplete}
-              className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+              className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
               title="Completa trattamento"
             >
               <CheckCircle size={16} />
@@ -570,7 +570,7 @@ function TreatmentCard({
           
           <button
             onClick={onView}
-            className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
             title="Visualizza dettagli"
           >
             <Eye size={16} />
@@ -578,7 +578,7 @@ function TreatmentCard({
           
           <button
             onClick={onEdit}
-            className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
             title="Modifica"
           >
             <Edit size={16} />
@@ -586,7 +586,7 @@ function TreatmentCard({
           
           <button
             onClick={onDelete}
-            className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
             title="Elimina"
           >
             <Trash2 size={16} />
@@ -656,7 +656,7 @@ function ScheduleCard({ schedule, onEdit, onView, onDelete, formatDate }: Schedu
         <div className="flex items-center gap-2 ml-4">
           <button
             onClick={onView}
-            className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
             title="Visualizza dettagli"
           >
             <Eye size={16} />
@@ -664,7 +664,7 @@ function ScheduleCard({ schedule, onEdit, onView, onDelete, formatDate }: Schedu
           
           <button
             onClick={onEdit}
-            className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors active:scale-[0.98]"
             title="Modifica"
           >
             <Edit size={16} />
@@ -672,7 +672,7 @@ function ScheduleCard({ schedule, onEdit, onView, onDelete, formatDate }: Schedu
           
           <button
             onClick={onDelete}
-            className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
             title="Elimina"
           >
             <Trash2 size={16} />
@@ -909,7 +909,7 @@ function TreatmentModal({
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors active:scale-[0.98]"
           >
             <X size={20} className="text-gray-500" />
           </button>
@@ -1384,7 +1384,7 @@ function TreatmentModal({
         <div className="flex justify-between p-6 border-t border-gray-200">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             {isReadOnly ? 'Chiudi' : 'Annulla'}
           </button>
@@ -1393,11 +1393,11 @@ function TreatmentModal({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
             >
               {saving ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent motion-reduce:animate-none"></div>
                   Salvando...
                 </>
               ) : (

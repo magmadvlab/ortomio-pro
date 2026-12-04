@@ -91,7 +91,7 @@ export function IrrigationZoneList({ zones, onEditZone, onDeleteZone, onWaterZon
             </div>
 
             {/* Card Header with Icon */}
-            <div className="p-6 bg-gradient-to-br from-blue-50 to-cyan-50">
+            <div className="p-6 bg-blue-50">
               <div className="flex items-start gap-4">
                 <div className="p-3 bg-blue-100 rounded-xl">
                   <Droplets className="text-blue-600" size={28} />

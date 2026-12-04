@@ -323,11 +323,11 @@ export const QuickOperationModal: React.FC<QuickOperationModalProps> = ({
       
       if (result.success) {
         alert(`✅ ${getOperationTitle()} completata!\n\n` +
-              `📊 Risultati:\n` +
+              `Risultati:\n` +
               `• ${result.plantsAffected} piante trattate\n` +
               `• ${result.totalAmount} ${getAmountUnit()} applicati\n` +
               `• €${estimatedCost.toFixed(2)} costo stimato\n\n` +
-              `🌤️ Condizioni: ${operationData.temperature}°C, ${operationData.weatherCondition}`)
+              `Condizioni: ${operationData.temperature}°C, ${operationData.weatherCondition}`)
         
         onOperationComplete(result)
         onClose()
@@ -337,7 +337,7 @@ export const QuickOperationModal: React.FC<QuickOperationModalProps> = ({
       
     } catch (error) {
       console.error('Operation error:', error)
-      alert(`❌ Errore durante l'operazione:\n${error instanceof Error ? error.message : 'Errore sconosciuto'}`)
+      alert(`Errore durante l'operazione:\n${error instanceof Error ? error.message : 'Errore sconosciuto'}`)
     } finally {
       setLoading(false)
     }
@@ -564,7 +564,7 @@ export const QuickOperationModal: React.FC<QuickOperationModalProps> = ({
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-blue-900">Condizioni Meteo</h3>
               {loadingWeather ? (
-                <Loader2 className="animate-spin text-blue-600" size={16} />
+                <Loader2 className="animate-spin text-blue-600 motion-reduce:animate-none" size={16} />
               ) : (
                 <button
                   onClick={loadWeatherData}
@@ -710,7 +710,7 @@ export const QuickOperationModal: React.FC<QuickOperationModalProps> = ({
           <div className="flex gap-3 justify-end">
             <button
               onClick={onClose}
-              className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -718,11 +718,11 @@ export const QuickOperationModal: React.FC<QuickOperationModalProps> = ({
             <button
               onClick={handleExecuteOperation}
               disabled={loading}
-              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 active:scale-[0.98]"
             >
               {loading ? (
                 <>
-                  <Loader2 className="animate-spin" size={16} />
+                  <Loader2 className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" size={16} />
                   Eseguendo...
                 </>
               ) : (

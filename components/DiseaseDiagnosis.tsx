@@ -152,7 +152,7 @@ const DiseaseDiagnosis: React.FC<DiseaseDiagnosisProps> = ({ plant, garden, weat
             <img src={photo} alt="Sintomi" className="max-h-48 mx-auto rounded-lg border-2 border-green-400" />
             <button
               onClick={() => setPhoto(null)}
-              className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3.5 hover:bg-red-600 transition-colors shadow-lg"
+              className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3.5 hover:bg-red-600 transition-colors shadow-lg active:scale-[0.98]"
             >
               <X size={16} />
             </button>
@@ -179,11 +179,11 @@ const DiseaseDiagnosis: React.FC<DiseaseDiagnosisProps> = ({ plant, garden, weat
       <button
         onClick={handleAnalyze}
         disabled={isAnalyzing || (!photo && !symptomsText.trim())}
-        className="w-full py-3 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+        className="w-full py-3 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-3 active:scale-[0.98]"
       >
         {isAnalyzing ? (
           <>
-            <Loader2 size={18} className="animate-spin" />
+            <Loader2 size={18} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
             Analisi in corso...
           </>
         ) : (

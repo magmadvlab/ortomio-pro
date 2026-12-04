@@ -205,7 +205,7 @@ export default function IrrigationZoneManager({
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
         <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 motion-reduce:animate-none"></div>
           <span className="ml-3 text-gray-600">Caricamento zone...</span>
         </div>
       </div>
@@ -225,7 +225,7 @@ export default function IrrigationZoneManager({
         </div>
         <button
           onClick={handleCreateZone}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={20} />
           Nuova Zona
@@ -277,7 +277,7 @@ export default function IrrigationZoneManager({
                         e.stopPropagation()
                         handleEditZone(zone)
                       }}
-                      className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors active:scale-[0.98]"
                       title="Modifica Zona"
                     >
                       <Edit3 size={16} />
@@ -287,7 +287,7 @@ export default function IrrigationZoneManager({
                         e.stopPropagation()
                         handleDeleteZone(zone)
                       }}
-                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors active:scale-[0.98]"
                       title="Elimina Zona"
                     >
                       <Trash2 size={16} />
@@ -346,7 +346,7 @@ export default function IrrigationZoneManager({
                       e.stopPropagation()
                       onSystemConfig?.(zone.id)
                     }}
-                    className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                    className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                   >
                     <Settings size={14} />
                     Sistemi
@@ -367,7 +367,7 @@ export default function IrrigationZoneManager({
           </p>
           <button
             onClick={handleCreateZone}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mx-auto"
+            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mx-auto active:scale-[0.98]"
           >
             <Plus size={20} />
             Crea Prima Zona
@@ -391,7 +391,7 @@ export default function IrrigationZoneManager({
               </div>
               <button
                 onClick={() => setShowForm(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors active:scale-[0.98]"
               >
                 <X size={20} className="text-gray-500" />
               </button>
@@ -574,18 +574,18 @@ export default function IrrigationZoneManager({
             <div className="flex items-center justify-between p-6 border-t border-gray-200">
               <button
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={handleSaveZone}
                 disabled={saving || !formData.name.trim() || formData.areaSqm <= 0}
-                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
                 {saving ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                     Salvando...
                   </>
                 ) : (

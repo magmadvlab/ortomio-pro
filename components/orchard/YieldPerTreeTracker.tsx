@@ -234,7 +234,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Target className="mx-auto text-gray-400 mb-4 animate-pulse" size={48} />
+          <Target className="mx-auto text-gray-400 mb-4 animate-pulse motion-reduce:animate-none" size={48} />
           <p className="text-gray-600">Caricamento rese per pianta...</p>
         </div>
       </div>
@@ -262,7 +262,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl border border-green-200 p-6">
+      <div className="bg-green-50 rounded-xl border border-green-200 p-6">
         <div className="flex items-center justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
             <Target className="text-green-600" size={32} />
@@ -273,7 +273,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
           </div>
           <button
             onClick={() => setShowForm((current) => !current)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             <Plus size={16} />
             Nuova Registrazione
@@ -436,7 +436,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
             <button
               onClick={addYield}
               disabled={!newYield.treeId || !newYield.yieldKg || saving}
-              className="inline-flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300"
+              className="inline-flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300 active:scale-[0.98]"
             >
               <Save size={16} />
               {saving ? 'Salvataggio...' : 'Salva Registrazione'}
@@ -446,7 +446,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
                 setShowForm(false)
                 resetForm()
               }}
-              className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -484,7 +484,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
                     {varietyYields.map((yieldRecord) => {
                       const qualityInfo = getQualityInfo(yieldRecord.qualityClass)
                       return (
-                        <div key={yieldRecord.id} className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div key={yieldRecord.id} className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]">
                           <div className="flex items-center justify-between mb-2">
                             <span className="font-semibold text-gray-900">{yieldRecord.treeNumber}</span>
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${qualityInfo.color} ${qualityInfo.bg}`}>
@@ -586,7 +586,7 @@ export default function YieldPerTreeTracker({ orchardId, orchardName, onSelectTr
                         type="button"
                         onClick={() => onSelectTree?.(summary.tree.id)}
                         disabled={!onSelectTree}
-                        className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-[0.98]"
                       >
                         Apri albero
                       </button>

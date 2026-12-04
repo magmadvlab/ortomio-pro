@@ -241,7 +241,7 @@ export default function APIConfigurationForm() {
         {!showAddForm && (
           <button
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="flex items-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-[0.98]"
           >
             <Plus size={20} />
             Aggiungi Configurazione
@@ -405,13 +405,13 @@ export default function APIConfigurationForm() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 active:scale-[0.98]"
             >
               {saving ? 'Salvataggio...' : editingId ? 'Aggiorna' : 'Salva'}
             </button>
             <button
               onClick={resetForm}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -470,25 +470,25 @@ export default function APIConfigurationForm() {
                     <button
                       onClick={() => handleTest(config.id!)}
                       disabled={testing === config.id}
-                      className="p-3 text-blue-600 hover:bg-blue-50 rounded-lg disabled:opacity-50"
+                      className="p-3 text-blue-600 hover:bg-blue-50 rounded-lg disabled:opacity-50 active:scale-[0.98]"
                       title="Testa configurazione"
                     >
                       {testing === config.id ? (
-                        <TestTube size={18} className="animate-pulse" />
+                        <TestTube size={18} className="animate-pulse motion-reduce:animate-none" />
                       ) : (
                         <TestTube size={18} />
                       )}
                     </button>
                     <button
                       onClick={() => startEdit(config)}
-                      className="p-3 text-gray-600 hover:bg-gray-50 rounded-lg"
+                      className="p-3 text-gray-600 hover:bg-gray-50 rounded-lg active:scale-[0.98]"
                       title="Modifica"
                     >
                       <Key size={18} />
                     </button>
                     <button
                       onClick={() => handleDelete(config.id!)}
-                      className="p-3 text-red-600 hover:bg-red-50 rounded-lg"
+                      className="p-3 text-red-600 hover:bg-red-50 rounded-lg active:scale-[0.98]"
                       title="Elimina"
                     >
                       <Trash2 size={18} />

@@ -490,14 +490,14 @@ const SpecializedCropForm: React.FC<SpecializedCropFormProps> = ({
         <div className="flex gap-3 pt-4">
           <button
             type="submit"
-            className="flex-1 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors"
+            className="flex-1 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Aggiungi
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+            className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors active:scale-[0.98]"
           >
             Annulla
           </button>

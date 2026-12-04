@@ -154,7 +154,7 @@ export default function GlobalAIChat() {
     {
       id: '1',
       type: 'ai',
-      content: '👋 Ciao! Sono l\'assistente AI di OrtoMio. Puoi chiedermi qualsiasi cosa sull\'agricoltura, giardinaggio, piante, malattie, trattamenti, pianificazione e molto altro!',
+      content: 'Ciao! Sono l\'assistente AI di OrtoMio. Puoi chiedermi qualsiasi cosa sull\'agricoltura, giardinaggio, piante, malattie, trattamenti, pianificazione e molto altro!',
       timestamp: new Date(),
       suggestions: [
         'Come curare le piante malate?',
@@ -248,7 +248,7 @@ export default function GlobalAIChat() {
       const errorMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'ai',
-        content: '⚠️ La connessione al motore AI non è disponibile in questo momento. Nessuna risposta AI è stata generata. Riprova tra poco.',
+        content: 'La connessione al motore AI non è disponibile in questo momento. Nessuna risposta AI è stata generata. Riprova tra poco.',
         timestamp: new Date(),
         suggestions: chatRecoverySuggestions
       }
@@ -445,27 +445,27 @@ Fai pure la tua domanda specifica!`,
 
   const buildChatErrorMessage = (status: number, payload?: ChatErrorPayload | null) => {
     if (payload?.error === 'insufficient_credits') {
-      return '⚠️ Credits AI insufficienti per usare la chat globale. Ricarica i credits oppure riprova quando disponibili.'
+      return 'Credits AI insufficienti per usare la chat globale. Ricarica i credits oppure riprova quando disponibili.'
     }
 
     if (status === 401 || status === 403) {
-      return '⚠️ Questa chat AI richiede un accesso autorizzato con piano compatibile.'
+      return 'Questa chat AI richiede un accesso autorizzato con piano compatibile.'
     }
 
     if (payload?.error === 'message_required' || status === 400) {
-      return '⚠️ Inserisci una domanda valida prima di inviare la richiesta alla chat AI.'
+      return 'Inserisci una domanda valida prima di inviare la richiesta alla chat AI.'
     }
 
     if (status >= 500) {
-      return payload?.message || '⚠️ Il motore AI ha restituito un errore temporaneo. Nessuna risposta AI è stata generata. Riprova tra poco.'
+      return payload?.message || 'Il motore AI ha restituito un errore temporaneo. Nessuna risposta AI è stata generata. Riprova tra poco.'
     }
 
-    return payload?.message || '⚠️ La richiesta alla chat AI non è andata a buon fine. Nessuna risposta AI è stata generata.'
+    return payload?.message || 'La richiesta alla chat AI non è andata a buon fine. Nessuna risposta AI è stata generata.'
   }
 
   const appendCreditsHint = (reply?: string, creditsRemaining?: number) => {
     if (!reply) {
-      return '⚠️ La chat AI non ha restituito contenuto.'
+      return 'La chat AI non ha restituito contenuto.'
     }
 
     if (typeof creditsRemaining === 'number') {
@@ -486,12 +486,12 @@ Fai pure la tua domanda specifica!`,
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 bg-gradient-to-r from-green-600 to-blue-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 group animate-pulse"
+        className="fixed bottom-6 right-6 bg-green-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 group animate-pulse motion-reduce:animate-none"
         style={{ zIndex: UI_LAYERS.floatingChat }}
         title="Apri Chat AI - Fai qualsiasi domanda!"
       >
         <MessageCircle size={24} />
-        <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center animate-bounce">
+        <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center animate-bounce motion-reduce:animate-none">
           <Bot size={12} />
         </div>
         <div className="absolute -top-12 right-0 bg-black text-white text-xs px-3 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
@@ -511,7 +511,7 @@ Fai pure la tua domanda specifica!`,
       style={{ zIndex: UI_LAYERS.floatingChat }}
     >
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white p-4 rounded-t-xl flex items-center justify-between">
+      <div className="bg-green-600 text-white p-4 rounded-t-xl flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="bg-white/20 p-2 rounded-lg">
             <Bot size={20} />
@@ -576,7 +576,7 @@ Fai pure la tua domanda specifica!`,
                         <button
                           key={index}
                           onClick={() => handleSendMessage(suggestion)}
-                          className="block w-full text-left text-xs bg-white border border-gray-200 rounded-lg p-2 hover:bg-gray-50 transition-colors"
+                          className="block w-full text-left text-xs bg-white border border-gray-200 rounded-lg p-2 hover:bg-gray-50 transition-colors active:scale-[0.98]"
                         >
                           {suggestion}
                         </button>
@@ -602,7 +602,7 @@ Fai pure la tua domanda specifica!`,
                     <span className="text-xs font-medium text-green-600">AI OrtoMio</span>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <Loader2 size={16} className="animate-spin text-green-600" />
+                    <Loader2 size={16} className="animate-spin text-green-600 motion-reduce:animate-none" />
                     <span className="text-sm">Sto pensando...</span>
                   </div>
                 </div>
@@ -628,7 +628,7 @@ Fai pure la tua domanda specifica!`,
               <button
                 onClick={() => handleSendMessage()}
                 disabled={!inputValue.trim() || isLoading}
-                className="bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors active:scale-[0.98]"
               >
                 <Send size={16} />
               </button>

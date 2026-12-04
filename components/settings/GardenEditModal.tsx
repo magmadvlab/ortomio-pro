@@ -226,12 +226,12 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
       }
 
       await storageProvider.updateGarden(garden.id, updates)
-      alert('✅ Orto aggiornato con successo')
+      alert('Orto aggiornato con successo')
       onSave()
       onClose()
     } catch (error) {
       console.error('Error updating garden:', error)
-      alert('❌ Errore durante l\'aggiornamento dell\'orto')
+      alert('Errore durante l\'aggiornamento dell\'orto')
     } finally {
       setLoading(false)
     }
@@ -265,13 +265,13 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
       }
 
       await storageProvider.createGardenBed(newBed)
-      alert('✅ Letto serra creato! Ora puoi aggiungere filari per tracciare le tue coltivazioni.')
+      alert('Letto serra creato! Ora puoi aggiungere filari per tracciare le tue coltivazioni.')
 
       // Reload beds to show the new greenhouse bed
       await loadGardenStructures()
     } catch (error) {
       console.error('Error creating greenhouse bed:', error)
-      alert('❌ Errore durante la creazione del letto serra')
+      alert('Errore durante la creazione del letto serra')
     } finally {
       setLoading(false)
     }
@@ -456,7 +456,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
       if (editingFieldRow) {
         // Update existing field row
         await storageProvider.updateFieldRow(editingFieldRow.id, fieldRowData)
-        alert('✅ Filare aggiornato con successo')
+        alert('Filare aggiornato con successo')
       } else {
         // Create new field row
         await storageProvider.createFieldRow({
@@ -464,14 +464,14 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
           ...fieldRowData,
           isActive: true
         })
-        alert('✅ Filare creato con successo')
+        alert('Filare creato con successo')
       }
 
       await loadGardenStructures()
       setEditingFieldRow(null)
     } catch (error) {
       console.error('Error saving field row:', error)
-      alert('❌ Errore durante il salvataggio del filare')
+      alert('Errore durante il salvataggio del filare')
     } finally {
       setLoading(false)
     }
@@ -483,11 +483,11 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
     try {
       setLoading(true)
       await storageProvider.deleteFieldRow(rowId)
-      alert('✅ Filare eliminato con successo')
+      alert('Filare eliminato con successo')
       await loadGardenStructures()
     } catch (error) {
       console.error('Error deleting field row:', error)
-      alert('❌ Errore durante l\'eliminazione del filare')
+      alert('Errore durante l\'eliminazione del filare')
     } finally {
       setLoading(false)
     }
@@ -558,7 +558,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
       setShowBulkForm(false)
     } catch (error) {
       console.error('Error bulk creating field rows:', error)
-      alert('❌ Errore durante la creazione multipla dei filari')
+      alert('Errore durante la creazione multipla dei filari')
     } finally {
       setLoading(false)
     }
@@ -590,7 +590,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
           </div>
           <button
             onClick={onClose}
-            className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             disabled={loading}
           >
             <X size={24} />
@@ -747,10 +747,10 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
               {/* Vasi */}
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-gray-900">🪴 Vasi</h3>
+                  <h3 className="font-semibold text-gray-900">Vasi</h3>
                   <button
                     onClick={() => setPots([...pots, { count: 1, diameter: 30 }])}
-                    className="px-3 py-1 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+                    className="px-3 py-1 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                   >
                     + Aggiungi
                   </button>
@@ -792,7 +792,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                         </div>
                         <button
                           onClick={() => setPots(pots.filter((_, i) => i !== index))}
-                          className="p-3 text-red-600 hover:bg-red-50 rounded"
+                          className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                           title="Elimina"
                         >
                           <Trash2 size={16} />
@@ -808,10 +808,10 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
               {/* Contenitori */}
               <div className="bg-green-50 border border-green-200 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-gray-900">📦 Contenitori</h3>
+                  <h3 className="font-semibold text-gray-900">Contenitori</h3>
                   <button
                     onClick={() => setContainers([...containers, { count: 1, length: 100, width: 50, height: 30 }])}
-                    className="px-3 py-1 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors"
+                    className="px-3 py-1 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                   >
                     + Aggiungi
                   </button>
@@ -881,7 +881,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                         </div>
                         <button
                           onClick={() => setContainers(containers.filter((_, i) => i !== index))}
-                          className="p-3 text-red-600 hover:bg-red-50 rounded"
+                          className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                           title="Elimina"
                         >
                           <Trash2 size={16} />
@@ -897,10 +897,10 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
               {/* Letti Rialzati */}
               <div className="bg-yellow-50 border border-yellow-full max-w-sm rounded-xl p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-gray-900">🛏️ Letti Rialzati</h3>
+                  <h3 className="font-semibold text-gray-900">Letti Rialzati</h3>
                   <button
                     onClick={() => setRaisedBeds([...raisedBeds, { count: 1, length: 200, width: 100, height: 40 }])}
-                    className="px-3 py-1 bg-yellow-full max-w-sm text-white text-sm rounded-lg hover:bg-yellow-700 transition-colors"
+                    className="px-3 py-1 bg-yellow-full max-w-sm text-white text-sm rounded-lg hover:bg-yellow-700 transition-colors active:scale-[0.98]"
                   >
                     + Aggiungi
                   </button>
@@ -970,7 +970,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                         </div>
                         <button
                           onClick={() => setRaisedBeds(raisedBeds.filter((_, i) => i !== index))}
-                          className="p-3 text-red-600 hover:bg-red-50 rounded"
+                          className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                           title="Elimina"
                         >
                           <Trash2 size={16} />
@@ -988,7 +988,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <h3 className="font-semibold text-gray-900">
-                      {garden.gardenType === 'Aquaponic' ? '🐟 Vasche Acquaponiche' : '🏗️ Bancali Grandi'}
+                      {garden.gardenType === 'Aquaponic' ? 'Vasche Acquaponiche' : 'Bancali Grandi'}
                     </h3>
                     <p className="text-xs text-gray-600 mt-1">
                       {garden.gardenType === 'Aquaponic'
@@ -998,7 +998,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                   </div>
                   <button
                     onClick={() => setTanks([...tanks, { count: 1, length: 150, width: 75, height: 50 }])}
-                    className="px-3 py-1 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition-colors"
+                    className="px-3 py-1 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
                   >
                     + Aggiungi
                   </button>
@@ -1068,7 +1068,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                         </div>
                         <button
                           onClick={() => setTanks(tanks.filter((_, i) => i !== index))}
-                          className="p-3 text-red-600 hover:bg-red-50 rounded"
+                          className="p-3 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                           title="Elimina"
                         >
                           <Trash2 size={16} />
@@ -1101,7 +1101,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                           <div>
                             <h4 className="font-medium text-gray-900">{bed.name}</h4>
                             {bed.bedType === 'Greenhouse' && (
-                              <span className="text-xs text-purple-600">🏠 Serra</span>
+                              <span className="text-xs text-purple-600">Serra</span>
                             )}
                           </div>
                           {bed.lengthCm && bed.widthCm && (
@@ -1139,7 +1139,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
               <div className="bg-green-50 border border-green-200 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <h3 className="font-semibold text-gray-900">🌾 Filari Campo Aperto</h3>
+                    <h3 className="font-semibold text-gray-900">Filari Campo Aperto</h3>
                     <p className="text-sm text-gray-600 mt-1">
                       {fieldRows.length > 0 ? `Gestisci i ${fieldRows.length} filari del tuo campo` : 'Aggiungi filari al tuo campo'}
                     </p>
@@ -1148,7 +1148,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                     <button
                       onClick={handleStartNewFieldRow}
                       disabled={loading}
-                      className="px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-3"
+                      className="px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-3 active:scale-[0.98]"
                     >
                       <Plus size={16} />
                       Nuovo
@@ -1156,7 +1156,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                     <button
                       onClick={() => setShowBulkForm(!showBulkForm)}
                       disabled={loading}
-                      className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-3"
+                      className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-3 active:scale-[0.98]"
                     >
                       <Layers size={16} />
                       Crea Multipli
@@ -1326,7 +1326,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                       <div className="md:col-span-2 mt-4 border-t pt-4">
                         <div className="flex items-center justify-between mb-3">
                           <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                            💧 Sistema di Irrigazione
+                            Sistema di Irrigazione
                           </h4>
                           <label className="flex items-center gap-2">
                             <input
@@ -1468,7 +1468,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                             {/* Calcoli automatici */}
                             {fieldRowForm.irrigationConfig.irrigationType === 'drip' && fieldRowForm.irrigationConfig.totalFlowRate > 0 && (
                               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                                <h5 className="text-xs font-semibold text-green-800 mb-2">📊 Calcoli Automatici</h5>
+                                <h5 className="text-xs font-semibold text-green-800 mb-2">Calcoli Automatici</h5>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-green-700">
                                   <div>
                                     <span className="font-medium">Gocciolatori:</span>
@@ -1491,7 +1491,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
 
                             {/* Programmazione base */}
                             <div className="border-t border-blue-200 pt-3">
-                              <h5 className="text-xs font-semibold text-blue-800 mb-2">⏰ Programmazione Base</h5>
+                              <h5 className="text-xs font-semibold text-blue-800 mb-2">Programmazione Base</h5>
                               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div>
                                   <label className="block text-xs font-medium text-blue-700 mb-1">Frequenza</label>
@@ -1572,14 +1572,14 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                       <button
                         onClick={handleSaveFieldRow}
                         disabled={loading || !fieldRowForm.name || fieldRowForm.lengthMeters <= 0}
-                        className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                        className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
                       >
                         {loading ? 'Salvataggio...' : 'Salva'}
                       </button>
                       <button
                         onClick={handleCancelFieldRowEdit}
                         disabled={loading}
-                        className="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        className="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
                       >
                         Annulla
                       </button>
@@ -1728,14 +1728,14 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                       <button
                         onClick={handleBulkCreateFieldRows}
                         disabled={loading || bulkFieldRowForm.count <= 0 || bulkFieldRowForm.lengthMeters <= 0 || !bulkFieldRowForm.prefix}
-                        className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-3"
+                        className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-3 active:scale-[0.98]"
                       >
                         {loading ? 'Creazione...' : `Crea ${bulkFieldRowForm.count} Filari`}
                       </button>
                       <button
                         onClick={() => setShowBulkForm(false)}
                         disabled={loading}
-                        className="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        className="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
                       >
                         Annulla
                       </button>
@@ -1775,12 +1775,12 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                             )}
                             {(row.rowOrdering || row.row_ordering) && (
                               <span className="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded">
-                                ↔️ Filari: {formatFieldRowOrderingLabel(row.rowOrdering || row.row_ordering)}
+                                Filari: {formatFieldRowOrderingLabel(row.rowOrdering || row.row_ordering)}
                               </span>
                             )}
                             {(row.plantOrderingInRow || row.plant_ordering_in_row) && (
                               <span className="bg-violet-100 text-violet-700 px-2 py-0.5 rounded">
-                                🌱 Piante: {formatFieldRowOrderingLabel(row.plantOrderingInRow || row.plant_ordering_in_row)}
+                                Piante: {formatFieldRowOrderingLabel(row.plantOrderingInRow || row.plant_ordering_in_row)}
                               </span>
                             )}
                             {row.planted_date && (
@@ -1819,7 +1819,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                           <button
                             onClick={() => handleEditFieldRow(row)}
                             disabled={loading}
-                            className="p-3 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors disabled:opacity-50"
+                            className="p-3 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors disabled:opacity-50 active:scale-[0.98]"
                             title="Modifica filare"
                           >
                             <Edit2 size={16} />
@@ -1827,7 +1827,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                           <button
                             onClick={() => handleDeleteFieldRow(row.id, row.name)}
                             disabled={loading}
-                            className="p-3 text-red-600 hover:bg-red-100 rounded-lg transition-colors disabled:opacity-50"
+                            className="p-3 text-red-600 hover:bg-red-100 rounded-lg transition-colors disabled:opacity-50 active:scale-[0.98]"
                             title="Elimina filare"
                           >
                             <Trash2 size={16} />
@@ -1846,14 +1846,14 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
               {/* Greenhouse Bed Creation */}
               {garden.greenhouseConfig && !beds.some(b => b.bedType === 'Greenhouse') && (
                 <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
-                  <h4 className="font-semibold text-purple-900 mb-2">🏠 Serra Configurata</h4>
+                  <h4 className="font-semibold text-purple-900 mb-2">Serra Configurata</h4>
                   <p className="text-sm text-purple-700 mb-3">
                     Hai una serra configurata ({garden.greenhouseConfig.structureType}). Crea un letto in serra per tracciare irrigazione, fertilizzazioni e produzioni scalari.
                   </p>
                   <button
                     onClick={handleCreateGreenhouseBed}
                     disabled={loading}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
+                    className="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50 active:scale-[0.98]"
                   >
                     {loading ? 'Creazione...' : 'Crea Letto in Serra'}
                   </button>
@@ -1892,7 +1892,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                   {garden.altitudeMeters && (
                     <div className="bg-white rounded-lg p-3">
                       <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-gray-900">🏔️ Altitudine</span>
+                        <span className="text-sm font-medium text-gray-900">Altitudine</span>
                         <span className="text-sm text-gray-600">{garden.altitudeMeters}m s.l.m.</span>
                       </div>
                     </div>
@@ -1915,7 +1915,7 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
                   {garden.dailySunHours && (
                     <div className="bg-white rounded-lg p-3">
                       <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-gray-900">☀️ Ore di sole</span>
+                        <span className="text-sm font-medium text-gray-900">Ore di sole</span>
                         <span className="text-sm text-gray-600">{garden.dailySunHours}h/giorno</span>
                       </div>
                     </div>
@@ -1943,18 +1943,18 @@ export function GardenEditModal({ garden, isOpen, onClose, onSave }: GardenEditM
           <button
             onClick={onClose}
             disabled={loading}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
             Annulla
           </button>
           <button
             onClick={handleSave}
             disabled={loading || !name || sizeSqMeters <= 0}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-3"
+            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-3 active:scale-[0.98]"
           >
             {loading ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                 Salvataggio...
               </>
             ) : (

@@ -403,7 +403,7 @@ Questo suggerimento è stato generato dal Wizard AI basandosi sulle tue preferen
     return (
       <div className="space-y-6">
         {/* Plan Header */}
-        <div className="bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-xl p-6">
+        <div className="bg-green-500 text-white rounded-xl p-6">
           <div className="flex items-center gap-3 mb-4">
             <CheckCircle size={24} />
             <h2 className="text-2xl font-bold">Piano Generato con Successo!</h2>
@@ -430,7 +430,7 @@ Questo suggerimento è stato generato dal Wizard AI basandosi sulle tue preferen
                 </div>
                 <button
                   onClick={() => handleAddPlantToPlan(plant)}
-                  className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors text-sm"
+                  className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors text-sm active:scale-[0.98]"
                 >
                   Aggiungi al Piano
                 </button>
@@ -514,7 +514,7 @@ Questo suggerimento è stato generato dal Wizard AI basandosi sulle tue preferen
               setGeneratedPlan(null)
               setCurrentStep(0)
             }}
-            className="flex-1 bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition-colors"
+            className="flex-1 bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
           >
             Genera Nuovo Piano
           </button>
@@ -527,7 +527,7 @@ Questo suggerimento è stato generato dal Wizard AI basandosi sulle tue preferen
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <Wand2 className="animate-spin mx-auto text-purple-500 mb-4" size={48} />
+          <Wand2 className="animate-spin mx-auto text-purple-500 mb-4 motion-reduce:animate-none" size={48} />
           <h3 className="text-lg font-medium text-gray-900 mb-2">Generando il tuo piano personalizzato...</h3>
           <p className="text-gray-600">L'AI sta analizzando le tue preferenze</p>
         </div>
@@ -595,7 +595,7 @@ Questo suggerimento è stato generato dal Wizard AI basandosi sulle tue preferen
         <button
           onClick={handlePrevious}
           disabled={currentStep === 0}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors active:scale-[0.98]"
         >
           <ArrowLeft size={16} />
           Indietro
@@ -603,7 +603,7 @@ Questo suggerimento è stato generato dal Wizard AI basandosi sulle tue preferen
 
         <button
           onClick={handleNext}
-          className="flex items-center gap-2 px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          className="flex items-center gap-2 px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
         >
           {currentStep === steps.length - 1 ? (
             <>

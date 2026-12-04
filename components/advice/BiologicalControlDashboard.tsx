@@ -167,7 +167,7 @@ export default function BiologicalControlDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-gradient-to-r from-blue-100 to-green-100 rounded-lg">
+          <div className="p-3 bg-blue-100 rounded-lg">
             <Bug className="h-8 w-8 text-blue-600" />
           </div>
           <div>
@@ -181,7 +181,7 @@ export default function BiologicalControlDashboard() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuova Checklist
@@ -254,7 +254,7 @@ export default function BiologicalControlDashboard() {
       {/* Checklists */}
       {loading ? (
         <div className="bg-white rounded-lg shadow-md p-8 text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento checklist...</p>
         </div>
       ) : checklists.length === 0 ? (
@@ -268,7 +268,7 @@ export default function BiologicalControlDashboard() {
           </p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
           >
             Crea Checklist
           </button>
@@ -298,10 +298,10 @@ export default function BiologicalControlDashboard() {
                   <div className="flex items-center gap-4 text-sm text-gray-500">
                     <span>📂 {checklist.frequency}</span>
                     {checklist.dueDate && (
-                      <span>📅 Scadenza: {new Date(checklist.dueDate).toLocaleDateString('it-IT')}</span>
+                      <span>Scadenza: {new Date(checklist.dueDate).toLocaleDateString('it-IT')}</span>
                     )}
                     {checklist.completedDate && (
-                      <span>✅ Completato: {new Date(checklist.completedDate).toLocaleDateString('it-IT')}</span>
+                      <span>Completato: {new Date(checklist.completedDate).toLocaleDateString('it-IT')}</span>
                     )}
                   </div>
                 </div>
@@ -310,7 +310,7 @@ export default function BiologicalControlDashboard() {
                   {checklist.status === 'PENDING' && (
                     <button
                       onClick={() => handleUpdateStatus(checklist.id, 'IN_PROGRESS')}
-                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       Inizia
                     </button>
@@ -359,7 +359,7 @@ export default function BiologicalControlDashboard() {
                 <button
                   key={key}
                   onClick={() => handleCreateFromTemplate(key as BiologicalControlCategory)}
-                  className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors text-left"
+                  className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors text-left active:scale-[0.98]"
                 >
                   <Bug className="h-8 w-8 text-blue-600" />
                   <div>
@@ -414,7 +414,7 @@ export default function BiologicalControlDashboard() {
                   setSelectedChecklist(null)
                   setSubtasks([])
                 }}
-                className="w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                className="w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
               >
                 Chiudi
               </button>

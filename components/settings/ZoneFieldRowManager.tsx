@@ -306,7 +306,7 @@ export const ZoneFieldRowManager: React.FC = () => {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
           <p className="text-gray-600">Caricamento...</p>
         </div>
       </div>
@@ -357,7 +357,7 @@ export const ZoneFieldRowManager: React.FC = () => {
             </h3>
             <button
               onClick={() => setShowZoneForm(true)}
-              className="flex items-center gap-2 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+              className="flex items-center gap-2 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuova
@@ -391,13 +391,13 @@ export const ZoneFieldRowManager: React.FC = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={handleCreateZone}
-                    className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                    className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm active:scale-[0.98]"
                   >
                     Crea
                   </button>
                   <button
                     onClick={resetZoneForm}
-                    className="px-3 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm"
+                    className="px-3 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm active:scale-[0.98]"
                   >
                     Annulla
                   </button>
@@ -445,7 +445,7 @@ export const ZoneFieldRowManager: React.FC = () => {
                         e.stopPropagation();
                         handleDeleteZone(zone.id);
                       }}
-                      className="p-1 text-red-600 hover:bg-red-50 rounded"
+                      className="p-1 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -469,7 +469,7 @@ export const ZoneFieldRowManager: React.FC = () => {
             <button
               onClick={() => selectedZone && setShowFieldForm(true)}
               disabled={!selectedZone}
-              className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuovo
@@ -504,13 +504,13 @@ export const ZoneFieldRowManager: React.FC = () => {
                     <div className="flex gap-2">
                       <button
                         onClick={handleCreateField}
-                        className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                        className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm active:scale-[0.98]"
                       >
                         Crea
                       </button>
                       <button
                         onClick={resetFieldForm}
-                        className="px-3 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm"
+                        className="px-3 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm active:scale-[0.98]"
                       >
                         Annulla
                       </button>
@@ -552,7 +552,7 @@ export const ZoneFieldRowManager: React.FC = () => {
                             e.stopPropagation();
                             handleDeleteField(field.id);
                           }}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded"
+                          className="p-1 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -578,7 +578,7 @@ export const ZoneFieldRowManager: React.FC = () => {
             <button
               onClick={() => selectedField && setShowRowForm(true)}
               disabled={!selectedField}
-              className="flex items-center gap-2 px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuovo
@@ -622,13 +622,13 @@ export const ZoneFieldRowManager: React.FC = () => {
                     <div className="flex gap-2">
                       <button
                         onClick={handleCreateRow}
-                        className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                        className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm active:scale-[0.98]"
                       >
                         Crea
                       </button>
                       <button
                         onClick={resetRowForm}
-                        className="px-3 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm"
+                        className="px-3 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm active:scale-[0.98]"
                       >
                         Annulla
                       </button>
@@ -663,7 +663,7 @@ export const ZoneFieldRowManager: React.FC = () => {
                         </div>
                         <button
                           onClick={() => handleDeleteRow(row.id)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded"
+                          className="p-1 text-red-600 hover:bg-red-50 rounded active:scale-[0.98]"
                         >
                           <Trash2 size={16} />
                         </button>

@@ -210,7 +210,7 @@ export default function VineyardHarvestManager({ vineyardId }: VineyardHarvestMa
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 motion-reduce:animate-none"></div>
       </div>
     )
   }
@@ -229,7 +229,7 @@ export default function VineyardHarvestManager({ vineyardId }: VineyardHarvestMa
         
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 active:scale-[0.98]"
         >
           <Plus size={16} />
           Nuova Vendemmia
@@ -286,7 +286,7 @@ export default function VineyardHarvestManager({ vineyardId }: VineyardHarvestMa
               </p>
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 active:scale-[0.98]"
               >
                 <Plus size={20} />
                 Crea Prima Vendemmia
@@ -411,14 +411,14 @@ export default function VineyardHarvestManager({ vineyardId }: VineyardHarvestMa
                   {/* Azioni */}
                   <div className="flex items-center gap-2">
                     {schedule.status === 'planned' && (
-                      <button className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700">
+                      <button className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 active:scale-[0.98]">
                         <Play size={14} />
                         Inizia
                       </button>
                     )}
                     
                     {schedule.status === 'in_progress' && (
-                      <button className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700">
+                      <button className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 active:scale-[0.98]">
                         <Check size={14} />
                         Completa
                       </button>
@@ -426,7 +426,7 @@ export default function VineyardHarvestManager({ vineyardId }: VineyardHarvestMa
                     
                     <button
                       onClick={() => setSelectedSchedule(schedule)}
-                      className="flex items-center gap-2 px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200"
+                      className="flex items-center gap-2 px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200 active:scale-[0.98]"
                     >
                       <Eye size={14} />
                       Dettagli

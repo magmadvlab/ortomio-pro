@@ -144,7 +144,7 @@ export default function NutritionAISuggestionsWidget({
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse">
+        <div className="animate-pulse motion-reduce:animate-none">
           <div className="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
           <div className="h-24 bg-gray-100 rounded"></div>
         </div>
@@ -157,7 +157,7 @@ export default function NutritionAISuggestionsWidget({
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="flex items-center gap-3 mb-4">
           <Leaf className="text-green-600" size={24} />
-          <h3 className="text-lg font-semibold text-gray-900">💡 Suggerimenti AI Nutrizione</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Suggerimenti AI Nutrizione</h3>
         </div>
         <div className="text-center py-4">
           <CheckCircle className="mx-auto h-12 w-12 text-green-400 mb-2" />
@@ -176,7 +176,7 @@ export default function NutritionAISuggestionsWidget({
               <Lightbulb className="text-white" size={20} />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">💡 Suggerimenti AI Nutrizione</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Suggerimenti AI Nutrizione</h3>
               <p className="text-sm text-gray-600">Ottimizza salute e resa delle piante</p>
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function NutritionAISuggestionsWidget({
                     <div className="flex items-center gap-2 mt-3">
                       <button
                         onClick={() => handleAccept(suggestion.id)}
-                        className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700 transition-colors"
+                        className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700 transition-colors active:scale-[0.98]"
                       >
                         <CheckCircle size={14} />
                         Accetta
@@ -258,7 +258,7 @@ export default function NutritionAISuggestionsWidget({
                       
                       <button
                         onClick={() => handleReject(suggestion.id)}
-                        className="flex items-center gap-1 px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded hover:bg-gray-700 transition-colors"
+                        className="flex items-center gap-1 px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded hover:bg-gray-700 transition-colors active:scale-[0.98]"
                       >
                         <XCircle size={14} />
                         Rifiuta
@@ -266,7 +266,7 @@ export default function NutritionAISuggestionsWidget({
                       
                       <button
                         onClick={() => handleViewTransparency(suggestion)}
-                        className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 text-white text-xs font-medium rounded hover:bg-purple-700 transition-colors"
+                        className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 text-white text-xs font-medium rounded hover:bg-purple-700 transition-colors active:scale-[0.98]"
                       >
                         <Eye size={14} />
                         Dettagli

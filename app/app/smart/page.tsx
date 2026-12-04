@@ -956,7 +956,7 @@ export default function SmartHubPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">📡 Smart Hub</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Smart Hub</h1>
         <p className="text-gray-600 mt-1">Centro di controllo per dispositivi IoT e droni</p>
       </div>
       {deviceError && (

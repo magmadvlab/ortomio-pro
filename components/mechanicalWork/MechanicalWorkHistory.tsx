@@ -225,7 +225,7 @@ export function MechanicalWorkHistory({
                 {onView && (
                   <button
                     onClick={() => onView(log)}
-                    className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+                    className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
                     title="Visualizza dettagli"
                   >
                     <Eye size={18} className="text-gray-600" />
@@ -234,7 +234,7 @@ export function MechanicalWorkHistory({
                 {onEdit && (
                   <button
                     onClick={() => onEdit(log)}
-                    className="p-3 hover:bg-blue-100 rounded-lg transition-colors"
+                    className="p-3 hover:bg-blue-100 rounded-lg transition-colors active:scale-[0.98]"
                     title="Modifica"
                   >
                     <Edit size={18} className="text-blue-600" />
@@ -247,7 +247,7 @@ export function MechanicalWorkHistory({
                         await onDelete(log.id!)
                       }
                     }}
-                    className="p-3 hover:bg-red-100 rounded-lg transition-colors"
+                    className="p-3 hover:bg-red-100 rounded-lg transition-colors active:scale-[0.98]"
                     title="Elimina"
                   >
                     <Trash2 size={18} className="text-red-600" />
@@ -325,10 +325,10 @@ export function MechanicalWorkHistory({
                   <div className="text-gray-600">
                     <span className="font-medium">Terreno:</span>{' '}
                     {log.weatherConditions.soilMoisture === 'optimal'
-                      ? '✅ In tempera'
+                      ? 'In tempera'
                       : log.weatherConditions.soilMoisture === 'wet'
-                      ? '💧 Bagnato'
-                      : '☀️ Asciutto'}
+                      ? 'Bagnato'
+                      : 'Asciutto'}
                   </div>
                 )}
               </div>

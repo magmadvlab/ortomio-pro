@@ -125,7 +125,7 @@ export function PhotoCapture({
           <h2 className="text-lg font-bold text-gray-900">{title}</h2>
           <button
             onClick={handleClose}
-            className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
           >
             <X size={20} className="text-gray-500" />
           </button>
@@ -140,7 +140,7 @@ export function PhotoCapture({
                 <p className="text-sm">{error}</p>
                 <button
                   onClick={startCamera}
-                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                 >
                   Riprova
                 </button>
@@ -149,7 +149,7 @@ export function PhotoCapture({
           ) : isLoading ? (
             <div className="aspect-video flex items-center justify-center">
               <div className="text-center text-white">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-4"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-4 motion-reduce:animate-none"></div>
                 <p className="text-sm">Avvio camera...</p>
               </div>
             </div>
@@ -192,14 +192,14 @@ export function PhotoCapture({
             <div className="flex gap-3">
               <button
                 onClick={retakePhoto}
-                className="flex-1 flex items-center justify-center gap-3 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                className="flex-1 flex items-center justify-center gap-3 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors active:scale-[0.98]"
               >
                 <RotateCcw size={18} />
                 Rifai
               </button>
               <button
                 onClick={confirmPhoto}
-                className="flex-1 flex items-center justify-center gap-3 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex-1 flex items-center justify-center gap-3 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 <Check size={18} />
                 Conferma

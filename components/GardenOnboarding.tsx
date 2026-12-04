@@ -806,11 +806,11 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                 <button
                   onClick={() => handleGetLocation(false)}
                   disabled={loading || isRefreshingLocation}
-                  className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors disabled:opacity-50 active:scale-[0.98]"
                 >
                   {loading ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" />
+                      <Loader2 size={18} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                       <span>Rilevamento posizione...</span>
                     </>
                   ) : (
@@ -837,7 +837,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                         </div>
                         {locationAccuracy > 20 && (
                           <div className="text-xs text-orange-700 mt-1">
-                            ⚠️ Precisione bassa. Per distinguere serre/campi vicini, usa il pulsante "Aggiorna GPS" per ottenere maggiore precisione.
+                            Precisione bassa. Per distinguere serre/campi vicini, usa il pulsante "Aggiorna GPS" per ottenere maggiore precisione.
                           </div>
                         )}
                         {locationAccuracy <= 10 && (
@@ -855,17 +855,17 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                   <button
                     onClick={handleRefreshLocation}
                     disabled={loading || isRefreshingLocation}
-                    className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50 text-sm"
+                    className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50 text-sm active:scale-[0.98]"
                   >
                     {isRefreshingLocation ? (
                       <>
-                        <Loader2 size={16} className="animate-spin" />
+                        <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                         <span>Aggiornamento GPS...</span>
                       </>
                     ) : (
                       <>
                         <MapPin size={16} />
-                        <span>🔄 Aggiorna GPS (alta precisione)</span>
+                        <span>Aggiorna GPS (alta precisione)</span>
                       </>
                     )}
                   </button>
@@ -874,7 +874,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
 
               {inferringGeo && (
                 <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   <span>Inferenza dati geoclimatici...</span>
                 </div>
               )}
@@ -885,12 +885,12 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                   Altitudine (metri)
                   {altitudeSource === 'inferred' && (
                     <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded" title="Altitudine calcolata automaticamente dalle coordinate">
-                      ⚡ Inferita
+                      Inferita
                     </span>
                   )}
                   {altitudeSource === 'manual' && (
                     <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded" title="Altitudine inserita manualmente">
-                      ✏️ Manuale
+                      Manuale
                     </span>
                   )}
                 </label>
@@ -1061,7 +1061,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
               </div>
 
               {/* Foto Analisi AI (Pro Feature) */}
-              <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-4 mb-4">
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
                 <div className="flex items-center gap-3 mb-3">
                   <Camera size={18} className="text-purple-600" />
                   <h4 className="font-bold text-gray-800 text-sm">Analisi AI da Foto (Pro)</h4>
@@ -1073,7 +1073,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                 {/* Foto Mezzogiorno */}
                 <div className="mb-3">
                   <label className="block text-xs font-medium text-gray-700 mb-2">
-                    📸 Foto Mezzogiorno (12:30) - Analizza esposizione solare
+                    Foto Mezzogiorno (12:30) - Analizza esposizione solare
                   </label>
                   {noonPhotoPreview ? (
                     <div className="relative">
@@ -1084,13 +1084,13 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                       />
                       <button
                         onClick={removeNoonPhoto}
-                        className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600"
+                        className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600 active:scale-[0.98]"
                       >
                         <X size={14} />
                       </button>
                       {analyzingPhotos && (
                         <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
-                          <Loader2 className="animate-spin text-white" size={24} />
+                          <Loader2 className="animate-spin text-white motion-reduce:animate-none" size={24} />
                         </div>
                       )}
                     </div>
@@ -1113,7 +1113,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                 {/* Foto Orizzonte */}
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-2">
-                    📸 Foto Orizzonte (alba/tramonto) - Analizza direzione esposizione
+                    Foto Orizzonte (alba/tramonto) - Analizza direzione esposizione
                   </label>
                   {horizonPhotoPreview ? (
                     <div className="relative">
@@ -1124,13 +1124,13 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                       />
                       <button
                         onClick={removeHorizonPhoto}
-                        className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600"
+                        className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600 active:scale-[0.98]"
                       >
                         <X size={14} />
                       </button>
                       {analyzingPhotos && (
                         <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
-                          <Loader2 className="animate-spin text-white" size={24} />
+                          <Loader2 className="animate-spin text-white motion-reduce:animate-none" size={24} />
                         </div>
                       )}
                     </div>
@@ -1173,7 +1173,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                 */}
                 <div className="mt-4 pt-4 border-t border-purple-200">
                   <label className="block text-xs font-medium text-gray-700 mb-2">
-                    🌐 Foto Panoramica 360° (Opzionale) - Analisi completa esposizione
+                    Foto Panoramica 360° (Opzionale) - Analisi completa esposizione
                   </label>
                   <p className="text-xs text-gray-500 mb-2">
                     <strong>Per calcolare bene l'incidenza della luce e del sole sull'orto</strong>, 
@@ -1190,13 +1190,13 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
                       />
                       <button
                         onClick={removePanoramicPhoto}
-                        className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600"
+                        className="absolute top-3 right-2 bg-red-500 text-white rounded-full p-3 hover:bg-red-600 active:scale-[0.98]"
                       >
                         <X size={14} />
                       </button>
                       {analyzingPhotos && (
                         <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
-                          <Loader2 className="animate-spin text-white" size={24} />
+                          <Loader2 className="animate-spin text-white motion-reduce:animate-none" size={24} />
                         </div>
                       )}
                     </div>
@@ -1417,7 +1417,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
             {step < 6 ? (
               <button
                 onClick={handleNext}
-                className="flex items-center gap-3 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex items-center gap-3 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 Avanti
                 <ArrowRight size={18} />
@@ -1425,7 +1425,7 @@ const GardenOnboarding: React.FC<GardenOnboardingProps> = ({ onComplete, onCance
             ) : (
               <button
                 onClick={handleComplete}
-                className="flex items-center gap-3 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex items-center gap-3 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
               >
                 <CheckCircle size={18} />
                 Completa

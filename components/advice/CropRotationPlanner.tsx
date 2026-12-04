@@ -144,7 +144,7 @@ export default function CropRotationPlanner() {
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-8 text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4 motion-reduce:animate-none"></div>
         <p className="text-gray-600">Caricamento dati rotazione...</p>
       </div>
     )
@@ -155,7 +155,7 @@ export default function CropRotationPlanner() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-gradient-to-r from-green-100 to-blue-100 rounded-lg">
+          <div className="p-3 bg-green-100 rounded-lg">
             <RefreshCw className="h-8 w-8 text-green-600" />
           </div>
           <div>
@@ -169,7 +169,7 @@ export default function CropRotationPlanner() {
         </div>
         <button
           onClick={() => setShowHistory(!showHistory)}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors active:scale-[0.98]"
         >
           <History size={16} />
           {showHistory ? 'Nascondi' : 'Mostra'} Storia
@@ -224,12 +224,12 @@ export default function CropRotationPlanner() {
 
       {loadError && <p role="alert">{loadError}</p>}
       {/* AI Info Banner */}
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
+      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
         <div className="flex items-center gap-3">
           <Sparkles className="h-6 w-6 text-green-600" />
           <div>
             <h3 className="font-semibold text-green-900">
-              🧠 AI Rotazione Intelligente
+              AI Rotazione Intelligente
             </h3>
             <p className="text-sm text-green-800">
               Analisi storia colture • Regole famiglie botaniche • Prevenzione malattie • 
@@ -274,15 +274,15 @@ export default function CropRotationPlanner() {
                       <span className="text-xs text-gray-500">{item.season} {item.year}</span>
                     </div>
                     <div className="flex items-center gap-4 text-sm text-gray-600">
-                      <span>📅 Piantato: {new Date(item.plantedDate).toLocaleDateString('it-IT')}</span>
+                      <span>Piantato: {new Date(item.plantedDate).toLocaleDateString('it-IT')}</span>
                       {item.harvestDate && (
-                        <span>🌾 Raccolto: {new Date(item.harvestDate).toLocaleDateString('it-IT')}</span>
+                        <span>Raccolto: {new Date(item.harvestDate).toLocaleDateString('it-IT')}</span>
                       )}
                       {item.yieldKg && (
-                        <span>⚖️ Resa: {item.yieldKg} kg</span>
+                        <span>Resa: {item.yieldKg} kg</span>
                       )}
                       {item.qualityScore && (
-                        <span>⭐ Qualità: {item.qualityScore}/100</span>
+                        <span>Qualità: {item.qualityScore}/100</span>
                       )}
                     </div>
                     {(item.diseases && item.diseases.length > 0) && (
@@ -375,7 +375,7 @@ export default function CropRotationPlanner() {
                       {plan.suggestedNextCrops.slice(0, 5).map((crop, index) => (
                         <div
                           key={index}
-                          className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                          className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer active:scale-[0.98]"
                           onClick={() => setSelectedPlan(plan)}
                         >
                           <div className="flex-1">

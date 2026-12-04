@@ -22,9 +22,9 @@ export default function FloatingAIWidget() {
       <div className="fixed bottom-20 right-4 z-50 lg:bottom-6">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 group"
+          className="bg-purple-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 group"
         >
-          <Bot className="w-6 h-6 group-hover:animate-pulse" />
+          <Bot className="w-6 h-6 group-hover:animate-pulse motion-reduce:animate-none" />
         </button>
       </div>
 
@@ -51,7 +51,7 @@ export default function FloatingAIWidget() {
                   setShowWizard(true)
                   setIsOpen(false)
                 }}
-                className="w-full text-left p-3 rounded-lg hover:bg-purple-50 transition-colors flex items-center gap-3"
+                className="w-full text-left p-3 rounded-lg hover:bg-purple-50 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <Bot className="w-5 h-5 text-purple-600" />
                 <div>
@@ -65,7 +65,7 @@ export default function FloatingAIWidget() {
                   // Open AI chat
                   setIsOpen(false)
                 }}
-                className="w-full text-left p-3 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-3"
+                className="w-full text-left p-3 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-3 active:scale-[0.98]"
               >
                 <MessageCircle className="w-5 h-5 text-blue-600" />
                 <div>

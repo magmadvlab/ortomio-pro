@@ -96,7 +96,7 @@ export function SunExposureWidget({ garden, className = '' }: SunExposureWidgetP
   if (loading) {
     return (
       <div className={`flex items-center gap-2 text-gray-600 ${className}`}>
-        <Loader2 size={16} className="animate-spin" />
+        <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
         <span className="text-sm">Caricamento...</span>
       </div>
     )

@@ -110,7 +110,7 @@ export const FertilizationSuggestion: React.FC<FertilizationSuggestionProps> = (
 
       <button
         onClick={handleAddFertilizationTask}
-        className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-white border-2 border-current rounded-lg hover:bg-opacity-80 transition-colors font-medium text-sm"
+        className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-white border-2 border-current rounded-lg hover:bg-opacity-80 transition-colors font-medium text-sm active:scale-[0.98]"
       >
         <Plus size={16} />
         Aggiungi Task Fertilizzazione

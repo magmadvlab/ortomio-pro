@@ -8,7 +8,7 @@ const NDVIDashboard = dynamic(() => import('@/components/ndvi/NDVIDashboard'), {
   loading: () => (
     <div className="flex items-center justify-center p-12">
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4 motion-reduce:animate-none"></div>
         <p className="text-gray-600">Caricamento dashboard NDVI...</p>
       </div>
     </div>
@@ -31,7 +31,7 @@ export default function NDVIPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">🛰️ NDVI Satellitare</h1>
+        <h1 className="text-2xl font-bold text-gray-900">NDVI Satellitare</h1>
         <p className="text-gray-600 mt-1">Monitoraggio satellitare della vegetazione</p>
       </div>
       <NDVIDashboard garden={activeGarden} />

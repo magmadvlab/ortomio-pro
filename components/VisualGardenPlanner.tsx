@@ -327,13 +327,13 @@ const VisualGardenPlanner: React.FC<VisualGardenPlannerProps> = ({
             {/* Toolbar */}
             <button
               onClick={() => setZoom(prev => Math.min(2, prev + 0.1))}
-              className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200"
+              className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200 active:scale-[0.98]"
             >
               <ZoomIn size={18} />
             </button>
             <button
               onClick={() => setZoom(prev => Math.max(0.5, prev - 0.1))}
-              className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200"
+              className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200 active:scale-[0.98]"
             >
               <ZoomOut size={18} />
             </button>
@@ -402,7 +402,7 @@ const VisualGardenPlanner: React.FC<VisualGardenPlannerProps> = ({
             {onClose && (
               <button
                 onClick={onClose}
-                className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200"
+                className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200 active:scale-[0.98]"
               >
                 <X size={18} />
               </button>
@@ -539,7 +539,7 @@ const VisualGardenPlanner: React.FC<VisualGardenPlannerProps> = ({
                   fill="#3b82f6"
                   fontWeight="bold"
                 >
-                  {garden.gardenType === 'Greenhouse' ? '🏠 Serra' : '🌉 Tunnel'}
+                  {garden.gardenType === 'Greenhouse' ? 'Serra' : 'Tunnel'}
                 </text>
                 {garden.greenhouseConfig.width && garden.greenhouseConfig.length && (
                   <text
@@ -1225,7 +1225,7 @@ const VisualGardenPlanner: React.FC<VisualGardenPlannerProps> = ({
                         fill="#dc2626"
                         fontWeight="bold"
                       >
-                        ⚠️ Poco sole
+                        Poco sole
                       </text>
                     </g>
                   )}
@@ -1261,7 +1261,7 @@ const VisualGardenPlanner: React.FC<VisualGardenPlannerProps> = ({
             <div className="text-center py-4 space-y-3">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <p className="text-sm font-semibold text-blue-900 mb-1">
-                  ℹ️ Come funziona
+                  Come funziona
                 </p>
                 <p className="text-xs text-blue-800 mb-2">
                   Il Visual Garden Planner mostra solo <strong>semine</strong> e <strong>trapianti</strong> non completati.
@@ -1290,7 +1290,7 @@ const VisualGardenPlanner: React.FC<VisualGardenPlannerProps> = ({
                   <button
                     key={task.id}
                     onClick={() => handleAddToGrid(task)}
-                    className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-bold hover:bg-green-700 flex items-center gap-3"
+                    className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-bold hover:bg-green-700 flex items-center gap-3 active:scale-[0.98]"
                   >
                     <Move size={14} />
                     {task.plantName || 'Pianta senza nome'}

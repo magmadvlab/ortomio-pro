@@ -183,7 +183,7 @@ export default function ActionButton({
                 <DropdownMenuItem
                   key={actionType}
                   onClick={() => handleActionSelect(actionType)}
-                  className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                  className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors active:scale-[0.98]"
                 >
                   <div className={`p-2 rounded-lg ${config.color} mr-3`}>
                     <Icon className="w-4 h-4 text-white" />
@@ -216,7 +216,7 @@ export default function ActionButton({
                   <DropdownMenuItem
                     key={actionType}
                     onClick={() => handleActionSelect(actionType as ActionType)}
-                    className="flex items-center p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors opacity-75"
+                    className="flex items-center p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors opacity-75 active:scale-[0.98]"
                   >
                     <div className={`p-1.5 rounded-lg ${config.color} mr-3`}>
                       <Icon className="w-3 h-3 text-white" />

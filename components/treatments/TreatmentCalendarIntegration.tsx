@@ -221,7 +221,7 @@ export default function TreatmentCalendarIntegration({
                         nextDueDate: format(newDate, 'yyyy-MM-dd')
                       });
                     }}
-                    className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                    className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
                   >
                     Rimanda
                   </button>

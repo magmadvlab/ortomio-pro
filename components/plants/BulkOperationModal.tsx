@@ -430,7 +430,7 @@ const BulkOperationModal: React.FC<BulkOperationModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
             >
               Annulla
             </button>
@@ -440,7 +440,7 @@ const BulkOperationModal: React.FC<BulkOperationModalProps> = ({
               className={`flex-1 px-4 py-2 bg-${operationInfo.color}-600 text-white rounded-lg hover:bg-${operationInfo.color}-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2`}
             >
               {loading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white motion-reduce:animate-none"></div>
               ) : (
                 <>
                   <Icon size={20} />

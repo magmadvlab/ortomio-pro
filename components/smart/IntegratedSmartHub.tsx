@@ -252,7 +252,7 @@ export default function IntegratedSmartHub({
     setAnalyzingId(device.id)
     await new Promise(resolve => setTimeout(resolve, 2000))
     
-    const advice = `🌿 Analisi per ${device.name}: Umidità al ${device.moisture}%. ${
+    const advice = `Analisi per ${device.name}: Umidità al ${device.moisture}%. ${
       device.moisture < 30 
         ? 'Irrigazione consigliata entro 2 ore.' 
         : device.moisture > 70 
@@ -843,7 +843,7 @@ export default function IntegratedSmartHub({
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-6">
-            <div className="p-3 bg-gradient-to-r from-blue-100 to-green-100 rounded-lg">
+            <div className="p-3 bg-blue-100 rounded-lg">
               <Wifi className="h-8 w-8 text-blue-600" />
             </div>
             <div>
@@ -855,12 +855,12 @@ export default function IntegratedSmartHub({
           </div>
 
           {/* Integration Badge */}
-          <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <div className="flex items-center gap-3">
               <Zap className="h-6 w-6 text-blue-600" />
               <div>
                 <h3 className="font-semibold text-blue-900">
-                  🤖 Hub Intelligente Unificato
+                  Hub Intelligente Unificato
                 </h3>
                 <p className="text-sm text-blue-800">
                   Sensori IoT • Irrigazione automatica • Drone scaffold •
@@ -936,7 +936,7 @@ export default function IntegratedSmartHub({
                 <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
                   <button
                     onClick={() => setShowDeviceWizard(true)}
-                    className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                   >
                     <Plus size={20} />
                     Associa Dispositivo
@@ -944,15 +944,15 @@ export default function IntegratedSmartHub({
                   <button
                     onClick={handleAddDemoDevices}
                     disabled={addingDemoDevices}
-                    className="flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
                   >
-                    {addingDemoDevices ? <Loader2 size={20} className="animate-spin" /> : <Bot size={20} />}
+                    {addingDemoDevices ? <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /> : <Bot size={20} />}
                     Modalità Demo
                   </button>
                 </div>
                 
                 <div className="mt-6 p-4 bg-blue-50 text-blue-800 text-sm rounded-xl border border-blue-100">
-                  <p className="font-bold mb-1">💡 Dispositivi Supportati</p>
+                  <p className="font-bold mb-1">Dispositivi Supportati</p>
                   <p>Sensori umidità • Valvole irrigazione • Stazioni meteo • Sensori pH/EC • binding ThingsBoard</p>
                 </div>
               </div>
@@ -963,7 +963,7 @@ export default function IntegratedSmartHub({
                   <h2 className="text-xl font-bold text-gray-900">Dispositivi IoT Associati</h2>
                   <button
                     onClick={() => setShowDeviceWizard(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                   >
                     <Plus size={16} />
                     Associa Dispositivo
@@ -1205,10 +1205,10 @@ export default function IntegratedSmartHub({
                                 }
                               }}
                               disabled={applyingScopeActionId !== null}
-                              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/90 px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/90 px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]"
                             >
                               {applyingScopeActionId === actionItem.id && (
-                                <Loader2 size={12} className="animate-spin" />
+                                <Loader2 size={12} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                               )}
                               Applica correzione
                             </button>
@@ -1266,10 +1266,10 @@ export default function IntegratedSmartHub({
                                   }
                                 }}
                                 disabled={rollingBackScopeActionId !== null || applyingScopeActionId !== null}
-                                className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]"
                               >
                                 {rollingBackScopeActionId === appliedAction.executionId && (
-                                  <Loader2 size={12} className="animate-spin" />
+                                  <Loader2 size={12} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                                 )}
                                 Ripristina
                               </button>
@@ -1521,9 +1521,9 @@ export default function IntegratedSmartHub({
                           <button 
                             onClick={() => handleAnalyze(device)}
                             disabled={analyzingId === device.id}
-                            className="mt-4 text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1.5 rounded-full flex items-center gap-3 hover:bg-purple-100 transition-colors"
+                            className="mt-4 text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1.5 rounded-full flex items-center gap-3 hover:bg-purple-100 transition-colors active:scale-[0.98]"
                           >
-                            {analyzingId === device.id ? <Loader2 size={12} className="animate-spin"/> : <Sparkles size={12}/>}
+                            {analyzingId === device.id ? <Loader2 size={12} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]"/> : <Sparkles size={12}/>}
                             AI ANALISI
                           </button>
                         </div>
@@ -1824,7 +1824,7 @@ export default function IntegratedSmartHub({
 
                       {/* AI Advice Result */}
                       {aiAdvice[device.id] && (
-                        <div className="mt-4 bg-purple-50 p-3 rounded-xl border border-purple-100 text-sm text-purple-900 animate-in fade-in">
+                        <div className="mt-4 bg-purple-50 p-3 rounded-xl border border-purple-100 text-sm text-purple-900 animate-in fade-in motion-reduce:animate-none">
                           <span className="font-bold flex items-center gap-3 mb-1"><Bot size={14}/> Consiglio AI:</span>
                           {aiAdvice[device.id]}
                         </div>
@@ -1863,7 +1863,7 @@ export default function IntegratedSmartHub({
 
                     {/* Settings Drawer */}
                     {editingId === device.id && (
-                      <div className="bg-gray-50 p-5 border-t border-gray-100 animate-in slide-in-from-top-3">
+                      <div className="bg-gray-50 p-5 border-t border-gray-100 animate-in slide-in-from-top-3 motion-reduce:animate-none">
                         <h4 className="font-bold text-gray-700 text-sm mb-4 flex items-center gap-3">
                           <Settings size={16}/> Configurazione Automazione
                         </h4>
@@ -1936,10 +1936,10 @@ export default function IntegratedSmartHub({
               <button
                 onClick={createAutomaticFlight}
                 disabled={creating}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 active:scale-[0.98]"
               >
                 {creating ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                 ) : (
                   <Plus size={16} />
                 )}
@@ -1984,7 +1984,7 @@ export default function IntegratedSmartHub({
               <div className="space-y-4">
                 {loading ? (
                   <div className="bg-white rounded-lg shadow-md p-8 text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4 motion-reduce:animate-none"></div>
                     <p className="text-gray-600">Caricamento piani di volo...</p>
                   </div>
                 ) : flightPlans.length === 0 ? (
@@ -1994,7 +1994,7 @@ export default function IntegratedSmartHub({
                     <p className="text-gray-600 mb-4">Genera il primo piano di volo nello scaffold interno</p>
                     <button
                       onClick={createAutomaticFlight}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
                     >
                       Genera Piano
                     </button>
@@ -2021,7 +2021,7 @@ export default function IntegratedSmartHub({
                             {plan.status === 'PLANNED' && (
                               <button
                                 onClick={() => executeFlightPlan(plan.id)}
-                                className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                                className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                               >
                                 <Play size={16} />
                                 Simula
@@ -2126,7 +2126,7 @@ export default function IntegratedSmartHub({
                   <button
                     onClick={createAutomaticFlight}
                     disabled={creating}
-                    className="p-6 border-2 border-dashed border-blue-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50"
+                    className="p-6 border-2 border-dashed border-blue-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50 active:scale-[0.98]"
                   >
                     <Zap className="h-12 w-12 text-blue-600 mx-auto mb-4" />
                     <h4 className="text-lg font-semibold text-gray-900 mb-2">Piano Automatico</h4>
@@ -2350,18 +2350,18 @@ export default function IntegratedSmartHub({
             <div className="p-6 border-t border-gray-200 flex gap-3">
               <button
                 onClick={resetDeviceWizard}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors active:scale-[0.98]"
               >
                 Annulla
               </button>
               <button
                 onClick={handleAssociateDevice}
                 disabled={associatingDevice}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 {associatingDevice ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white motion-reduce:animate-none"></div>
                     Associando...
                   </>
                 ) : (

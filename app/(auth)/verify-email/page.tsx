@@ -107,21 +107,21 @@ function VerifyEmailPageContent() {
 
   if (isVerified) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <CheckCircle size={64} className="text-green-600 mx-auto mb-6" />
           <h1 className="text-2xl font-bold text-gray-900 mb-4">Email Verificata!</h1>
           <p className="text-gray-600 mb-6">
             La tua email è stata confermata con successo. Stai per essere reindirizzato all'applicazione...
           </p>
-          <Loader2 size={24} className="animate-spin text-green-600 mx-auto" />
+          <Loader2 size={24} className="animate-spin text-green-600 mx-auto motion-reduce:animate-none" />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
         <div className="text-center mb-8">
           <Mail size={64} className="text-blue-600 mx-auto mb-4" />
@@ -167,11 +167,11 @@ function VerifyEmailPageContent() {
           <button
             onClick={resendVerificationEmail}
             disabled={resending || !email}
-            className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
           >
             {resending ? (
               <>
-                <Loader2 size={20} className="animate-spin" />
+                <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                 Invio in corso...
               </>
             ) : (
@@ -184,7 +184,7 @@ function VerifyEmailPageContent() {
 
           <button
             onClick={handleBackToAuth}
-            className="w-full py-3 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+            className="w-full py-3 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center justify-center gap-2 active:scale-[0.98]"
           >
             <ArrowLeft size={20} />
             Torna alla Registrazione
@@ -214,7 +214,7 @@ function VerifyEmailPageContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /></div>}>
       <VerifyEmailPageContent />
     </Suspense>
   )

@@ -86,7 +86,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
 
   // DEBUG: Log dettagliato delle coordinate meteo
   useEffect(() => {
-    console.log('🌤️ METEO DEBUG:', {
+    console.log('METEO DEBUG:', {
       propsLatitude: latitude,
       propsLongitude: longitude,
       selectedGardenId,
@@ -215,7 +215,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
 
       try {
         // SKIP CACHE - Fetch direttamente dall'API per dati freschi
-        console.log('🌤️ Fetching FRESH weather data (skipping cache)...');
+        console.log('Fetching FRESH weather data (skipping cache)...');
         
         // Fetch from API
         const data = await getWeatherForecast7Days(weatherLat, weatherLng);
@@ -233,7 +233,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
             condition: item.condition || 'Variabile'
           }));
           
-          console.log('🌤️ Fresh weather data:', transformedData[0]);
+          console.log('Fresh weather data:', transformedData[0]);
           
           setForecast(transformedData);
           // Aggiorna la cache con i nuovi dati
@@ -258,7 +258,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       try {
         const cached = await getCachedForecast(weatherLat, weatherLng);
         if (cached && cached.length > 0) {
-          console.warn('🌤️ Weather API failed, using cached forecast instead');
+          console.warn('Weather API failed, using cached forecast instead');
           setForecast(cached);
           setError(null);
         } else {
@@ -356,7 +356,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
 
   if (!can('advancedWeather')) {
     return (
-      <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg border border-blue-200 p-6">
+      <div className="bg-blue-50 rounded-2xl shadow-lg border border-blue-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-100 rounded-lg">
@@ -394,7 +394,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   }
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg border border-blue-200 p-6">
+    <div className="bg-blue-50 rounded-2xl shadow-lg border border-blue-200 p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
@@ -434,7 +434,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
 
       {loading && (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="animate-spin text-blue-600" size={32} />
+          <Loader2 className="animate-spin text-blue-600 motion-reduce:animate-none" size={32} />
           <span className="ml-2 text-gray-600">Caricamento...</span>
         </div>
       )}

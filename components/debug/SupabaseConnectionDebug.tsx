@@ -56,11 +56,11 @@ export default function SupabaseConnectionDebug() {
 
   return (
     <div className="fixed bottom-4 right-4 bg-white border-2 border-blue-500 rounded-lg p-4 shadow-lg max-w-md z-50">
-      <h3 className="font-bold text-sm mb-2">🔍 Supabase Debug</h3>
+      <h3 className="font-bold text-sm mb-2">Supabase Debug</h3>
       <div className="text-xs space-y-1">
-        <p><strong>URL:</strong> {info?.supabaseUrl || '❌ Missing'}</p>
-        <p><strong>API Key:</strong> {info?.hasApiKey ? '✅ Present' : '❌ Missing'}</p>
-        <p><strong>User:</strong> {info?.user?.email || '❌ Not logged in'}</p>
+        <p><strong>URL:</strong> {info?.supabaseUrl || 'Missing'}</p>
+        <p><strong>API Key:</strong> {info?.hasApiKey ? 'Present' : 'Missing'}</p>
+        <p><strong>User:</strong> {info?.user?.email || 'Not logged in'}</p>
         <p><strong>Gardens:</strong> {info?.gardens?.length || 0} found</p>
         {info?.error && <p className="text-red-600"><strong>Error:</strong> {info.error}</p>}
         {info?.gardens && info.gardens.length > 0 && (

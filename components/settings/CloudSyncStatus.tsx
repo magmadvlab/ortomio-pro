@@ -113,11 +113,11 @@ export function CloudSyncStatus() {
             <button
               onClick={handleManualSync}
               disabled={syncing}
-              className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-3 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {syncing ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={18} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   <span>Sincronizzazione...</span>
                 </>
               ) : (

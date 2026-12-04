@@ -111,7 +111,7 @@ export const MobileOptimizedButton: React.FC<MobileOptimizedButtonProps> = ({
       {/* Loading Spinner */}
       {loading && (
         <div className="mr-2">
-          <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
+          <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent motion-reduce:animate-none" />
         </div>
       )}
 
@@ -228,7 +228,7 @@ export const MobileIconButton: React.FC<MobileIconButtonProps> = ({
       aria-label={ariaLabel}
     >
       {loading ? (
-        <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
+        <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent motion-reduce:animate-none" />
       ) : (
         <Icon size={iconSize[size]} />
       )}

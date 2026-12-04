@@ -165,7 +165,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-4 bg-gray-200 rounded w-1/3"></div>
           <div className="h-32 bg-gray-100 rounded"></div>
           <div className="h-32 bg-gray-100 rounded"></div>
@@ -303,7 +303,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleAccept(suggestion.id)}
-                          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
                         >
                           <CheckCircle size={16} />
                           Accetta
@@ -311,7 +311,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
                         
                         <button
                           onClick={() => handleReject(suggestion.id)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors active:scale-[0.98]"
                         >
                           <XCircle size={16} />
                           Rifiuta
@@ -319,7 +319,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
                         
                         <button
                           onClick={() => handleViewTransparency(suggestion)}
-                          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors active:scale-[0.98]"
                         >
                           <Eye size={16} />
                           Dettagli

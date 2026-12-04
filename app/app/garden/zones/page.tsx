@@ -145,7 +145,7 @@ export default function LandZonesPage() {
       }
     } catch (error) {
       console.error('Error toggling zone status:', error)
-      alert('❌ Errore durante il cambio di status')
+      alert('Errore durante il cambio di status')
     }
   }
 
@@ -159,10 +159,10 @@ export default function LandZonesPage() {
       if (selectedGarden) {
         await loadZones(selectedGarden.id)
       }
-      alert('✅ Zona eliminata con successo')
+      alert('Zona eliminata con successo')
     } catch (error) {
       console.error('Error deleting zone:', error)
-      alert('❌ Errore durante l\'eliminazione della zona')
+      alert('Errore durante l\'eliminazione della zona')
     }
   }
 
@@ -205,7 +205,7 @@ export default function LandZonesPage() {
           <p className="text-gray-600 mb-6">Crea il tuo primo orto per gestire le zone</p>
           <Link
             href="/app/settings?section=gardens"
-            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
           >
             Crea Orto
           </Link>
@@ -223,13 +223,13 @@ export default function LandZonesPage() {
             <div className="flex items-center gap-4">
               <Link
                 href="/app"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <ArrowLeft size={20} />
               </Link>
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  🌍 Gestione Zone Terreno
+                  Gestione Zone Terreno
                 </h1>
                 <p className="text-gray-600 mt-1">
                   {selectedGarden.name} • {zones.length} zone configurate
@@ -238,7 +238,7 @@ export default function LandZonesPage() {
             </div>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 active:scale-[0.98]"
             >
               <Plus size={16} />
               Nuova Zona
@@ -283,7 +283,7 @@ export default function LandZonesPage() {
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors active:scale-[0.98]"
             >
               <Plus size={20} />
               Crea Prima Zona
@@ -371,7 +371,7 @@ export default function LandZonesPage() {
 
                     {/* Soil Health */}
                     {health && (
-                      <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
+                      <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
                         <div className="flex items-center justify-between mb-3">
                           <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                             <TrendingUp size={18} className="text-green-600" />
@@ -440,7 +440,7 @@ export default function LandZonesPage() {
                     {/* Notes */}
                     {zone.notes && (
                       <div className="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-                        <h4 className="font-semibold text-gray-900 mb-2">📝 Note</h4>
+                        <h4 className="font-semibold text-gray-900 mb-2">Note</h4>
                         <p className="text-sm text-gray-700">{zone.notes}</p>
                       </div>
                     )}
@@ -455,12 +455,12 @@ export default function LandZonesPage() {
                             : 'bg-green-100 text-green-700 hover:bg-green-200'
                         }`}
                       >
-                        {isActive ? '🟡 Metti a Riposo' : '🟢 Attiva'}
+                        {isActive ? 'Metti a Riposo' : 'Attiva'}
                       </button>
 
                       <button
                         onClick={() => void handleOpenHistory(zone.id)}
-                        className="px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors font-medium flex items-center justify-center gap-2"
+                        className="px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors font-medium flex items-center justify-center gap-2 active:scale-[0.98]"
                       >
                         <History size={16} />
                         Storico
@@ -468,7 +468,7 @@ export default function LandZonesPage() {
 
                       <button
                         onClick={() => setSelectedZoneForSoilAnalysis(zone.id)}
-                        className="px-4 py-2 bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 transition-colors font-medium flex items-center justify-center gap-2"
+                        className="px-4 py-2 bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 transition-colors font-medium flex items-center justify-center gap-2 active:scale-[0.98]"
                       >
                         <FlaskConical size={16} />
                         Analisi Suolo
@@ -476,7 +476,7 @@ export default function LandZonesPage() {
 
                       <Link
                         href={`/app/garden/rows?garden=${selectedGarden.id}&zone=${zone.id}`}
-                        className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors font-medium flex items-center justify-center gap-2"
+                        className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors font-medium flex items-center justify-center gap-2 active:scale-[0.98]"
                       >
                         <span>🌾</span>
                         Filari
@@ -484,7 +484,7 @@ export default function LandZonesPage() {
 
                       <button
                         onClick={() => handleDeleteZone(zone.id, zone.zone_name)}
-                        className="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors font-medium flex items-center justify-center gap-2"
+                        className="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors font-medium flex items-center justify-center gap-2 active:scale-[0.98]"
                       >
                         <Trash2 size={16} />
                         Elimina
@@ -518,7 +518,7 @@ export default function LandZonesPage() {
               <button
                 type="button"
                 onClick={() => setSelectedZoneForHistory(null)}
-                className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg"
+                className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg active:scale-[0.98]"
                 aria-label="Chiudi storico zona"
               >
                 <X size={20} />
@@ -604,7 +604,7 @@ export default function LandZonesPage() {
               <button
                 type="button"
                 onClick={() => setSelectedZoneForSoilAnalysis(null)}
-                className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg"
+                className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg active:scale-[0.98]"
                 aria-label="Chiudi analisi suolo"
               >
                 <X size={20} />
@@ -770,14 +770,14 @@ export default function LandZonesPage() {
                     setCreateError(null)
                     setShowCreateModal(false)
                   }}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50 active:scale-[0.98]"
                 >
                   Annulla
                 </button>
                 <button
                   type="submit"
                   disabled={creatingZone}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 active:scale-[0.98]"
                 >
                   {creatingZone ? 'Creazione…' : 'Crea zona'}
                 </button>

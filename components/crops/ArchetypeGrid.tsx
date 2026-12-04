@@ -57,7 +57,7 @@ export const ArchetypeGrid: React.FC<ArchetypeGridProps> = ({
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={handleBack}
-            className="p-3 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-3 hover:bg-gray-100 rounded-lg transition-colors active:scale-[0.98]"
             aria-label="Indietro"
           >
             <ChevronLeft size={20} className="text-gray-600" />
@@ -74,7 +74,7 @@ export const ArchetypeGrid: React.FC<ArchetypeGridProps> = ({
           <button
             key={archetype.id}
             onClick={() => handleArchetypeClick(archetype)}
-            className="flex flex-col items-center justify-center p-4 sm:p-5 bg-white border-2 border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all duration-200 group"
+            className="flex flex-col items-center justify-center p-4 sm:p-5 bg-white border-2 border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all duration-200 group active:scale-[0.98]"
             aria-label={archetype.label}
             title={archetype.examples && archetype.examples.length > 0 ? `Esempi: ${archetype.examples.join(', ')}` : undefined}
           >
@@ -106,7 +106,7 @@ export const ArchetypeGrid: React.FC<ArchetypeGridProps> = ({
       {!selectedParent && !showSubGrid && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
           <p className="text-xs text-blue-800">
-            <strong>💡 Non trovi il nome?</strong> Seleziona il tipo più simile. 
+            <strong>Non trovi il nome?</strong> Seleziona il tipo più simile. 
             Il sistema imparerà dai tuoi inserimenti.
           </p>
         </div>

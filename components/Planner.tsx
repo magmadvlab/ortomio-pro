@@ -904,14 +904,14 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
             {/* Bottone principale AI Planning */}
             <button
               onClick={() => setShowAIWizard(true)}
-              className="relative px-4 py-2 bg-gradient-to-r from-purple-600 via-blue-600 to-green-600 text-white rounded-lg hover:from-purple-700 hover:via-blue-700 hover:to-green-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl transform hover:scale-105 animate-pulse"
+              className="relative px-4 py-2 bg-purple-600 text-white rounded-lg hover:from-purple-700 hover:via-blue-700 hover:to-green-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl transform hover:scale-105 animate-pulse motion-reduce:animate-none"
             >
-              <Bot size={20} className="animate-bounce" />
-              <span className="font-medium">🤖 Pianifica con AI</span>
-              <Sparkles size={16} className="opacity-80 animate-spin" />
+              <Bot size={20} className="animate-bounce motion-reduce:animate-none" />
+              <span className="font-medium">Pianifica con AI</span>
+              <Sparkles size={16} className="opacity-80 animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
               
               {/* Badge NEW */}
-              <span className="absolute -top-3 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-bold animate-bounce">
+              <span className="absolute -top-3 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-bold animate-bounce motion-reduce:animate-none">
                 NEW
               </span>
             </button>
@@ -980,7 +980,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            🥬 Orto
+            Orto
           </button>
           <button
             onClick={() => {
@@ -990,7 +990,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
             }}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-blue-100 text-blue-700 hover:bg-blue-200 border border-blue-300`}
           >
-            ❄️ Orto Invernale
+            Orto Invernale
           </button>
           <button
             onClick={() => setSelectedVisualCategory('Frutteto')}
@@ -1000,7 +1000,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            🍎 Frutteto
+            Frutteto
           </button>
           <button
             onClick={() => setSelectedVisualCategory('Esotici')}
@@ -1010,7 +1010,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            🌴 Esotici
+            Esotici
           </button>
           <button
             onClick={() => setSelectedVisualCategory('Aromatiche')}
@@ -1020,7 +1020,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            🌿 Aromatiche
+            Aromatiche
           </button>
         </div>
         
@@ -1038,9 +1038,9 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 <button 
                     type="submit"
                     disabled={searchLoading}
-                    className="bg-ortomio-green-500 p-3 rounded-lg text-white hover:bg-ortomio-green-600 shadow-md transition-all disabled:opacity-50"
+                    className="bg-ortomio-green-500 p-3 rounded-lg text-white hover:bg-ortomio-green-600 shadow-md transition-all disabled:opacity-50 active:scale-[0.98]"
                 >
-                    {searchLoading ? <Loader2 size={20} className="animate-spin" /> : <ArrowRight size={20} />}
+                    {searchLoading ? <Loader2 size={20} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" /> : <ArrowRight size={20} />}
                 </button>
             </div>
         </form>
@@ -1058,7 +1058,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                     : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
                 }`}
               >
-                ☀️ Estive
+                Estive
               </button>
               <button
                 onClick={() => setPopularPlantsSeasonOverride(prev => prev === 'winter' ? null : 'winter')}
@@ -1068,7 +1068,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                     : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
                 }`}
               >
-                ❄️ Invernali
+                Invernali
               </button>
             </div>
           </div>
@@ -1128,7 +1128,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
           {/* AI Generated Tasks Section */}
           {(tasks || []).filter(t => t.aiGenerated).length > 0 && (
-            <div className="bg-gradient-to-r from-blue-50 to-green-50 p-6 rounded-2xl border border-blue-200">
+            <div className="bg-blue-50 p-6 rounded-2xl border border-blue-200">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <Bot size={24} className="text-blue-600" />
@@ -1227,7 +1227,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
             </h2>
             <button
               onClick={() => setShowCustomCropForm(true)}
-              className="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3"
+              className="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-3 active:scale-[0.98]"
             >
               <PlusCircle size={16} />
               Aggiungi Coltura Personalizzata
@@ -1283,7 +1283,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                 <button
                   key={crop.id}
                   onClick={() => setSelectedSpecializedCrop(crop)}
-                  className="w-full text-left p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition-colors"
+                  className="w-full text-left p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition-colors active:scale-[0.98]"
                 >
                   <div className="font-semibold text-gray-800">{crop.commonName}</div>
                   {crop.scientificName && (
@@ -1345,9 +1345,9 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                     <h2 className="text-3xl font-bold mb-1">{specificResult.name}</h2>
                     <p className="text-white/90 text-sm mb-3">{specificResult.variety || 'Solanaceae'}</p>
                     <div className="flex gap-3 flex-wrap">
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold">☀️ Pieno sole</span>
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold">💧 Media</span>
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold">⏱️ 80-100 giorni</span>
+                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold">Pieno sole</span>
+                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold">Media</span>
+                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold">80-100 giorni</span>
                     </div>
                   </div>
                 </div>
@@ -1453,7 +1453,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                                 <div key={seed.id} className="text-xs flex items-center justify-between">
                                   <span>{seed.varietyName} ({seed.quantityRemaining === 'High' ? 'Alta' : seed.quantityRemaining === 'Medium' ? 'Media' : 'Bassa'})</span>
                                   {expiringSeeds.find(e => e.id === seed.id) && (
-                                    <span className="text-orange-600 font-bold">⚠️ Scade {seed.expiryYear}</span>
+                                    <span className="text-orange-600 font-bold">Scade {seed.expiryYear}</span>
                                   )}
                                 </div>
                               ))}
@@ -1896,7 +1896,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                                             if (advice.recommended && advice.benefits.length > 0) {
                                               return (
                                                 <div className="bg-green-50 rounded p-3 text-[10px] text-green-700 border border-green-200">
-                                                  <p className="font-bold mb-1">💡 Benefici:</p>
+                                                  <p className="font-bold mb-1">Benefici:</p>
                                                   <ul className="list-disc list-inside space-y-0.5">
                                                     {advice.benefits.map((benefit, idx) => (
                                                       <li key={idx}>{benefit}</li>
@@ -2087,7 +2087,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
                         <button 
                             onClick={() => handlePlanPlanting('Seed')}
-                            className="w-full py-2.5 bg-orange-600 text-white rounded-lg text-sm font-bold hover:bg-orange-700 shadow-md mt-2"
+                            className="w-full py-2.5 bg-orange-600 text-white rounded-lg text-sm font-bold hover:bg-orange-700 shadow-md mt-2 active:scale-[0.98]"
                         >
                             {numBatches > 1 ? `Pianifica ${numBatches} Semine` : 'Pianifica Semina'}
                         </button>
@@ -2108,7 +2108,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                         </div>
                         <button 
                             onClick={() => handlePlanPlanting('Seedling')}
-                            className="w-full py-2.5 bg-green-600 text-white rounded-lg text-sm font-bold hover:bg-green-700 shadow-md mt-2"
+                            className="w-full py-2.5 bg-green-600 text-white rounded-lg text-sm font-bold hover:bg-green-700 shadow-md mt-2 active:scale-[0.98]"
                         >
                              {numBatches > 1 ? `Pianifica ${numBatches} Trapianti` : 'Pianifica Trapianto'}
                         </button>
@@ -2117,8 +2117,8 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
                 {/* GUIDA COMPLETA "FOR DUMMIES" */}
                 {specificResult.guide && (
-                    <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-4">
-                        <div className="bg-gradient-to-r from-green-50 to-blue-50 p-5 rounded-xl border-2 border-green-200">
+                    <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
+                        <div className="bg-green-50 p-5 rounded-xl border-2 border-green-200">
                             <h3 className="font-bold text-lg md:text-xl text-green-900 mb-2 flex items-center gap-3">
                                 <Sparkles size={24} className="text-green-600"/>
                                 Guida Completa "For Dummies"
@@ -2231,7 +2231,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
       {/* Suggerimenti basati su Finestre Stagionali */}
       {garden.coordinates && (
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-xl p-6 mb-6">
+        <div className="bg-green-50 border border-green-200 rounded-xl p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold text-green-900 flex items-center gap-3">
@@ -2246,11 +2246,11 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
             <button
               onClick={loadSeasonalPlantSuggestions}
               disabled={loadingSeasonalSuggestions}
-              className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3"
+              className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3 active:scale-[0.98]"
             >
               {loadingSeasonalSuggestions ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin motion-reduce:animate-[spin_3s_linear_infinite]" />
                   Caricamento...
                 </>
               ) : (
@@ -2397,7 +2397,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
           </div>
           <button
             onClick={handleGetSuggestions}
-            className="p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-transform hover:scale-105"
+            className="p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-transform hover:scale-105 active:scale-[0.98]"
           >
             <MapPin size={24} />
           </button>
@@ -2406,7 +2406,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
       {loading && (
         <div className="flex flex-col items-center justify-center py-10">
-          <Loader2 size={32} className="text-green-600 animate-spin mb-2" />
+          <Loader2 size={32} className="text-green-600 animate-spin mb-2 motion-reduce:animate-none" />
           <p className="text-gray-500 text-sm">Analisi meteo in corso...</p>
         </div>
       )}
@@ -2418,7 +2418,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
                     <h2 className="text-lg md:text-xl font-bold text-gray-800">Suggeriti per Oggi</h2>
                     <p className="text-sm text-gray-500">Ideali per il clima attuale.</p>
                 </div>
-                <button onClick={handleGetSuggestions} className="text-xs text-green-600 font-medium hover:bg-green-50 px-2 py-1 rounded">
+                <button onClick={handleGetSuggestions} className="text-xs text-green-600 font-medium hover:bg-green-50 px-2 py-1 rounded active:scale-[0.98]">
                     Aggiorna
                 </button>
             </div>
@@ -2453,7 +2453,7 @@ const Planner: React.FC<PlannerProps> = ({ onAddToJournal, garden, tasks = [], o
 
                         <button 
                             onClick={() => onAddToJournal(plant.name, `Suggerito per: ${plant.plantingWindow}`, '', 'Seed', todayStr, 'Sowing', undefined)}
-                            className="w-full py-2 bg-green-50 text-green-700 rounded-lg font-bold text-sm hover:bg-green-100 flex items-center justify-center gap-3"
+                            className="w-full py-2 bg-green-50 text-green-700 rounded-lg font-bold text-sm hover:bg-green-100 flex items-center justify-center gap-3 active:scale-[0.98]"
                         >
                             <PlusCircle size={16} />
                             Aggiungi al Diario

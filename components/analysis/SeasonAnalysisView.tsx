@@ -73,7 +73,7 @@ const SeasonAnalysisView: React.FC<SeasonAnalysisViewProps> = ({
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4 motion-reduce:animate-none">
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="h-4 bg-gray-200 rounded w-2/3"></div>
         </div>
@@ -93,7 +93,7 @@ const SeasonAnalysisView: React.FC<SeasonAnalysisViewProps> = ({
         </p>
         <button
           onClick={loadAnalysis}
-          className="inline-flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors active:scale-[0.98]"
         >
           <RefreshCw size={16} />
           Riprova
@@ -121,7 +121,7 @@ const SeasonAnalysisView: React.FC<SeasonAnalysisViewProps> = ({
           <button
             onClick={handleAcceptAdjustments}
             disabled={acceptingAdjustments}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm disabled:cursor-wait disabled:opacity-60"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm disabled:cursor-wait disabled:opacity-60 active:scale-[0.98]"
           >
             {acceptingAdjustments ? 'Salvataggio…' : 'Accetta Aggiustamenti'}
           </button>
