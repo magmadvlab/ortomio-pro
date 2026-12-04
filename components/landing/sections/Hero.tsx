@@ -53,13 +53,13 @@ export default function Hero() {
           <div className="max-w-4xl">
             <motion.p
               {...rise(0)}
-              className="mb-6 text-xs font-bold uppercase tracking-[0.22em] text-ortomio-harvest"
+              className="mb-6 text-xs font-bold text-ortomio-harvest"
             >
               {landingContent.eyebrow}
             </motion.p>
 
             {/* Titolo cinetico: le parole salgono da maschere di riga */}
-            <h1 className="font-display text-5xl font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-7xl lg:text-[4.1rem]">
+            <h1 className="font-display text-5xl font-extrabold leading-[0.98] sm:text-7xl lg:text-[4.1rem]">
               {words.map((word, i) => (
                 <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
                   <motion.span
@@ -112,7 +112,7 @@ export default function Hero() {
                 </span>
               ))}
               <span className="ortomio-caret" aria-hidden="true" />
-              <span className="w-full text-[10px] uppercase tracking-wider text-ortomio-green-500">
+              <span className="w-full text-[10px] text-ortomio-green-500">
                 esempio illustrativo
               </span>
             </motion.dl>
@@ -134,10 +134,10 @@ export default function Hero() {
             <span className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-ortomio-harvest/80" />
             <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-ortomio-harvest/80" />
             <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-ortomio-harvest/80" />
-            <span className="absolute bottom-1 left-8 font-mono text-[10px] uppercase tracking-[0.2em] text-ortomio-harvest">
+            <span className="absolute bottom-1 left-8 font-mono text-[10px] text-ortomio-harvest">
               campo · vista 01
             </span>
-            <span className="absolute right-8 top-1 font-mono text-[10px] uppercase tracking-[0.2em] text-ortomio-harvest">
+            <span className="absolute right-8 top-1 font-mono text-[10px] text-ortomio-harvest">
               ◱ inquadra
             </span>
           </div>

@@ -158,7 +158,7 @@ const VacationMode: React.FC<VacationModeProps> = ({ garden, tasks, onUpdateGard
           <h2 className="text-lg font-bold text-gray-800 mb-4">Imposta le date della vacanza</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Data Partenza</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Data Partenza</label>
               <input
                 type="date"
                 value={startDate}
@@ -168,7 +168,7 @@ const VacationMode: React.FC<VacationModeProps> = ({ garden, tasks, onUpdateGard
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Data Ritorno</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Data Ritorno</label>
               <input
                 type="date"
                 value={endDate}

@@ -58,7 +58,7 @@ export default function TaskExecutionFormContextSummary({
     <div className={`rounded-xl border border-slate-200 bg-slate-50 p-4 ${className}`.trim()}>
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Contesto task sorgente</p>
+          <p className="text-xs font-semibold text-slate-600">Contesto task sorgente</p>
           <p className="mt-1 text-sm font-semibold text-slate-900">
             {sourceTask.plantName ? `${sourceTask.plantName} • ` : ''}
             {sourceTask.taskType}

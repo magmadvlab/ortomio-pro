@@ -273,7 +273,7 @@ export default function LocationSelector({
           ) : (
             <div className="py-2">
               {/* Zone con dimensioni e filari */}
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide border-b flex items-center justify-between">
+              <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b flex items-center justify-between">
                 <span>Zone</span>
                 {zones.length === 0 && (
                   <button
@@ -357,7 +357,7 @@ export default function LocationSelector({
               {/* Filari senza zona assegnata */}
               {fieldRows.filter(fr => !fr.zone_id).length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-t mt-2">
+                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b border-t mt-2">
                     Filari senza zona
                   </div>
                   {fieldRows.filter(fr => !fr.zone_id).map((fieldRow) => (
@@ -387,7 +387,7 @@ export default function LocationSelector({
               {/* Porzioni di Filari (solo se un filare è selezionato) */}
               {selectedFieldRowId && sections.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-t mt-2">
+                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b border-t mt-2">
                     Porzioni di Filare
                   </div>
                   {sections.map((section) => {
@@ -419,7 +419,7 @@ export default function LocationSelector({
               )}
 
               {/* Opzione per tutto l'orto */}
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-t mt-2">
+              <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b border-t mt-2">
                 Generale
               </div>
               <button

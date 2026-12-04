@@ -56,7 +56,7 @@ export function ProfessionalSidebar() {
           const collapsible = !['PRINCIPALE', 'SUPPORTO'].includes(group)
           const hidden = collapsible && collapsed.has(group)
           return <section key={group}>
-            <button disabled={!collapsible} onClick={() => toggle(group)} className="mb-2 flex w-full items-center justify-between px-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 disabled:cursor-default">
+            <button disabled={!collapsible} onClick={() => toggle(group)} className="mb-2 flex w-full items-center justify-between px-2 text-left text-xs font-semibold text-gray-500 disabled:cursor-default">
               {group}<ChevronRight size={15} className={`${hidden ? '' : 'rotate-90'} ${collapsible ? '' : 'invisible'}`} />
             </button>
             {!hidden && <div className="space-y-1">{items.map(item => {

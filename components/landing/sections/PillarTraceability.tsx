@@ -32,7 +32,7 @@ export default function PillarTraceability() {
             { label: 'Fase campo', steps: FIELD_STEPS },
           ].map((phase) => (
             <div key={phase.label}>
-              <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-wider text-ortomio-green-700">{phase.label}</p>
+              <p className="mb-3 font-mono text-[10px] font-bold text-ortomio-green-700">{phase.label}</p>
               <div className="flex flex-wrap items-center gap-y-2">
                 {phase.steps.map((step, i) => (
                   <span key={step} className="flex items-center gap-2">

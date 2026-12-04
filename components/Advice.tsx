@@ -465,10 +465,10 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
    */
   const getSeverityBadge = (level: string) => {
       switch(level) {
-          case 'Low': return <span className="bg-green-100 text-green-800 border border-green-200 px-3 py-1 rounded-full text-xs font-bold uppercase flex items-center gap-3"><ShieldCheck size={14}/> Gravità Bassa</span>;
-          case 'Medium': return <span className="bg-yellow-full max-w-sm text-yellow-full max-w-sm border border-yellow-200 px-3 py-1 rounded-full text-xs font-bold uppercase flex items-center gap-3"><AlertTriangle size={14}/> Gravità Media</span>;
-          case 'High': return <span className="bg-orange-100 text-orange-800 border border-orange-200 px-3 py-1 rounded-full text-xs font-bold uppercase flex items-center gap-3"><AlertTriangle size={14}/> Gravità Alta</span>;
-          case 'Critical': return <span className="bg-red-100 text-red-800 border border-red-200 px-3 py-1 rounded-full text-xs font-bold uppercase flex items-center gap-3"><AlertCircle size={14}/> Critico</span>;
+          case 'Low': return <span className="bg-green-100 text-green-800 border border-green-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-3"><ShieldCheck size={14}/> Gravità Bassa</span>;
+          case 'Medium': return <span className="bg-yellow-full max-w-sm text-yellow-full max-w-sm border border-yellow-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-3"><AlertTriangle size={14}/> Gravità Media</span>;
+          case 'High': return <span className="bg-orange-100 text-orange-800 border border-orange-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-3"><AlertTriangle size={14}/> Gravità Alta</span>;
+          case 'Critical': return <span className="bg-red-100 text-red-800 border border-red-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-3"><AlertCircle size={14}/> Critico</span>;
           default: return null;
       }
   };
@@ -625,7 +625,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                      <div className="bg-white/60 p-3 rounded-lg border border-green-200 text-xs flex gap-3 items-start">
                          <div className="p-3 bg-green-100 rounded text-green-700 shrink-0"><AlertCircle size={12}/></div>
                          <div>
-                             <span className="font-bold text-green-900 block uppercase text-[10px]">Causa Probabile</span>
+                             <span className="font-bold text-green-900 block text-[10px]">Causa Probabile</span>
                              <span className="text-green-800">{advice.cause}</span>
                          </div>
                      </div>
@@ -634,7 +634,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
                      <div className="bg-white/60 p-3 rounded-lg border border-green-200 text-xs flex gap-3 items-start">
                          <div className="p-3 bg-green-100 rounded text-green-700 shrink-0"><Bug size={12}/></div>
                          <div>
-                             <span className="font-bold text-green-900 block uppercase text-[10px]">Sintomi Osservati</span>
+                             <span className="font-bold text-green-900 block text-[10px]">Sintomi Osservati</span>
                              <div className="flex flex-wrap gap-3 mt-0.5">
                                  {advice.symptoms.map((s, i) => (
                                      <span key={i} className="bg-green-100 px-1.5 rounded text-[10px] text-green-800">{s}</span>
@@ -650,7 +650,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
             
             {/* IMMEDIATE ACTION */}
             <div className="bg-red-50 p-4 rounded-xl border border-red-100">
-                 <h3 className="text-red-900 font-bold text-sm uppercase mb-2 flex items-center gap-3">
+                 <h3 className="text-red-900 font-bold text-sm mb-2 flex items-center gap-3">
                     <Activity size={18} /> Azione Immediata
                 </h3>
                 <p className="text-red-800 font-medium">{advice.immediateAction}</p>
@@ -658,7 +658,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
 
             {/* STEPS */}
             <div>
-              <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3 flex items-center gap-3">
+              <h3 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-3">
                   <ClipboardList size={18} className="text-green-600"/> Piano di Trattamento
               </h3>
               <ul className="space-y-4">
@@ -675,7 +675,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
 
             {/* LONG TERM */}
             <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                 <h3 className="text-blue-900 font-bold text-sm uppercase mb-2 flex items-center gap-3">
+                 <h3 className="text-blue-900 font-bold text-sm mb-2 flex items-center gap-3">
                     <CalendarClock size={18} /> Prevenzione Futura
                 </h3>
                 <p className="text-blue-800 text-sm">{advice.longTermCare}</p>
@@ -684,7 +684,7 @@ const Advice: React.FC<AdviceProps> = ({ onAddToJournal, initialTab = 'diagnosis
             {/* Prodotti Generici da AI */}
             {advice.products && advice.products.length > 0 && phytoRecommendations.length === 0 && (
                 <div className="border-t border-gray-100 pt-4">
-                    <h4 className="text-gray-500 font-bold text-xs uppercase mb-3 flex items-center gap-3">
+                    <h4 className="text-gray-500 font-bold text-xs mb-3 flex items-center gap-3">
                         <Leaf size={14} /> Prodotti Consigliati {advice.organic && '(Bio)'}
                     </h4>
                     <div className="flex flex-wrap gap-3">

@@ -177,7 +177,7 @@ export function MechanicalWorkLogForm({
       />
 
       <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Quick execution fields</p>
+        <p className="text-xs font-semibold text-emerald-800">Quick execution fields</p>
         <p className="mt-1 text-xs text-emerald-900">
           Registra subito i parametri minimi che rendono più leggibile la lavorazione eseguita.
         </p>

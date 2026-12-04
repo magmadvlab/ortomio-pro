@@ -255,7 +255,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
           <h3 className="font-bold text-lg mb-4">Nuovo Pacchetto di Semi</h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Specie</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Specie</label>
               <input
                 type="text"
                 list="species-list"
@@ -280,7 +280,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
               </datalist>
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Varietà</label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Varietà</label>
               <input
                 type="text"
                 value={newPacket.varietyName || ''}
@@ -291,7 +291,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Data Acquisto</label>
+                <label className="block text-xs font-bold text-gray-500 mb-1">Data Acquisto</label>
                 <input
                   type="date"
                   value={newPacket.purchaseDate}
@@ -300,7 +300,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Anno Scadenza</label>
+                <label className="block text-xs font-bold text-gray-500 mb-1">Anno Scadenza</label>
                 <input
                   type="number"
                   min={currentYear}
@@ -312,7 +312,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                <label className="block text-xs font-bold text-gray-500 mb-1">
                   Quantità (opzionale)
                 </label>
                 <input
@@ -334,7 +334,7 @@ const SeedInventory: React.FC<SeedInventoryProps> = ({ garden }) => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                  <label className="block text-xs font-bold text-gray-500 mb-1">
                     Categoria Scorta {newPacket.quantityDisplay ? '(calcolata automaticamente)' : ''}
                   </label>
                   <select

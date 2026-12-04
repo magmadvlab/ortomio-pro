@@ -283,7 +283,7 @@ export default function IntegratedSmartHub({
         </svg>
         <div className="absolute flex flex-col items-center">
           <span className="text-xl md:text-2xl font-bold text-gray-700">{Math.round(value)}%</span>
-          <span className="text-[10px] text-gray-400 uppercase font-bold">Umidità</span>
+          <span className="text-[10px] text-gray-400 font-bold">Umidità</span>
         </div>
       </div>
     )
@@ -872,22 +872,22 @@ export default function IntegratedSmartHub({
 
           <div className="mt-4 grid gap-3 md:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Device registrati</p>
+              <p className="text-xs font-semibold text-slate-500">Device registrati</p>
               <p className="mt-2 text-2xl font-bold text-slate-900">{gardenDevices.length}</p>
               <p className="mt-1 text-sm text-slate-600">Registry locale attivo per {garden.name}</p>
             </div>
             <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">Binding agronomico</p>
+              <p className="text-xs font-semibold text-violet-700">Binding agronomico</p>
               <p className="mt-2 text-2xl font-bold text-violet-900">{boundDevicesCount}</p>
               <p className="mt-1 text-sm text-violet-800">Device legati a zona, filare, albero o pianta</p>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Online adesso</p>
+              <p className="text-xs font-semibold text-emerald-700">Online adesso</p>
               <p className="mt-2 text-2xl font-bold text-emerald-900">{onlineDevicesCount}</p>
               <p className="mt-1 text-sm text-emerald-800">Stato letto dall'ultimo aggiornamento locale</p>
             </div>
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">ThingsBoard</p>
+              <p className="text-xs font-semibold text-blue-700">ThingsBoard</p>
               <p className="mt-2 text-2xl font-bold text-blue-900">{thingsBoardDevicesCount}</p>
               <p className="mt-1 text-sm text-blue-800">Device pronti per binding telemetria e comandi</p>
             </div>
@@ -993,11 +993,11 @@ export default function IntegratedSmartHub({
                       </div>
                       <div className="mt-4 grid gap-3 md:grid-cols-4">
                         <div className="rounded-xl border border-blue-100 bg-blue-50 p-3">
-                          <p className="text-[10px] font-bold uppercase text-blue-500">Comandi auto</p>
+                          <p className="text-[10px] font-bold text-blue-500">Comandi auto</p>
                           <p className="mt-1 text-2xl font-bold text-blue-900">{automationAnalytics.summary.automatedCommands}</p>
                         </div>
                         <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
-                          <p className="text-[10px] font-bold uppercase text-emerald-500">Outcome nominali</p>
+                          <p className="text-[10px] font-bold text-emerald-500">Outcome nominali</p>
                           <p className="mt-1 text-2xl font-bold text-emerald-900">
                             {automationAnalytics.summary.nominalOutcomeRate !== undefined
                               ? `${automationAnalytics.summary.nominalOutcomeRate.toFixed(0)}%`
@@ -1005,11 +1005,11 @@ export default function IntegratedSmartHub({
                           </p>
                         </div>
                         <div className="rounded-xl border border-amber-100 bg-amber-50 p-3">
-                          <p className="text-[10px] font-bold uppercase text-amber-500">Timeout</p>
+                          <p className="text-[10px] font-bold text-amber-500">Timeout</p>
                           <p className="mt-1 text-2xl font-bold text-amber-900">{automationAnalytics.summary.commandTimeouts}</p>
                         </div>
                         <div className="rounded-xl border border-violet-100 bg-violet-50 p-3">
-                          <p className="text-[10px] font-bold uppercase text-violet-500">Ack medio</p>
+                          <p className="text-[10px] font-bold text-violet-500">Ack medio</p>
                           <p className="mt-1 text-2xl font-bold text-violet-900">
                             {automationAnalytics.summary.averageAckMs !== undefined
                               ? `${Math.round(automationAnalytics.summary.averageAckMs)} ms`
@@ -1074,7 +1074,7 @@ export default function IntegratedSmartHub({
                             </span>
                           </div>
                           {recommendation.scopeLabel && (
-                            <p className="mt-2 text-[11px] uppercase tracking-wide opacity-70">
+                            <p className="mt-2 text-[11px] opacity-70">
                               {recommendation.scopeLabel}
                             </p>
                           )}
@@ -1100,7 +1100,7 @@ export default function IntegratedSmartHub({
                         <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                           <div className="flex items-center justify-between gap-3">
                             <div>
-                              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Scope benchmark</p>
+                              <p className="text-xs font-semibold text-emerald-600">Scope benchmark</p>
                               <p className="mt-1 text-lg font-bold text-emerald-950">
                                 {automationAnalytics.benchmark.bestScope.scopeLabel}
                               </p>
@@ -1181,12 +1181,12 @@ export default function IntegratedSmartHub({
                               <span className="rounded-full bg-white/80 px-2 py-1">
                                 {actionItem.priority}
                               </span>
-                              <span className="rounded-full bg-white/80 px-2 py-1 uppercase">
+                              <span className="rounded-full bg-white/80 px-2 py-1 ">
                                 {actionItem.category}
                               </span>
                             </div>
                           </div>
-                          <p className="mt-2 text-[11px] uppercase tracking-wide opacity-70">
+                          <p className="mt-2 text-[11px] opacity-70">
                             {actionItem.scopeLabel}
                           </p>
                           <p className="mt-2 text-xs leading-5">
@@ -1237,7 +1237,7 @@ export default function IntegratedSmartHub({
                                 <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${getScopeActionClasses(appliedAction.priority)}`}>
                                   {appliedAction.priority}
                                 </span>
-                                <span className="rounded-full bg-white px-2 py-1 text-[11px] font-semibold uppercase text-slate-600">
+                                <span className="rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-slate-600">
                                   {appliedAction.category}
                                 </span>
                                 <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${
@@ -1367,7 +1367,7 @@ export default function IntegratedSmartHub({
 
                       <div className="mt-4 grid gap-4 xl:grid-cols-2">
                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <p className="mb-3 text-xs font-semibold text-slate-500">
                             Regole e outcome
                           </p>
                           <div className="h-72">
@@ -1388,7 +1388,7 @@ export default function IntegratedSmartHub({
                         </div>
 
                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <p className="mb-3 text-xs font-semibold text-slate-500">
                             Volume target e risposta del suolo
                           </p>
                           <div className="h-72">
@@ -1533,7 +1533,7 @@ export default function IntegratedSmartHub({
                           {/* Valve Control */}
                           <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 flex justify-between items-center">
                             <div>
-                              <p className="text-xs font-bold text-gray-500 uppercase mb-1">Comando Valvola</p>
+                              <p className="text-xs font-bold text-gray-500 mb-1">Comando Valvola</p>
                               <p className={`font-bold text-lg ${device.isValveOpen ? 'text-blue-600' : 'text-gray-400'}`}>
                                 {device.isValveOpen ? 'APERTA' : 'CHIUSA'}
                               </p>
@@ -1560,25 +1560,25 @@ export default function IntegratedSmartHub({
                           {/* Flow Meter */}
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
-                              <p className="text-[10px] font-bold text-blue-400 uppercase mb-1">Portata Reale</p>
+                              <p className="text-[10px] font-bold text-blue-400 mb-1">Portata Reale</p>
                               <p className="text-lg md:text-xl font-mono font-bold text-blue-900 leading-none">
                                 {formatTelemetryMetric(device.flowRateActualLpm, 'L/min')}
                               </p>
                             </div>
                             <div className="bg-cyan-50 p-3 rounded-xl border border-cyan-100">
-                              <p className="text-[10px] font-bold text-cyan-500 uppercase mb-1">Pressione Linea</p>
+                              <p className="text-[10px] font-bold text-cyan-500 mb-1">Pressione Linea</p>
                               <p className="text-lg md:text-xl font-mono font-bold text-cyan-900 leading-none">
                                 {formatTelemetryMetric(device.linePressureBar, 'bar')}
                               </p>
                             </div>
                             <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                              <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">Sessione</p>
+                              <p className="text-[10px] font-bold text-gray-400 mb-1">Sessione</p>
                               <p className="text-lg md:text-xl font-mono font-bold text-gray-700 leading-none">
                                 {device.sessionLiters.toFixed(1)} <span className="text-xs font-sans">L</span>
                               </p>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                              <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Target Auto-Stop</p>
+                              <p className="text-[10px] font-bold text-slate-400 mb-1">Target Auto-Stop</p>
                               <p className="text-lg md:text-xl font-mono font-bold text-slate-700 leading-none">
                                 {device.targetLiters > 0 ? device.targetLiters : '∞'} <span className="text-xs font-sans">L</span>
                               </p>
@@ -1594,7 +1594,7 @@ export default function IntegratedSmartHub({
                               </div>
                               <div className="mt-2 grid gap-2 md:grid-cols-4">
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Qualita</p>
+                                  <p className="text-[10px] opacity-70">Qualita</p>
                                   <p className="font-semibold">
                                     {sensorQualityReadings[device.id]?.data_quality_score !== undefined
                                       ? `${Math.round(sensorQualityReadings[device.id]!.data_quality_score! * 100)}%`
@@ -1602,7 +1602,7 @@ export default function IntegratedSmartHub({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Batteria</p>
+                                  <p className="text-[10px] opacity-70">Batteria</p>
                                   <p className="font-semibold">
                                     {sensorQualityReadings[device.id]?.battery_level_percentage !== undefined
                                       ? `${Math.round(sensorQualityReadings[device.id]!.battery_level_percentage!)}%`
@@ -1610,7 +1610,7 @@ export default function IntegratedSmartHub({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Segnale</p>
+                                  <p className="text-[10px] opacity-70">Segnale</p>
                                   <p className="font-semibold">
                                     {sensorQualityReadings[device.id]?.signal_strength !== undefined
                                       ? `${Math.round(sensorQualityReadings[device.id]!.signal_strength!)}%`
@@ -1618,7 +1618,7 @@ export default function IntegratedSmartHub({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Calibrazione</p>
+                                  <p className="text-[10px] opacity-70">Calibrazione</p>
                                   <p className="font-semibold">
                                     {sensorQualityReadings[device.id]?.calibration_status ?? '--'}
                                   </p>
@@ -1635,7 +1635,7 @@ export default function IntegratedSmartHub({
                             </div>
                             <div className="mt-2 grid gap-2 md:grid-cols-3">
                               <div>
-                                <p className="text-[10px] uppercase opacity-70">Volume vs target</p>
+                                <p className="text-[10px] opacity-70">Volume vs target</p>
                                 <p className="font-semibold">
                                   {device.targetLiters > 0
                                     ? `${device.sessionLiters.toFixed(1)} / ${device.targetLiters.toFixed(1)} L`
@@ -1643,7 +1643,7 @@ export default function IntegratedSmartHub({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] uppercase opacity-70">Delta umidita</p>
+                                <p className="text-[10px] opacity-70">Delta umidita</p>
                                 <p className="font-semibold">
                                   {device.lastIrrigationDeltaMoisture !== undefined
                                     ? `${device.lastIrrigationDeltaMoisture.toFixed(1)}%`
@@ -1651,7 +1651,7 @@ export default function IntegratedSmartHub({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] uppercase opacity-70">Chiusura ciclo</p>
+                                <p className="text-[10px] opacity-70">Chiusura ciclo</p>
                                 <p className="font-semibold">
                                   {device.lastIrrigationCompletedAt
                                     ? new Date(device.lastIrrigationCompletedAt).toLocaleTimeString('it-IT', {
@@ -1680,15 +1680,15 @@ export default function IntegratedSmartHub({
                               </div>
                               <div className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Scope</p>
+                                  <p className="text-[10px] opacity-70">Scope</p>
                                   <p className="font-semibold">{scopeDiagnostics[device.id].scopeLabel}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Risoluzione</p>
+                                  <p className="text-[10px] opacity-70">Risoluzione</p>
                                   <p className="font-semibold">{scopeDiagnostics[device.id].resolutionLabel}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Gap aria-rugiada</p>
+                                  <p className="text-[10px] opacity-70">Gap aria-rugiada</p>
                                   <p className="font-semibold">
                                     {scopeDiagnostics[device.id].snapshot.dewPointGapC !== undefined
                                       ? `${scopeDiagnostics[device.id].snapshot.dewPointGapC?.toFixed(1)} C`
@@ -1696,7 +1696,7 @@ export default function IntegratedSmartHub({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Tensione suolo</p>
+                                  <p className="text-[10px] opacity-70">Tensione suolo</p>
                                   <p className="font-semibold">
                                     {scopeDiagnostics[device.id].snapshot.soilTensionKpa !== undefined
                                       ? `${scopeDiagnostics[device.id].snapshot.soilTensionKpa?.toFixed(0)} kPa`
@@ -1737,15 +1737,15 @@ export default function IntegratedSmartHub({
                               </div>
                               <div className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Trigger</p>
+                                  <p className="text-[10px] opacity-70">Trigger</p>
                                   <p className="font-semibold">{getAutomationTriggerLabel(device)}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Confidenza</p>
+                                  <p className="text-[10px] opacity-70">Confidenza</p>
                                   <p className="font-semibold">{device.lastAutomationConfidence ?? '--'}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Target dinamico</p>
+                                  <p className="text-[10px] opacity-70">Target dinamico</p>
                                   <p className="font-semibold">
                                     {device.lastAutomationTargetLiters !== undefined
                                       ? `${device.lastAutomationTargetLiters.toFixed(1)} L`
@@ -1753,7 +1753,7 @@ export default function IntegratedSmartHub({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase opacity-70">Ultima valutazione</p>
+                                  <p className="text-[10px] opacity-70">Ultima valutazione</p>
                                   <p className="font-semibold">
                                     {device.lastAutomationEvaluatedAt
                                       ? new Date(device.lastAutomationEvaluatedAt).toLocaleTimeString('it-IT', {
@@ -1864,7 +1864,7 @@ export default function IntegratedSmartHub({
                     {/* Settings Drawer */}
                     {editingId === device.id && (
                       <div className="bg-gray-50 p-5 border-t border-gray-100 animate-in slide-in-from-top-3">
-                        <h4 className="font-bold text-gray-700 text-sm uppercase mb-4 flex items-center gap-3">
+                        <h4 className="font-bold text-gray-700 text-sm mb-4 flex items-center gap-3">
                           <Settings size={16}/> Configurazione Automazione
                         </h4>
                         

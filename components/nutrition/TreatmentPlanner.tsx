@@ -955,7 +955,7 @@ function TreatmentModal({
               />
 
               <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Quick execution fields</p>
+                <p className="text-xs font-semibold text-blue-800">Quick execution fields</p>
                 <p className="mt-1 text-xs text-blue-900">
                   Aggiorna i segnali minimi che alimentano davvero feedback ed evidence del trattamento.
                 </p>

@@ -335,7 +335,7 @@ export function WateringLogForm({
             />
 
             <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Quick execution fields</p>
+              <p className="text-xs font-semibold text-blue-800">Quick execution fields</p>
               <p className="mt-1 text-xs text-blue-900">
                 Registra subito i segnali minimi che rendono leggibile la risposta irrigua.
               </p>

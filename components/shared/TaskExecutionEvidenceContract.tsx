@@ -68,7 +68,7 @@ export default function TaskExecutionEvidenceContract({
             {compact ? operationalSummary.evidenceLabels.slice(0, 2).join(' · ') : operationalSummary.evidenceLabels.join(' · ')}
           </p>
           {!compact && (
-            <p className="mt-2 text-[11px] font-medium uppercase tracking-wide text-emerald-700">
+            <p className="mt-2 text-[11px] font-medium text-emerald-700">
               Contratto minimo di evidence
             </p>
           )}

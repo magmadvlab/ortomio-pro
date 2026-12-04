@@ -19,7 +19,7 @@ export default function SectionHeader({
 
   return (
     <div
-      className={`mb-8 flex items-center gap-3 border-t ${line} pt-3 font-mono text-[11px] uppercase tracking-[0.18em] ${text}`}
+      className={`mb-8 flex items-center gap-3 border-t ${line} pt-3 font-mono text-[11px] ${text}`}
       aria-hidden="true"
     >
       <span>§ {index}</span>

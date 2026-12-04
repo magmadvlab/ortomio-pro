@@ -179,7 +179,7 @@ const GlobalSearch: React.FC = () => {
           ) : results.length > 0 || navigationMatches.length > 0 ? (
             <div className="p-3">
               {navigationMatches.length > 0 && <div className="mb-4">
-                <h4 className="px-4 py-3 text-xs font-bold uppercase text-gray-500">Navigazione</h4>
+                <h4 className="px-4 py-3 text-xs font-bold text-gray-500">Navigazione</h4>
                 {navigationMatches.map(capability => <button key={capability.id} onClick={() => { router.push(capability.route!); setShowResults(false); setQuery('') }} className="w-full rounded-lg px-4 py-3 text-left hover:bg-green-50">
                   <p className="text-sm font-semibold text-gray-900">{capability.label}</p>
                   <p className="mt-0.5 truncate text-xs text-gray-600">{capability.description}</p>
@@ -187,7 +187,7 @@ const GlobalSearch: React.FC = () => {
               </div>}
               {Object.entries(groupedResults).map(([type, typeResults]) => (
                 <div key={type} className="mb-4">
-                  <h4 className="px-4 py-3 text-base text-xs font-bold text-gray-500 uppercase">
+                  <h4 className="px-4 py-3 text-base text-xs font-bold text-gray-500 ">
                     {getTypeLabel(type as SearchResult['type'])} ({typeResults.length})
                   </h4>
                   <div className="space-y-1">

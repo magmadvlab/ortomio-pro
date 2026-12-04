@@ -29,7 +29,7 @@ export function CapabilityBadge({ capability }: { capability: CapabilityDescript
   if (!badge) return null
   const simulated = capability.maturity === 'simulation'
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
       simulated ? 'bg-amber-100 text-amber-800' : 'bg-violet-100 text-violet-800'
     }`}>
       {badge}

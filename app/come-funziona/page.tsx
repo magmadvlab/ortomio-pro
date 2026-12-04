@@ -119,9 +119,6 @@ export default function ComeFunzionaPage() {
             aria-hidden="true"
           />
           <div className="relative mx-auto max-w-5xl">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-harvest">
-              Dal campo alla decisione, senza perdere nessun passaggio
-            </p>
             <h1 className="mt-6 max-w-5xl font-display text-5xl font-extrabold leading-[1.05] sm:text-7xl">
               Dal satellite alla singola pianta: come OrtoMio costruisce una decisione.
             </h1>
@@ -137,9 +134,6 @@ export default function ComeFunzionaPage() {
           <div className="mx-auto max-w-5xl">
             <div className="grid gap-8 lg:grid-cols-[0.7fr_1fr] lg:items-end">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-                  Osservare e misurare
-                </p>
                 <h2 id="osservazione-title" className="mt-4 font-display text-4xl font-extrabold sm:text-5xl">
                   Parte dalla situazione reale del campo.
                 </h2>
@@ -153,7 +147,6 @@ export default function ComeFunzionaPage() {
 
             <div className="mt-12 grid gap-px overflow-hidden border border-ortomio-earth/20 bg-ortomio-earth/20 lg:grid-cols-2">
               <article className="bg-white p-7 sm:p-9">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ortomio-green-700">Vista ampia · NDVI</p>
                 <h3 className="mt-4 font-display text-2xl font-bold">Indica dove andare a controllare.</h3>
                 <p className="mt-4 leading-relaxed text-gray-700">
                   Quando i dati satellitari sono disponibili, le differenze di vigore diventano
@@ -162,7 +155,6 @@ export default function ComeFunzionaPage() {
                 </p>
               </article>
               <article className="bg-white p-7 sm:p-9">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ortomio-green-700">Vista vicina · IoT</p>
                 <h3 className="mt-4 font-display text-2xl font-bold">Distingue una misura da una previsione.</h3>
                 <p className="mt-4 leading-relaxed text-gray-700">
                   Con un dispositivo associato alla singola pianta, la telemetria può registrare
@@ -193,9 +185,6 @@ export default function ComeFunzionaPage() {
           <div className="mx-auto max-w-5xl">
             <div className="grid gap-8 lg:grid-cols-[0.75fr_1fr]">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-harvest">
-                  Ragionamento visibile
-                </p>
                 <h2 id="reasoning-title" className="mt-4 font-display text-4xl font-extrabold sm:text-5xl">
                   Quattro domande aprono ogni proposta.
                 </h2>
@@ -223,9 +212,6 @@ export default function ComeFunzionaPage() {
 
         <section aria-labelledby="plant-title" className="px-6 py-20 sm:py-28">
           <div className="mx-auto max-w-5xl">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-              Una storia per ogni pianta
-            </p>
             <h2 id="plant-title" className="mt-4 max-w-4xl font-display text-4xl font-extrabold sm:text-5xl">
               Da ciò che riceve a ciò che raccogli.
             </h2>
@@ -252,9 +238,6 @@ export default function ComeFunzionaPage() {
         <section aria-labelledby="certification-title" className="bg-white px-6 py-20 sm:py-28">
           <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[0.8fr_1fr] lg:gap-16">
             <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-                Evidenze recuperabili
-              </p>
               <h2 id="certification-title" className="mt-4 font-display text-4xl font-extrabold sm:text-5xl">
                 Il lavoro documentato prepara la verifica.
               </h2>
@@ -279,9 +262,6 @@ export default function ComeFunzionaPage() {
           <div className="mx-auto max-w-5xl">
             <div className="grid gap-8 lg:grid-cols-[0.7fr_1fr]">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-ortomio-green-700">
-                  Pianificare e imparare
-                </p>
                 <h2 id="planning-title" className="mt-4 font-display text-4xl font-extrabold sm:text-5xl">
                   Il piano continua anche dopo l’inizio della stagione.
                 </h2>

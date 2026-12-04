@@ -69,7 +69,7 @@ export default function DecisionScenario() {
           ))}
         </motion.ol>
 
-        <p className="mt-6 font-mono text-xs uppercase tracking-wider text-ortomio-green-400">
+        <p className="mt-6 font-mono text-xs text-ortomio-green-400">
           Sistema · output giornaliero · decisione umana
         </p>
       </div>

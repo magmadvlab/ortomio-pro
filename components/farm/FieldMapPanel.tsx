@@ -29,7 +29,7 @@ function getStatusIcon(gardenId: string, alerts: FieldAlert[]): string {
 export function FieldMapPanel({ gardens, alerts, onFieldSelect }: FieldMapPanelProps) {
   return (
     <div className="p-3 h-full overflow-y-auto">
-      <p className="text-xs text-green-400 font-semibold uppercase mb-2">
+      <p className="text-xs text-green-400 font-semibold mb-2">
         📍 {gardens.length} Appezzamenti
       </p>
       <div className="grid grid-cols-2 gap-2">

@@ -1097,15 +1097,15 @@ export default function PlantHealthPage() {
 
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
                 <div className="rounded-lg border border-gray-200 p-4">
-                  <p className="text-xs uppercase tracking-wide text-gray-500">Pressione fungina</p>
+                  <p className="text-xs text-gray-500">Pressione fungina</p>
                   <p className="text-lg font-semibold text-gray-900">{getRiskLabel(microclimate?.fungalPressure || 'none')}</p>
                 </div>
                 <div className="rounded-lg border border-gray-200 p-4">
-                  <p className="text-xs uppercase tracking-wide text-gray-500">Stress idrico</p>
+                  <p className="text-xs text-gray-500">Stress idrico</p>
                   <p className="text-lg font-semibold text-gray-900">{getRiskLabel(microclimate?.waterStress || 'none')}</p>
                 </div>
                 <div className="rounded-lg border border-gray-200 p-4">
-                  <p className="text-xs uppercase tracking-wide text-gray-500">Stress termico</p>
+                  <p className="text-xs text-gray-500">Stress termico</p>
                   <p className="text-lg font-semibold text-gray-900">{getRiskLabel(microclimate?.heatStress || 'none')}</p>
                 </div>
               </div>
@@ -1384,7 +1384,7 @@ export default function PlantHealthPage() {
 
                       {alert.triggers.length > 0 && (
                         <div className="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                          <p className="text-xs font-semibold text-blue-700">
                             Fattori usati per questo alert
                           </p>
                           <div className="mt-2 flex flex-wrap gap-2">
@@ -1401,7 +1401,7 @@ export default function PlantHealthPage() {
                       )}
                       {(alert.ruleId || alert.sourceKind || alert.freshnessHours !== undefined || alert.contraindications?.length) && (
                         <div className="mb-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs text-emerald-900">
-                          <p className="font-semibold uppercase tracking-wide">Evidenza persistita</p>
+                          <p className="font-semibold ">Evidenza persistita</p>
                           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                             {alert.ruleId && <span>Regola: {alert.ruleId}{alert.ruleVersion ? ` · ${alert.ruleVersion}` : ''}</span>}
                             {alert.sourceKind && <span>Fonte: {alert.sourceKind}</span>}

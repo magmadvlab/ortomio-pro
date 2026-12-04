@@ -111,7 +111,7 @@ const LifecycleFlowGuide: React.FC<LifecycleFlowGuideProps> = ({
   return (
     <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
       <div className="mb-4">
-        <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Ciclo Vitale</h3>
+        <h3 className="text-sm font-bold text-gray-700 mb-2">Ciclo Vitale</h3>
         <div className="flex items-center gap-3 flex-wrap">
           {phases.map((phase, index) => {
             const isPast = index < currentIndex;

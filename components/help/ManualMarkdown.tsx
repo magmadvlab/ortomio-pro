@@ -13,7 +13,7 @@ function plainText(children: ReactNode): string {
 
 export default function ManualMarkdown({ content }: { content: string }) {
   return <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{
-    h1: ({ children }) => <h1 className="mb-6 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">{children}</h1>,
+    h1: ({ children }) => <h1 className="mb-6 text-3xl font-bold text-gray-950 sm:text-4xl">{children}</h1>,
     h2: ({ children }) => <h2 id={headingId(plainText(children))} className="mb-4 mt-10 scroll-mt-24 text-2xl font-semibold text-gray-900">{children}</h2>,
     h3: ({ children }) => <h3 id={headingId(plainText(children))} className="mb-3 mt-7 scroll-mt-24 text-xl font-semibold text-gray-900">{children}</h3>,
     h4: ({ children }) => <h4 className="mb-2 mt-6 text-lg font-semibold text-gray-900">{children}</h4>,
