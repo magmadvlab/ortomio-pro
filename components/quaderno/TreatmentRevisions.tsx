@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { treatmentRevisions } from '@/services/treatmentRegistryService'
 import type { NotebookEntry, NotebookRow } from '@/services/campaignNotebookService'
+import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 import { control, primary, secondary } from './FarmProfileForm'
 
 const fields = [
@@ -12,8 +13,13 @@ const fields = [
   ['active_ingredient','Principio attivo'],['registration_number','N. autorizzazione'],
   ['product_lot_code','Lotto'],['target_pest','Avversità'],['dosage','Dose','number'],
   ['dosage_unit','Unità'],['area_treated','Superficie (m²)','number'],['method','Metodo'],
-  ['pre_harvest_interval_days','Carenza in giorni','number'],['notes','Note']
+  ['pre_harvest_interval_days','Carenza in giorni','number'],['notes','Note'],
+  ['area_identification_method','Identificazione area','select'],['surface_type','Tipo di superficie','select'],
+  ['use_type','Tipo di utilizzo','select'],['structure_ref','N. deposito/serra'],
+  ['structure_volume_m3','Volume struttura (m³)','number'],['structure_surface_m2','Superficie struttura (m²)','number'],
+  ['seed_quantity','Sementi trattate','number'],['seed_quantity_unit','Unità sementi','select'],['seed_lot_code','Lotto sementi']
 ]
+const options:Record<string,Record<string,string>>={area_identification_method:IDENTIFICATION_METHODS,surface_type:SURFACE_TYPES,use_type:USE_TYPES,seed_quantity_unit:SEED_UNITS}
 type Revision = {revision:number; changed_at:string; reason:string; before:NotebookRow; after:NotebookRow}
 const labels = new Map(fields.map(([k,label])=>[k,label]))
 labels.set('void_reason','Annullamento')
@@ -70,7 +76,10 @@ export function TreatmentRevisions({entry,refresh}:{entry:NotebookEntry;refresh:
     </li>)}</ol>}
     {(mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
       {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key,label,type])=>
-        <label key={key} className="min-w-0">{label}<input className={control} name={key} pattern={key==='eppo_code'?'[a-zA-Z0-9]{5}':undefined} type={type||'text'} step={type==='time'?1:type==='number'?'any':undefined} defaultValue={String(row[key]??'')}/></label>)}</div>}
+        <label key={key} className="min-w-0">{label}{type==='select'
+          ? <select className={control} name={key} defaultValue={String(row[key]??'')}><option value="">Non indicato</option>
+              {Object.entries(options[key]).map(([code,name])=><option key={code} value={code}>{name}</option>)}</select>
+          : <input className={control} name={key} pattern={key==='eppo_code'?'[a-zA-Z0-9]{5}':undefined} type={type||'text'} step={type==='time'?1:type==='number'?'any':undefined} defaultValue={String(row[key]??'')}/>}</label>)}</div>}
       <p className="text-amber-900">{mode==='void'?'La registrazione resterà nello storico e sarà esclusa dai conteggi. ':''}Lo scarico di magazzino originale resta invariato. Verifica le giacenze dopo la modifica.</p>
       <label className="block">Motivo obbligatorio<input name="reason" className={control} required maxLength={1000}/></label>
       <div className="flex flex-wrap gap-2"><button disabled={busy} className={primary}>{mode==='edit'?'Salva rettifica':'Conferma annullamento'}</button>

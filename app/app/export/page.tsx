@@ -2,10 +2,11 @@
 
 import { NotebookBack } from '@/components/quaderno/NotebookBack'
 import { Suspense as ReturnBoundary } from 'react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BarChart3, Calendar, Database, Download, FileText, Leaf, Package, ShieldCheck } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import type { Garden } from '@/types'
+import { authorityExportParams } from '@/services/qdcaCompliance'
 
 type ExportFormat = 'csv' | 'pdf' | 'json'
 type ExportDataset = 'garden' | 'tasks' | 'diary' | 'treatments' | 'certification_dossier' | 'campaign_notebook' | 'phyto_register_eu'
@@ -19,6 +20,57 @@ const datasets: Array<{ id: ExportDataset; label: string; description: string; i
   { id: 'treatments', label: 'Trattamenti', description: 'Registro fitosanitario', icon: Leaf },
   { id: 'certification_dossier', label: 'Dossier', description: 'Evidenze certificazione reali', icon: ShieldCheck },
 ]
+
+type Share = { id: string; label: string | null; expires_at: string | null; revoked_at: string | null; last_read_at: string | null; read_count: number }
+
+function ContractorAccess({ gardenId }: { gardenId: string }) {
+  const [shares, setShares] = useState<Share[]>([])
+  const [label, setLabel] = useState('')
+  const [days, setDays] = useState('90')
+  const [link, setLink] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const load = useCallback(async () => {
+    if (!gardenId) return
+    const response = await fetch(`/api/quaderno/share?garden_id=${encodeURIComponent(gardenId)}`)
+    if (!response.ok) throw new Error()
+    setShares((await response.json()).shares ?? [])
+  }, [gardenId])
+  useEffect(() => { setLink(''); load().catch(() => setError('Elenco non disponibile. Riprova.')) }, [load])
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true); setError('')
+    try { await action(); await load() } catch { setError('Operazione non riuscita. Riprova.') } finally { setBusy(false) }
+  }
+  const create = () => run(async () => {
+    const response = await fetch('/api/quaderno/share', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ garden_id: gardenId, label, days: days === '' ? null : Number(days) }) })
+    if (!response.ok) throw new Error()
+    setLink((await response.json()).url)
+    setLabel('')
+  })
+  const revoke = (id: string) => run(async () => {
+    const response = await fetch('/api/quaderno/share', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })
+    if (!response.ok) throw new Error()
+  })
+  const dateIt = (v: string | null) => v ? new Date(v).toLocaleDateString('it-IT') : '—'
+  return <section aria-labelledby="contractor-access" className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-3">
+    <h2 id="contractor-access" className="text-lg font-semibold text-gray-900">Accesso per il committente</h2>
+    <p className="text-sm text-gray-600">Se lavori per conto terzi, la persona contraente ha diritto di vedere il registro senza ritardi o restrizioni. Il link è di sola lettura, mostra solo il registro fitosanitario senza i trattamenti annullati, può essere revocato e ogni lettura è tracciata. Chi ha il link vede anche CUAA e dati del patentino.</p>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <label className="text-sm font-medium text-gray-700">Nome del committente<input value={label} maxLength={80} onChange={e => setLabel(e.target.value)} className="mt-1 w-full px-3 py-2 border rounded-lg" /></label>
+      <label className="text-sm font-medium text-gray-700">Scadenza (giorni, vuoto = nessuna)<input type="number" min={1} max={365} value={days} onChange={e => setDays(e.target.value)} className="mt-1 w-full px-3 py-2 border rounded-lg" /></label>
+      <div className="flex items-end"><button disabled={!gardenId || busy} onClick={create} className="bg-green-600 disabled:opacity-50 text-white px-5 py-2 rounded-lg">Crea link</button></div>
+    </div>
+    {link && <p className="break-all rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Copia ora il link, non verrà più mostrato: <a className="underline" href={link}>{link}</a></p>}
+    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {shares.length > 0 && <ul className="divide-y divide-gray-200 text-sm">
+      {shares.map(share => <li key={share.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        <span>{share.label || 'Senza nome'} · scade {dateIt(share.expires_at)} · letture {share.read_count}{share.last_read_at ? `, ultima ${dateIt(share.last_read_at)}` : ''}{share.revoked_at ? ' · revocato' : ''}</span>
+        {!share.revoked_at && <button disabled={busy} onClick={() => revoke(share.id)} className="text-red-700 underline disabled:opacity-50">Revoca</button>}
+      </li>)}
+    </ul>}
+  </section>
+}
 
 export default function ExportPage() {
   const { storageProvider } = useStorage()
@@ -47,6 +99,11 @@ export default function ExportPage() {
       setGardenId(requested ? items.find(g=>g.id===requested)?.id ?? '' : items[0]?.id ?? '')
     }).catch(error => console.error('Error loading gardens for export:', error)).finally(() => setLoading(false))
   }, [storageProvider])
+
+  const authorityExport = (kind: 'pdf' | 'json') => {
+    if (!gardenId) return
+    window.location.assign(`/api/export/${kind}?${authorityExportParams(gardenId, new Date().toISOString()).toString()}`)
+  }
 
   const startExport = () => {
     if (!gardenId) return
@@ -109,6 +166,17 @@ export default function ExportPage() {
 
           <div className="flex justify-end"><button disabled={!gardenId || Boolean(from && to && from > to)} onClick={startExport} className="bg-green-600 disabled:opacity-50 text-white px-6 py-3 rounded-lg flex items-center gap-2"><Download size={20} />Esporta {format.toUpperCase()}</button></div>
         </section>
+
+        <section aria-labelledby="authority-export" className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-3">
+          <h2 id="authority-export" className="text-lg font-semibold text-gray-900">Esporta per controllo</h2>
+          <p className="text-sm text-gray-600">Registro fitosanitario degli ultimi 12 mesi, con i trattamenti annullati e i motivi. Pronto da consegnare all’autorità entro 10 giorni lavorativi dalla richiesta. Ogni download è tracciato.</p>
+          <div className="flex flex-wrap gap-3">
+            <button disabled={!gardenId} onClick={() => authorityExport('pdf')} className="bg-green-600 disabled:opacity-50 text-white px-5 py-2 rounded-lg">PDF per controllo</button>
+            <button disabled={!gardenId} onClick={() => authorityExport('json')} className="border border-green-600 disabled:opacity-50 text-green-800 px-5 py-2 rounded-lg">JSON leggibile da macchina</button>
+          </div>
+        </section>
+
+        <ContractorAccess gardenId={gardenId} />
 
         <section className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
           Il dossier certificazioni esclude eventi e documenti demo/simulati. Ogni export è registrato con garden, utente, dataset, periodo, schema, fonti, numero record e SHA-256. Nessun file viene prodotto se l'audit non può essere persistito.

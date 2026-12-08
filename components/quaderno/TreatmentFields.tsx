@@ -10,6 +10,7 @@ import type { NutritionTreatment, TreatmentProduct } from '@/types/nutrition'
 import type { FieldRow, PhytoInventoryItemDB } from '@/types'
 import { FarmResources } from './FarmResources'
 import { control } from './FarmProfileForm'
+import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
 export function TreatmentFields({ gardenId, form, product, change, disabled }: {
@@ -74,6 +75,27 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     <label>Lotto da scaricare<select className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
       <option value="">Automatico se univoco</option>{inventory.filter(i=>product?.registrationNumber && i.registration_number ? catalogNumber(i.registration_number)===catalogNumber(product.registrationNumber) : i.product_name.toLowerCase()===product?.name.toLowerCase()).map(i=><option key={i.id} value={i.id}>{i.product_name} · {i.lot_code || i.id.slice(0,8)} · {i.quantity} {i.quantity_unit || i.unit}</option>)}
     </select></label>
+    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value})}>
+      {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+    </select></label>
+    <label>Metodo di identificazione area<select name="areaIdentificationMethod" className={control} value={form.areaIdentificationMethod??''} onChange={e=>change({areaIdentificationMethod:e.target.value||null})}>
+      <option value="">Non indicato</option>{Object.entries(IDENTIFICATION_METHODS).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+    </select></label>
+    {(!form.useType || form.useType==='superfici') && <label>Tipo di superficie<select name="surfaceType" className={control} value={form.surfaceType??''} onChange={e=>change({surfaceType:e.target.value||null})}>
+      <option value="">Non indicato</option>{Object.entries(SURFACE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+    </select></label>}
+    {form.useType==='ambiente_chiuso' && <>
+      <label>Numero deposito o serra<input name="structureRef" className={control} maxLength={80} value={form.structureRef??''} onChange={e=>change({structureRef:e.target.value||null})}/></label>
+      <label>Volume della struttura (m³)<input name="structureVolumeM3" className={control} type="number" min="0.001" step="any" value={form.structureVolumeM3??''} onChange={e=>change({structureVolumeM3:e.target.value?Number(e.target.value):null})}/></label>
+      <label>Oppure superficie (m²)<input name="structureSurfaceM2" className={control} type="number" min="0.001" step="any" value={form.structureSurfaceM2??''} onChange={e=>change({structureSurfaceM2:e.target.value?Number(e.target.value):null})}/></label>
+    </>}
+    {form.useType==='sementi' && <>
+      <label>Quantità di sementi trattata<input name="seedQuantity" className={control} type="number" min="0.001" step="any" value={form.seedQuantity??''} onChange={e=>change({seedQuantity:e.target.value?Number(e.target.value):null})}/></label>
+      <label>Unità delle sementi<select name="seedQuantityUnit" className={control} value={form.seedQuantityUnit??''} onChange={e=>change({seedQuantityUnit:e.target.value||null})}>
+        <option value="">Non indicato</option>{Object.entries(SEED_UNITS).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+      </select></label>
+      <label>Lotto delle sementi (se presente)<input name="seedLotCode" className={control} maxLength={80} value={form.seedLotCode??''} onChange={e=>change({seedLotCode:e.target.value||null})}/></label>
+    </>}
     <label>Volume effettivo miscela (L)<input className={control} type="number" min="0.001" step="any" value={form.mixtureLiters??''} onChange={e=>change({mixtureLiters:e.target.value?Number(e.target.value):null})}/></label>
   </fieldset>
 }

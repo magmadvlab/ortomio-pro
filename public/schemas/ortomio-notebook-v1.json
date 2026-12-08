@@ -315,6 +315,108 @@
               "string",
               "null"
             ]
+          },
+          "areaIdentificationMethod": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "surfaceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hectares": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHaUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationDelayDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "registrationStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "useType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureVolumeM3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "structureSurfaceM2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnitUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedQuantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seedQuantityUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedLotCode": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -360,7 +462,24 @@
           "warnings",
           "revision",
           "voidedAt",
-          "voidReason"
+          "voidReason",
+          "areaIdentificationMethod",
+          "surfaceType",
+          "hectares",
+          "quantityPerHa",
+          "quantityPerHaUnit",
+          "registeredAt",
+          "registrationDelayDays",
+          "registrationStatus",
+          "useType",
+          "structureRef",
+          "structureVolumeM3",
+          "structureSurfaceM2",
+          "quantityPerUnit",
+          "quantityPerUnitUnit",
+          "seedQuantity",
+          "seedQuantityUnit",
+          "seedLotCode"
         ],
         "additionalProperties": false
       }
