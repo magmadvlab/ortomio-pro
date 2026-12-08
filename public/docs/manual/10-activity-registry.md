@@ -36,6 +36,8 @@ Per il riepilogo generato consulta [Diario automatico](./35-automated-diary.md).
 
 Apri **Quaderno di campagna**, scegli l’orto, la campagna e, se serve, l’appezzamento. Le operazioni provengono dai registri esistenti. Dopo aver confermato un trattamento nel pianificatore, usa **Aggiorna quaderno** se la pagina era già aperta. Evita di reinserirlo.
 
+In **Impostazioni → Aziende e appezzamenti** puoi aggiungere il codice Belfiore del comune e la sezione censuaria. Nel CSV le colonne facoltative si chiamano `codice_belfiore` e `sezione_censuaria`. I nuovi trattamenti conservano anche questi riferimenti. Il collegamento alla [consultazione delle particelle SIAN](https://www.sian.it/consBenePart/ricerca.do) apre il servizio esterno senza inviare i tuoi dati.
+
 In **Controlli** verifica i campi mancanti e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalla posizione e dalle date disponibili. Controlla sempre coltura ed etichetta.
 
 In **Trattamenti** apri una riga e scegli **Rettifica** o **Annulla registrazione**. Inserisci il motivo e conferma. **Storico** mostra le modifiche, anche nella sezione **Annullati**. Se un altro dispositivo ha modificato la riga, aggiorna prima di riprovare. Gli scarichi di magazzino e gli avvisi registrati all’esecuzione restano quelli originali. Verifica e riconcilia la giacenza dopo una variazione.

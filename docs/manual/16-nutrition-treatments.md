@@ -17,6 +17,14 @@ Identifica il terreno, il prodotto effettivo, il tipo di operazione, l’unità 
 3. Apri **Inventario** per verificare le scorte registrate e le unità.
 4. Confronta le scorte con il magazzino reale. Un valore nell’app non è una verifica fisica della disponibilità.
 
+## Catalogo del Ministero della Salute
+
+Apri **Prodotti → Trattamenti → Nuovo Prodotto** e cerca per nome o numero di registrazione. Il catalogo riporta la data dell’edizione e lo stato amministrativo. Per le voci disponibili scegli **Compila** e verifica nome, numero e sostanza attiva. Inserisci la concentrazione e l’unità riportate in etichetta. Solo **Salva** modifica il tuo catalogo aziendale.
+
+Le voci revocate, scadute, sospese o con dati insufficienti restano consultabili. La presenza in elenco non dimostra l’autorizzazione per una coltura o un impiego. Quando pianifichi, lo stato indicato riguarda l’ultima edizione importata. Verifica le condizioni aggiornate e l’etichetta.
+
+Orto Mio Pro verifica ogni settimana la disponibilità del [dataset Fitosanitari del Ministero della Salute](https://www.dati.salute.gov.it/it/dataset/fitosanitari/) e riutilizza i campi indicati secondo la [licenza IODL 2.0](https://www.dati.gov.it/iodl/2.0/). Gli aggiornamenti preservano le schede aziendali e lo storico dei trattamenti.
+
 ## Pianificare un trattamento
 
 1. Apri **Trattamenti** oppure l’azione **Nuovo Trattamento**.

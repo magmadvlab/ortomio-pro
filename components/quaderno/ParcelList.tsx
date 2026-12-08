@@ -12,7 +12,8 @@ const targetOf = (p: FarmParcel) => p.field_row_id ? 'row:' + p.field_row_id : p
 const hectares = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 6 }) + ' ha'
 const fields = [
   ['name', 'Nome appezzamento'], ['area_ha', 'Superficie (ha)'], ['pcg_reference', 'Riferimento PCG'],
-  ['cadastral_municipality', 'Comune catastale'], ['sheet', 'Foglio'], ['parcel', 'Particella'], ['subparcel', 'Subalterno'],
+  ['cadastral_municipality', 'Comune catastale'], ['belfiore_code', 'Codice Belfiore'], ['census_section', 'Sezione censuaria'],
+  ['sheet', 'Foglio'], ['parcel', 'Particella'], ['subparcel', 'Subalterno'],
 ] as const
 
 export function ParcelList({ storage, gardenId, farm }: {
@@ -80,6 +81,7 @@ export function ParcelList({ storage, gardenId, farm }: {
               id: item?.id, farm_id: farm.id, garden_id: gardenId, source: item?.source ?? 'manual',
               name: get('name'), area_ha: Number(get('area_ha').replace(',', '.')), pcg_reference: get('pcg_reference'),
               cadastral_municipality: get('cadastral_municipality'), sheet: get('sheet'), parcel: get('parcel'),
+              belfiore_code: get('belfiore_code'), census_section: get('census_section'),
               subparcel: get('subparcel'), field_row_id: kind === 'row' ? id : null, zone_id: kind === 'zone' ? id : null,
             })
             setAll(prev => [...prev.filter(p => p.id !== saved.id), saved])
@@ -104,7 +106,7 @@ export function ParcelList({ storage, gardenId, farm }: {
               </select>
             </label>
           </div>
-          <p className="text-sm text-gray-600">Nome e superficie sono obbligatori. Per un riferimento catastale indica comune, foglio e particella. Il filare ha priorità sulla zona. I trattamenti precedenti mantengono il riferimento originario.</p>
+          <p className="text-sm text-gray-600">Nome e superficie sono obbligatori. Per un riferimento catastale indica comune, foglio e particella. Codice Belfiore e sezione censuaria sono facoltativi. Il filare ha priorità sulla zona. I trattamenti precedenti mantengono il riferimento originario.</p>
           <div className="flex flex-wrap gap-2">
             <button disabled={busy} className={primary}>Salva appezzamento</button>
             <button disabled={busy} type="button" className={secondary} onClick={reset}>Annulla</button>
@@ -118,7 +120,7 @@ export function ParcelList({ storage, gardenId, farm }: {
             {preview.errors.map(e => <p key={e.line}>Riga {e.line} — {e.message}</p>)}
           </div>}
           <ul className="max-h-52 overflow-auto text-sm">
-            {preview.rows.map((p, i) => <li key={i} className="break-words border-b py-2">{p.name} · {p.cadastral_municipality} · Fg. {p.sheet} part. {p.parcel} {p.subparcel} · {hectares(p.area_ha)}</li>)}
+            {preview.rows.map((p, i) => <li key={i} className="break-words border-b py-2">{p.name} · {p.cadastral_municipality} {p.belfiore_code} {p.census_section && '· Sez. '+p.census_section} · Fg. {p.sheet} part. {p.parcel} {p.subparcel} · {hectares(p.area_ha)}</li>)}
           </ul>
           <div className="flex flex-wrap gap-2">
             <button className={primary} disabled={busy || !!preview.errors.length || !preview.rows.length} onClick={async () => {
@@ -138,10 +140,11 @@ export function ParcelList({ storage, gardenId, farm }: {
       ) : (
         <>
           <button type="button" className={primary} disabled={busy} onClick={() => { reset(); setEditing('new') }}>Aggiungi appezzamento</button>
+          <p className="text-sm"><a className="underline text-teal-800" target="_blank" rel="noreferrer" href="https://www.sian.it/consBenePart/ricerca.do">Consulta una particella sul SIAN ↗</a> · Inserisci i riferimenti direttamente sul portale.</p>
           <details className="rounded-lg border border-gray-200 p-3 text-sm">
             <summary className="cursor-pointer font-medium">Importa da CSV</summary>
             <p className="my-2 text-gray-600">Usa un file UTF-8 con una riga per particella e superficie in ettari. Se ometti il comune, useremo quello dell’azienda. Controlla l’anteprima prima di confermare.</p>
-            <a className="text-green-800 underline" download="appezzamenti.csv" href={'data:text/csv;charset=utf-8,' + encodeURIComponent('foglio;particella;superficie;comune;nome;subalterno;pcg\r\n')}>Scarica il modello CSV</a>
+            <a className="text-green-800 underline" download="appezzamenti.csv" href={'data:text/csv;charset=utf-8,' + encodeURIComponent('foglio;particella;superficie;comune;nome;subalterno;pcg;codice_belfiore;sezione_censuaria\r\n')}>Scarica il modello CSV</a>
             <input aria-label="File CSV appezzamenti" type="file" accept=".csv,text/csv" className="mt-3 block w-full" disabled={busy} onChange={async e => {
               const file = e.target.files?.[0]
               e.target.value = ''
@@ -161,7 +164,7 @@ export function ParcelList({ storage, gardenId, farm }: {
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0 break-words">
                   <h4 className="font-semibold">{p.name} · {hectares(Number(p.area_ha))}</h4>
-                  <p className="text-sm text-gray-600">{[p.pcg_reference, p.cadastral_municipality, p.sheet && 'Fg. ' + p.sheet, p.parcel && 'Part. ' + p.parcel, p.subparcel && 'Sub. ' + p.subparcel].filter(Boolean).join(' · ')}</p>
+                  <p className="text-sm text-gray-600">{[p.pcg_reference, p.cadastral_municipality, p.belfiore_code, p.census_section && 'Sez. '+p.census_section, p.sheet && 'Fg. ' + p.sheet, p.parcel && 'Part. ' + p.parcel, p.subparcel && 'Sub. ' + p.subparcel].filter(Boolean).join(' · ')}</p>
                   <p className="mt-1 flex items-center gap-1 text-sm text-gray-700"><MapPin size={14} />{targets.find(t => t.value === targetOf(p))?.label ?? 'Da collegare'}</p>
                 </div>
                 <button className={secondary} disabled={busy} aria-label={'Modifica ' + p.name} onClick={() => { reset(); setEditing(p) }}>Modifica</button>

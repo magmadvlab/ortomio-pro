@@ -139,6 +139,7 @@ test('cron guard rejects missing and stale credentials and blocks replay', () =>
 
 test('scheduled production routes use the canonical fail-closed cron guard', () => {
   const cronRoutes = [
+    'phyto-catalog',
     'weekly-photo-reminders',
     'germination-check',
     'task-reminders',
