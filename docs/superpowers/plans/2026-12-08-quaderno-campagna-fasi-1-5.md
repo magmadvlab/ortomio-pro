@@ -25,7 +25,7 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 
 ## Fase 1 — Anagrafica aziendale e appezzamenti
 
-[Piano esecutivo e scelte di progetto](2026-12-08-quaderno-campagna-fase-1.md) · Implementazione sul ramo `codex/quaderno-fase-1`. Rilascio da verificare separatamente.
+[Piano esecutivo e scelte di progetto](2026-12-08-quaderno-campagna-fase-1.md) · Implementazione sul ramo `codex/quaderno-fase-1`. Rilascio su main verificato nella PR #169.
 
 - [x] T1.1 Validazione formale del CUAA con checksum per codice fiscale personale o numerico. La partita IVA rimane un dato distinto.
 - [x] T1.2 Migrazione `20261208180000_farm_registry.sql` e tipi. Una stessa azienda può usare più orti. Le superfici appartengono a un orto e a un'azienda dello stesso proprietario.
@@ -86,11 +86,11 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 **Obiettivo:** importare particelle e predisporre la trasmissione. Non iniziare lo sviluppo di trasmissione senza specifiche ufficiali.
 
 **Task**
-- [ ] T5.1 (non codice, bloccante) Richiesta ad AGEA/AssoSoftware: accesso ai servizi di interoperabilità, specifiche tecniche e tracciati, procedura di accreditamento, ambiente di test, eventuale ruolo dei CAA. Esito → aggiornare spec.
-- [ ] T5.2 Interfaccia `SianGateway` (`services/sian/sianGateway.ts`): `importParcels(cuaa)`, `submitNotebook(campaign)`, `getReceipt(id)`; implementazione `NotImplementedSianGateway` + `MockSianGateway` per test.
+- [x] T5.1 Richiesta inviata ad AssoSoftware l’8 dicembre 2026. In attesa delle risposte su accesso ai servizi di interoperabilità, specifiche tecniche e tracciati, procedura di accreditamento, ambiente di test, eventuale ruolo dei CAA. La risposta tecnica resta necessaria per T5.3 e T5.4. Vedi la spec per i criteri di ripresa.
+- [x] T5.2 Interfaccia `SianGateway` (`services/sian/sianGateway.ts`): `importParcels(cuaa)`, `submitNotebook(campaign)`, `getReceipt(id)`; implementazione `NotImplementedSianGateway` + `MockSianGateway` per test.
 - [ ] T5.3 Import particelle da file esportato dal fascicolo (se il formato ufficiale è disponibile) → `farm_parcels` (`source='import'`). Test con file di esempio fornito.
 - [ ] T5.4 Tabella `sian_submissions (id, campaign, status, payload_sha256, receipt jsonb, submitted_at)`, gestione ricevute ed errori.
-- **Accettazione (solo dopo T5.1):** invio su ambiente di test con ricevuta registrata. Senza T5.1 la fase resta limitata a T5.2 (interfaccia + mock).
+- **Accettazione (solo dopo T5.1):** invio su ambiente di test con ricevuta registrata. Fino alla disponibilità delle specifiche e degli accessi la parte software resta limitata a T5.2. Le prove simulate non soddisfano il collaudo ufficiale.
 
 ---
 
