@@ -4,7 +4,7 @@ La tracciabilità utile al lavoro nasce da identificativi, date, operazioni e do
 
 ## Quale percorso usare oggi
 
-Per ricostruire una produzione usa le schede di piante e lotti, i registri degli interventi e i raccolti. Per condividere le evidenze usa **Export** e controlla il file prodotto.
+Per ricostruire una produzione usa le schede di piante e lotti, i registri degli interventi e i raccolti. Nel [Quaderno di campagna](./47-quaderno-campagna.md) confronta le operazioni per anno e appezzamento. Per condividere le evidenze usa **Export** e controlla il file prodotto.
 
 ## Passo per passo
 

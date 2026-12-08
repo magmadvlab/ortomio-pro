@@ -10,6 +10,8 @@ Apri **Certificazioni** e controlla l’appezzamento a cui si riferisce la pagin
 
 Raccogli anagrafiche, registri delle operazioni, documenti già disponibili e riferimenti del responsabile. Riporta informazioni verificabili e separa ciò che manca. Per interpretare requisiti e validità dei documenti usa il referente competente.
 
+Per la cronologia dei lavori consulta il [Quaderno di campagna](./47-quaderno-campagna.md). Se ti chiedono i soli trattamenti, scegli [Registro fitosanitario](./23-export-system.md#quaderno-e-registro-fitosanitario) in Export. Il dossier di certificazione è un file distinto.
+
 ## Passo per passo
 
 1. Controlla il terreno e scegli il tipo di dossier da esaminare.

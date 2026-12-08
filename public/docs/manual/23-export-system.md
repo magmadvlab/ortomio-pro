@@ -11,7 +11,7 @@ Apri **Export**. La pagina è intitolata **Export autorizzato**. Serve una sessi
 1. In **Orto autorizzato** seleziona il terreno. La pagina può proporre inizialmente il primo disponibile.
 2. Scegli il **Dataset**, cioè il contenuto: **Orto**, **Attività**, **Diario**, **Trattamenti**, **Dossier**, **Quaderno di campagna** oppure **Registro fitosanitario**.
 3. Compila **Dal** e **Al** per limitare il periodo. Controlla che la data finale non preceda quella iniziale.
-4. Scegli **CSV stabile** per lavorare con una tabella, oppure **PDF paginato** per leggere e condividere un documento.
+4. Scegli **CSV stabile** per lavorare con una tabella, oppure **PDF paginato** per leggere e condividere un documento. Per Quaderno e Registro fitosanitario puoi scegliere anche **JSON strutturato**.
 5. Premi **Esporta** per il formato scelto.
 6. Attendi il download. Se compare un errore, leggilo prima di ripetere.
 7. Apri il file e verifica terreno, periodo, colonne o sezioni e numero di registrazioni.
@@ -34,7 +34,7 @@ Dati demo e simulazioni non sono evidenze certificative. Un file vuoto può dipe
 
 ## Quaderno e registro fitosanitario
 
-Dal **Quaderno di campagna** scegli **Esporta** per riprendere orto e anno. Il file comprende tutti gli appezzamenti dell’orto. Scegli **Quaderno di campagna** per tutte le operazioni o **Registro fitosanitario** per i soli trattamenti. Gli annullati sono esclusi salvo richiesta esplicita. Ogni riga riporta la versione disponibile al momento del download. Puoi consultare le versioni precedenti nel Quaderno.
+Dal [Quaderno di campagna](./47-quaderno-campagna.md) scegli **Esporta** per riprendere orto e anno. Il file comprende tutti gli appezzamenti dell’orto. Scegli **Quaderno di campagna** per tutte le operazioni o **Registro fitosanitario** per i soli trattamenti. Nei PDF controlla anche i riferimenti a campo e filare, quando presenti. Per vedere gli annullamenti attiva **Includi trattamenti annullati e motivi**. Ogni riga riporta la versione disponibile al momento del download. Puoi consultare le versioni precedenti nel Quaderno.
 
 Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export identifica la versione `ortomio-notebook-v1`. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
 

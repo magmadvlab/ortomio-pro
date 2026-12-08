@@ -16,10 +16,11 @@ export default function ManualIndex({ chapters }: { chapters: ManualChapter[] })
       <p className="mt-4 text-lg leading-7 text-gray-700">Dalla prima apertura al lavoro quotidiano: dove andare, cosa compilare, quando intervenire e come verificare il risultato.</p>
       <p className="mt-3 text-sm leading-6 text-gray-600">Trova i passaggi, i campi da compilare e i controlli da fare dopo ogni operazione. Le guide indicano anche i dati e i permessi necessari.</p>
     </header>
-    <nav aria-label="Percorsi per iniziare" className="mb-8 grid gap-3 sm:grid-cols-3">
+    <nav aria-label="Percorsi per iniziare" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {[
         ['27-quick-start', 'È la prima volta', 'Configura il tuo spazio e registra la prima attività.'],
         ['44-daily-checklist', 'Che cosa faccio oggi?', 'Segui la lista di controllo del lavoro quotidiano.'],
+        ['47-quaderno-campagna', 'Quaderno di campagna', 'Configura l’azienda, verifica i trattamenti ed esporta i registri.'],
         ['42-troubleshooting', 'Qualcosa non funziona', 'Trova il problema e il prossimo passo utile.'],
       ].map(([slug, title, summary]) => <Link key={slug} href={`/docs/manual/${slug}`} className="rounded-xl border border-green-200 bg-green-50 p-5 text-green-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800">
         <span className="flex items-center justify-between gap-2 font-semibold">{title}<ArrowRight size={18} aria-hidden="true" /></span><span className="mt-2 block text-sm leading-6">{summary}</span>
@@ -27,7 +28,7 @@ export default function ManualIndex({ chapters }: { chapters: ManualChapter[] })
     </nav>
     <div className="mb-8">
       <label htmlFor="manual-search" className="mb-2 block font-medium text-gray-900">Cerca in tutti i capitoli</label>
-      <div className="relative max-w-2xl"><Search size={20} aria-hidden="true" className="absolute left-3 top-3.5 text-gray-500" /><input id="manual-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Per esempio: creare un orto, irrigazione, password" className="w-full rounded-lg border border-gray-400 bg-white py-3 pl-10 pr-4 text-gray-900 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-green-800" /></div>
+      <div className="relative max-w-2xl"><Search size={20} aria-hidden="true" className="absolute left-3 top-3.5 text-gray-500" /><input id="manual-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Cerca orto, irrigazione, CUAA, patentino…" className="w-full rounded-lg border border-gray-400 bg-white py-3 pl-10 pr-4 text-gray-900 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-green-800" /></div>
       <p role="status" className="mt-2 text-sm text-gray-600">{results.length} capitoli {query.trim() ? 'trovati' : 'disponibili'}. La ricerca include il testo delle istruzioni.</p>
     </div>
     <div className="space-y-10">{MANUAL_GROUPS.map(group => {

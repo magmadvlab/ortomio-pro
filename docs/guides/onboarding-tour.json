@@ -2,7 +2,7 @@
   "id": "first-time-tour",
   "name": "Tour Iniziale OrtoMio",
   "description": "Tour guidato per nuovi utenti",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "steps": [
     {
       "id": "welcome",
@@ -50,9 +50,19 @@
       "position": "right"
     },
     {
+      "id": "quaderno",
+      "title": "Quaderno di campagna digitale",
+      "content": "Con un account cloud abilitato alla gestione professionale puoi riunire i lavori per campagna e appezzamento, controllare i trattamenti ed esportare il registro.",
+      "position": "center",
+      "action": {
+        "label": "Leggi la guida",
+        "route": "/docs/manual/47-quaderno-campagna"
+      }
+    },
+    {
       "id": "certifications",
       "title": "📋 Certificazioni",
-      "content": "Gestisci certificazioni GlobalG.A.P., Bio e HACCP con registri automatici e tracciabilità completa per audit.",
+      "content": "Raccogli le evidenze per il biologico e GlobalG.A.P. e verifica con il tuo consulente quali documenti mancano.",
       "target": "[data-tour='certifications']",
       "position": "right"
     },
@@ -65,10 +75,13 @@
     },
     {
       "id": "help-button",
-      "title": "❓ Serve Aiuto?",
-      "content": "Clicca il pulsante aiuto in basso a destra per accedere a guide, video tutorial e supporto diretto. Siamo sempre qui per te!",
-      "target": "[data-tour='help-button']",
-      "position": "left"
+      "title": "Manuale utente",
+      "content": "Nel menu Supporto trovi il manuale. Cerca un argomento come CUAA, trattamenti o magazzino.",
+      "position": "center",
+      "action": {
+        "label": "Apri il manuale",
+        "route": "/docs/manual"
+      }
     },
     {
       "id": "complete",

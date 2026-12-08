@@ -1,16 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import { guidesService, type HelpResource as Guide } from '@/services/guidesService';
 import { HelpCircle, X, Book, MessageCircle, ExternalLink, Search } from 'lucide-react';
 
-interface HelpResource {
-  id: string;
-  title: string;
-  description: string;
-  type: 'manual' | 'video' | 'guide';
-  link: string;
-  category: string;
-}
+type HelpResource = Guide & { category?: string };
 
 interface HelpPanelProps {
   contextId?: string; // ID della pagina/sezione corrente
@@ -21,27 +15,11 @@ export default function HelpPanel({ contextId, resources = [] }: HelpPanelProps)
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Default resources se non fornite
-  const defaultResources: HelpResource[] = [
-    {
-      id: 'quick-start',
-      title: 'Guida Rapida',
-      description: 'Inizia in 5 minuti con OrtoMio',
-      type: 'manual',
-      link: '/docs/manual/27-quick-start',
-      category: 'Primi Passi'
-    },
-    {
-      id: 'support',
-      title: 'Contatta il Supporto',
-      description: 'Assistenza diretta dal team',
-      type: 'guide',
-      link: '/docs/manual/33-support-contacts',
-      category: 'Supporto'
-    }
-  ];
-
-  const allResources = resources.length > 0 ? resources : defaultResources;
+  const contextual = contextId ? guidesService.getContextualHelp(contextId) : [];
+  const allResources: HelpResource[] = resources.length ? resources : contextual.length ? contextual :
+    guidesService.getHelpResources().flatMap(category =>
+      category.resources.map(resource => ({ ...resource, category: category.name }))
+    );
 
   const filteredResources = allResources.filter(resource =>
     resource.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -150,7 +128,7 @@ export default function HelpPanel({ contextId, resources = [] }: HelpPanelProps)
                             {resource.description}
                           </p>
                           <span className="inline-block text-xs text-blue-600 font-medium">
-                            {resource.category}
+                            {resource.category ?? 'Guida alla sezione'}
                           </span>
                         </div>
                       </div>

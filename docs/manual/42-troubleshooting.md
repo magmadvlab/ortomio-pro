@@ -45,6 +45,18 @@ Se la fotocamera non si apre, controlla il permesso del browser oppure usa **Car
 
 Per NDVI assente controlla terreno, coordinate, data e disponibilità del servizio: non leggere un’area vuota come vegetazione sana. Per un sensore controlla l’ora dell’ultima misura. Per un comando in attesa verifica prima lo stato sul posto; non inviare una serie di comandi opposti per tentativi.
 
+## Quaderno di campagna
+
+| Problema | Cosa verificare |
+| --- | --- |
+| Manca una registrazione | Verifica account cloud, orto e campagna. Togli il filtro appezzamento e premi **Aggiorna quaderno**. Controlla che il trattamento sia stato completato prima di riprovare. |
+| Non trovo **Completa trattamento** | Verifica lo stato del lavoro. Il comando compare dopo **Avvia trattamento**. |
+| Il catalogo non permette di compilare la scheda | Controlla stato e data del prodotto. Le voci sospese, revocate, scadute o incomplete restano solo consultabili. |
+| Il trattamento è presente ma la giacenza è invariata | Leggi l’avviso nella riga e verifica lotto, disponibilità, unità e volume effettivo. Evita di registrare il lavoro due volte. |
+| Nel file vedo più appezzamenti | L’export copre tutto l’orto nel periodo selezionato. Il filtro appezzamento vale solo nell’app. |
+
+Se un dato è errato, segui la [procedura di rettifica](./47-quaderno-campagna.md#rettificare-o-annullare).
+
 ## Esportazioni e notifiche
 
 Se non parte un download, verifica terreno, periodo e permessi; conserva il messaggio di errore. Il mancato export non prova che i dati siano persi. Se manca una mail o una notifica, controlla spam e recapito: una preferenza selezionata non prova la consegna.

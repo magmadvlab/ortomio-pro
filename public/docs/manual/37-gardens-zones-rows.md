@@ -8,6 +8,8 @@ Apri **Impostazioni → I Miei Orti** per creare o modificare un appezzamento. U
 
 Aggiorna queste informazioni al primo utilizzo, dopo una nuova disposizione del campo o quando cambia una coltura. Non modificare le dimensioni solo per ottenere un indicatore più favorevole.
 
+Per il [Quaderno di campagna](./47-quaderno-campagna.md) puoi associare a un orto più appezzamenti aziendali. Dopo aver creato zone e filari, configura [CUAA e riferimenti catastali](./41-settings-organization.md#aziende-e-appezzamenti).
+
 ## Creare un appezzamento
 
 1. Apri **I Miei Orti → Nuovo Orto**.

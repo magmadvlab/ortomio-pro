@@ -4,7 +4,7 @@ const CERTIFICATION_EVIDENCE = [
   'Registro dei trattamenti e ingressi',
   'Tracciabilità del lotto e del raccoglitore',
   'Autocontrolli e valutazione rischi',
-  'Prontezza nei richiami e audit',
+  'Documenti per richiami e audit',
 ] as const
 
 export default function CertificationEvidence() {
@@ -15,13 +15,12 @@ export default function CertificationEvidence() {
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div>
             <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
-              I tuoi dati di campo già pronti per ispezioni e certificazioni.
+              Quali documenti ti mancano per la prossima verifica?
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-gray-700">
-              Elimina lo stress da burocrazia e le corse a fine stagione. OrtoMio trasforma ogni
-              operazione quotidiana in documentazione pronta all’uso per il biologico,
-              GlobalG.A.P. e per i controlli di filiera. Tutto viene archiviato all’istante,
-              esattamente nel momento in cui viene fatto in campo.
+              Parti dai lavori che hai registrato durante la campagna. Confronta il registro
+              dei trattamenti e i dati dei lotti con le richieste del consulente per il
+              biologico, GlobalG.A.P. o i controlli di filiera.
             </p>
           </div>
 
@@ -39,10 +38,9 @@ export default function CertificationEvidence() {
               ))}
             </ol>
             <p className="mt-6 border-l-2 border-ortomio-harvest pl-4 text-sm leading-relaxed text-gray-700">
-              <strong className="text-ortomio-green-900">Nota di trasparenza.</strong> OrtoMio
-              compila e organizza automaticamente tutte le bozze documentali basandosi sui tuoi
-              dati di campo. La verifica finale e il rilascio ufficiale della certificazione
-              restano a cura dell’ente di controllo preposto.
+              OrtoMio ti aiuta a raccogliere le evidenze. Verifica che siano complete prima
+              di condividerle. La valutazione e il rilascio della certificazione spettano
+              all’organismo di controllo.
             </p>
           </div>
         </div>

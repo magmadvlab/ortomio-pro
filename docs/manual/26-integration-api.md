@@ -30,6 +30,10 @@ Il controllo della connessione nella schermata satellitare può mostrare success
 
 Dopo una rotazione delle credenziali, una modifica al provider o un’assenza prolungata di dati. Non sostituire un dato mancante con una simulazione per mantenere i grafici popolati.
 
+## Quaderno di campagna e servizi esterni
+
+Il catalogo dei fitosanitari usa i dati pubblici del Ministero della Salute. La consultazione catastale apre un servizio esterno del SIAN. Nessuna delle due funzioni invia il [Quaderno di campagna](./47-quaderno-campagna.md) ad AGEA. Per condividere i dati, [scarica il file](./23-export-system.md#quaderno-e-registro-fitosanitario) e concorda il formato con il CAA.
+
 ## Limiti
 
 Il manuale utente non è una documentazione delle API per sviluppatori. La presenza di opzioni nel menu non certifica tutte le integrazioni. Per nuove connessioni o automazioni coinvolgi il responsabile tecnico e quello operativo.

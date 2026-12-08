@@ -38,11 +38,12 @@ Per una programmazione ripetuta, il modulo richiede anche nome, frequenza, descr
 
 ## Registrare l’esecuzione e il risultato
 
-1. Riapri il trattamento o usa il percorso del task collegato.
-2. Aggiorna lo stato soltanto dopo l’esecuzione.
-3. Registra prodotto, quantità/dose, data e note effettive.
-4. Compila **Efficacia percepita**, **Risposta coltura** e **Copertura reale** solo se hai un’osservazione da riportare. Una valutazione personale non diventa una misura strumentale.
-5. Salva, riapri il trattamento e verifica il collegamento al task o al diario, dove previsto.
+1. In **Trattamenti** scegli **Avvia trattamento** all’inizio del lavoro. Al termine apri **Modifica**.
+2. Verifica superficie e posizione, orario, prodotto e numero di autorizzazione, dose e unità, coltura, **Avversità bersaglio** e stadio BBCH. Controlla operatore e attrezzatura.
+3. Per lo scarico verifica il lotto e, se necessario, il volume effettivo della miscela. Compila **Efficacia percepita** e **Risposta coltura** solo se hai già un’osservazione da riportare.
+4. Premi **Salva**. Dalla lista scegli **Completa trattamento** per registrare i dati salvati. Controlla la riga in **Quaderno di campagna → Trattamenti** e la giacenza in **Magazzino**.
+
+Segui la [guida al Quaderno](./47-quaderno-campagna.md#dal-piano-al-trattamento-eseguito) per verificare il salvataggio, interpretare gli avvisi o rettificare una riga.
 
 ## Quando intervenire
 
