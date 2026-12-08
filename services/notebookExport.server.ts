@@ -64,7 +64,8 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
 }
 
 const columns:Record<string,string>={
-  farm:'Azienda',cuaa:'CUAA',time:'Ora',eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
+  farm:'Azienda',cuaa:'CUAA',fieldRowId:'Filare',bedRowId:'Aiuola',time:'Ora',
+  eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
   lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',
   method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
