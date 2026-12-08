@@ -34,6 +34,7 @@ type ProductFormData = {
   gardenId?: string
   name?: string
   brand?: string
+  registrationNumber?: string
   organicApproved?: boolean
   isActive?: boolean
   fertilizerType?: FertilizerProduct['fertilizerType']
@@ -502,6 +503,22 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
                 placeholder="Es: Compo, Valagro"
               />
             </div>
+
+            {productType === 'treatment' && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  N. autorizzazione ministeriale
+                </label>
+                <input
+                  type="text"
+                  value={formData.registrationNumber || ''}
+                  onChange={(e) => setFormData((prev: ProductFormData) => ({ ...prev, registrationNumber: e.target.value }))}
+                  disabled={isReadOnly}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 disabled:bg-gray-50"
+                  placeholder="Es: 12345"
+                />
+              </div>
+            )}
           </div>
 
           {/* Type-specific fields */}

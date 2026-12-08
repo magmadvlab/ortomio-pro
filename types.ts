@@ -1920,8 +1920,11 @@ export interface TreatmentRecordDB {
   product_name: string
   active_ingredient?: string
   dosage?: number
-  dosage_unit?: 'ml' | 'g' | 'kg' | 'L'
+  dosage_unit?: 'ml' | 'g' | 'kg' | 'L' | 'ml_per_liter' | 'g_per_liter' | 'g_per_sqm' | 'kg_per_ha' | 'l_per_ha'
   area_treated?: number
+  application_time?: string // HH:MM
+  target_pest?: string // Avversità bersaglio
+  operator_id?: string
   method?: 'spray' | 'soil' | 'seed' | 'foliar'
   reason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient'
   

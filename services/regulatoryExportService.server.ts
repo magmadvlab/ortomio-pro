@@ -104,13 +104,14 @@ export async function loadAuthorizedExportDataset(
   } else if (dataset === 'treatments') {
     sourceTables = ['treatment_register']
     const response = await applyPeriod(
-      supabase.from('treatment_register').select('id,treatment_date,crop_name,product_name,active_ingredient,dosage,dosage_unit,area_treated,method,reason,operator_name,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes').eq('garden_id', garden.id),
+      supabase.from('treatment_register').select('id,treatment_date,application_time,crop_name,field_row_id,bed_row_id,product_name,active_ingredient,target_pest,dosage,dosage_unit,area_treated,method,reason,operator_name,operator_id,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes').eq('garden_id', garden.id),
       'treatment_date', period.from, period.to,
     ).order('treatment_date', { ascending: true })
     rows = ensureRows(response.data, response.error, 'treatment_register').map(row => ({
-      id: row.id, date: row.treatment_date, crop: row.crop_name, product: row.product_name,
-      activeIngredient: row.active_ingredient, dose: row.dosage, unit: row.dosage_unit,
-      areaSqm: row.area_treated, method: row.method, reason: row.reason, operator: row.operator_name,
+      id: row.id, date: row.treatment_date, time: row.application_time, crop: row.crop_name,
+      fieldRowId: row.field_row_id, bedRowId: row.bed_row_id, product: row.product_name,
+      activeIngredient: row.active_ingredient, targetPest: row.target_pest, dose: row.dosage, unit: row.dosage_unit,
+      areaSqm: row.area_treated, method: row.method, reason: row.reason, operator: row.operator_name, operatorId: row.operator_id,
       registrationNumber: row.registration_number, productLot: row.product_lot_code,
       preHarvestIntervalDays: row.pre_harvest_interval_days, organicApproved: row.organic_approved,
       certificationCompliance: asText(row.certification_compliance), notes: row.notes,

@@ -214,7 +214,10 @@ export default function TreatmentPlanner({
         status: 'completed'
       }
 
-      await executeNutritionTreatmentThroughUnifiedService(storageProvider, treatmentForExecution)
+      const product = products.find((item): item is TreatmentProduct => item.id === treatment.productId && 'treatmentType' in item)
+      await executeNutritionTreatmentThroughUnifiedService(storageProvider, treatmentForExecution, {
+        registrationNumber: product?.registrationNumber,
+      })
       await advancedNutritionService.updateNutritionTreatment(treatment.id, {
         status: 'completed',
         actualApplicationDate: treatmentForExecution.actualApplicationDate

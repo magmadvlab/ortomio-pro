@@ -48,6 +48,15 @@ export interface UnifiedOperationRequest {
   operationDate: string;
   operationTime?: string;
 
+  // Treatment register (Reg. UE 2023/564)
+  cropName?: string;
+  treatmentKind?: string;
+  treatmentReason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient';
+  operatorName?: string;
+  operatorId?: string;
+  registrationNumber?: string;
+  targetPest?: string;
+
   // Quantities and products
   quantity?: number;
   unit?: string;
@@ -95,15 +104,30 @@ export interface UnifiedOperationResponse {
   errors?: string[];
 }
 
-function normalizeDosageUnit(unit: string | undefined): 'g' | 'ml' | 'kg' | 'L' {
-  switch ((unit ?? 'ml').trim().toLowerCase()) {
-    case 'g': return 'g';
-    case 'kg': return 'kg';
-    case 'ml': return 'ml';
-    case 'l': return 'L';
-    default: throw new Error('Usa una quantità totale in g, kg, ml o L per il trattamento.');
-  }
+export type TreatmentDosageUnit =
+  | 'g' | 'kg' | 'ml' | 'L'
+  | 'ml_per_liter' | 'g_per_liter' | 'g_per_sqm' | 'kg_per_ha' | 'l_per_ha';
+
+const DOSAGE_UNIT_ALIASES: Record<string, TreatmentDosageUnit> = {
+  g: 'g', kg: 'kg', ml: 'ml', l: 'L',
+  ml_per_liter: 'ml_per_liter', 'ml/l': 'ml_per_liter',
+  g_per_liter: 'g_per_liter', 'g/l': 'g_per_liter',
+  g_per_sqm: 'g_per_sqm', 'g/m²': 'g_per_sqm', 'g/m2': 'g_per_sqm',
+  kg_per_ha: 'kg_per_ha', 'kg/ha': 'kg_per_ha',
+  l_per_ha: 'l_per_ha', 'l/ha': 'l_per_ha',
+};
+
+function normalizeDosageUnit(unit: string | undefined): TreatmentDosageUnit {
+  const normalized = DOSAGE_UNIT_ALIASES[(unit ?? 'ml').trim().toLowerCase()];
+  if (!normalized) throw new Error('Unità di dose non valida: usa g, kg, ml, L, ml/L, g/L, g/m², kg/ha o L/ha.');
+  return normalized;
 }
+
+const TREATMENT_REASON_BY_KIND: Record<string, 'pest_control' | 'disease_control' | 'nutrient' | 'preventive'> = {
+  pest_control: 'pest_control',
+  disease_control: 'disease_control',
+  fertilization: 'nutrient',
+};
 
 /**
  * UNIFIED OPERATIONS SERVICE
@@ -519,6 +543,7 @@ export class UnifiedOperationsService {
    * Create treatment operation
    */
   private async createTreatmentOperation(request: UnifiedOperationRequest): Promise<string> {
+    const cropName = request.cropName?.trim() || await this.getCropNameForRow(request.fieldRowId) || 'Coltura generica';
     const treatment = await this.storageProvider.createTreatment({
       garden_id: request.gardenId,
       task_id: request.sourceTaskId || null,
@@ -527,14 +552,21 @@ export class UnifiedOperationsService {
       field_row_id: request.fieldRowId,
       zone_id: request.targetZoneId,
       planner_execution_id: request.plannerExecutionId,
-      crop_name: 'Coltura generica', // Could be enhanced to detect from row
+      crop_name: cropName,
       treatment_date: request.operationDate,
+      application_time: request.operationTime,
       product_name: request.productName || 'Prodotto generico',
       dosage: request.quantity,
       dosage_unit: normalizeDosageUnit(request.unit),
       area_treated: request.areaSqm,
       method: request.method === 'foliar' || request.method === 'seed' || request.method === 'soil' ? request.method : 'spray',
-      reason: 'preventive',
+      reason: request.treatmentReason
+        ?? TREATMENT_REASON_BY_KIND[request.treatmentKind ?? '']
+        ?? 'preventive',
+      registration_number: request.registrationNumber,
+      target_pest: request.targetPest,
+      operator_name: request.operatorName,
+      operator_id: request.operatorId,
       weather_conditions: request.weatherConditions || undefined,
       notes: request.sourceTaskId
         ? appendSourceTaskReference(request.notes, request.sourceTaskId)
@@ -542,6 +574,16 @@ export class UnifiedOperationsService {
     });
 
     return treatment.id;
+  }
+
+  private async getCropNameForRow(fieldRowId?: string): Promise<string | undefined> {
+    if (!fieldRowId || !this.storageProvider.getFieldRow) return undefined;
+    try {
+      const row = await this.storageProvider.getFieldRow(fieldRowId);
+      return row?.cultivar?.trim() || undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /**
