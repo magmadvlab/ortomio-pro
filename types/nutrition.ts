@@ -131,6 +131,8 @@ export interface NutritionTreatment {
   equipmentId?: string | null
   inventoryId?: string | null
   mixtureLiters?: number | null
+  areaIdentificationMethod?: string | null
+  surfaceType?: string | null
   id: string
   gardenId: string
   sourceTaskId?: string

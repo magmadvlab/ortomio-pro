@@ -818,6 +818,8 @@ function TreatmentModal({
           equipmentId: formData.equipmentId,
           inventoryId: formData.inventoryId,
           mixtureLiters: formData.mixtureLiters,
+          areaIdentificationMethod: formData.areaIdentificationMethod ?? null,
+          surfaceType: formData.surfaceType ?? null,
 
           sectionId: formData.sectionId,
           plantIds: formData.plantIds || [],

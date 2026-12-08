@@ -93,14 +93,14 @@ Strumento di coordinamento: ruflo-ai-team (team "QDCA Reg. 2023/564 — fase 1-2
 | Gap | Stato | Dove |
 |---|---|---|
 | G1 | Fatto | `services/qdcaCompliance.ts` (`computeTreatmentAmounts`), esposto in export |
-| G2 | Fatto (dato + modifica con storico). Non ancora nel form di nuovo trattamento | migrazioni `20261208200000`, `20261208210000`; `TreatmentRevisions.tsx` |
+| G2 | Fatto: dato, modifica con storico, form di nuovo trattamento (planner) con copia dal piano al registro tramite trigger | migrazioni `20261208200000`, `20261208210000`, `20261208220000`; `TreatmentRevisions.tsx`, `TreatmentFields.tsx` |
 | G3 | Come G2 | idem |
 | G6 | Fatto in forma additiva: stesso schema `ortomio-notebook-v1` con nuovi campi null per le righe non fitosanitarie. Nessuno schema `ortomio-qdca-v1` separato | `notebookExport.server.ts`, `public/schemas/ortomio-notebook-v1.json` |
-| G7 | Calcolo e colonne `registrationStatus` e `registrationDelayDays` in export. Avvisi in interfaccia non ancora fatti | `registrationStatus()` |
+| G7 | Fatto: colonne in export e avviso nel quaderno (in scadenza da 23 giorni, in ritardo oltre 30) | `registrationStatus()`, `app/app/quaderno/page.tsx` |
 | G4, G5, G8, G9 | Non iniziati (fasi 3 e 4) | |
 
 Non testato: le due migrazioni SQL non sono state eseguite su un database (nessun database locale in questa sessione). Test automatici: 4 unitari e 1 di export nuovi, suite `regulatory-exports-admin` e `precision-hub` verdi tranne `analytics computes stable benchmark and top gaps deterministically`, che fallisce anche senza queste modifiche.
 
-Da fare per chiudere la fase 1: campi G2 e G3 nel form di pianificazione (`TreatmentPlanner`, `nutrition_treatments`, trigger di copia verso `treatment_register`) e avviso G7 nel quaderno.
+Fase 1 chiusa lato codice (T4): campi G2/G3 nel planner, colonne su `nutrition_treatments`, trigger `notebook_prepare_execution` esteso (copia completa della funzione precedente più due righe), avviso G7. Un test legge le migrazioni e verifica che gli enum SQL coincidano con quelli del codice. Il limite di 30 giorni è fisso in interfaccia: da rendere configurabile se lo Stato lo accorcia.
 
 Verifica indipendente (verificatore ruflo, commit 91b48ea): conversioni, migrazioni, export e form corretti. Test eseguiti dal verificatore: 20 su 20 su `qdcaCompliance` e `regulatory-exports-admin`. La suite `precision-hub` l'ho eseguita io: 1 fallimento (`analytics computes stable benchmark and top gaps deterministically`), presente anche prima delle modifiche (stash). Criterio 1 parziale: G2 e G3 mancano nel form di nuovo trattamento, G4, G5, G8, G9 non fatti.

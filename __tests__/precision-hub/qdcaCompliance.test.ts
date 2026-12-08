@@ -44,3 +44,18 @@ test('ritardo di registrazione: 30 giorni, avviso a 7 giorni dalla scadenza', ()
   assert.equal(registrationStatus({ treatmentDate: d, now: '2027-01-20', limitDays: 10 }).status, 'late')
   assert.equal(registrationStatus({ treatmentDate: 'x', now: '2027-01-20' }).status, 'ok')
 })
+
+test('migrazioni: enum SQL allineati ai valori del codice e trigger copia i campi dal piano', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { IDENTIFICATION_METHODS, SURFACE_TYPES } = await import('../../services/qdcaCompliance')
+  const dir = new URL('../../supabase/migrations/', import.meta.url)
+  const quote = (o: object) => Object.keys(o).map(k => `'${k}'`).join(',')
+  for (const f of ['20261208200000_qdca_annex_fields.sql', '20261208220000_qdca_planner_fields.sql']) {
+    const sql = readFileSync(new URL(f, dir), 'utf8')
+    assert.ok(sql.includes(`in (${quote(IDENTIFICATION_METHODS)})`), f)
+    assert.ok(sql.includes(`in (${quote(SURFACE_TYPES)})`), f)
+  }
+  const planner = readFileSync(new URL('20261208220000_qdca_planner_fields.sql', dir), 'utf8')
+  assert.match(planner, /new\.area_identification_method:=coalesce\(plan\.area_identification_method/)
+  assert.match(planner, /new\.surface_type:=coalesce\(plan\.surface_type/)
+})

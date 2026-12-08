@@ -1,5 +1,6 @@
 'use client'
 
+import { registrationStatus } from '@/services/qdcaCompliance'
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
@@ -22,7 +23,14 @@ const fieldNames:Record<string,string> = {
   pre_harvest_interval_days:'Carenza (giorni)',product_lot_code:'Lotto',registration_number:'Autorizzazione',
   eppo_code:'EPPO',bbch_stage:'BBCH',inventory_used:'Scarico',inventory_unit:'Unità di magazzino',
   mixture_liters:'Miscela (L)',notes:'Note',method:'Metodo',application_method:'Metodo',area_m2:'Superficie (m²)',
+  area_identification_method:'Identificazione area',surface_type:'Tipo di superficie',
   duration_minutes:'Durata (minuti)',plants_count:'Piante',variety:'Varietà',area_applied:'Superficie (m²)',
+}
+const delayLabel=(e:NotebookEntry)=>{
+  if(e.kind!=='Trattamento') return ''
+  const d=e.details
+  const r=registrationStatus({treatmentDate:e.date,registeredAt:d.created_at?String(d.created_at):null,now:new Date().toISOString()})
+  return r.status==='late'?`Registrato oltre 30 giorni (${r.days} giorni)`:r.status==='due_soon'?`Registrazione in scadenza: ${r.days} giorni su 30`:''
 }
 function Events({entries,refresh}:{entries:NotebookEntry[];refresh:()=>void}) {
   if (!entries.length) return <p className="py-6 text-sm text-gray-600">Nessuna registrazione con questi filtri.</p>
@@ -30,12 +38,13 @@ function Events({entries,refresh}:{entries:NotebookEntry[];refresh:()=>void}) {
     <details><summary className="cursor-pointer break-words text-sm">
       <time dateTime={e.date} className="mr-3 tabular-nums text-gray-600">{dateIt(e.date)}</time>
       <span className="font-semibold text-teal-900">{e.kind}</span> · {[e.title!==e.kind?e.title:'',e.crop,e.parcel].filter(Boolean).join(' · ') || 'Dettagli'}
-      {!!e.warnings.length && <span className="ml-2 text-amber-800">Da verificare</span>}
+      {(!!e.warnings.length || !!delayLabel(e)) && <span className="ml-2 text-amber-800">Da verificare</span>}
     </summary>
     <dl className="my-3 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
       {Object.entries(fieldNames).map(([key,title])=>e.details[key]!=null && e.details[key]!=='' && <div key={key} className="break-words"><dt className="text-gray-500">{title}</dt><dd>{String(e.details[key])}</dd></div>)}
       <div><dt className="text-gray-500">Appezzamento</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
+    {delayLabel(e) && <p className="text-sm text-amber-900">{delayLabel(e)}</p>}
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
     {e.kind==='Trattamento' && <TreatmentRevisions entry={e} refresh={refresh}/>}
     </details>

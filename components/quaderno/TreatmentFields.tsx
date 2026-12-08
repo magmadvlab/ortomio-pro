@@ -10,6 +10,7 @@ import type { NutritionTreatment, TreatmentProduct } from '@/types/nutrition'
 import type { FieldRow, PhytoInventoryItemDB } from '@/types'
 import { FarmResources } from './FarmResources'
 import { control } from './FarmProfileForm'
+import { IDENTIFICATION_METHODS, SURFACE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
 export function TreatmentFields({ gardenId, form, product, change, disabled }: {
@@ -73,6 +74,12 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     <FarmResources kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
     <label>Lotto da scaricare<select className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
       <option value="">Automatico se univoco</option>{inventory.filter(i=>product?.registrationNumber && i.registration_number ? catalogNumber(i.registration_number)===catalogNumber(product.registrationNumber) : i.product_name.toLowerCase()===product?.name.toLowerCase()).map(i=><option key={i.id} value={i.id}>{i.product_name} · {i.lot_code || i.id.slice(0,8)} · {i.quantity} {i.quantity_unit || i.unit}</option>)}
+    </select></label>
+    <label>Metodo di identificazione area<select name="areaIdentificationMethod" className={control} value={form.areaIdentificationMethod??''} onChange={e=>change({areaIdentificationMethod:e.target.value||null})}>
+      <option value="">Non indicato</option>{Object.entries(IDENTIFICATION_METHODS).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+    </select></label>
+    <label>Tipo di superficie<select name="surfaceType" className={control} value={form.surfaceType??''} onChange={e=>change({surfaceType:e.target.value||null})}>
+      <option value="">Non indicato</option>{Object.entries(SURFACE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>
     <label>Volume effettivo miscela (L)<input className={control} type="number" min="0.001" step="any" value={form.mixtureLiters??''} onChange={e=>change({mixtureLiters:e.target.value?Number(e.target.value):null})}/></label>
   </fieldset>
