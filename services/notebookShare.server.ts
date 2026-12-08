@@ -94,7 +94,7 @@ export async function resolveShare(db: Db, token: string, now = new Date()) {
 
 // Solo campi tecnici. Le nuove colonne restano escluse finché non vengono valutate.
 const publicFields = new Set([
-  'date','kind','title','sourceTable','sourceId','parcel','crop','time','eppo','bbch','product',
+  'date','kind','title','sourceTable','parcel','crop','time','eppo','bbch','product',
   'registrationNumber','activeIngredient','lot','targetPest','dose','doseUnit','areaSqm','mixtureLiters',
   'method','intervalDays','revision','areaIdentificationMethod','surfaceType','hectares','quantityPerHa',
   'quantityPerHaUnit','useType','structureRef','structureVolumeM3','structureSurfaceM2','quantityPerUnit',
@@ -102,12 +102,14 @@ const publicFields = new Set([
 ])
 
 export function sharedExport(envelope: ExportEnvelope, scope: Scope): ExportEnvelope {
-  const ids = new Set(scope.treatmentIds)
+  // Identificativo stabile all'interno della selezione, senza esportare la chiave del database.
+  const ids = new Map(scope.treatmentIds.map((id, i) => [id, 'intervento-' + (i + 1)]))
   const rows = envelope.rows.filter(row =>
     row.sourceTable === 'treatment_register' && !row.voidedAt && ids.has(String(row.sourceId)) &&
     typeof row.date === 'string' && row.date >= scope.from && row.date <= scope.to
   ).map(row => Object.fromEntries(Object.entries(row).map(([field, value]) => [
-    field, publicFields.has(field) ? value : field === 'warnings' || field === 'parcelId' ? '' : null,
+    field, field === 'sourceId' ? ids.get(String(value))! :
+      publicFields.has(field) ? value : field === 'warnings' || field === 'parcelId' ? '' : null,
   ])))
   return { ...envelope, gardenId: 'condiviso', gardenName: 'Registro condiviso', sourceTables: ['treatment_register'],
     period: {from: scope.from, to: scope.to}, rows }

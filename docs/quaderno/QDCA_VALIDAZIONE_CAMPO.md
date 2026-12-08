@@ -5,6 +5,7 @@ Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronom
 ## Prove locali della PR #180
 
 - [x] [Rapporto intermedio Q1–Q8](../superpowers/reports/2026-12-08-quaderno-affidabilita-q1-q8.md) con quattro nuove migrazioni su schema sintetico e ripristino locale di 502 trattamenti e 504 voci di storico.
+- [x] Su due istanze Supabase locali con Auth e Storage attivi, applicate 17 migrazioni e provati isolamento, scritture concorrenti, link anonimi e recupero dei sei PDF. Dettagli nel rapporto Q1–Q8.
 - [ ] Ripetere le verifiche Q1–Q8 sullo schema completo di staging, incluse sessioni reali, ripristino degli originali da Storage e confronto SHA-256.
 
 - [x] Applicate su PostgreSQL 18 locale le cinque migrazioni da 20261208200000 a 20261208240000 e le due successive 20261209001000 e 20261209002000. Schema di base parziale con dati sintetici, inclusa una registrazione precedente.
@@ -13,7 +14,7 @@ Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronom
 
 ## Da ripetere su staging prima del rilascio
 
-- [ ] Applicare le sette migrazioni in ordine su staging con lo schema effettivo. Lanciare __tests__/precision-hub/notebookRevisions.sql, __tests__/precision-hub/notebookArchive.sql e __tests__/regulatory-exports-admin/p7_sql_assertions.sql.
+- [ ] Verificare lo schema di staging e applicare in ordine le sole migrazioni mancanti tra 20261208090000 e 20261209007000. Eseguire su una copia isolata notebookRevisions.sql, notebookArchive.sql, notebookReliability.sql e p7_supabase.sql come descritto nel rapporto Q1–Q8.
 - [ ] Controllare i giorni 22, 23, 30 e 31 nel Quaderno e nel planner. Verificare anche la mezzanotte italiana, il cambio di campagna, i lavori avviati e i piani già collegati a una registrazione annullata. I promemoria non devono generare righe negli export.
 - [ ] Creare un trattamento per ciascun tipo (superfici, ambiente chiuso, sementi) dal planner, controllare che i campi arrivino nel registro e nell'export.
 - [ ] Rettificare e annullare un trattamento: lo storico deve riportare i nuovi campi.

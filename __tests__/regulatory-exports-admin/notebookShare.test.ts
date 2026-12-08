@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { sharedExport, createShare, hashShareToken, listShares, resolveShare, revokeShare, ShareError } from '../../services/notebookShare.server'
 import { authorityExportParams, authorityExportPeriod } from '../../services/qdcaCompliance'
 
-type Row = Record<string, any>
+type Row = Record<string, unknown>
 const scope = {from:'2027-01-01', to:'2027-03-01', treatmentIds:['12345678-0000-4000-8000-000000000001']}
 function fakeDb() {
   const rows: Row[] = []
@@ -12,16 +12,16 @@ function fakeDb() {
     let filters: Array<(r: Row) => boolean> = []
     let mode: 'select' | 'update' = 'select'
     let patch: Row = {}
-    const q: any = {
+    const q = {
       insert(r: Row) { const row = { id: `s${rows.length + 1}`, revoked_at: null, last_read_at: null, read_count: 0, created_at: '2027-01-01', ...r }; rows.push(row); mode = 'select'; filters = [x => x === row]; return q },
       select() { return q },
       update(p: Row) { mode = 'update'; patch = p; return q },
       eq(k: string, v: unknown) { filters.push(r => r[k] === v); return q },
       is(k: string, v: unknown) { filters.push(r => r[k] === v); return q },
       order() { return q }, limit() { return q },
-      gte(k:string,v:string) { filters.push(r=>r[k]>=v); return q },
-      lte(k:string,v:string) { filters.push(r=>r[k]<=v); return q },
-      in(k:string,v:string[]) { filters.push(r=>v.includes(r[k])); return q },
+      gte(k:string,v:string) { filters.push(r=>String(r[k])>=v); return q },
+      lte(k:string,v:string) { filters.push(r=>String(r[k])<=v); return q },
+      in(k:string,v:string[]) { filters.push(r=>v.includes(String(r[k]))); return q },
       single: async () => ({ data: rows.filter(r => filters.every(f => f(r)))[0] ?? null, error: null }),
       maybeSingle: async () => ({ data: rows.filter(r => filters.every(f => f(r)))[0] ?? null, error: null }),
       then(res: (v: unknown) => void) {
@@ -93,5 +93,7 @@ test('il committente non riceve identità, note, dati extra o altre registrazion
     rows:[row,{...row,sourceId:'altro'},{...row,voidedAt:'ieri'},{...row,date:'2027-04-01'},{...row,sourceTable:'harvest_logs'}]},scope)
   assert.equal(result.rows.length,1)
   assert.equal(result.rows[0].product,'Prova')
+  assert.equal(result.rows[0].sourceId,'intervento-1')
+  assert.ok(!JSON.stringify(result).includes(row.sourceId))
   assert.ok(!JSON.stringify(result).includes('privato'))
 })
