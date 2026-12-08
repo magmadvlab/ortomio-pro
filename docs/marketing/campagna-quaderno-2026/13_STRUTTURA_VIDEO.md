@@ -64,6 +64,18 @@ Le agenzie concordano su una sequenza: **gancio, problema, soluzione, prova, inv
 | 10 | **Versioni**: dal 30 s si ricavano 15 s e 9:16; dal materiale lungo il 45–60 s | Un solo lavoro, più formati | Composizioni Titolare/Brevi/Vertical |
 | 11 | **Controllo**: guardarlo senza audio, sul telefono, e solo i primi 3 secondi | Così lo vede il cliente | Render MP4 e verifica con ffprobe |
 
+## Riprova sociale: cosa usiamo al suo posto
+Lo schema classico mette la riprova sociale (recensioni, numeri, clienti) tra 20 e 25 secondi. Oggi non abbiamo clienti con risultati misurati e non li inventiamo. Al suo posto:
+1. **Dimostrazione**: il prodotto che lavora sullo schermo.
+2. **Trasparenza**: «beta, provala con noi» (ammettere un limite aumenta la fiducia).
+3. **Più avanti**: testimonianze vere dei clienti beta, con nome, volto e consenso.
+
+## Risorse per studiare
+- [TikTok Creative Center](https://ads.tiktok.com/business/en/creative-center): annunci migliori per settore, con il grafico di dove la gente smette di guardare.
+- [Libreria inserzioni di Meta](https://www.facebook.com/ads/library): cosa pubblicano i concorrenti in Italia (cercare xFarm, Image Line, «quaderno di campagna», paese Italia). Gli annunci attivi da più di 60 giorni sono quelli che funzionano.
+- [Meta Blueprint — strategia creativa](https://it-it.facebook.com/business/learn/courses/creative-strategy): corsi gratuiti su video verticali, ritmo, sottotitoli.
+- [Google — indicazioni creative per YouTube](https://support.google.com/google-ads/answer/18061165?hl=en): metodo ABCD.
+
 ## Come si misura
 | Metrica | Cosa dice |
 |---|---|
