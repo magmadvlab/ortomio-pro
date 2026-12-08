@@ -25,22 +25,15 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 
 ## Fase 1 — Anagrafica aziendale e appezzamenti
 
-**Obiettivo:** il quaderno sa di chi è e su quali particelle opera.
+[Piano esecutivo e scelte di progetto](2026-12-08-quaderno-campagna-fase-1.md) · Implementazione sul ramo `codex/quaderno-fase-1`. Rilascio da verificare separatamente.
 
-**Modello dati** (`supabase/migrations/<ts>_farm_registry.sql`)
-- `farm_profiles`: `id, user_id, garden_id null, cuaa text (16 char, validato), legal_name, vat_number, address, municipality, province, istat_code, created_at`. Unique `(user_id, cuaa)`.
-- `farm_parcels`: `id, farm_id, garden_id, cadastral_municipality, sheet, parcel, subparcel, area_ha, eppo_crop_code null, source ('manual'|'import'), field_row_id null, zone_id null`.
-- RLS owner-only.
-
-**Task**
-- [ ] T1.1 `utils/cuaa.ts`: validazione CUAA (codice fiscale 16 car. o P.IVA 11 cifre, checksum). Test: validi/ non validi/ minuscole/ spazi.
-- [ ] T1.2 Migration + tipi `types/farmRegistry.ts`.
-- [ ] T1.3 Storage: metodi `getFarmProfile/upsertFarmProfile/getFarmParcels/upsertFarmParcel` in `packages/core/storage/interface.ts` + Supabase provider; Local/Neon provider con `notImplemented` come gli altri.
-- [ ] T1.4 `services/farmRegistryService.ts`: salva anagrafica, collega particella a zona/filare. Test con provider mock.
-- [ ] T1.5 UI `components/quaderno/FarmProfileForm.tsx` + `ParcelList.tsx` (modulo CUAA, ragione sociale, particelle manuali). Import CSV particelle: formato colonne foglio/particella/superficie, errori riga per riga.
-- [ ] T1.6 Registro trattamenti: copia `parcel_id` su `treatment_register` (colonna nullable) quando il filare è collegato a una particella.
-- **Accettazione:** CUAA invalido rifiutato; particella visibile accanto a ogni trattamento nell'export (T4.x); test verdi.
-- **Dipendenze esterne:** nessuna (import da fascicolo AGEA è Fase 5).
+- [x] T1.1 Validazione formale del CUAA con checksum per codice fiscale personale o numerico. La partita IVA rimane un dato distinto.
+- [x] T1.2 Migrazione `20261208180000_farm_registry.sql` e tipi. Una stessa azienda può usare più orti. Le superfici appartengono a un orto e a un'azienda dello stesso proprietario.
+- [x] T1.3 Lettura e salvataggio cloud in `IStorageProvider` e `SupabaseStorageProvider`. Local e Neon dichiarano indisponibile la funzione.
+- [x] T1.4 Servizio di validazione e collegamento a filari o zone, con test e policy RLS.
+- [x] T1.5 Impostazioni → Aziende e appezzamenti. Inserimento, modifica e importazione CSV con anteprima ed errori per riga.
+- [x] T1.6 Il registro conserva `parcel_id` e `parcel_label` sui nuovi trattamenti collegati. CSV e PDF riportano il riferimento storico anche dopo una modifica.
+- [ ] Rilascio dopo revisione. Applicare la migrazione della Fase 1 prima del codice e verificare il flusso autenticato su Supabase. L'integrazione con il fascicolo AGEA resta in Fase 5.
 
 ---
 

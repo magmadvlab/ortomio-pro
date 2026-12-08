@@ -12,6 +12,7 @@ import OrganizationManager from '@/components/settings/OrganizationManager'
 import SatelliteCredentialsManager from '@/components/settings/SatelliteCredentialsManager'
 import DataSettingsPanel from '@/components/settings/DataSettingsPanel'
 import UserSettingsPanels from '@/components/settings/UserSettingsPanels'
+import FarmRegistryPanel from '@/components/quaderno/FarmRegistryPanel'
 import { gardenManagementHref } from '@/lib/gardens/navigation'
 
 export default function SettingsPage() {
@@ -66,6 +67,7 @@ export default function SettingsPage() {
   const sections = [
     { id: 'profile', label: 'Profilo', icon: User },
     { id: 'gardens', label: 'I Miei Orti', icon: MapPin },
+    { id: 'farm', label: 'Aziende e appezzamenti', icon: MapPin },
     { id: 'satellite', label: 'Dati Satellitari', icon: Settings },
     { id: 'apikeys', label: 'API Keys', icon: Settings },
     { id: 'organization', label: 'Organizzazione', icon: Settings },
@@ -114,6 +116,7 @@ export default function SettingsPage() {
         {/* Contenuto Principale */}
         <div className="lg:col-span-3">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            {activeSection === 'farm' && <FarmRegistryPanel />}
             {activeSection === 'gardens' && (
               <div>
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">I Miei Orti</h2>

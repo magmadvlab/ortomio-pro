@@ -72,6 +72,8 @@ import type { FieldAlert } from '@/types/fieldAlerts';
 import type { DiaryEvent, DiaryEventCreate } from '@/types/diary';
 import type { UnifiedAgronomicMemoryEvent } from '@/types/unifiedAgronomicMemory';
 
+import type { FarmProfile, FarmProfileInput, FarmParcel, FarmParcelInput } from '@/types/farmRegistry';
+
 export class SupabaseStorageProvider implements IStorageProvider {
   readonly persistenceKind = 'cloud' as const;
   private client: SupabaseClient | null;
@@ -4705,6 +4707,55 @@ export class SupabaseStorageProvider implements IStorageProvider {
     };
   }
 
+  // Farm registry
+  async getFarmProfiles(): Promise<FarmProfile[]> {
+    const { data, error } = await this.ensureClient().from('farm_profiles').select('*').order('legal_name');
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async upsertFarmProfile(input: FarmProfileInput): Promise<FarmProfile> {
+    const { id, cuaa, legal_name, vat_number, address, municipality, province, istat_code } = input;
+    const values = { legal_name, vat_number, address, municipality, province, istat_code };
+    const table = this.ensureClient().from('farm_profiles');
+    const query = id ? table.update(values).eq('id', id).eq('cuaa', cuaa) : table.insert({ ...values, cuaa });
+    const { data, error } = await query.select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async getFarmParcels(gardenId: string): Promise<FarmParcel[]> {
+    const client = this.ensureClient();
+    const result: FarmParcel[] = [];
+    // CSV imports may exceed the server's default response size.
+    while (true) {
+      const { data, error, count } = await client.from('farm_parcels').select('*', { count: 'exact' })
+        .eq('garden_id', gardenId).order('name').order('id').range(result.length, result.length + 499);
+      if (error) throw error;
+      if (!data?.length) return result;
+      result.push(...data);
+      if (count !== null && result.length >= count) return result;
+    }
+  }
+
+  async upsertFarmParcel(input: FarmParcelInput): Promise<FarmParcel> {
+    const { id, garden_id, farm_id, source, name, pcg_reference, cadastral_municipality, sheet, parcel, subparcel,
+      area_ha, field_row_id, zone_id } = input;
+    const values = { name, pcg_reference, cadastral_municipality, sheet, parcel, subparcel, area_ha, field_row_id, zone_id };
+    const table = this.ensureClient().from('farm_parcels');
+    const query = id ? table.update(values).eq('id', id).eq('garden_id', garden_id).eq('farm_id', farm_id)
+      : table.insert({ ...values, garden_id, farm_id, source });
+    const { data, error } = await query.select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async importFarmParcels(parcels: FarmParcelInput[]): Promise<void> {
+    if (!parcels.length) return;
+    const { error } = await this.ensureClient().from('farm_parcels').insert(parcels);
+    if (error) throw error;
+  }
+
   // Treatments
   async getTreatments(gardenId?: string, options?: { dateFrom?: string; dateTo?: string }): Promise<TreatmentRecordDB[]> {
     const client = this.ensureClient();
@@ -4859,6 +4910,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       bed_row_id: db.bed_row_id || undefined,
       zone_id: db.zone_id || undefined,
       field_row_id: db.field_row_id || undefined,
+      parcel_id: db.parcel_id ?? undefined,
+      parcel_label: db.parcel_label ?? undefined,
       crop_name: db.crop_name,
       treatment_date: db.treatment_date,
       application_time: db.application_time || undefined,
