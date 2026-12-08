@@ -1,0 +1,74 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { z } from 'zod'
+import { NextRequest } from 'next/server'
+import { GET } from '@/app/api/export/json/route'
+import { notebookSchema } from '@/services/notebookExport.server'
+import { loadAuthorizedExportDataset, renderExportJson, renderExportCsv, renderExportPdf, sha256Hex } from '@/services/regulatoryExportService.server'
+import { treatmentRevisions } from '@/services/treatmentRegistryService'
+
+const garden={id:'g',user_id:'owner',name:'Test'}
+const active={id:'a',parcel_id:'p',parcel_label:'Campo Nord',treatment_date:'2027-01-03',product_name:'Prova',
+  crop_name:'Pomodoro',eppo_code:'LYPES',bbch_stage:0,registration_number:'123',license_number:'TEST',operator_name:'Operatore',
+  equipment_name:'Macchina',dosage:1,dosage_unit:'kg_per_ha',revision_no:2,notes:'=SUM(A1)'}
+const sources:Record<string,object[]>={
+  farm_parcels:[{id:'p',farm_id:'f'}],farm_profiles:[{id:'f',cuaa:'00743110157',legal_name:'Azienda'}],
+  treatment_register:[active,{...active,id:'b',voided_at:'2027-01-04T15:00:00Z',void_reason:'Doppio'},{...active,id:'c',treatment_date:'2026-01-01'}],
+  watering_logs:[{id:'i',completed:true,date:'2027-04-04',liters_applied:40}],
+}
+const client={from(table:string){
+  const filters=new Map()
+  return {
+    select(){return this},eq(k:string,v:string){filters.set(k,v);return this},
+    in(){if(table==='farm_profiles'){assert.equal(filters.get('user_id'),'owner');return {data:sources[table]}} return this},
+    order(){return this},range(start:number){
+      assert.equal(filters.get('garden_id'),'g')
+      if(table==='treatment_register')assert.equal(filters.get('user_id'),'owner')
+      const data=sources[table]??[]
+      return {data:data.slice(start,start+1),count:data.length}
+    },
+  }
+}} as unknown as Parameters<typeof loadAuthorizedExportDataset>[0]
+const period={from:'2027-01-01',to:'2027-12-31'}
+
+test('Quaderno e registro applicano i filtri prima di generare CSV, PDF e JSON',async()=>{
+  const all=await loadAuthorizedExportDataset(client,garden,'campaign_notebook',period)
+  assert.deepEqual(all.rows.map(r=>r.sourceId),['a','i'])
+  const phyto=await loadAuthorizedExportDataset(client,garden,'phyto_register_eu',period)
+  assert.deepEqual(phyto.rows.map(r=>r.sourceId),['a'])
+  const row=notebookSchema.parse(JSON.parse(new TextDecoder().decode(renderExportJson(phyto)))).rows[0]
+  assert.deepEqual([row.parcel,row.cuaa,row.bbch,row.eppo,row.license,row.operator,row.equipment,row.registrationNumber],
+    ['Campo Nord','00743110157',0,'LYPES','TEST','Operatore','Macchina','123'])
+  const withVoids=await loadAuthorizedExportDataset(client,garden,'phyto_register_eu',{...period,includeVoided:true})
+  assert.equal(withVoids.rows[1].voidReason,'Doppio')
+  assert.match(new TextDecoder().decode(renderExportCsv(all)),/'=SUM/)
+  const pdf=renderExportPdf({...all,rows:[...all.rows,{...all.rows[0],notes:'Prova '.repeat(4000)}]})
+  const text=new TextDecoder().decode(pdf)
+  assert.match(text,/Campo Nord/)
+  assert.match(text,/Irrigazione/)
+  assert.ok((text.match(/\/Type \/Page\b/g)??[]).length>2)
+  assert.equal(sha256Hex(pdf).length,64)
+  assert.throws(()=>renderExportJson({...all,rows:[{...row,bbch:'errato'}]}))
+  assert.deepEqual(JSON.parse(readFileSync('public/schemas/ortomio-notebook-v1.json','utf8')),z.toJSONSchema(notebookSchema))
+})
+
+test('JSON richiede accesso e periodo valido',async()=>{
+  const route=(query:string)=>GET(new NextRequest('https://localhost/api/export/json?garden_id=g&'+query))
+  assert.equal((await route('dataset=campaign_notebook')).status,401)
+  assert.equal((await route('dataset=campaign_notebook&from=2027-02-29')).status,400)
+  assert.equal((await route('dataset=tasks')).status,400)
+})
+
+test('Rettifica e annullamento inviano motivo e versione una sola volta',async()=>{
+  const calls:unknown[]=[]
+  const service=treatmentRevisions({rpc:async (name:string,params:unknown)=>{calls.push([name,params]);return {data:4}}} as unknown as Parameters<typeof treatmentRevisions>[0],3)
+  await assert.rejects(service.voidTreatment('a','  '))
+  await assert.rejects(service.amendTreatment('a',{},'Test'))
+  await service.amendTreatment('a',{dosage:2},' Correzione ')
+  await service.voidTreatment('b','Doppio')
+  assert.deepEqual(calls,[
+    ['revise_notebook_treatment',{p_id:'a',p_patch:{dosage:2},p_reason:'Correzione',p_void:false,p_expected_revision:3}],
+    ['revise_notebook_treatment',{p_id:'b',p_patch:{},p_reason:'Doppio',p_void:true,p_expected_revision:3}],
+  ])
+})

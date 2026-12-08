@@ -1,5 +1,6 @@
 'use client'
 
+import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, Download, Plus, RefreshCw } from 'lucide-react'
@@ -16,14 +17,14 @@ const labels = ['Semine','Trapianti','Trattamenti','Concimazioni','Irrigazioni',
 const yearNow = () => Number(new Intl.DateTimeFormat('it-IT',{year:'numeric',timeZone:'Europe/Rome'}).format(new Date()))
 const dateIt = (iso:string)=>iso.split('-').reverse().join('/')
 const fieldNames:Record<string,string> = {
-  target_pest:'Avversità',dosage:'Dose',dosage_unit:'Unità',application_time:'Ora',area_treated:'Superficie (m²)',
+  void_reason:'Motivo annullamento',target_pest:'Avversità',dosage:'Dose',dosage_unit:'Unità',application_time:'Ora',area_treated:'Superficie (m²)',
   operator_name:'Operatore',license_number:'Patentino',equipment_name:'Macchina',equipment_serial:'Matricola',
   pre_harvest_interval_days:'Carenza (giorni)',product_lot_code:'Lotto',registration_number:'Autorizzazione',
   eppo_code:'EPPO',bbch_stage:'BBCH',inventory_used:'Scarico',inventory_unit:'Unità di magazzino',
   mixture_liters:'Miscela (L)',notes:'Note',method:'Metodo',application_method:'Metodo',area_m2:'Superficie (m²)',
   duration_minutes:'Durata (minuti)',plants_count:'Piante',variety:'Varietà',area_applied:'Superficie (m²)',
 }
-function Events({entries}:{entries:NotebookEntry[]}) {
+function Events({entries,refresh}:{entries:NotebookEntry[];refresh:()=>void}) {
   if (!entries.length) return <p className="py-6 text-sm text-gray-600">Nessuna registrazione con questi filtri.</p>
   return <ul className="divide-y divide-gray-200">{entries.map(e=><li key={[e.sourceTable,e.sourceId,e.kind].join(':')} className="py-4">
     <details><summary className="cursor-pointer break-words text-sm">
@@ -36,6 +37,7 @@ function Events({entries}:{entries:NotebookEntry[]}) {
       <div><dt className="text-gray-500">Appezzamento</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
+    {e.kind==='Trattamento' && <TreatmentRevisions entry={e} refresh={refresh}/>}
     </details>
   </li>)}</ul>
 }
@@ -71,13 +73,15 @@ export default function NotebookPage() {
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
   },[storage,isInitialized,garden,revision])
-  const entries=useMemo(()=>buildEntries(data??{}),[data])
+  const all=useMemo(()=>buildEntries(data??{},true),[data])
+  const entries=useMemo(()=>all.filter(e=>!e.details.voided_at),[all])
+  const voided=campaignView(all,year,parcel).filter(e=>e.details.voided_at)
   const filtered=useMemo(()=>campaignView(entries,year,parcel),[entries,year,parcel])
   const warnings=useMemo(()=>harvestWarnings(entries,year,parcel),[entries,year,parcel])
   const issues=filtered.filter(e=>e.warnings.length)
   const parcels=new Map((data?.farm_parcels??[]).map(p=>[String(p.id),String(p.name)]))
-  for(const entry of entries) if(entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId,entry.parcel)
-  const years=[...new Set([yearNow(),year,yearNow()-1,yearNow()+1,...entries.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
+  for(const entry of all) if(entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId,entry.parcel)
+  const years=[...new Set([yearNow(),year,yearNow()-1,yearNow()+1,...all.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
   const isRegistry=['Magazzino','Operatori','Macchinari'].includes(tab)
   return <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-gray-900 sm:px-7">
@@ -121,10 +125,11 @@ export default function NotebookPage() {
           <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con intervallo registrato e posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
           {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni.</p>)}
-          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events entries={issues}/>
+          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events refresh={refresh} entries={issues}/>
         </> : <>
           <h2 className="font-semibold">{tab==='Riepilogo'?'Ultime operazioni':tab}</h2>
-          <Events entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
+          <Events refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
+          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events refresh={refresh} entries={voided}/></details>}
         </>}
       </section>
     </>}

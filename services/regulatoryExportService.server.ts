@@ -1,11 +1,13 @@
 import 'server-only'
+import { notebookRows, notebookVersion, notebookPdf } from './notebookExport.server'
+export { renderExportJson } from './notebookExport.server'
 import { createHash } from 'node:crypto'
 import type { SupabaseClient, PostgrestError } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
 
 export const EXPORT_SCHEMA_VERSION = 'ortomio-export-v2'
 export const EXPORT_TIMEZONE = 'Europe/Rome'
-export type ExportDataset = 'garden' | 'tasks' | 'diary' | 'treatments' | 'certification_dossier'
+export type ExportDataset = 'garden' | 'tasks' | 'diary' | 'treatments' | 'certification_dossier' | 'campaign_notebook' | 'phyto_register_eu'
 
 export type ExportEnvelope = {
   schemaVersion: string
@@ -49,6 +51,7 @@ const ensureRows = <T>(data: T[] | null, error: PostgrestError | null, table: st
 }
 
 type ExportGardenRow = {
+  user_id?: string
   id: string
   name?: string
   type?: string
@@ -65,12 +68,17 @@ export async function loadAuthorizedExportDataset(
   supabase: SupabaseClient,
   garden: ExportGardenRow,
   dataset: ExportDataset,
-  period: { from?: string | null; to?: string | null } = {},
+  period: { from?: string | null; to?: string | null; includeVoided?: boolean } = {},
 ): Promise<ExportEnvelope> {
   let rows: ExportEnvelope['rows'] = []
   let sourceTables: string[] = []
 
-  if (dataset === 'garden') {
+  const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
+  if (notebook) {
+    const result = await notebookRows(supabase, garden, dataset === 'phyto_register_eu', period)
+    rows = result.rows
+    sourceTables = result.sourceTables
+  } else if (dataset === 'garden') {
     sourceTables = ['gardens']
     rows = [{
       id: garden.id,
@@ -104,10 +112,10 @@ export async function loadAuthorizedExportDataset(
   } else if (dataset === 'treatments') {
     sourceTables = ['treatment_register']
     const response = await applyPeriod(
-      supabase.from('treatment_register').select('id,treatment_date,application_time,crop_name,parcel_id,parcel_label,field_row_id,bed_row_id,product_name,active_ingredient,target_pest,dosage,dosage_unit,area_treated,method,reason,operator_name,operator_id,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes').eq('garden_id', garden.id),
+      supabase.from('treatment_register').select('id,voided_at,treatment_date,application_time,crop_name,parcel_id,parcel_label,field_row_id,bed_row_id,product_name,active_ingredient,target_pest,dosage,dosage_unit,area_treated,method,reason,operator_name,operator_id,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes').eq('garden_id', garden.id),
       'treatment_date', period.from, period.to,
     ).order('treatment_date', { ascending: true })
-    rows = ensureRows(response.data, response.error, 'treatment_register').map(row => ({
+    rows = ensureRows(response.data, response.error, 'treatment_register').filter(row=>!row.voided_at).map(row => ({
       id: row.id, date: row.treatment_date, time: row.application_time, crop: row.crop_name,
       parcelId: row.parcel_id, parcel: row.parcel_label,
       fieldRowId: row.field_row_id, bedRowId: row.bed_row_id, product: row.product_name,
@@ -149,7 +157,7 @@ export async function loadAuthorizedExportDataset(
   }
 
   return {
-    schemaVersion: EXPORT_SCHEMA_VERSION,
+    schemaVersion: notebook ? notebookVersion : EXPORT_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
     timezone: EXPORT_TIMEZONE,
     gardenId: garden.id,
@@ -175,6 +183,7 @@ export function renderExportCsv(envelope: ExportEnvelope): Uint8Array {
 }
 
 export function renderExportPdf(envelope: ExportEnvelope): Uint8Array {
+  if (envelope.schemaVersion === notebookVersion) return notebookPdf(envelope)
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
   const margin = 14
   const pageBottom = 282

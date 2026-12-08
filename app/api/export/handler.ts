@@ -1,0 +1,51 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { accessErrorResponse, getSupabaseClient, requireGardenAccess } from '@/lib/auth.server'
+import {
+  EXPORT_TIMEZONE,
+  ExportDataset,
+  loadAuthorizedExportDataset,
+  renderExportCsv, renderExportJson, renderExportPdf,
+  sha256Hex,
+} from '@/services/regulatoryExportService.server'
+
+const DATASETS = new Set<ExportDataset>(['garden', 'tasks', 'diary', 'treatments', 'certification_dossier', 'campaign_notebook', 'phyto_register_eu'])
+const validDate = (value: string | null) => value === null || (/^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value)
+
+export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json') {
+  try {
+    const gardenId = request.nextUrl.searchParams.get('garden_id') || ''
+    const dataset = (request.nextUrl.searchParams.get('dataset') || 'tasks') as ExportDataset
+    const from = request.nextUrl.searchParams.get('from')
+    const to = request.nextUrl.searchParams.get('to')
+    const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
+    const includeVoided = request.nextUrl.searchParams.get('includeVoided') === 'true'
+    if ((!notebook && (format==='json'||includeVoided)) || !DATASETS.has(dataset) || !validDate(from) || !validDate(to) || (from && to && from > to)) {
+      return NextResponse.json({ error: 'invalid_export_request' }, { status: 400 })
+    }
+
+    const { user, garden } = await requireGardenAccess(request, gardenId)
+    const supabase = getSupabaseClient()
+    const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided })
+    const render = {csv:renderExportCsv,pdf:renderExportPdf,json:renderExportJson}
+    const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
+    const content = render[format](envelope)
+    const checksum = sha256Hex(content)
+    const { error: auditError } = await supabase.from('export_audit_log').insert({
+      user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,
+      period_from: from, period_to: to, row_count: envelope.rows.length, content_sha256: checksum,
+      timezone: EXPORT_TIMEZONE, source_tables: envelope.sourceTables,
+    })
+    if (auditError) throw new Error(`export_audit_failed:${auditError.message}`)
+
+    return new NextResponse(content.buffer as ArrayBuffer, { headers: {
+      'Content-Type': mime[format],
+      'Content-Disposition': `attachment; filename="ortomio-${dataset}-${new Date().toISOString().slice(0, 10)}.${format}"`,
+      'Cache-Control': 'private, no-store', 'X-OrtoMio-Schema-Version': envelope.schemaVersion, 'X-Content-SHA256': checksum,
+    } })
+  } catch (error) {
+    const access = accessErrorResponse(error)
+    if (access) return access
+    console.error('Export non disponibile', format, error instanceof Error ? error.name : 'error')
+    return NextResponse.json({ error: 'export_unavailable' }, { status: 503 })
+  }
+}
