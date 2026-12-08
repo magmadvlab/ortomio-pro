@@ -1,6 +1,6 @@
 # Spec — Quaderno di Campagna Digitale 2027
 
-Data: 2026-12-08 · Stato: approvata per Fase 0, bozza per Fasi 1-5
+Data: 2026-12-08 · Stato: bozza, in attesa di approvazione utente · Piani: `docs/superpowers/plans/`
 
 ## Problema
 Dal 1/1/2027 gli utilizzatori professionali devono tenere il registro dei trattamenti fitosanitari in forma elettronica strutturata (Reg. UE 2023/564, DM 30/12/2025). Il QDCA italiano collega registro, fascicolo aziendale e Piano Colturale Grafico (SIAN). Orto Mio Pro ha operazioni agricole ma il registro trattamenti perde dati e rifiuta le unità di dose del modulo.

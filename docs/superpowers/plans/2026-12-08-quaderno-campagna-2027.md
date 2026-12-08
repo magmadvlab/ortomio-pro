@@ -15,4 +15,4 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md`
 - [x] T10 Verifica: `tsc --noEmit`, `npm run test:app`, revisione diff
 
 ## Fasi 1-5
-Vedi spec; ciascuna avrà piano proprio prima dell'avvio.
+Piano dettagliato: `2026-12-08-quaderno-campagna-fasi-1-5.md`.
