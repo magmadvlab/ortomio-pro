@@ -820,6 +820,13 @@ function TreatmentModal({
           mixtureLiters: formData.mixtureLiters,
           areaIdentificationMethod: formData.areaIdentificationMethod ?? null,
           surfaceType: formData.surfaceType ?? null,
+          useType: formData.useType ?? null,
+          structureRef: formData.structureRef?.trim() || null,
+          structureVolumeM3: formData.structureVolumeM3 ?? null,
+          structureSurfaceM2: formData.structureSurfaceM2 ?? null,
+          seedQuantity: formData.seedQuantity ?? null,
+          seedQuantityUnit: formData.seedQuantityUnit ?? null,
+          seedLotCode: formData.seedLotCode?.trim() || null,
 
           sectionId: formData.sectionId,
           plantIds: formData.plantIds || [],

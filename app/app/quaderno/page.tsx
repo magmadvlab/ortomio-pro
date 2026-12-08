@@ -23,7 +23,8 @@ const fieldNames:Record<string,string> = {
   pre_harvest_interval_days:'Carenza (giorni)',product_lot_code:'Lotto',registration_number:'Autorizzazione',
   eppo_code:'EPPO',bbch_stage:'BBCH',inventory_used:'Scarico',inventory_unit:'Unità di magazzino',
   mixture_liters:'Miscela (L)',notes:'Note',method:'Metodo',application_method:'Metodo',area_m2:'Superficie (m²)',
-  area_identification_method:'Identificazione area',surface_type:'Tipo di superficie',
+  area_identification_method:'Identificazione area',surface_type:'Tipo di superficie',use_type:'Tipo di utilizzo',structure_ref:'N. deposito/serra',
+  structure_volume_m3:'Volume struttura (m³)',structure_surface_m2:'Superficie struttura (m²)',seed_quantity:'Sementi trattate',seed_quantity_unit:'Unità sementi',seed_lot_code:'Lotto sementi',
   duration_minutes:'Durata (minuti)',plants_count:'Piante',variety:'Varietà',area_applied:'Superficie (m²)',
 }
 const delayLabel=(e:NotebookEntry)=>{

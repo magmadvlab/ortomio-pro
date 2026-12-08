@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
 import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
 import type { ExportEnvelope } from './regulatoryExportService.server'
-import { computeTreatmentAmounts, missingQdcaFields, registrationStatus } from './qdcaCompliance'
+import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, missingQdcaFields, registrationStatus, USE_TYPES } from './qdcaCompliance'
 
 export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
@@ -23,6 +23,8 @@ const rowSchema = z.strictObject({
   areaIdentificationMethod:nullableText, surfaceType:nullableText, hectares:amount,
   quantityPerHa:amount, quantityPerHaUnit:nullableText, registeredAt:nullableText,
   registrationDelayDays:amount, registrationStatus:nullableText,
+  useType:nullableText, structureRef:nullableText, structureVolumeM3:amount, structureSurfaceM2:amount,
+  quantityPerUnit:amount, quantityPerUnitUnit:nullableText, seedQuantity:amount, seedQuantityUnit:nullableText, seedLotCode:nullableText,
 })
 export const notebookSchema = z.strictObject({
   schemaVersion:z.literal(notebookVersion), generatedAt:z.iso.datetime(), timezone:z.literal('Europe/Rome'),
@@ -35,7 +37,9 @@ export function renderExportJson(envelope:ExportEnvelope) {
 }
 
 const pending={areaIdentificationMethod:null,surfaceType:null,hectares:null,quantityPerHa:null,quantityPerHaUnit:null,
-  registeredAt:null,registrationDelayDays:null,registrationStatus:null}
+  registeredAt:null,registrationDelayDays:null,registrationStatus:null,
+  useType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,quantityPerUnit:null,quantityPerUnitUnit:null,
+  seedQuantity:null,seedQuantityUnit:null,seedLotCode:null}
 type Details=Record<string,unknown>
 function qdcaWarnings(sourceTable:string,d:Details) {
   return sourceTable==='treatment_register' ? missingQdcaFields(d) : []
@@ -43,13 +47,23 @@ function qdcaWarnings(sourceTable:string,d:Details) {
 // Campi derivati dell'allegato Reg. UE 2023/564, solo per le righe del registro fitosanitario.
 function qdcaColumns(sourceTable:string,date:string,d:Details) {
   if(sourceTable!=='treatment_register') return pending
-  const {hectares,quantityPerHa}=computeTreatmentAmounts(d)
+  const useType=String(d.use_type||'superfici') in USE_TYPES?String(d.use_type||'superfici'):null
+  // Ettari e quantità/ha valgono solo per il trattamento di superfici.
+  const {hectares,quantityPerHa}=useType==='superfici'?computeTreatmentAmounts(d):{hectares:null,quantityPerHa:null}
+  const structure=useType==='ambiente_chiuso'?computeStructureAmounts(d):null
+  const seeds=useType==='sementi'?computeSeedAmounts(d):null
+  const perUnit=structure?.quantity?{value:structure.quantity.value,unit:`${structure.quantity.unit}/${structure.basis==='m3'?'m3':'m2'}`}
+    :seeds?.quantity?{value:seeds.quantity.value,unit:`${seeds.quantity.unit}/${seeds.per}`}:null
+  const num=(v:unknown)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v)
   const registeredAt=typeof d.created_at==='string'?d.created_at:null
   const reg=registrationStatus({treatmentDate:date,registeredAt,now:new Date().toISOString()})
   return {
     areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:(d.surface_type as string|null)??null,
     hectares,quantityPerHa:quantityPerHa?.value??null,quantityPerHaUnit:quantityPerHa?.unit??null,
     registeredAt,registrationDelayDays:reg.days,registrationStatus:reg.status,
+    useType,structureRef:(d.structure_ref as string|null)??null,structureVolumeM3:num(d.structure_volume_m3),
+    structureSurfaceM2:num(d.structure_surface_m2),quantityPerUnit:perUnit?.value??null,quantityPerUnitUnit:perUnit?.unit??null,
+    seedQuantity:num(d.seed_quantity),seedQuantityUnit:(d.seed_quantity_unit as string|null)??null,seedLotCode:(d.seed_lot_code as string|null)??null,
   }
 }
 
@@ -95,6 +109,8 @@ const columns:Record<string,string>={
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
   areaIdentificationMethod:'Identificazione area',surfaceType:'Superficie',hectares:'Ettari',quantityPerHa:'Quantità/ha',quantityPerHaUnit:'Unità/ha',
   registrationStatus:'Registrazione',
+  useType:'Tipo utilizzo',structureRef:'N. deposito/serra',structureVolumeM3:'Volume (m³)',structureSurfaceM2:'Superficie struttura (m²)',
+  quantityPerUnit:'Quantità/unità',quantityPerUnitUnit:'Unità',seedQuantity:'Sementi trattate',seedQuantityUnit:'Unità sementi',seedLotCode:'Lotto sementi',
   revision:'Rev.',voidedAt:'ANNULLATO',voidReason:'Motivo annullamento',warnings:'Verifiche',sourceId:'ID',
 }
 

@@ -59,3 +59,44 @@ test('migrazioni: enum SQL allineati ai valori del codice e trigger copia i camp
   assert.match(planner, /new\.area_identification_method:=coalesce\(plan\.area_identification_method/)
   assert.match(planner, /new\.surface_type:=coalesce\(plan\.surface_type/)
 })
+
+test('ambienti chiusi: quantità per m³ o m², mai inventata', async () => {
+  const { computeStructureAmounts, missingQdcaFields } = await import('../../services/qdcaCompliance')
+  assert.deepEqual(computeStructureAmounts({ dosage: 500, dosage_unit: 'ml', structure_volume_m3: 250 }), { basis: 'm3', quantity: { value: 0.002, unit: 'L' } })
+  assert.deepEqual(computeStructureAmounts({ dosage: 2, dosage_unit: 'kg', structure_surface_m2: 100 }), { basis: 'm2', quantity: { value: 0.02, unit: 'kg' } })
+  assert.deepEqual(computeStructureAmounts({ dosage: 10, dosage_unit: 'kg_per_ha', structure_surface_m2: 100 }).quantity, { value: 0.001, unit: 'kg' })
+  assert.equal(computeStructureAmounts({ dosage: 10, dosage_unit: 'kg_per_ha', structure_volume_m3: 100 }).quantity, null)
+  assert.deepEqual(computeStructureAmounts({ dosage: 1, dosage_unit: 'kg' }), { basis: null, quantity: null })
+  assert.deepEqual(computeStructureAmounts({ dosage: 2, dosage_unit: 'g_per_liter', mixture_liters: 50, structure_volume_m3: 100 }).quantity, { value: 0.001, unit: 'kg' })
+  const ok = { use_type: 'ambiente_chiuso', area_identification_method: 'altro', structure_ref: 'Serra 3', dosage: 500, dosage_unit: 'ml', structure_volume_m3: 250 }
+  assert.deepEqual(missingQdcaFields(ok), [])
+  assert.deepEqual(missingQdcaFields({ ...ok, structure_ref: ' ', structure_volume_m3: null }), ['Numero deposito/serra', 'Volume o superficie della struttura', 'Quantità per m³'])
+})
+
+test('sementi: quantità per kg, tonnellata o numero di sementi', async () => {
+  const { computeSeedAmounts, missingQdcaFields } = await import('../../services/qdcaCompliance')
+  assert.deepEqual(computeSeedAmounts({ dosage: 200, dosage_unit: 'ml', seed_quantity: 100, seed_quantity_unit: 'kg' }), { per: 'kg', quantity: { value: 0.002, unit: 'L' } })
+  assert.deepEqual(computeSeedAmounts({ dosage: 1, dosage_unit: 'kg', seed_quantity: 2, seed_quantity_unit: 't' }).quantity, { value: 0.5, unit: 'kg' })
+  assert.equal(computeSeedAmounts({ dosage: 1, dosage_unit: 'kg_per_ha', seed_quantity: 2, seed_quantity_unit: 't' }).quantity, null)
+  assert.equal(computeSeedAmounts({ dosage: 1, dosage_unit: 'kg', seed_quantity: 2, seed_quantity_unit: 'litri' }).quantity, null)
+  const ok = { use_type: 'sementi', area_identification_method: 'altro', dosage: 200, dosage_unit: 'ml', seed_quantity: 100, seed_quantity_unit: 'kg' }
+  assert.deepEqual(missingQdcaFields(ok), [])
+  assert.deepEqual(missingQdcaFields({ ...ok, seed_quantity: null }), ['Quantità di sementi trattata'])
+  assert.deepEqual(missingQdcaFields({ ...ok, dosage_unit: 'kg_per_ha' }), ['Quantità per unità di sementi'])
+  assert.deepEqual(missingQdcaFields({ ...ok, use_type: 'altro' }), ['Tipo di utilizzo'])
+})
+
+test('migrazione tipi di utilizzo: enum, colonne su entrambe le tabelle, trigger e rettifica', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { USE_TYPES, SEED_UNITS } = await import('../../services/qdcaCompliance')
+  const sql = readFileSync(new URL('../../supabase/migrations/20261208240000_qdca_use_types.sql', import.meta.url), 'utf8')
+  const q = (o: object) => Object.keys(o).map(k => `'${k}'`).join(',')
+  assert.equal(sql.split(`in (${q(USE_TYPES)})`).length - 1, 2)
+  assert.equal(sql.split(`in (${q(SEED_UNITS)})`).length - 1, 2)
+  for (const t of ['treatment_register', 'nutrition_treatments']) assert.ok(sql.includes(`alter table public.${t}\n  add column if not exists use_type`))
+  for (const c of ['use_type', 'structure_ref', 'structure_volume_m3', 'structure_surface_m2', 'seed_quantity', 'seed_quantity_unit', 'seed_lot_code']) {
+    assert.ok(sql.includes(`new.${c}:=coalesce(plan.${c},new.${c})`), c)
+    assert.ok(sql.includes(`${c}=v.${c}`), c)
+    assert.ok(sql.includes(`'${c}'`), c)
+  }
+})

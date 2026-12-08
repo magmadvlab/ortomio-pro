@@ -363,6 +363,60 @@
               "string",
               "null"
             ]
+          },
+          "useType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureVolumeM3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "structureSurfaceM2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnitUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedQuantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seedQuantityUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedLotCode": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -416,7 +470,16 @@
           "quantityPerHaUnit",
           "registeredAt",
           "registrationDelayDays",
-          "registrationStatus"
+          "registrationStatus",
+          "useType",
+          "structureRef",
+          "structureVolumeM3",
+          "structureSurfaceM2",
+          "quantityPerUnit",
+          "quantityPerUnitUnit",
+          "seedQuantity",
+          "seedQuantityUnit",
+          "seedLotCode"
         ],
         "additionalProperties": false
       }

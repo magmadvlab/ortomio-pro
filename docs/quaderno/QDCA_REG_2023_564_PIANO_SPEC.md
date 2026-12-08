@@ -97,10 +97,14 @@ Strumento di coordinamento: ruflo-ai-team (team "QDCA Reg. 2023/564 — fase 1-2
 | G3 | Come G2 | idem |
 | G6 | Fatto in forma additiva: stesso schema `ortomio-notebook-v1` con nuovi campi null per le righe non fitosanitarie. Nessuno schema `ortomio-qdca-v1` separato | `notebookExport.server.ts`, `public/schemas/ortomio-notebook-v1.json` |
 | G7 | Fatto: colonne in export e avviso nel quaderno (in scadenza da 23 giorni, in ritardo oltre 30) | `registrationStatus()`, `app/app/quaderno/page.tsx` |
-| G4, G5, G8, G9 | Non iniziati (fasi 3 e 4) | |
+| G4 | Fatto (tipo B, ambienti chiusi): numero deposito/serra, volume m³ o superficie m², quantità per m³/m² calcolata, mai inventata. Nel form, nella rettifica con storico, nel planner e nell'export | `computeStructureAmounts()`, migrazione `20261208240000` |
+| G5 | Fatto (tipo C, sementi): quantità trattata in kg, t o numero, quantità per unità calcolata, lotto sementi se presente | `computeSeedAmounts()`, migrazione `20261208240000` |
+| G8 | Fatto: pulsante "Esporta per controllo" (PDF e JSON, ultimi 12 mesi, annullati inclusi) nella pagina export. Il download è già tracciato in `export_audit_log` con periodo e SHA-256 | `authorityExportParams()`, `app/app/export/page.tsx` |
+| G9 | Fatto: link di sola lettura per la persona contraente, revocabile, scadenza opzionale (1-365 giorni), token a 256 bit con solo l'hash nel database, ogni lettura tracciata con `share_id`. Espone solo il registro fitosanitario senza annullati | migrazione `20261208230000`, `services/notebookShare.server.ts`, `app/api/quaderno/share`, `app/api/quaderno/shared/[token]` |
+| Fase 5 | Non eseguibile da codice: checklist in `QDCA_VALIDAZIONE_CAMPO.md` | |
 
 Non testato: le due migrazioni SQL non sono state eseguite su un database (nessun database locale in questa sessione). Test automatici: 4 unitari e 1 di export nuovi, suite `regulatory-exports-admin` e `precision-hub` verdi tranne `analytics computes stable benchmark and top gaps deterministically`, che fallisce anche senza queste modifiche.
 
-Fase 1 chiusa lato codice (T4): campi G2/G3 nel planner, colonne su `nutrition_treatments`, trigger `notebook_prepare_execution` esteso (copia completa della funzione precedente più due righe), avviso G7. Un test legge le migrazioni e verifica che gli enum SQL coincidano con quelli del codice. Il limite di 30 giorni è fisso in interfaccia: da rendere configurabile se lo Stato lo accorcia.
+Fasi 1-4 chiuse lato codice. Fase 1 (T4): campi G2/G3 nel planner, colonne su `nutrition_treatments`, trigger `notebook_prepare_execution` esteso (copia completa della funzione precedente più due righe), avviso G7. Un test legge le migrazioni e verifica che gli enum SQL coincidano con quelli del codice. Il limite di 30 giorni è fisso in interfaccia: da rendere configurabile se lo Stato lo accorcia.
 
 Verifica indipendente (verificatore ruflo, commit 91b48ea): conversioni, migrazioni, export e form corretti. Test eseguiti dal verificatore: 20 su 20 su `qdcaCompliance` e `regulatory-exports-admin`. La suite `precision-hub` l'ho eseguita io: 1 fallimento (`analytics computes stable benchmark and top gaps deterministically`), presente anche prima delle modifiche (stash). Criterio 1 parziale: G2 e G3 mancano nel form di nuovo trattamento, G4, G5, G8, G9 non fatti.

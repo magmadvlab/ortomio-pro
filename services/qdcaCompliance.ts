@@ -58,16 +58,94 @@ export function computeTreatmentAmounts(row: DoseRow): TreatmentAmounts {
   return { hectares, quantityPerHa: per && { value: round(per.value), unit: per.unit } }
 }
 
-type QdcaRow = DoseRow & { area_identification_method?: unknown; surface_type?: unknown }
+export const USE_TYPES = {
+  superfici: 'Trattamento di superfici',
+  ambiente_chiuso: 'Ambiente chiuso (deposito, serra permanente)',
+  sementi: 'Sementi o materiale di moltiplicazione',
+} as const
+export const SEED_UNITS = { kg: 'kg di sementi', t: 'tonnellate di sementi', n: 'numero di sementi' } as const
+export type UseType = keyof typeof USE_TYPES
+export type SeedUnit = keyof typeof SEED_UNITS
 
-/** Campi dell'allegato non coperti da missingTreatmentFields. */
+type StructureRow = DoseRow & { structure_volume_m3?: unknown; structure_surface_m2?: unknown }
+type SeedRow = DoseRow & { seed_quantity?: unknown; seed_quantity_unit?: unknown }
+const round6 = (n: number) => Math.round(n * 1e6) / 1e6
+
+/** Prodotto totale in kg o L, solo per le unità che esprimono un totale (o un totale ricavabile dal volume di miscela). */
+function totalProduct(row: DoseRow): Amounts | null {
+  const dose = positive(row.dosage)
+  if (dose === null) return null
+  const mixture = positive(row.mixture_liters)
+  switch (row.dosage_unit) {
+    case 'g': return { value: dose / 1000, unit: 'kg' }
+    case 'kg': return { value: dose, unit: 'kg' }
+    case 'ml': return { value: dose / 1000, unit: 'L' }
+    case 'L': return { value: dose, unit: 'L' }
+    case 'g_per_liter': return mixture ? { value: (dose * mixture) / 1000, unit: 'kg' } : null
+    case 'ml_per_liter': return mixture ? { value: (dose * mixture) / 1000, unit: 'L' } : null
+  }
+  return null
+}
+
+export type StructureAmounts = { basis: 'm3' | 'm2' | null; quantity: Amounts | null }
+
+/** Ambienti chiusi: quantità per m³ (se c'è il volume) oppure per m² (superficie). Mai inventata. */
+export function computeStructureAmounts(row: StructureRow): StructureAmounts {
+  const volume = positive(row.structure_volume_m3)
+  const surface = positive(row.structure_surface_m2)
+  const basis = volume ? 'm3' : surface ? 'm2' : null
+  if (!basis) return { basis: null, quantity: null }
+  const total = totalProduct(row)
+  let quantity: Amounts | null = null
+  if (total) quantity = { value: total.value / (volume ?? surface!), unit: total.unit }
+  else if (basis === 'm2') {
+    const dose = positive(row.dosage)
+    if (dose !== null) {
+      if (row.dosage_unit === 'kg_per_ha') quantity = { value: dose / 10000, unit: 'kg' }
+      else if (row.dosage_unit === 'l_per_ha') quantity = { value: dose / 10000, unit: 'L' }
+      else if (row.dosage_unit === 'g_per_sqm') quantity = { value: dose / 1000, unit: 'kg' }
+    }
+  }
+  return { basis, quantity: quantity && { value: round6(quantity.value), unit: quantity.unit } }
+}
+
+export type SeedAmounts = { per: SeedUnit | null; quantity: Amounts | null }
+
+/** Sementi: prodotto applicato per kg, tonnellata o numero di sementi (nell'unità scelta). */
+export function computeSeedAmounts(row: SeedRow): SeedAmounts {
+  const per = String(row.seed_quantity_unit ?? '') in SEED_UNITS ? (row.seed_quantity_unit as SeedUnit) : null
+  const treated = positive(row.seed_quantity)
+  if (!per || treated === null) return { per, quantity: null }
+  const total = totalProduct(row)
+  return { per, quantity: total && { value: round6(total.value / treated), unit: total.unit } }
+}
+
+type QdcaRow = StructureRow & SeedRow & {
+  use_type?: unknown; structure_ref?: unknown; area_identification_method?: unknown; surface_type?: unknown
+}
+
+/** Campi dell'allegato non coperti da missingTreatmentFields, secondo il tipo di utilizzo. */
 export function missingQdcaFields(row: QdcaRow): string[] {
   const out: string[] = []
-  if (!(String(row.area_identification_method ?? '') in IDENTIFICATION_METHODS)) out.push('Metodo di identificazione area')
-  if (!(String(row.surface_type ?? '') in SURFACE_TYPES)) out.push('Tipo di superficie')
-  const { hectares, quantityPerHa } = computeTreatmentAmounts(row)
-  if (hectares === null) out.push('Ettari trattati')
-  if (quantityPerHa === null) out.push('Quantità per ettaro')
+  const rawType = row.use_type == null || row.use_type === '' ? 'superfici' : String(row.use_type)
+  if (!(rawType in USE_TYPES)) return ['Tipo di utilizzo']
+  const method = String(row.area_identification_method ?? '') in IDENTIFICATION_METHODS
+  if (!method) out.push('Metodo di identificazione area')
+  if (rawType === 'ambiente_chiuso') {
+    if (!String(row.structure_ref ?? '').trim()) out.push('Numero deposito/serra')
+    const { basis, quantity } = computeStructureAmounts(row)
+    if (!basis) out.push('Volume o superficie della struttura')
+    if (!quantity) out.push(basis === 'm2' ? 'Quantità per m²' : 'Quantità per m³')
+  } else if (rawType === 'sementi') {
+    const { per, quantity } = computeSeedAmounts(row)
+    if (!per || positive(row.seed_quantity) === null) out.push('Quantità di sementi trattata')
+    else if (!quantity) out.push('Quantità per unità di sementi')
+  } else {
+    if (!(String(row.surface_type ?? '') in SURFACE_TYPES)) out.push('Tipo di superficie')
+    const { hectares, quantityPerHa } = computeTreatmentAmounts(row)
+    if (hectares === null) out.push('Ettari trattati')
+    if (quantityPerHa === null) out.push('Quantità per ettaro')
+  }
   return out
 }
 
@@ -92,4 +170,18 @@ export function registrationStatus(input: {
   if (days > limit) return { days, status: 'late' }
   if (!input.registeredAt && days >= limit - warn) return { days, status: 'due_soon' }
   return { days, status: 'ok' }
+}
+
+/** Periodo per una richiesta dell'autorità (art. 4): ultimi 12 mesi fino a oggi, estremi inclusi. */
+export function authorityExportPeriod(now: string): { from: string; to: string } {
+  const to = now.slice(0, 10)
+  const [y, m, d] = to.split('-').map(Number)
+  const from = new Date(Date.UTC(y - 1, m - 1, d))
+  if (from.getUTCMonth() !== m - 1) from.setUTCDate(0) // 29 febbraio: ultimo giorno del mese
+  return { from: from.toISOString().slice(0, 10), to }
+}
+
+export function authorityExportParams(gardenId: string, now: string): URLSearchParams {
+  const { from, to } = authorityExportPeriod(now)
+  return new URLSearchParams({ garden_id: gardenId, dataset: 'phyto_register_eu', from, to, includeVoided: 'true' })
 }

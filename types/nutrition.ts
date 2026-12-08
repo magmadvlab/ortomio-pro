@@ -133,6 +133,13 @@ export interface NutritionTreatment {
   mixtureLiters?: number | null
   areaIdentificationMethod?: string | null
   surfaceType?: string | null
+  useType?: string | null
+  structureRef?: string | null
+  structureVolumeM3?: number | null
+  structureSurfaceM2?: number | null
+  seedQuantity?: number | null
+  seedQuantityUnit?: string | null
+  seedLotCode?: string | null
   id: string
   gardenId: string
   sourceTaskId?: string

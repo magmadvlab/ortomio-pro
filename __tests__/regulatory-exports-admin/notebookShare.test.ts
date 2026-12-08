@@ -1,0 +1,77 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createShare, hashShareToken, listShares, resolveShare, revokeShare, ShareError } from '../../services/notebookShare.server'
+import { authorityExportParams, authorityExportPeriod } from '../../services/qdcaCompliance'
+
+type Row = Record<string, any>
+function fakeDb() {
+  const rows: Row[] = []
+  const from = (_t: string) => {
+    let filters: Array<(r: Row) => boolean> = []
+    let mode: 'select' | 'update' = 'select'
+    let patch: Row = {}
+    const q: any = {
+      insert(r: Row) { const row = { id: `s${rows.length + 1}`, revoked_at: null, last_read_at: null, read_count: 0, created_at: '2027-01-01', ...r }; rows.push(row); mode = 'select'; filters = [x => x === row]; return q },
+      select() { return q },
+      update(p: Row) { mode = 'update'; patch = p; return q },
+      eq(k: string, v: unknown) { filters.push(r => r[k] === v); return q },
+      is(k: string, v: unknown) { filters.push(r => r[k] === v); return q },
+      order() { return q },
+      single: async () => ({ data: rows.filter(r => filters.every(f => f(r)))[0] ?? null, error: null }),
+      maybeSingle: async () => ({ data: rows.filter(r => filters.every(f => f(r)))[0] ?? null, error: null }),
+      then(res: (v: unknown) => void) {
+        const hit = rows.filter(r => filters.every(f => f(r)))
+        if (mode === 'update') hit.forEach(r => Object.assign(r, patch))
+        res({ data: hit, error: null })
+      },
+    }
+    return q
+  }
+  return { rows, db: { from } }
+}
+
+test('il link si crea, si risolve e non salva il token in chiaro', async () => {
+  const { rows, db } = fakeDb()
+  const now = new Date('2027-03-01T10:00:00Z')
+  const share = await createShare(db, { gardenId: 'g1', userId: 'u1', label: '  Azienda Rossi ', days: 30, now })
+  assert.equal(share.token.length, 43)
+  assert.equal(share.expiresAt, '2027-03-31T10:00:00.000Z')
+  assert.equal(rows[0].token_hash, hashShareToken(share.token))
+  assert.ok(!JSON.stringify(rows).includes(share.token))
+  assert.equal(rows[0].label, 'Azienda Rossi')
+  assert.deepEqual(await resolveShare(db, share.token, now), { shareId: 's1', gardenId: 'g1', userId: 'u1' })
+  assert.equal((await listShares(db, { gardenId: 'g1', userId: 'u1' })).length, 1)
+  assert.equal((await listShares(db, { gardenId: 'g1', userId: 'altro' })).length, 0)
+})
+
+test('link scaduto, revocato, malformato o sconosciuto: sempre null', async () => {
+  const { db } = fakeDb()
+  const now = new Date('2027-03-01T10:00:00Z')
+  const share = await createShare(db, { gardenId: 'g1', userId: 'u1', days: 1, now })
+  assert.equal(await resolveShare(db, share.token, new Date('2027-03-02T10:00:00Z')), null)
+  assert.equal(await resolveShare(db, 'x'.repeat(43), now), null)
+  assert.equal(await resolveShare(db, 'corto', now), null)
+  assert.equal(await revokeShare(db, { id: share.id, userId: 'altro', now }), false)
+  assert.equal(await revokeShare(db, { id: share.id, userId: 'u1', now }), true)
+  assert.equal(await resolveShare(db, share.token, now), null)
+  assert.equal(await revokeShare(db, { id: share.id, userId: 'u1', now }), false)
+})
+
+test('scadenza opzionale e limiti', async () => {
+  const { db } = fakeDb()
+  const open = await createShare(db, { gardenId: 'g1', userId: 'u1', days: null })
+  assert.equal(open.expiresAt, null)
+  assert.ok(await resolveShare(db, open.token, new Date('2099-01-01')))
+  for (const days of [0, -1, 366, 1.5, NaN]) {
+    await assert.rejects(createShare(db, { gardenId: 'g1', userId: 'u1', days }), ShareError)
+  }
+})
+
+test('periodo per il controllo: ultimi 12 mesi, anche il 29 febbraio', () => {
+  assert.deepEqual(authorityExportPeriod('2027-06-15T08:00:00Z'), { from: '2026-06-15', to: '2027-06-15' })
+  assert.deepEqual(authorityExportPeriod('2028-02-29T08:00:00Z'), { from: '2027-02-28', to: '2028-02-29' })
+  const p = authorityExportParams('g1', '2027-06-15T08:00:00Z')
+  assert.equal(p.get('dataset'), 'phyto_register_eu')
+  assert.equal(p.get('includeVoided'), 'true')
+  assert.equal(p.get('garden_id'), 'g1')
+})
