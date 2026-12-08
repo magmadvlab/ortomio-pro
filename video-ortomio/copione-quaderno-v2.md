@@ -6,7 +6,7 @@ Legenda: **STOCK** ripresa con licenza già usata · **UI** schermata ricostruit
 
 | # | Tempo | Voce (sottotitolo) | Immagine | Tipo | Fonte |
 |---|---|---|---|---|---|
-| 1 | 0–4 s | «Il quaderno di campagna, dal 31 dicembre, si tiene in formato elettronico.» | Mani che sfogliano un quaderno di carta; stacco sul telefono | STOCK (`1b-6326847.mp4`) + UI | F3 |
+| 1 | 0–4 s | «Il quaderno di campagna, dal 31 dicembre, si tiene in formato elettronico.» | Mano che scrive sul quaderno di carta; stacco sul telefono | STOCK (`1b-6326847.mp4`) + UI | F3 |
 | 2 | 4–12 s | «Lo chiede la legge. E per chi riceve aiuti PAC, senza un registro aggiornato i pagamenti possono essere ridotti.» | Scritta «DM MASAF 30/12/2025 · GU n. 94 del 23/4/2026» su campo sfocato | MG | F3, F9, F10 |
 | 3 | 12–28 s | «Con OrtoMio confermi il trattamento a lavoro finito: prodotto, dose, superficie, avversità.» · «Se manca un dato, te lo segnala.» | Modulo che si compila riga per riga; avviso «Superficie trattata: da verificare» | UI | Parte B |
 | 4 | 28–38 s | «E accanto a ogni trattamento resta il suo perché.» | Pannello «Perché viene prima» che scorre nella riga del quaderno | UI (`Transparency` riusato) | Matrice claim (V) |

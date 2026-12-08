@@ -44,7 +44,7 @@ Retargeting: chi guarda il 75% di V1 vede V2; chi visita la landing vede il vide
 ## 5. Struttura di V1 (45 s)
 | Tempo | Momento | Voce | Immagine |
 |---|---|---|---|
-| 0–4 s | Gancio (contrasto) | «Il quaderno di campagna, dal 31 dicembre, si tiene in formato elettronico.» | Mani che sfogliano un quaderno di carta (ripresa `1b-6326847.mp4` del video Titolare, già con licenza) → lo schermo del telefono |
+| 0–4 s | Gancio (contrasto) | «Il quaderno di campagna, dal 31 dicembre, si tiene in formato elettronico.» | Mano che scrive sul quaderno di carta (ripresa `1b-6326847.mp4` del video Titolare, già con licenza) → lo schermo del telefono |
 | 4–12 s | Perché conta (autorità + perdita, vere) | «Lo chiede la legge. E per chi riceve aiuti PAC, senza un registro aggiornato i pagamenti possono essere ridotti.» | Scritta «DM MASAF 30/12/2025 · GU n. 94/2026» |
 | 12–28 s | Facile (attivazione) | «Con OrtoMio confermi il trattamento a lavoro finito: prodotto, dose, superficie, avversità. Se manca un dato, te lo segnala.» | Schermata: modulo che si compila, avviso «Superficie: da verificare» |
 | 28–38 s | Picco (differenza) | «E accanto a ogni trattamento resta il suo perché.» | Pannello trasparenza → riga del quaderno |
