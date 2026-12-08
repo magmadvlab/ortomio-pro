@@ -34,6 +34,10 @@ import { advancedNutritionService } from '@/services/advancedNutritionService'
 import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeedbackService'
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
+import { getSupabaseClient } from '@/config/supabase'
+import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
+import { loadPlannerLinks, recordedWarning, registrationReminders } from '@/services/registrationReminders'
+import type { NotebookRow } from '@/services/campaignNotebookService'
 import { missingQdcaFields } from '@/services/qdcaCompliance'
 import { missingTreatmentFields } from '@/services/treatmentCompletenessService'
 import { eppoCrops } from '@/data/eppoCrops'
@@ -49,6 +53,7 @@ import TaskExecutionQuickNotes from '@/components/shared/TaskExecutionQuickNotes
 import { mergeTaskExecutionQuickPayloadNotes } from '@/services/taskExecutionQuickPayloadService'
 
 interface TreatmentPlannerProps {
+  focusPlan?: string | null
   garden: Garden
   launchRequest?: TreatmentPlannerLaunchRequest | null
   onLaunchHandled?: () => void
@@ -91,12 +96,15 @@ const buildTreatmentScopeLabel = (treatment: Partial<NutritionTreatment>): strin
 
 export default function TreatmentPlanner({
   garden,
+  focusPlan,
   launchRequest,
   onLaunchHandled
 }: TreatmentPlannerProps) {
   const { storageProvider } = useStorage()
   const [viewMode, setViewMode] = useState<ViewMode>('treatments')
   const [treatments, setTreatments] = useState<NutritionTreatment[]>([])
+  const [links,setLinks] = useState<NotebookRow[] | null>()
+  const today = useRegistrationDay()
   const [schedules, setSchedules] = useState<NutritionSchedule[]>([])
   const [products, setProducts] = useState<(FertilizerProduct | TreatmentProduct)[]>([])
   const [loading, setLoading] = useState(true)
@@ -115,6 +123,7 @@ export default function TreatmentPlanner({
       
       if (viewMode === 'treatments') {
         const treatmentData = await advancedNutritionService.getNutritionTreatments(garden.id)
+        setLinks(undefined)
         setTreatments(treatmentData)
       } else {
         const scheduleData = await advancedNutritionService.getNutritionSchedules(garden.id)
@@ -281,6 +290,42 @@ export default function TreatmentPlanner({
     return format(date, 'dd MMM yyyy', { locale: it })
   }
 
+  useEffect(() => {
+    const db = getSupabaseClient()
+    if (!db || storageProvider.persistenceKind !== 'cloud' || viewMode !== 'treatments') return
+    let current = true
+    const ids = treatments.filter(t=>t.gardenId===garden.id && t.treatmentType!=='fertilization' &&
+      (t.status==='in_progress' || t.status==='completed')).map(t=>t.id)
+    loadPlannerLinks(db,garden.id,ids).then(rows=>{if(current)setLinks(rows)})
+      .catch(()=>{if(current)setLinks(null)})
+    return ()=>{current=false}
+  },[treatments,garden.id,storageProvider.persistenceKind,viewMode])
+
+  const notices = React.useMemo(()=>{
+    const messages = new Map<string,string>()
+    if (!links) return messages
+    const plans = treatments.map(t=>({
+      id:t.id,garden_id:t.gardenId,product_name:t.productName,status:t.status,
+      product_type:t.treatmentType==='fertilization'?'fertilizer':'treatment',
+      actual_application_date:t.actualApplicationDate,
+    }))
+    for(const alert of registrationReminders(plans,{treatment_register:links},garden.id,today)) {
+      messages.set(alert.id,alert.message)
+    }
+    for(const row of links) {
+      if (row.voided_at || !row.planner_execution_id) continue
+      const warning=recordedWarning(row)
+      if(warning) messages.set(String(row.planner_execution_id),warning)
+    }
+    return messages
+  },[links,treatments,garden.id,today])
+
+  useEffect(()=>{
+    if (focusPlan && !loading && viewMode==='treatments') {
+      document.getElementById('plan-'+focusPlan)?.focus()
+    }
+  },[focusPlan,loading,viewMode])
+
   const filteredTreatments = treatments.filter(treatment => {
     const matchesSearch = treatment.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (treatment.notes && treatment.notes.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -351,11 +396,12 @@ export default function TreatmentPlanner({
         {/* Filters */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="min-w-0 flex-1 relative">
+            <div className="relative min-w-0 basis-full sm:flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"
                 placeholder={`Cerca ${viewMode === 'treatments' ? 'trattamenti' : 'programmazioni'}...`}
+                aria-label={viewMode==='treatments'?'Cerca trattamenti':'Cerca programmazioni'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -364,6 +410,7 @@ export default function TreatmentPlanner({
             
             {viewMode === 'treatments' && (
               <select
+                aria-label="Stato del trattamento"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as TreatmentStatus)}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -383,6 +430,9 @@ export default function TreatmentPlanner({
           </div>
         </div>
 
+        {viewMode==='treatments' && links===null && <p role="alert" className="px-6 pt-4 text-sm text-amber-900">
+          Promemoria di registrazione non disponibili. <button className="underline" onClick={loadData}>Riprova</button>
+        </p>}
         {/* Content */}
         <div className="p-6">
           {loading ? (
@@ -414,6 +464,7 @@ export default function TreatmentPlanner({
                   <TreatmentCard
                     key={treatment.id}
                     treatment={treatment}
+                    notice={notices.get(treatment.id)}
                     onEdit={() => handleEditItem(treatment)}
                     onView={() => handleViewItem(treatment)}
                     onDelete={() => handleDeleteItem(treatment.id)}
@@ -481,6 +532,7 @@ export default function TreatmentPlanner({
 
 // Treatment Card Component
 interface TreatmentCardProps {
+  notice?: string
   treatment: NutritionTreatment
   onEdit: () => void
   onView: () => void
@@ -494,6 +546,7 @@ interface TreatmentCardProps {
 
 function TreatmentCard({
   treatment,
+  notice,
   onEdit,
   onView,
   onDelete,
@@ -506,11 +559,11 @@ function TreatmentCard({
   const isOverdue = treatment.status === 'planned' && isPast(parseISO(treatment.scheduledDate))
   
   return (
-    <div className={`border rounded-lg p-4 hover:shadow-md transition-shadow ${
+    <div id={'plan-'+treatment.id} tabIndex={-1} className={`scroll-mt-40 border rounded-lg p-4 hover:shadow-md focus:outline-2 focus:outline-emerald-700 transition-shadow ${
       isOverdue ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'
     }`}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 flex-1">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 flex-1">
           <div className="flex-shrink-0">
             {getTreatmentTypeIcon(treatment.treatmentType)}
           </div>
@@ -521,12 +574,12 @@ function TreatmentCard({
               {isOverdue && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                   <AlertTriangle size={12} className="mr-1" />
-                  In ritardo
+                  Piano scaduto
                 </span>
               )}
             </div>
             
-            <div className="flex items-center gap-4 text-sm text-gray-600">
+            <div className="flex flex-wrap items-center gap-2 break-all text-sm text-gray-600">
               <span className="flex items-center gap-1">
                 <Calendar size={12} />
                 {formatDate(treatment.actualApplicationDate || treatment.scheduledDate)}
@@ -567,7 +620,7 @@ function TreatmentCard({
           </div>
         </div>
         
-        <div className="flex items-center gap-2 ml-4">
+        <div className="flex flex-wrap items-center gap-2 lg:ml-4">
           {treatment.status === 'planned' && (
             <button
               onClick={onExecute}
@@ -613,6 +666,7 @@ function TreatmentCard({
           </button>
         </div>
       </div>
+      {notice && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-950">{notice}</p>}
     </div>
   )
 }

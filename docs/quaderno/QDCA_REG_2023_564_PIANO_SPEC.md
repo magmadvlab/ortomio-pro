@@ -96,7 +96,7 @@ Strumento di coordinamento: ruflo-ai-team (team "QDCA Reg. 2023/564 — fase 1-2
 | G2 | Fatto: dato, modifica con storico, form di nuovo trattamento (planner) con copia dal piano al registro tramite trigger | migrazioni `20261208200000`, `20261208210000`, `20261208220000`; `TreatmentRevisions.tsx`, `TreatmentFields.tsx` |
 | G3 | Come G2 | idem |
 | G6 | Fatto in forma additiva: stesso schema `ortomio-notebook-v1` con nuovi campi null per le righe non fitosanitarie. Nessuno schema `ortomio-qdca-v1` separato | `notebookExport.server.ts`, `public/schemas/ortomio-notebook-v1.json` |
-| G7 | Fatto: colonne in export e avviso nel quaderno (in scadenza da 23 giorni, in ritardo oltre 30) | `registrationStatus()`, `app/app/quaderno/page.tsx` |
+| G7 | Dal giorno 23 al 30 il Quaderno e il planner indicano la data limite dei trattamenti conclusi senza registro collegato. Dal giorno 31 segnalano il superamento. I lavori soltanto avviati richiedono conferma. Per le righe registrate si usa la data effettiva di inserimento. | rules/deadline.json, services/registrationReminders.ts e services/qdcaCompliance.ts |
 | G4 | Fatto (tipo B, ambienti chiusi): numero deposito/serra, volume m³ o superficie m², quantità per m³/m² calcolata, mai inventata. Nel form, nella rettifica con storico, nel planner e nell'export | `computeStructureAmounts()`, migrazione `20261208240000` |
 | G5 | Fatto (tipo C, sementi): quantità trattata in kg, t o numero, quantità per unità calcolata, lotto sementi se presente | `computeSeedAmounts()`, migrazione `20261208240000` |
 | G8 | Fatto: pulsante "Esporta per controllo" (PDF e JSON, ultimi 12 mesi, annullati inclusi) nella pagina export. Il download è già tracciato in `export_audit_log` con periodo e SHA-256 | `authorityExportParams()`, `app/app/export/page.tsx` |
@@ -116,3 +116,9 @@ Verifica indipendente fasi 2-4 (commit 2a4a6d4): migrazioni, sicurezza del link 
 ### Verifica della versione integrata nella PR #180
 
 La prova locale su PostgreSQL con dati sintetici include le cinque migrazioni iniziali e le due successive per archivio e condivisione. Nella suite completa è passato anche il test di analytics citato sopra. Per i limiti della prova e la validazione ancora necessaria consultare [la checklist](QDCA_VALIDAZIONE_CAMPO.md).
+
+### G7 nella PR #180
+
+La regola operativa condivisa è in `rules/deadline.json`. Per ora si usano 30 giorni e un preavviso di 7 giorni. I calcoli seguono il calendario Europe/Rome. La conferma nazionale resta aperta.
+
+Il confronto usa orto e identificativo del piano. Le righe annullate mantengono il collegamento. I promemoria sono separati dai conteggi delle operazioni e dai file del registro. Per le registrazioni effettive PDF, CSV e JSON riportano data limite indicativa, giorni trascorsi e stato. In assenza della data di registrazione si chiede una verifica.

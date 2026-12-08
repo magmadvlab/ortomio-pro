@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { loadAuthorizedExportDataset } from '@/services/regulatoryExportService.server'
+import { loadAuthorizedExportDataset, renderExportJson, renderExportCsv, renderExportPdf } from '@/services/regulatoryExportService.server'
 
 const garden = { id: 'g', user_id: 'owner', name: 'Test' }
 const row = { id: 'a', parcel_id: 'p', parcel_label: 'Campo', treatment_date: '2027-01-03', product_name: 'Prova',
@@ -40,6 +40,14 @@ test('export del registro: campi derivati dell\'allegato Reg. 2023/564', async (
   assert.equal(late.hectares, null)
   assert.equal(late.quantityPerHa, null)
   assert.equal(late.registrationStatus, 'late')
+  assert.equal(late.registrationDeadline, '2027-02-02')
+  assert.equal(late.registrationDelayDays, 57)
+  for(const render of [renderExportJson, renderExportCsv, renderExportPdf]) {
+    const file=new TextDecoder().decode(render(out))
+    assert.match(file, /2027-02-02/)
+    assert.match(file, /Registrato in ritardo/)
+    assert.doesNotMatch(file, /due_soon|Da registrare entro/)
+  }
   assert.match(String(late.warnings), /Metodo di identificazione area/)
   assert.match(String(late.warnings), /Quantità per ettaro/)
 })

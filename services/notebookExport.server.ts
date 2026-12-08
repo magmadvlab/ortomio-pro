@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
 import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
 import type { ExportEnvelope } from './regulatoryExportService.server'
-import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, USE_TYPES } from './qdcaCompliance'
+import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
 export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
@@ -22,7 +22,7 @@ const rowSchema = z.strictObject({
   voidedAt:nullableText, voidReason:nullableText,
   areaIdentificationMethod:nullableText, surfaceType:nullableText, hectares:amount,
   quantityPerHa:amount, quantityPerHaUnit:nullableText, registeredAt:nullableText,
-  registrationDelayDays:amount, registrationStatus:nullableText,
+  registrationDelayDays:amount, registrationStatus:nullableText, registrationDeadline:z.iso.date().nullable(),
   useType:nullableText, structureRef:nullableText, structureVolumeM3:amount, structureSurfaceM2:amount,
   quantityPerUnit:amount, quantityPerUnitUnit:nullableText, seedQuantity:amount, seedQuantityUnit:nullableText, seedLotCode:nullableText,
 })
@@ -37,7 +37,7 @@ export function renderExportJson(envelope:ExportEnvelope) {
 }
 
 const pending={areaIdentificationMethod:null,surfaceType:null,hectares:null,quantityPerHa:null,quantityPerHaUnit:null,
-  registeredAt:null,registrationDelayDays:null,registrationStatus:null,
+  registeredAt:null,registrationDelayDays:null,registrationStatus:null,registrationDeadline:null,
   useType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,quantityPerUnit:null,quantityPerUnitUnit:null,
   seedQuantity:null,seedQuantityUnit:null,seedLotCode:null}
 type Details=Record<string,unknown>
@@ -57,7 +57,7 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
   return {
     areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:useType==='superfici'?(d.surface_type as string|null)??null:null,
     hectares,quantityPerHa:quantityPerHa?.value??null,quantityPerHaUnit:quantityPerHa?.unit??null,
-    registeredAt,registrationDelayDays:reg?.days??null,registrationStatus:reg?.status??null,
+    registeredAt,registrationDelayDays:reg?.days??null,registrationStatus:reg?.status??null,registrationDeadline:registrationDeadline(date),
     useType,structureRef:useType==='ambiente_chiuso'?(d.structure_ref as string|null)??null:null,
     structureVolumeM3:useType==='ambiente_chiuso'?num(d.structure_volume_m3):null,
     structureSurfaceM2:useType==='ambiente_chiuso'?num(d.structure_surface_m2):null,quantityPerUnit:perUnit?.value??null,quantityPerUnitUnit:perUnit?.unit??null,
@@ -108,7 +108,7 @@ const columns:Record<string,string>={
   method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
   areaIdentificationMethod:'Identificazione area',surfaceType:'Superficie',hectares:'Ettari',quantityPerHa:'Quantità/ha',quantityPerHaUnit:'Unità/ha',
-  registrationStatus:'Registrazione',
+  registrationStatus:'Registrazione',registrationDelayDays:'Giorni trascorsi',registrationDeadline:'Soglia indicativa',
   useType:'Tipo utilizzo',structureRef:'N. deposito/serra',structureVolumeM3:'Volume (m³)',structureSurfaceM2:'Superficie struttura (m²)',
   quantityPerUnit:'Quantità/unità',quantityPerUnitUnit:'Unità',seedQuantity:'Sementi trattate',seedQuantityUnit:'Unità sementi',seedLotCode:'Lotto sementi',
   revision:'Rev.',voidedAt:'ANNULLATO',voidReason:'Motivo annullamento',warnings:'Verifiche',sourceId:'ID',

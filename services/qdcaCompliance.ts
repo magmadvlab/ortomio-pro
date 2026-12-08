@@ -1,6 +1,8 @@
 // Registro fitosanitario: campi derivati e controlli richiesti dall'allegato del Reg. (UE) 2023/564.
 // Funzioni pure: nessun valore viene inventato. Se un dato non è calcolabile resta null.
 
+import registrationRule from '../rules/deadline.json'
+
 export const IDENTIFICATION_METHODS = {
   catastale: 'Riferimenti catastali',
   geospaziale_pac: 'Unità della domanda geospaziale PAC',
@@ -152,7 +154,7 @@ export function missingQdcaFields(row: QdcaRow): string[] {
 export type RegistrationStatus = 'ok' | 'due_soon' | 'late' | 'unknown'
 const DAY = 86400000
 const italy = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' })
-function calendarDate(s: string) {
+export function calendarDate(s: string) {
   const d = new Date(s)
   if (!Number.isFinite(d.getTime())) return ''
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return d.toISOString().startsWith(s) ? s : ''
@@ -160,16 +162,21 @@ function calendarDate(s: string) {
 }
 const day = (s: string) => Date.parse(calendarDate(s))
 
+export function registrationDeadline(date:string) {
+  const start = day(date)
+  if (!Number.isFinite(start)) return null
+  return new Date(start + registrationRule.limitDays * DAY).toISOString().slice(0,10)
+}
+
 /**
- * Art. 3 Reg. 2023/564: registrazione senza indebito ritardo, conversione in formato
- * elettronico entro 30 giorni dall'uso. Il limite è un parametro: gli Stati possono accorciarlo.
+ * Soglie operative del Quaderno, in attesa di conferma della disciplina nazionale.
  * registeredAt assente = non ancora registrato in formato elettronico.
  */
 export function registrationStatus(input: {
   treatmentDate: string; registeredAt?: string | null; now: string; limitDays?: number; warnDays?: number
 }): { days: number; status: RegistrationStatus } {
-  const limit = input.limitDays ?? 30
-  const warn = input.warnDays ?? 7
+  const limit = input.limitDays ?? registrationRule.limitDays
+  const warn = input.warnDays ?? registrationRule.warnDays
   const start = day(input.treatmentDate)
   const end = input.registeredAt ? day(input.registeredAt) : day(input.now)
   if (!Number.isFinite(end - start)) return { days: 0, status: 'unknown' }

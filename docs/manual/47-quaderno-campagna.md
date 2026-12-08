@@ -38,7 +38,11 @@ Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, 
 
 Scegli il tipo di utilizzo nel modulo del trattamento. Per le superfici indica i metri quadrati e il metodo di identificazione. Per un ambiente chiuso indica il riferimento della struttura e il volume o la superficie. Per le sementi indica la quantità, l’unità e il lotto quando pertinente. Se mancano dati per convertire la dose, il valore calcolato resta vuoto e la riga compare in **Controlli**.
 
-Il confronto fra esecuzione e registrazione usa il calendario italiano. La soglia di 30 giorni è un promemoria indicativo da verificare con il consulente. Se manca la data di registrazione, controlla il documento originale.
+In **Riepilogo**, **Controlli** e **Operazioni → Trattamenti** trovi i lavori del planner senza una registrazione collegata. Dal 23° al 30° giorno dopo l’esecuzione, **Da registrare entro il** indica la data da controllare. Dal 31° giorno vedi che la soglia è stata superata. Il calcolo usa il calendario italiano. La soglia di 30 giorni è indicativa e va verificata con il consulente.
+
+Premi **Apri nel planner** per raggiungere il lavoro. Se è ancora **In corso**, conferma il completamento solo dopo aver verificato l’esecuzione e l’eventuale registrazione manuale. Un piano con la sola data prevista non attiva il promemoria. I promemoria restano separati dalle operazioni e dai file del registro.
+
+Per i trattamenti già registrati, l’eventuale ritardo si calcola alla data di inserimento. Se manca quella data, controlla il documento originale.
 
 ## Rettificare o annullare
 

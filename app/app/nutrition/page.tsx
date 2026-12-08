@@ -364,6 +364,8 @@ export default function NutritionPage() {
       )}
       {activeTab === 'treatments' && activeGarden && (
         <TreatmentPlanner
+          key={activeGarden.id}
+          focusPlan={treatmentEntry===activeGarden.id ? searchParams.get('plan') : null}
           garden={activeGarden}
           launchRequest={plannerLaunchRequest}
           onLaunchHandled={() => setPlannerLaunchRequest(null)}

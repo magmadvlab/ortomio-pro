@@ -1,5 +1,7 @@
 'use client'
 
+import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
+import { loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
 import { GardenOptions } from '@/components/quaderno/GardenOptions'
 
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
@@ -81,6 +83,8 @@ function Notebook() {
   const [loadedGarden,setLoadedGarden]=useState('')
   const [records,setRecords]=useState<NotebookData>()
   const data=loadedGarden===garden?records:undefined
+  const today=useRegistrationDay()
+  const [plans,setPlans]=useState<ExecutionPlan[] | null>([])
   const [inventory,setInventory]=useState<PhytoInventoryItemDB[]>([])
   const [error,setError]=useState('')
   const [revision,setRevision]=useState(0)
@@ -106,8 +110,13 @@ function Notebook() {
         return
       }
       if(!list.some(g=>g.id===garden)){setError('Orto non disponibile.');return}
-      const [records,items]=await Promise.all([loadNotebookData(db,garden),list.find(g=>g.id===garden)?.archivedAt ? [] : storage.getPhytoInventory(garden)])
-      if(current){setLoadedGarden(garden);setRecords(records);setInventory(items)}
+      const readOnly=!!list.find(g=>g.id===garden)?.archivedAt
+      const [records,items,executionPlans]=await Promise.all([
+        loadNotebookData(db,garden),
+        readOnly ? [] : storage.getPhytoInventory(garden),
+        readOnly ? [] : loadExecutionPlans(db,garden).catch(()=>null),
+      ])
+      if(current){setLoadedGarden(garden);setRecords(records);setInventory(items);setPlans(executionPlans)}
     }
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
@@ -118,9 +127,13 @@ function Notebook() {
   const filtered=useMemo(()=>campaignView(entries,year,parcel),[entries,year,parcel])
   const warnings=useMemo(()=>harvestWarnings(entries,year,parcel),[entries,year,parcel])
   const issues=filtered.filter(e=>e.warnings.length)
+  const reminders=useMemo(()=>data && plans && !archived
+    ? registrationReminders(plans,data,garden,today) : [],[plans,data,garden,today,archived])
+  const pending=remindersForCampaign(reminders,year,parcel)
+  const issueCount=issues.length+warnings.length+pending.length
   const parcels=new Map((data?.farm_parcels??[]).map(p=>[String(p.id),String(p.name)]))
   for(const entry of all) if(entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId,entry.parcel)
-  const years=[...new Set([yearNow(),year,yearNow()-1,yearNow()+1,...all.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
+  const years=[...new Set([yearNow(),year,yearNow()-1,yearNow()+1,...reminders.map(e=>Number(e.date.slice(0,4))),...all.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
   const selectedFarm=data?.farm_parcels?.find(item=>item.id===parcel)?.farm_id
   const farmQuery=new URLSearchParams({section:'farm',garden,returnTo:notebookHref(location)})
   if(typeof selectedFarm==='string')farmQuery.set('farm',selectedFarm)
@@ -160,16 +173,37 @@ function Notebook() {
             const Icon=sectionIcons[index]
             return <button key={t} aria-current={section===t?'page':undefined}
               className={'flex min-h-12 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold '+(section===t?'bg-emerald-50 text-emerald-900':'hover:bg-gray-50')}
-              onClick={()=>setTab(t)}><Icon size={18}/>{t}{t==='Controlli' && issues.length+warnings.length>0 ? ' ('+(issues.length+warnings.length)+')':''}</button>
+              onClick={()=>setTab(t)}><Icon size={18}/>{t}{t==='Controlli' && issueCount>0 ? ' ('+issueCount+')':''}</button>
           })}
         </nav>
         <div className="min-w-0 space-y-5">
+      {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
+        Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>
+      </p>}
+      {pending.length>0 && ['Controlli','Riepilogo','Trattamenti'].includes(tab) &&
+        <section aria-label="Promemoria di registrazione" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+          <h2 className="font-semibold">Registrazioni da controllare ({pending.length})</h2>
+          <p className="mt-1 text-sm">Questi lavori non hanno una registrazione collegata. Controlla se li hai già registrati a mano. Le scadenze sono indicative.</p>
+          <ul className="mt-2 divide-y divide-amber-200">
+            {(tab==='Riepilogo'?pending.slice(0,3):pending).map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+              <div className="min-w-0 break-words">
+                <strong>{item.product}</strong> · {item.status==='verify'?'Avviato':'Eseguito'} il {dateIt(item.date)}
+                {item.parcelId && parcels.get(item.parcelId) ? ' · '+parcels.get(item.parcelId) : ''}
+                <p className={item.status==='late'?'font-medium text-red-800':''}>{item.message}</p>
+              </div>
+              <Link className="inline-flex min-h-11 items-center font-semibold underline" aria-label={'Apri nel planner '+item.product}
+                href={'/app/nutrition?tab=treatments&garden='+encodeURIComponent(garden)+'&plan='+encodeURIComponent(item.id)+'&returnTo='+returnTo}>Apri nel planner</Link>
+            </li>)}
+          </ul>
+          {tab==='Riepilogo' && pending.length>3 && <button className="min-h-11 text-sm font-semibold underline" onClick={()=>setTab('Controlli')}>Vedi tutti i promemoria</button>}
+        </section>}
+
       {tab==='Riepilogo' && <section>
         <h2 className="mb-3 text-lg font-semibold">{filtered.length} operazioni nel {year}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kinds.map((kind,i)=><button className="rounded-xl border border-gray-200 bg-white p-3 text-left hover:border-teal-600" key={kind} onClick={()=>setTab(labels[i])}>
           <span className="block text-sm text-gray-600">{labels[i]}</span><strong className="text-2xl tabular-nums">{filtered.filter(e=>e.kind===kind).length}</strong>
         </button>)}
-        <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issues.length+warnings.length}</strong></button></div>
+        <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
         {tab==='Appezzamenti e colture' ? <>

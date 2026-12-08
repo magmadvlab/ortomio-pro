@@ -11,6 +11,7 @@ Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronom
 ## Da ripetere su staging prima del rilascio
 
 - [ ] Applicare le sette migrazioni in ordine su staging con lo schema effettivo. Lanciare __tests__/precision-hub/notebookRevisions.sql, __tests__/precision-hub/notebookArchive.sql e __tests__/regulatory-exports-admin/p7_sql_assertions.sql.
+- [ ] Controllare i giorni 22, 23, 30 e 31 nel Quaderno e nel planner. Verificare anche la mezzanotte italiana, il cambio di campagna, i lavori avviati e i piani già collegati a una registrazione annullata. I promemoria non devono generare righe negli export.
 - [ ] Creare un trattamento per ciascun tipo (superfici, ambiente chiuso, sementi) dal planner, controllare che i campi arrivino nel registro e nell'export.
 - [ ] Rettificare e annullare un trattamento: lo storico deve riportare i nuovi campi.
 - [ ] Creare un link per un solo trattamento fra due nello stesso periodo. Da una finestra anonima verificare tutti i formati, i dati esclusi, la revoca e la scadenza. Il download deve rispondere 404 dopo revoca o scadenza. Verificare che il token manchi nei log URL.
@@ -19,7 +20,7 @@ Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronom
 ## Domande per agronomo e CAA
 1. L'export per controllo contiene i campi che l'organo di controllo chiede in pratica? Quale formato accetta (PDF, CSV, JSON)?
 2. Il metodo di identificazione "catastale" è accettato quando manca l'unità fondiaria PAC?
-3. Il termine nazionale per la conversione resta 30 giorni o il 31 gennaio dell'anno successivo (art. 3 par. 2 e 3)? Il limite di 30 giorni è fisso in `registrationStatus()` e nell'interfaccia del quaderno.
+3. Il termine nazionale per la conversione resta 30 giorni o il 31 gennaio dell'anno successivo (art. 3 par. 2 e 3)? La soglia operativa iniziale di 30 giorni e il preavviso di 7 sono configurati in `rules/deadline.json`.
 4. Esistono esoneri soggettivi (hobbisti, uso non professionale) e sanzioni nazionali? Fonte non ancora letta: non vanno dichiarati nel prodotto finché non c'è.
 5. Il CAA richiede un tracciato di caricamento? L'interfaccia SIAN è disattivata.
 6. Le unità di dose (kg/ha, L/ha, g/m², g, kg, ml, L, per litro di miscela) coprono i casi reali? Quali mancano?
