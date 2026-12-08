@@ -68,6 +68,7 @@ export interface TreatmentProduct {
   name: string
   brand?: string
   productCode?: string
+  registrationNumber?: string // N. autorizzazione ministeriale (Min. Salute)
   
   // Product Classification
   treatmentType: 'pesticide' | 'fungicide' | 'herbicide' | 'insecticide' | 'bactericide' | 'nematicide'

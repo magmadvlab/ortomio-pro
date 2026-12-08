@@ -223,9 +223,16 @@ export async function executeTaskFertilizationThroughUnifiedService(
   return response
 }
 
+export interface NutritionTreatmentRegisterContext {
+  cropName?: string
+  registrationNumber?: string
+  targetPest?: string
+}
+
 export async function executeNutritionTreatmentThroughUnifiedService(
   storageProvider: IStorageProvider,
-  treatment: NutritionTreatment
+  treatment: NutritionTreatment,
+  registerContext: NutritionTreatmentRegisterContext = {}
 ) {
   const unifiedOperationsService = createUnifiedOperationsService(storageProvider)
 
@@ -244,6 +251,12 @@ export async function executeNutritionTreatmentThroughUnifiedService(
     operationType: treatment.treatmentType === 'fertilization' ? 'fertilizing' : 'treatment',
     operationDate: treatment.actualApplicationDate || treatment.scheduledDate,
     operationTime: treatment.applicationTime,
+    treatmentKind: treatment.treatmentType,
+    cropName: registerContext.cropName,
+    registrationNumber: registerContext.registrationNumber,
+    targetPest: registerContext.targetPest,
+    operatorName: treatment.operatorName,
+    operatorId: treatment.operatorId,
     quantity: treatment.dosage,
     unit: treatment.dosageUnit,
     productName: treatment.productName,
@@ -258,8 +271,7 @@ export async function executeNutritionTreatmentThroughUnifiedService(
       treatment.sourceTaskId
         ? appendSourceTaskReference(treatment.notes, treatment.sourceTaskId)
         : treatment.notes,
-      `Nutrition treatment source: ${treatment.id}`,
-      treatment.operatorName ? `Operatore: ${treatment.operatorName}` : undefined
+      `Nutrition treatment source: ${treatment.id}`
     ].filter(Boolean).join(' | ') || undefined,
     sourceTaskId: treatment.sourceTaskId,
     weatherConditions: treatment.weatherConditions
