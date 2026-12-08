@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Edit, Trash2, Play, MapPin, Droplets, Clock } from 'lucide-react'
 import { IrrigationZone } from '@/types/irrigation'
+import { LivingDrop, irrigationFlowFromDays } from '@/components/living'
 
 interface IrrigationZoneListProps {
   zones: IrrigationZone[]
@@ -93,8 +94,13 @@ export function IrrigationZoneList({ zones, onEditZone, onDeleteZone, onWaterZon
             {/* Card Header with Icon */}
             <div className="p-6 bg-gradient-to-br from-blue-50 to-cyan-50">
               <div className="flex items-start gap-4">
-                <div className="p-3 bg-blue-100 rounded-xl">
-                  <Droplets className="text-blue-600" size={28} />
+                <div className="rounded-xl bg-blue-100 p-1">
+                  <LivingDrop
+                    flow={irrigationFlowFromDays(getDaysSinceLastWatering(zone.lastWateredAt || null))}
+                    label={`Zona ${zone.name}: ${status.text}`}
+                    className="h-16 w-14"
+                    fallback={<Droplets className="text-blue-600" size={28} />}
+                  />
                 </div>
                 <div className="flex-1">
                   <h4 className="text-lg font-semibold text-gray-900 mb-1">{zone.name}</h4>

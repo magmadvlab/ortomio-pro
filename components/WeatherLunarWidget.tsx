@@ -8,6 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { WeatherAlert, getWeatherForecast7Days, generateWeatherAlerts } from '@/services/weatherService';
 import { cacheForecast, getCachedForecast, normalizeForecastList } from '@/services/weatherCacheService';
 import { calculateMoonPhase } from '@/logic/lunarCalendar';
+import { LivingWeather, moonFractionFromDays, weatherSceneFromCode } from '@/components/living';
 import { useTier } from '@/packages/core/hooks/useTier';
 import { Garden } from '../types';
 import { normalizeGeoCoordinates } from '@/utils/coordinates';
@@ -359,8 +360,14 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg border border-blue-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <Moon className="text-blue-600" size={24} />
+            <div className="p-1 bg-blue-100 rounded-lg">
+              <LivingWeather
+                scene="moon"
+                moonPhase={moonFractionFromDays(calculateMoonPhase(new Date()).daysInCycle)}
+                label="Fase lunare attuale"
+                className="h-12 w-12"
+                fallback={<Moon className="text-blue-600" size={24} />}
+              />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">Consigli Lunari</h3>
@@ -398,8 +405,14 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-blue-100 rounded-lg">
-            <Sun className="text-blue-600" size={24} />
+          <div className="p-1 bg-blue-100 rounded-lg">
+            <LivingWeather
+              scene={weatherSceneFromCode(forecast[0]?.code, new Date().getHours() >= 6 && new Date().getHours() < 20)}
+              moonPhase={moonFractionFromDays(calculateMoonPhase(new Date()).daysInCycle)}
+              label="Condizioni meteo attuali"
+              className="h-14 w-14"
+              fallback={<Sun className="text-blue-600" size={24} />}
+            />
           </div>
           <div>
             <h3 className="font-bold text-gray-900">Meteo & Luna</h3>

@@ -35,6 +35,7 @@
     "test:remote-data-isolation": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/remote-data-isolation/**/*.test.ts",
     "test:regulatory-exports-admin": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/regulatory-exports-admin/**/*.test.ts",
     "test:rollout-observability": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/rollout-observability/**/*.test.ts",
+    "test:living": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/living/**/*.test.ts",
     "test:landing": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/landing/**/*.test.ts",
     "test:release": "npm run test:app && npm run test:landing",
     "release:check": "node scripts/check-release-readiness.mjs",
@@ -50,12 +51,13 @@
     "test:weather": "NODE_OPTIONS=--conditions=react-server tsx --test __tests__/weather/*.test.ts",
     "docs:check": "npm run test:manual && npm run docs:sync:check",
     "test:audit-fixes": "NODE_OPTIONS=--conditions=react-server tsx --test __tests__/audit-fixes/*.test.ts",
-    "test:app": "npm run test:security && npm run test:capabilities && npm run test:persistence && npm run test:physical-operations && npm run test:health-predictions-monitoring && npm run test:remote-data-isolation && npm run test:regulatory-exports-admin && npm run test:rollout-observability && npm run test:precision-hub && npm run test:audit-fixes && npm run test:weather && npm run test:manual"
+    "test:app": "npm run test:security && npm run test:capabilities && npm run test:persistence && npm run test:physical-operations && npm run test:health-predictions-monitoring && npm run test:remote-data-isolation && npm run test:regulatory-exports-admin && npm run test:rollout-observability && npm run test:precision-hub && npm run test:audit-fixes && npm run test:weather && npm run test:manual && npm run test:living"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@mapbox/shp-write": "0.4.3",
     "@neondatabase/serverless": "^1.1.0",
+    "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.87.1",
     "@types/leaflet": "^1.9.21",
@@ -74,6 +76,7 @@
     "recharts": "^3.6.0",
     "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",
+    "three": "^0.187.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -82,6 +85,7 @@
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
     "@types/shapefile": "0.6.4",
+    "@types/three": "^0.187.0",
     "autoprefixer": "^10.4.22",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.1.3",
