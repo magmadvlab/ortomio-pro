@@ -69,3 +69,4 @@ Dichiarare conformità. Trasmettere al SIAN. Importare il PCG dal SIAN. Registro
 3. Intervalli PAN per il controllo funzionale per tipo di attrezzatura.
 4. Obbligo di conservazione oltre i tre anni dell'art. 67.
 5. Formato richiesto dai CAA per l'import.
+6. Via di accesso SIAN per software terzi: una sintesi AI (non verificata, fonti non apribili dal sandbox) cita un servizio SIAN «adozione del quaderno di campagna elettronico» (`quadcamp`, portale pre-esercizio) e gestionali privati collegati al fascicolo aziendale. Da verificare su fonte ufficiale: accesso, tracciati, accreditamento. Finché non è chiarito, `services/sian/` resta spento.
