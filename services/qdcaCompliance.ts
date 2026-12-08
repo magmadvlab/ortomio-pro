@@ -69,7 +69,8 @@ export type SeedUnit = keyof typeof SEED_UNITS
 
 type StructureRow = DoseRow & { structure_volume_m3?: unknown; structure_surface_m2?: unknown }
 type SeedRow = DoseRow & { seed_quantity?: unknown; seed_quantity_unit?: unknown }
-const round6 = (n: number) => Math.round(n * 1e6) / 1e6
+// 6 cifre significative: mai arrotondare a 0 una quantità piccola ma reale (es. grammi su milioni di semi)
+const round6 = (n: number) => Number(n.toPrecision(6))
 
 /** Prodotto totale in kg o L, solo per le unità che esprimono un totale (o un totale ricavabile dal volume di miscela). */
 function totalProduct(row: DoseRow): Amounts | null {

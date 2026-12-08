@@ -75,7 +75,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     <label>Lotto da scaricare<select className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
       <option value="">Automatico se univoco</option>{inventory.filter(i=>product?.registrationNumber && i.registration_number ? catalogNumber(i.registration_number)===catalogNumber(product.registrationNumber) : i.product_name.toLowerCase()===product?.name.toLowerCase()).map(i=><option key={i.id} value={i.id}>{i.product_name} · {i.lot_code || i.id.slice(0,8)} · {i.quantity} {i.quantity_unit || i.unit}</option>)}
     </select></label>
-    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value})}>
+    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
       {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>
     <label>Metodo di identificazione area<select name="areaIdentificationMethod" className={control} value={form.areaIdentificationMethod??''} onChange={e=>change({areaIdentificationMethod:e.target.value||null})}>

@@ -100,3 +100,9 @@ test('migrazione tipi di utilizzo: enum, colonne su entrambe le tabelle, trigger
     assert.ok(sql.includes(`'${c}'`), c)
   }
 })
+
+test('quantità minuscole non diventano 0', async () => {
+  const { computeSeedAmounts, computeStructureAmounts } = await import('../../services/qdcaCompliance')
+  assert.deepEqual(computeSeedAmounts({ dosage: 100, dosage_unit: 'g', seed_quantity: 1000000, seed_quantity_unit: 'n' }).quantity, { value: 1e-7, unit: 'kg' })
+  assert.deepEqual(computeStructureAmounts({ dosage: 1, dosage_unit: 'g', structure_volume_m3: 10000 }).quantity, { value: 1e-7, unit: 'kg' })
+})

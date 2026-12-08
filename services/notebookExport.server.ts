@@ -61,9 +61,12 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
     areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:(d.surface_type as string|null)??null,
     hectares,quantityPerHa:quantityPerHa?.value??null,quantityPerHaUnit:quantityPerHa?.unit??null,
     registeredAt,registrationDelayDays:reg.days,registrationStatus:reg.status,
-    useType,structureRef:(d.structure_ref as string|null)??null,structureVolumeM3:num(d.structure_volume_m3),
-    structureSurfaceM2:num(d.structure_surface_m2),quantityPerUnit:perUnit?.value??null,quantityPerUnitUnit:perUnit?.unit??null,
-    seedQuantity:num(d.seed_quantity),seedQuantityUnit:(d.seed_quantity_unit as string|null)??null,seedLotCode:(d.seed_lot_code as string|null)??null,
+    useType,structureRef:useType==='ambiente_chiuso'?(d.structure_ref as string|null)??null:null,
+    structureVolumeM3:useType==='ambiente_chiuso'?num(d.structure_volume_m3):null,
+    structureSurfaceM2:useType==='ambiente_chiuso'?num(d.structure_surface_m2):null,quantityPerUnit:perUnit?.value??null,quantityPerUnitUnit:perUnit?.unit??null,
+    seedQuantity:useType==='sementi'?num(d.seed_quantity):null,
+    seedQuantityUnit:useType==='sementi'?(d.seed_quantity_unit as string|null)??null:null,
+    seedLotCode:useType==='sementi'?(d.seed_lot_code as string|null)??null:null,
   }
 }
 
