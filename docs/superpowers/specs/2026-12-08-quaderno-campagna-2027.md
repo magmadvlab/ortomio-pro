@@ -27,13 +27,13 @@ Requisiti (accettazione = test automatici):
 - R0.4 Ora applicazione salvata (`application_time`).
 - R0.5 Operatore in campo dedicato (`operator_name`, `operator_id`), non nelle note.
 - R0.6 N. autorizzazione ministeriale: `registration_number` su prodotto, copiato nel registro.
-- R0.7 Avversità bersaglio (`target_pest`) salvata se nota.
+- R0.7 Il registro salva l'avversità bersaglio (`target_pest`) quando il chiamante la fornisce. Il campo nel modulo di trattamento è previsto nella Fase 2.
 - R0.8 Export trattamenti include riferimento filare/aiuola (`field_row_id`, `bed_row_id`) e ora.
 - R0.9 Nessuna regressione: `npm run test:app` verde, `tsc` pulito.
 
 ## Fasi successive (bozza)
 - F1 Anagrafica aziendale (CUAA, ragione sociale) + appezzamenti ufficiali.
-- F2 Registro fitosanitari UE: EPPO colture, BBCH, macchinario, patentino, magazzino scarico automatico.
+- F2 Registro fitosanitari UE con avversità bersaglio nel modulo, EPPO colture, BBCH, macchinario, patentino e scarico automatico del magazzino.
 - F3 Quaderno unificato (vista campagna: trattamenti, concimazioni, irrigazioni, raccolte, lavorazioni) + controlli di completezza.
 - F4 Storico immutabile (versioni/rettifiche), conservazione, export strutturati.
 - F5 Interoperabilità AGEA/SIAN (accesso, tracciati, accreditamento) — dipendenza esterna.

@@ -11,7 +11,9 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md`
 - [x] T6 Bridge: passa operatore/ora/prodotto reg./avversità; operatore fuori dalle note
 - [x] T7 Provider Supabase: insert + mapper nuovi campi; prodotto: mapper registrationNumber
 - [x] T8 Export: nuovi campi + riferimento filare
-- [x] T9 UI: campo n. autorizzazione in ProductManager (avversità per trattamento: rinviata a F2, serve campo nel modulo)
+- [ ] T9 Interfaccia dei trattamenti (parziale)
+  - [x] T9a Numero di autorizzazione in `ProductManager`.
+  - [ ] T9b Fase 2 — aggiungere l'avversità bersaglio nel modulo e verificare che arrivi in `target_pest` nel registro e nell'esportazione.
 - [x] T10 Verifica: `tsc --noEmit`, `npm run test:app`, revisione diff
 
 ## Fasi 1-5
