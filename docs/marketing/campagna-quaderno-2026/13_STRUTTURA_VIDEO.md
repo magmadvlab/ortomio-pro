@@ -33,6 +33,21 @@ Le agenzie concordano su una sequenza: **gancio, problema, soluzione, prova, inv
 6. Un solo invito all'azione.
 7. I ganci si consumano: prepararne più di uno e cambiarli quando i risultati calano.
 
+## Inquadrature: come si compone ogni parte (30 s, circa 12–15 inquadrature)
+
+| Parte | Durata | Inquadrature | Tipo di inquadratura | Durata di ogni inquadratura | Audio e testo |
+|---|---|---|---|---|---|
+| **1. Gancio** | 0–3 s | 1–2 | **Dettaglio** stretto e inatteso (pioggia sul quaderno, mano che cerca una data) | 1–1,5 s | Frase forte scritta sul primo fotogramma |
+| **2. Problema** | 3–8 s | 2–3 | **Primo piano** del volto + **dettaglio** delle mani e della carta | 1,5–2 s | Voce sul dolore; sottotitoli |
+| **3. Marchio e svolta** | 6–8 s | 1 | **Stacco netto**: dalla carta al telefono in mano, in campo | 1–2 s | Logo piccolo in angolo; nome detto a voce |
+| **4. Prova** | 8–20 s | 4–5 | **Piano medio** (scende dal trattore) + **schermo a tutto quadro** + **dettaglio** del dito che conferma | 2–3 s (schermo fino a 4 s) | Voce sui benefici; testo che evidenzia l'avviso e il perché |
+| **5. Risultato** | 20–25 s | 2 | **Campo largo** caldo (sera, casa) + **primo piano** sereno | 2–3 s | Musica sale; una frase sola |
+| **6. Invito** | 25–30 s | 1 | **Cartello** fisso: logo, promessa, «Prenota la prova guidata», «beta» | 3–5 s | Invito detto e scritto |
+
+**Ritmo:** stacchi veloci all'inizio (gancio e problema), più respiro nel risultato. In media un'inquadratura ogni 2 secondi.
+**Verticale 9:16:** soggetto al centro, testo nel terzo alto, lontano dai bordi dove l'app mette i pulsanti.
+**Colore:** il «prima» in toni scuri e caldi, il «dopo» con luce piena: il contrasto racconta il cambiamento.
+
 ## Come si misura
 | Metrica | Cosa dice |
 |---|---|
