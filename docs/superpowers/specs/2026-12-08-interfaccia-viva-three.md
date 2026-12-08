@@ -98,3 +98,55 @@ Pagina di prova solo dev: `/test/living` (404 in produzione, esclusa da robots).
 1. Stile: il look low-poly morbido piace, o vuoi un'altra direzione (più illustrato, più realistico)?
 2. Marchio vivo in sidebar: sì o lasciamo `logo.png`?
 3. Diorama sempre visibile o richiudibile dall'utente (preferenza salvata)?
+
+---
+
+# Fase A2 — Rifacimento dell'arte (l'idea resta, cambia la realizzazione)
+
+Feedback utente: lo stile low-poly va bene, il disegno degli oggetti no. Questa sezione dice cosa va fatto. Nessuna implementazione finché non è approvata.
+
+## Difetti osservati nel prototipo (screenshot `/test/living`)
+1. **Pianta:** a 56 px è un bastoncino verde. Foglie = ellissoidi minuscoli, nessuna sagoma di foglia di pomodoro (dentata, lobata). Fiori e pomodori quasi invisibili. Terra = disco piatto senza vaso né ombra.
+2. **Goccia:** forma corretta ma piatta; manca riflesso, spessore, ombra di contatto.
+3. **Meteo:** nuvole di sfere grigie senza lobi leggibili; pioggia a trattini sottili che scompare in piccolo; luna senza crateri.
+4. **Luce:** una sola luce direzionale + ambiente, tutto uniforme. Nessuna ombra di contatto, nessun contorno: oggetti "appiccicati" sullo sfondo.
+5. **Leggibilità a 40–64 px:** le scene sono disegnate come se fossero grandi; i dettagli sotto i 2 px non servono.
+
+## Cosa va fatto (requisiti di disegno)
+**Regola generale:** disegnare per la dimensione reale d'uso (40–64 px e 160 px). Forme grandi e leggibili, pochi dettagli ma giusti, silhouette riconoscibile in monocromia.
+
+**Luce e resa comuni (`LivingCanvas`)**
+- Luce a tre punti: chiave calda, riempimento freddo, luce di bordo; luce emisferica cielo/terra.
+- Ombra di contatto morbida sotto ogni oggetto (disco sfumato o `ContactShadows`).
+- Materiali con gradiente per vertice (verde più chiaro in punta, più scuro alla base), niente colore piatto uniforme.
+- Contorno leggero (inverted hull) opzionale per staccare dallo sfondo chiaro.
+- Tone mapping e spazio colore dichiarati una volta sola e condivisi da tutte le scene.
+
+**Pianta di pomodoro**
+- Vaso o aiuola arrotondata con bordo e terra con volume; ombra di contatto.
+- Fusto curvo (curva + tubo) con nodi e leggera pelurie scura; tutore dritto.
+- Foglia composta vera: foglioline con sagoma ovale-lobata e bordo dentellato (`Shape` estrusa, leggermente incurvata), nervatura centrale più chiara, picciolo che si piega sotto il peso.
+- Fiori gialli a 5 petali stellati, ingranditi di ~1,5× rispetto a oggi.
+- Pomodori: sfera schiacciata con costolature leggere, calice a stella 5 punte, riflesso speculare morbido; grappolo su gambo ramificato.
+- Crescita leggibile in 4 stadi (germoglio, vegetativa, fioritura, frutti rossi) con transizioni lente, non scale uniformi.
+
+**Goccia**
+- Profilo a goccia con gradiente azzurro→blu, highlight speculare in alto a sinistra, trasparenza leggera, ombra sull'asse del suolo, increspature concentriche.
+
+**Meteo**
+- Sole: disco con corona sfumata e 8–12 raggi arrotondati che respirano.
+- Nuvola: 4–5 lobi di dimensioni diverse con base piatta e ombra interna più fredda.
+- Pioggia: gocce più grosse e meno numerose, cadenza irregolare. Neve: fiocchi grandi e lenti.
+- Luna: crateri in rilievo, terminatore morbido che segue la fase reale.
+
+## Processo (per non perdersi)
+1. Per ogni oggetto: bozza della sagoma (screenshot a 56 e 160 px) prima di rifinire.
+2. Un oggetto alla volta, con confronto prima/dopo su sfondo chiaro e scuro.
+3. Revisione di un verificatore indipendente: elenco di cosa ancora non convince. Niente "fatto" con difetti visibili.
+4. Approvazione dell'utente sul risultato prima delle fasi B–E.
+
+## Skill e strumenti da usare
+- `frontend-design`, `impeccable`, `taste-design`, `emil-design-eng`, `apple-design`: direzione visiva, rifinitura, movimento fisico/morbido, restrizione.
+- `better-colors`, `better-ui`: palette e contrasto su sfondo chiaro e scuro.
+- `img2threejs`: solo come metodo di verifica (confronto a schede affiancate, orbita su 2+ angoli). Non si usa la pipeline completa: non esistono immagini di riferimento, i modelli sono procedurali.
+- Coordinamento: team ruflo `Orto Mio Pro — Interfaccia viva`, run `run_10df91c8`, con task A2 pianta, A2 meteo/goccia, A2 verifica, fasi B–E.

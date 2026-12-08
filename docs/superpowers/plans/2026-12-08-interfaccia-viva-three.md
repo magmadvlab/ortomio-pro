@@ -12,8 +12,19 @@ Regola di lavoro: ogni fase termina con `npx tsc --noEmit` pulito, `npm run test
 - [x] A6 Pagina prova `/test/living` (solo dev)
 - [x] A7 `test:living` dentro `test:app`
 
+## Fase A2 — Rifacimento dell'arte (DA FARE, prima di B)
+Dettaglio requisiti: sezione «Fase A2» della spec.
+- [ ] A2.1 Luce e resa comuni in `LivingCanvas` (tre punti, emisferica, ombra di contatto, gradiente per vertice, tone mapping unico)
+- [ ] A2.2 Pianta di pomodoro: vaso, fusto curvo, foglia composta dentata con nervatura, fiori a 5 petali, pomodori con calice e riflesso, 4 stadi di crescita
+- [ ] A2.3 Goccia: gradiente, highlight, trasparenza, ombra, increspature
+- [ ] A2.4 Meteo: sole con corona, nuvola a lobi, pioggia/neve più grandi, luna con crateri
+- [ ] A2.5 Bozze sagoma a 56 e 160 px, su sfondo chiaro e scuro, per ogni oggetto
+- [ ] A2.6 Verifica indipendente (screenshot prima/dopo, orbita su 2+ angoli, elenco difetti residui)
+- [ ] A2.7 `tsc` pulito, `test:living` verde, commit, push
+- [ ] A2.8 **Approvazione utente sull'arte** — blocca le fasi B–E
+
 ## Fase B — Diorama dashboard
-Dipende da: ok sullo stile (decisione 1).
+Dipende da: A2.8 (approvazione arte) e decisioni 2–3.
 - [ ] B1 Test prima: aggiungere a `__tests__/living/livingMath.test.ts` i casi di `skyForHour` (alba/giorno/tramonto/notte, inverno vs estate), `seasonForDate` (emisfero nord/sud, bordi 20–21 mar/giu/set/dic), `seasonTint`
 - [ ] B2 Implementare le tre funzioni pure in `components/living/math.ts` (rosso → verde)
 - [ ] B3 `components/living/LivingFieldScene.tsx`: terreno, filari, piantine (riuso geometrie di `LivingGrowth`, estrarle in `components/living/plantParts.ts`), cielo, sole/luna, meteo
