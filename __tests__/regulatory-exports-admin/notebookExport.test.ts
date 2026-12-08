@@ -10,6 +10,7 @@ import { treatmentRevisions } from '@/services/treatmentRegistryService'
 
 const garden={id:'g',user_id:'owner',name:'Test'}
 const active={id:'a',parcel_id:'p',parcel_label:'Campo Nord',treatment_date:'2027-01-03',product_name:'Prova',
+  field_row_id:'filare-1',bed_row_id:'aiuola-2',application_time:'07:30',target_pest:'Peronospora',
   crop_name:'Pomodoro',eppo_code:'LYPES',bbch_stage:0,registration_number:'123',license_number:'TEST',operator_name:'Operatore',
   equipment_name:'Macchina',dosage:1,dosage_unit:'kg_per_ha',revision_no:2,notes:'=SUM(A1)'}
 const sources:Record<string,object[]>={
@@ -51,6 +52,18 @@ test('Quaderno e registro applicano i filtri prima di generare CSV, PDF e JSON',
   assert.equal(sha256Hex(pdf).length,64)
   assert.throws(()=>renderExportJson({...all,rows:[{...row,bbch:'errato'}]}))
   assert.deepEqual(JSON.parse(readFileSync('public/schemas/ortomio-notebook-v1.json','utf8')),z.toJSONSchema(notebookSchema))
+})
+
+test('Quaderno e registro conservano filare, aiuola, ora e avversità in tutti i formati',async()=>{
+  for (const dataset of ['campaign_notebook','phyto_register_eu'] as const) {
+    const envelope=await loadAuthorizedExportDataset(client,garden,dataset,period)
+    for (const render of [renderExportCsv,renderExportJson,renderExportPdf]) {
+      const file=new TextDecoder().decode(render(envelope))
+      for (const value of ['filare-1','aiuola-2','07:30','Peronospora']) {
+        assert.ok(file.includes(value),[dataset,render.name,value].join(' '))
+      }
+    }
+  }
 })
 
 test('JSON richiede accesso e periodo valido',async()=>{
