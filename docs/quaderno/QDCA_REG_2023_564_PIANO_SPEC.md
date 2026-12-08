@@ -1,0 +1,87 @@
+# Quaderno di campagna digitale: conformità Reg. (UE) 2023/564 — piano e spec
+
+Data: 2026-12-08 · Stato: bozza per approvazione · Branch: `claude/peaceful-pasteur-sl7ozd`
+
+## 1. Fonti verificate (testo primario letto)
+
+| Fonte | Cosa stabilisce |
+|---|---|
+| Reg. (UE) 2023/564, art. 1 e allegato | Contenuto minimo del registro (vedi §3). |
+| Reg. (UE) 2023/564, art. 2 | Formato elettronico leggibile meccanicamente (dir. UE 2019/1024, art. 2 p.13). |
+| Reg. (UE) 2023/564, art. 3 | Registrare "senza indebito ritardo" ogni utilizzo. Se non creato in formato elettronico, conversione entro **30 giorni** dall'uso. Gli Stati possono accorciare il termine. Fino al 1/1/2030 possono consentire termini più lunghi, purché tutto sia disponibile entro il **31 gennaio dell'anno successivo**. |
+| Reg. (UE) 2023/564, art. 4 | Informazioni all'autorità senza indebito ritardo. Se richieste prima della scadenza del termine: entro il termine oppure entro **10 giorni lavorativi**, se antecedente. Chi opera per conto terzi (contoterzista) dà alla persona contraente accesso al registro o copia senza ritardi o restrizioni. |
+| Reg. (UE) 2023/564, art. 5 | Applicabile dal 1/1/2026. |
+| Decreto MASAF 30/12/2025 (GU n. 94, 23/04/2026), art. 1 | In Italia i registri sono "obbligatoriamente convertiti nel formato elettronico prescritto entro il 31 dicembre 2026". In vigore dal 24/04/2026. Il decreto non elenca campi, esoneri o sanzioni. |
+| Reg. (UE) 2026/148 | Elimina solo l'obbligo di includere i dati fitosanitari nella domanda geospaziale PAC (art. 8 par. 3 lett. f, Reg. 2022/1173). Il considerando 4 conferma che resta l'obbligo di registro dell'art. 67 par. 1 Reg. 1107/2009. |
+
+Non verificato: sanzioni nazionali, esoneri soggettivi (hobbisti), listini dei concorrenti. Non vanno dichiarati nel prodotto finché non c'è la fonte.
+
+## 2. Stato attuale del repo
+
+Già presente (verificato nel codice): `treatment_register` con data, ora, EPPO, BBCH, prodotto, n. autorizzazione, dose e unità, area trattata, operatore, patentino, attrezzatura, lotto, avversità, miscela; catalogo ministeriale fitosanitari; riferimenti catastali; revisioni e annullamenti tracciati; export JSON/PDF (`services/notebookExport.server.ts`); interfaccia SIAN disattivata.
+
+## 3. Mappa allegato → repo e gap
+
+Tipo di utilizzo A: trattamento di superfici (campo aperto).
+
+| Campo allegato | Repo | Gap |
+|---|---|---|
+| Denominazione prodotto + n. autorizzazione | `product_name`, `registration_number` | OK |
+| Data e, se pertinente, ora | `treatment_date`, `application_time` | OK |
+| Quantitativo per ettaro (kg/L) | `dosage` + `dosage_unit` (alcune unità totali) | **G1** normalizzare a kg/L per ettaro |
+| Unità fondiaria (domanda geospaziale) o metodo alternativo di identificazione | `parcel_id`, riferimenti catastali | **G2** registrare esplicitamente il metodo di identificazione (art. 1 par. 2) |
+| Ettari trattati | `area_treated` (m²) | **G1** esporre in ha |
+| Coltura / situazione d'uso con codice EPPO, stadio BBCH | `eppo_code`, `bbch_stage` | OK |
+| Tipo di superficie (agricola, ricreativa, ferroviaria, non coltivata, serra) | assente | **G3** |
+
+Tipo B: ambienti chiusi (magazzini, depositi, serre permanenti) e tipo C: sementi e materiale di moltiplicazione. Entrambi assenti: **G4**, **G5**. Rilevanti per aziende con serre e per chi tratta sementi, non per l'orto base.
+
+Requisiti trasversali:
+
+| Requisito | Repo | Gap |
+|---|---|---|
+| Formato leggibile meccanicamente | JSON `ortomio-notebook-v1`, PDF | **G6** esporre CSV/JSON con nomi campo dell'allegato e versione dello schema |
+| Registrazione senza indebito ritardo, conversione entro 30 giorni | nessun controllo | **G7** indicatore di ritardo di registrazione e avvisi |
+| Risposta all'autorità entro 10 giorni lavorativi | export manuale | **G8** export a periodo con un clic, tracciato |
+| Accesso del contoterzista / persona contraente | ruoli e inviti organizzazione | **G9** link o ruolo di sola lettura per il committente |
+
+## 4. Spec funzionale
+
+- **G1 Dose e superficie.** Calcolare `quantity_per_ha` (kg o L) dai valori inseriti e dalle unità note. Se manca l'area o l'unità non è convertibile, il campo resta vuoto e la riga è segnalata incompleta. Nessun numero inventato (coerente con la distinzione misurato/stimato di `PRODUCT.md`).
+- **G2 Identificazione area.** Nuovo campo `area_identification_method` (enum: `catastale`, `geospaziale_pac`, `gps`, `altro` con testo). Obbligatorio se manca l'unità fondiaria PAC.
+- **G3 Tipo superficie.** Enum `surface_type` con le categorie dell'allegato.
+- **G4 / G5 Altri tipi di utilizzo.** Campo `use_type` (`superfici`, `ambiente_chiuso`, `sementi`) e relativi campi (m³/m², numero deposito/serra, quantità trattata, lotto sementi). Il modulo del form cambia in base al tipo.
+- **G6 Export.** Schema `ortomio-qdca-v1` con i campi dell'allegato più `generatedAt`, azienda, CUAA. Formati JSON e CSV (UTF-8, separatore documentato). Test di validazione dello schema.
+- **G7 Ritardo.** Calcolare `registered_at - treatment_date`. Mostrare un avviso quando mancano 7 giorni alla finestra di 30 e quando è superata. Il termine usato è configurabile, con default 30 giorni, e verificato sul testo nazionale quando disponibile.
+- **G8 Esporta per autorità.** Pulsante "Esporta per controllo" con periodo, che scrive una voce nel registro attività.
+- **G9 Accesso committente.** Ruolo di sola lettura limitato al registro, con scadenza opzionale.
+
+Vincoli: nessuna modifica distruttiva ai dati esistenti, migrazioni retrocompatibili, RLS invariata, revisioni obbligatorie per ogni modifica (già in vigore).
+
+## 5. Piano
+
+| Fase | Contenuto | Uscita |
+|---|---|---|
+| 0 | Approvazione di questo documento e decisione sul nome | Via libera |
+| 1 | G1, G2, G3 + migrazione e test unitari | Campo aperto conforme all'allegato |
+| 2 | G6 + G7 | Export macchina-leggibile e avvisi di ritardo |
+| 3 | G8 + G9 | Flusso controllo e contoterzisti |
+| 4 | G4 + G5 | Ambienti chiusi e sementi |
+| 5 | Verifica con 2-3 agronomi e un CAA, aggiornamento guide | Pronto per il 1/1/2027 |
+
+Priorità per la scadenza del 31/12/2026: fasi 1 e 2.
+
+## 6. Criteri di accettazione
+
+1. Ogni riga di trattamento di superfici esportata contiene tutti i campi dell'allegato o un avviso esplicito sul campo mancante.
+2. L'export valida lo schema `ortomio-qdca-v1` in test automatici.
+3. Un trattamento registrato dopo 30 giorni è segnalato in ritardo.
+4. Nessun valore derivato (kg/ha, ha) è mostrato se non calcolabile.
+5. Type-check, lint e test esistenti restano verdi.
+
+## 7. Punti aperti
+
+- Esoneri e sanzioni nazionali: fonte non ancora letta.
+- Se il termine nazionale per la conversione resta 30 giorni o il 31 gennaio successivo (art. 3 comma 3): da confermare con CAA o MASAF.
+- Interoperabilità con SIAN o CAA: la funzione è disattivata, serve il formato di caricamento richiesto dal CAA.
+- Prezzi e posizionamento rispetto a Image Line e TeamSystem: ricerca non completata.
