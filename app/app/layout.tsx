@@ -1,13 +1,12 @@
 'use client'
 
+import './workspace.css'
 import React from 'react'
 import { TierProvider } from '@/packages/core/context/TierContext'
 import { StorageProvider } from '@/packages/core/context/StorageContext'
 import { AppTier } from '@/packages/core/config/tiers'
-import { ProfessionalSidebar } from '@/components/professional/Sidebar'
 import GlobalAIChat from '@/components/ai/GlobalAIChat'
 import TopBar from '@/components/shared/TopBar'
-import { MobileBottomNav } from '@/components/shared/MobileBottomNav'
 import AuthGuard from '@/components/auth/AuthGuard'
 import { CapabilityProvider } from '@/components/capabilities/CapabilityProvider'
 import { CapabilityPageBadge } from '@/components/capabilities/CapabilityVisuals'
@@ -22,15 +21,13 @@ export default function AppLayout({
       <CapabilityProvider>
         <StorageProvider>
           <TierProvider defaultTier={AppTier.PRO}>
-          <div className="flex min-h-screen bg-gray-50">
-            <ProfessionalSidebar />
-            <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex min-h-screen bg-[#f6f7f2]">
+            <div className="min-w-0 flex-1 flex flex-col">
               <TopBar />
-              <main className="flex-1 overflow-auto pb-20 lg:pb-0">
+              <main className="min-w-0 flex-1">
                 <CapabilityPageBadge />
                 {children}
               </main>
-              <MobileBottomNav />
               {/* Footer con credits */}
               <footer className="hidden lg:block bg-white border-t border-gray-200 py-2 px-4 text-center">
                 <p className="text-xs text-gray-500">

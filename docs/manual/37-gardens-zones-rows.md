@@ -4,7 +4,9 @@ Organizza il terreno prima di inserire i lavori. Dare nomi coerenti a appezzamen
 
 ## Dove andare e quando usarlo
 
-Apri **Impostazioni → I Miei Orti** per creare o modificare un appezzamento. Usa **Appezzamenti** per la gestione dell’orto e del campo aperto. Frutteto, oliveto e vigneto hanno le proprie voci nel menu: la loro assenza dalla lista degli orti non significa che siano stati cancellati.
+Apri **Impostazioni → I Miei Orti** per creare o modificare un appezzamento. Apri **Terreni** e seleziona l’orto. Per frutteto, oliveto e vigneto trovi la gestione dedicata anche nel menu.
+
+Da **Zone → Filari** vedi soltanto i filari della zona collegata. Se manca il collegamento, puoi aprire esplicitamente **Tutti i filari dell’orto**. Entrando in **Piante** o modificando un filare, usa il percorso in alto per tornare alla stessa selezione.
 
 Aggiorna queste informazioni al primo utilizzo, dopo una nuova disposizione del campo o quando cambia una coltura. Non modificare le dimensioni solo per ottenere un indicatore più favorevole.
 
@@ -23,7 +25,7 @@ Per modificare un terreno usa **Gestisci** nella sua scheda. Prima di eliminare,
 
 ## Creare una zona terreno
 
-1. Apri **Appezzamenti**, scegli l’orto e premi **Gestisci Zone (Avanzato)**.
+1. Apri **Terreni**, scegli l’orto e premi **Zone**.
 2. Premi **Nuova Zona** o **Crea Prima Zona**.
 3. Compila il nome e, se utile, il codice. Scegli la forma.
 4. Per il rettangolo inserisci lunghezza e larghezza in metri; per l’area personalizzata inserisci la superficie richiesta in metri quadrati.
@@ -35,7 +37,7 @@ Esempio di sola compilazione: una zona rettangolare lunga 10 m e larga 4 m ha un
 
 ## Configurare i filari
 
-1. In **Appezzamenti** apri **Gestisci Filari** per il terreno desiderato.
+1. In **Terreni** apri **Filari** per il terreno desiderato.
 2. Usa il comando di creazione o modifica del filare mostrato dalla pagina.
 3. Compila nome e numero del filare, lunghezza, distanze e coltura. Leggi l’unità di ogni campo: alcune distanze sono in centimetri.
 4. Se configuri più filari insieme, controlla numero iniziale, prefisso e quantità prima della conferma.

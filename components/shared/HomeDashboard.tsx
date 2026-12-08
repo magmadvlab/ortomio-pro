@@ -14,7 +14,6 @@ import {
   Droplets,
   Package, Calendar,
   CheckCircle, X,
-  Zap, Satellite, Map, BarChart3, ArrowRight
 } from 'lucide-react'
 import VacationMode from '@/components/VacationMode'
 import SeedInventory from '@/components/SeedInventory'
@@ -46,8 +45,7 @@ import { getMasterSheetSync } from '@/services/plantMasterService'
 import { SeedPacket } from '@/types'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { QuickActions } from './QuickActions'
-import { GardenSelectorCard } from './GardenSelectorCard'
+import { TodayActions, Shortcuts, RecentOperations } from './TodayActions'
 import { TaskCard } from './TaskCard'
 import { DashboardField } from '@/components/living/DashboardField'
 import WeatherLunarWidget from '@/components/WeatherLunarWidget'
@@ -55,7 +53,6 @@ import type { WeatherAlert } from '@/services/weatherService'
 import AISuggestionsWidget from '@/components/ai/AISuggestionsWidget'
 import DirectorBriefingWidget from '@/components/director/DirectorBriefingWidget'
 import HealthAlertsWidget from '@/components/planner/HealthAlertsWidget'
-import { GardenCard } from './GardenCard'
 import { ProgressCard } from './ProgressCard'
 import { WeatherTaskWidget } from './WeatherTaskAlert'
 import { isSameDay, addDays, parseISO, format } from 'date-fns'
@@ -131,7 +128,11 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
   const [, setLoadingIrrigationZones] = useState(false)
   const [showSeedInventory, setShowSeedInventory] = useState(false)
   const [fieldForecast, setFieldForecast] = useState<{ latitude: number; longitude: number; code: number; date: string } | null>(null)
-  const [weatherAlerts, setWeatherAlerts] = useState<WeatherAlert[]>([])
+  const [weatherState,setWeatherState]=useState<{garden:string;alerts:WeatherAlert[]}>()
+  const gardenKey=activeGarden?.id ?? ''
+  const setWeatherAlerts=React.useCallback((alerts:WeatherAlert[])=>setWeatherState({garden:gardenKey,alerts}),[gardenKey])
+  const weatherAlerts=weatherState?.garden===gardenKey?weatherState.alerts:[]
+  const [revision,setRevision]=useState(0)
   const [dailyPlan, setDailyPlan] = useState<DailyPlan | null>(null)
   const [, setLoadingPlan] = useState(false)
   const [seedlingBatches, setSeedlingBatches] = useState<SeedlingBatch[]>([])
@@ -173,6 +174,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
   const refreshTasks = React.useCallback(async () => {
     if (onRefreshTasks) {
       await onRefreshTasks()
+      setRevision(value=>value+1)
     }
   }, [onRefreshTasks])
 
@@ -477,136 +479,44 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 pb-20">
-      {/* Header con Garden Selector Card - Solo mobile */}
-      <header className="px-4 py-3 min-h-[44px] touch-manipulation sticky top-0 z-50 bg-transparent lg:hidden">
-        <GardenSelectorCard
-          gardens={gardens}
-          activeGarden={activeGarden}
-          tasks={currentTasks}
-          onGardenChange={(garden) => {
-            setActiveGarden(garden)
-            onSelectGarden(garden)
-          }}
-          onAddGarden={() => setShowGardenTypeWizard(true)}
-        />
-      </header>
-
-      <main className="p-4 lg:p-4 sm:p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
-        {planError && (
-          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            {planError}
+    <div className="workspace space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1>Oggi in campo</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-[#58695f]">
+            <span className="first-letter:uppercase">{new Intl.DateTimeFormat('it-IT',{dateStyle:'full'}).format(new Date())}</span>
+            <span aria-hidden>·</span>
+            <select aria-label="Orto attivo" className="min-h-10 max-w-full font-semibold text-emerald-900" value={activeGarden.id}
+              onChange={event=>{
+                if(event.target.value==='add'){setShowGardenTypeWizard(true);return}
+                const selected=gardens.find(g=>g.id===event.target.value)
+                if(selected){setActiveGarden(selected);onSelectGarden(selected)}
+              }}>
+              {!gardens.some(g=>g.id===activeGarden.id) && <option value={activeGarden.id}>{activeGarden.name}</option>}
+              {gardens.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
+              <option value="add">Aggiungi orto…</option>
+            </select>
           </div>
-        )}
-
-        <DashboardField gardenId={activeGarden.id} latitude={activeGardenCoordinates?.latitude}
-          forecast={fieldCode} plants={fieldRowPlants} />
-
-        {/* Top Row: Garden Card + Weather Card */}
-        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Garden Card */}
-          {activeGarden && (
-            <GardenCard garden={activeGarden} tasks={currentTasks} weatherAlerts={weatherAlerts} />
-          )}
-
-          {/* Weather + Lunar Widget - Unified forecast with lunar advice */}
-          {activeGarden && (() => {
-            const weatherCoordinates =
-              activeGardenCoordinates ||
-              gardens
-                .map((g) => normalizeGeoCoordinates(g.coordinates))
-                .find((coords): coords is { latitude: number; longitude: number } => !!coords) ||
-              null;
-
-            if (!weatherCoordinates) {
-              return (
-                <div className="bg-white rounded-xl border-2 border-amber-200 p-5 shadow-sm">
-                  <h3 className="text-base font-semibold text-gray-900 mb-2">Meteo non disponibile</h3>
-                  <p className="text-sm text-gray-700">
-                    Aggiungi coordinate reali al giardino per attivare meteo e consigli lunari contestuali.
-                  </p>
-                </div>
-              );
-            }
-
-            return (
-              <WeatherLunarWidget
-                latitude={weatherCoordinates.latitude}
-                longitude={weatherCoordinates.longitude}
-                gardens={gardens}
-                onForecast={setFieldForecast}
-                onAlertsChange={setWeatherAlerts}
-                activePlants={weatherActivePlants}
-              />
-            );
-          })()}
         </div>
-
-        {/* Director Briefing Widget - Orchestratore Predittivo */}
-        {activeGarden && (
-          <DirectorBriefingWidget
-            gardenId={activeGarden.id}
-            compact={false}
-            maxActions={5}
-            weatherAlerts={weatherAlerts}
-          />
-        )}
-
-        {/* AI Suggestions Widget - Suggerimenti urgenti */}
-        {activeGarden && (
-          <AISuggestionsWidget
-            garden={activeGarden}
-            maxItems={3}
-            priorities={['CRITICAL', 'HIGH']}
-            compact={true}
-          />
-        )}
-
-        {/* Health Alerts Widget - Monitoraggio salute piante */}
-        {activeGarden && (
-          <HealthAlertsWidget
-            garden={activeGarden}
-            tasks={currentTasks}
-            maxAlerts={3}
-          />
-        )}
-
-        {/* COSA FARE OGGI */}
-        {(() => {
-          const today = new Date()
-          const todayTasks = (currentTasks || []).filter(t => {
-            if (t.completed) return false
-            const taskDate = t.nextDueDate ? parseISO(t.nextDueDate) : parseISO(t.date)
-            return isSameDay(taskDate, today)
-          })
-
-          return (
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg lg:text-lg md:text-xl font-bold text-gray-900 flex items-center gap-3">
-                  <Calendar size={20} className="text-green-600 lg:size-6" />
-                  COSA FARE OGGI
-                </h2>
-                {todayTasks.length > 0 && (
-                  <Link
-                    href="/app/garden?tab=list"
-                    className="text-sm text-green-600 hover:text-green-700 font-medium flex items-center gap-3"
-                  >
-                    Vedi tutti
-                    <ArrowRight size={16} />
-                  </Link>
-                )}
-              </div>
-
-              {todayTasks.length === 0 ? (
-                <div className="text-center py-8">
-                  <CheckCircle size={48} className="mx-auto text-green-500 mb-3" />
-                  <p className="text-gray-600 font-medium">Nessun task per oggi!</p>
-                  <p className="text-sm text-gray-500 mt-1">Goditi il tuo orto 🌱</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {todayTasks.slice(0, 6).map(task => (
+        <TodayActions garden={activeGarden.id}/>
+      </div>
+      {planError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{planError}</p>}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(335px,1fr)]">
+        <div className="min-w-0 space-y-6">
+          <section className="workspace-panel space-y-4">
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><Calendar size={20}/>Da fare oggi</h2>
+            {weatherAlerts.map((alert,index)=><details key={alert.message+index} className={'rounded-xl border p-4 text-sm '+(alert.severity==='HIGH'?'border-red-200 bg-red-50 text-red-950':'border-amber-200 bg-amber-50 text-amber-950')}>
+              <summary className="cursor-pointer"><strong>{alert.message}</strong><span className="mt-1 block">{alert.action}</span></summary>
+              <ol className="mt-2 list-decimal pl-5">{alert.steps.map(step=><li key={step}>{step}</li>)}</ol>
+              {!!alert.evidence.length && <p className="mt-2">{alert.evidence.join(' · ')}</p>}
+              {alert.safetyNotice && <p className="mt-2 font-semibold">{alert.safetyNotice}</p>}
+            </details>)}
+            {(() => {
+              const today = new Date()
+              const todayTasks=currentTasks.filter(task=>!task.completed && isSameDay(parseISO(task.nextDueDate || task.date),today))
+              if (!todayTasks.length) return <p className="text-sm text-[#58695f]">Nessuna attività pianificata per oggi.</p>
+              return <div className="grid gap-3 sm:grid-cols-2">
+                  {todayTasks.map(task => (
                     <TaskCard
                       key={task.id}
                       task={task}
@@ -661,11 +571,53 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
                       showSuggestions={true}
                     />
                   ))}
-                </div>
-              )}
-            </div>
-          )
-        })()}
+              </div>
+            })()}
+          </section>
+          {storageProvider.persistenceKind==='cloud' && <RecentOperations key={activeGarden.id} garden={activeGarden.id} revision={revision}/>}
+        </div>
+        <div className="min-w-0 space-y-6">
+          <section className="overflow-hidden rounded-2xl border border-[#dfe5dc] bg-white">
+            <DashboardField gardenId={activeGarden.id} latitude={activeGardenCoordinates?.latitude} forecast={fieldCode} plants={fieldRowPlants}/>
+            {activeGardenCoordinates ? <WeatherLunarWidget compact key={activeGarden.id}
+              latitude={activeGardenCoordinates.latitude} longitude={activeGardenCoordinates.longitude}
+              onForecast={setFieldForecast} onAlertsChange={setWeatherAlerts} activePlants={weatherActivePlants}/> :
+              <p className="p-5 text-sm">Meteo non disponibile. <Link className="underline" href="/app/settings?section=gardens">Aggiungi le coordinate dell’orto</Link></p>}
+          </section>
+          <Shortcuts garden={activeGarden}/>
+        </div>
+      </div>
+      <details className="workspace-panel">
+        <summary className="cursor-pointer text-lg font-semibold">Briefing, salute e progressi</summary>
+        <div className="mt-5 space-y-5">
+        {/* Director Briefing Widget - Orchestratore Predittivo */}
+        {activeGarden && (
+          <DirectorBriefingWidget
+            gardenId={activeGarden.id}
+            compact={false}
+            maxActions={5}
+            weatherAlerts={weatherAlerts}
+          />
+        )}
+
+        {/* AI Suggestions Widget - Suggerimenti urgenti */}
+        {activeGarden && (
+          <AISuggestionsWidget
+            garden={activeGarden}
+            maxItems={3}
+            priorities={['CRITICAL', 'HIGH']}
+            compact={true}
+          />
+        )}
+
+        {/* Health Alerts Widget - Monitoraggio salute piante */}
+        {activeGarden && (
+          <HealthAlertsWidget
+            garden={activeGarden}
+            tasks={currentTasks}
+            maxAlerts={3}
+          />
+        )}
 
         {/* METEO-INTELLIGENTE: Alert task riprogrammati per meteo sfavorevole */}
         {activeGarden && activeGarden.coordinates && (
@@ -807,200 +759,9 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
           <ProgressCard tasks={currentTasks} gardenId={activeGarden.id} />
         )}
 
-        {/* Garden Hub Link */}
-        {activeGarden && (() => {
-          // Determina la pagina corretta in base al tipo di garden
-          const gardenType = activeGarden.gardenType
-          const isOrchard = gardenType === 'Orchard'
-          const isOliveGrove = gardenType === 'OliveGrove'
-          const isVineyard = gardenType === 'Vineyard'
-
-          const linkHref = isOrchard
-            ? '/app/orchard'
-            : isOliveGrove
-              ? '/app/olives'
-              : isVineyard
-                ? '/app/vineyard'
-                : `/app/garden?garden=${activeGarden.id}`
-
-          const linkTitle = isOrchard
-            ? 'Gestione Frutteto'
-            : isOliveGrove
-              ? 'Gestione Oliveto'
-              : isVineyard
-                ? 'Gestione Vigneto'
-                : 'Gestione Orto'
-
-          const linkEmoji = isOrchard ? '🍎' : isOliveGrove ? '🫒' : isVineyard ? '🍇' : '🌱'
-
-          return (
-            <Link href={linkHref} className="block">
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl border-2 border-green-400 p-6 hover:shadow-xl transition-all duration-300 group">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <span className="text-white text-2xl">{linkEmoji}</span>
-                    </div>
-                    <div className="text-white">
-                      <h3 className="font-bold text-xl mb-1">{linkTitle}</h3>
-                      <p className="text-green-100 text-sm">{activeGarden.name}</p>
-                    </div>
-                  </div>
-                  <div className="text-white text-2xl group-hover:translate-x-2 transition-transform">
-                    →
-                  </div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
-                    <div className="text-white/80 text-xs mb-1">Filari</div>
-                    <div className="text-white font-bold text-lg">{fieldRows.length}</div>
-                  </div>
-                  <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
-                    <div className="text-white/80 text-xs mb-1">Piante</div>
-                    <div className="text-white font-bold text-lg">{fieldRowPlants.length}</div>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          )
-        })()}
-
-        {/* Link Rapidi alle Funzionalità Avanzate */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Trattamenti */}
-          <Link href="/app/nutrition">
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Zap className="text-green-600" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Trattamenti AI</h3>
-                  <p className="text-sm text-gray-600">Sistema intelligente</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-700">
-                Gestione completa fertilizzanti e trattamenti con suggerimenti AI
-              </p>
-              <div className="mt-4 flex items-center text-green-600 font-medium text-sm">
-                Vai ai Trattamenti
-                <ArrowRight size={16} className="ml-2" />
-              </div>
-            </div>
-          </Link>
-
-          {/* Irrigazione */}
-          <Link href="/app/irrigation">
-            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Droplets className="text-blue-600" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Irrigazione</h3>
-                  <p className="text-sm text-gray-600">Gestione intelligente</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-700">
-                Sistema irrigazione con consigli meteo e ottimizzazione consumi
-              </p>
-              <div className="mt-4 flex items-center text-blue-600 font-medium text-sm">
-                Vai all'Irrigazione
-                <ArrowRight size={16} className="ml-2" />
-              </div>
-            </div>
-          </Link>
-
-          {/* NDVI Satellitare */}
-          <Link href="/app/ndvi">
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl border-2 border-purple-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Satellite className="text-purple-600" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">NDVI Satellitare</h3>
-                  <p className="text-sm text-gray-600">Monitoraggio da satellite</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-700">
-                Analisi vegetazione con immagini satellitari Sentinel-2
-              </p>
-              <div className="mt-4 flex items-center text-purple-600 font-medium text-sm">
-                Vai all'Analisi NDVI
-                <ArrowRight size={16} className="ml-2" />
-              </div>
-            </div>
-          </Link>
-
-          {/* Mappe Prescrizione */}
-          <Link href="/app/prescription-maps">
-            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl border-2 border-orange-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Map className="text-orange-600" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Mappe Prescrizione</h3>
-                  <p className="text-sm text-gray-600">Precision farming</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-700">
-                Crea mappe a rateo variabile per trattori e macchinari
-              </p>
-              <div className="mt-4 flex items-center text-orange-600 font-medium text-sm">
-                Vai alle Mappe
-                <ArrowRight size={16} className="ml-2" />
-              </div>
-            </div>
-          </Link>
-
-          {/* Certificazioni */}
-          <Link href="/app/certifications">
-            <div className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl border-2 border-teal-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <CheckCircle className="text-teal-600" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Certificazioni</h3>
-                  <p className="text-sm text-gray-600">Bio, GlobalGAP, SQNPI</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-700">
-                Gestione completa certificazioni con form e checklist
-              </p>
-              <div className="mt-4 flex items-center text-teal-600 font-medium text-sm">
-                Vai alle Certificazioni
-                <ArrowRight size={16} className="ml-2" />
-              </div>
-            </div>
-          </Link>
-
-          {/* Analytics */}
-          <Link href="/app/analytics">
-            <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl border-2 border-pink-200 p-6 hover:shadow-lg transition-all cursor-pointer group">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <BarChart3 className="text-pink-600" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Analytics</h3>
-                  <p className="text-sm text-gray-600">Statistiche e report</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-700">
-                Dashboard completa con grafici, trend e previsioni
-              </p>
-              <div className="mt-4 flex items-center text-pink-600 font-medium text-sm">
-                Vai agli Analytics
-                <ArrowRight size={16} className="ml-2" />
-              </div>
-            </div>
-          </Link>
         </div>
-      </main>
+      </details>
+
 
       {/* Modals */}
       {showSeedInventory && activeGarden && (
@@ -1326,8 +1087,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
         />
       )}
 
-      {/* Quick Actions FAB */}
-      <QuickActions />
+
     </div>
   )
 }

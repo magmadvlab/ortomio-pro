@@ -1,5 +1,8 @@
 'use client'
 
+import { fieldRowScope } from '@/services/fieldRowScope'
+import { LandTrail } from '@/components/shared/LandTrail'
+import { landQuery } from '@/services/workspaceNavigation'
 import { useState, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -12,6 +15,11 @@ import FieldRowPredictionWidget from '@/components/fieldrows/FieldRowPredictionW
 import FieldRowCropHistoryPanel from '@/components/fieldrows/FieldRowCropHistoryPanel'
 
 export default function GardenRowsPage() {
+  const params=useSearchParams()
+  return <ScopedRows key={params.toString()}/>
+}
+
+function ScopedRows(){
   const { storageProvider } = useStorage()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -25,10 +33,17 @@ export default function GardenRowsPage() {
 
   // URL parameters
   const gardenId = searchParams.get('garden')
+  const zone = searchParams.get('zone')
 
-  // AI Predictions
-  const { predictions, loading: predictionsLoading, error: predictionsError } = useFieldRowPredictions(selectedGarden?.id || '')
+  // Previsioni
+  const { predictions: allPredictions, loading: predictionsLoading, error: predictionsError } = useFieldRowPredictions(selectedGarden?.id || '')
 
+  const predictions = new Map(fieldRows.flatMap(row=>{
+    const prediction=allPredictions.get(row.id)
+    return prediction?[[row.id,prediction] as const]:[]
+  }))
+  const [scopeName,setScopeName]=useState('')
+  const [failure,setFailure]=useState('')
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -44,29 +59,27 @@ export default function GardenRowsPage() {
           : loadedGardens[0]
         
         if (garden) {
+          const scope=await fieldRowScope(garden.id,zone,storageProvider)
+          const rows=await storageProvider.getFieldRows(garden.id,scope.id)
+          setScopeName(scope.name)
           setSelectedGarden(garden)
-          const rows = await storageProvider.getFieldRows(garden.id)
-          setFieldRows(rows || [])
+          setFieldRows(rows.filter(r=>!scope.id || r.zoneId===scope.id))
         }
       } catch (error) {
-        console.error('Error loading data:', error)
+        setFailure(error instanceof Error ? error.message : 'Filari non disponibili.')
       } finally {
         setLoading(false)
       }
     }
     loadData()
-  }, [storageProvider, gardenId])
+  }, [storageProvider, gardenId, zone])
 
   const handleDeleteRow = async (rowId: string, rowName: string) => {
     if (!confirm(`Sei sicuro di voler eliminare il filare "${rowName}"?`)) return
 
     try {
       await storageProvider.deleteFieldRow(rowId)
-      // Reload field rows
-      if (selectedGarden) {
-        const rows = await storageProvider.getFieldRows(selectedGarden.id)
-        setFieldRows(rows || [])
-      }
+      setFieldRows(previous=>previous.filter(row=>row.id!==rowId))
       alert('✅ Filare eliminato con successo')
     } catch (error) {
       console.error('Error deleting field row:', error)
@@ -82,6 +95,11 @@ export default function GardenRowsPage() {
     )
   }
 
+  if (failure || (!selectedGarden && gardenId)) return <div className="workspace space-y-4">
+    <p role="alert">{failure || 'Orto non disponibile.'}</p>
+    <Link className="workspace-button" href={gardenId?'/app/garden/zones?'+landQuery(gardenId):'/app/garden'}>Torna alle zone</Link>
+    {zone && gardenId && <Link className="workspace-button" href={'/app/garden/rows?'+landQuery(gardenId)}>Tutti i filari dell’orto</Link>}
+  </div>
   if (!selectedGarden) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -104,24 +122,25 @@ export default function GardenRowsPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
+          <LandTrail garden={selectedGarden.id} zone={zone} current="Filari"/>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
               <Link
-                href="/app"
+                href={(zone?'/app/garden/zones?':'/app/garden?')+landQuery(selectedGarden.id)} aria-label="Indietro"
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <ArrowLeft size={20} />
               </Link>
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  🌾 Filari Campo Aperto
+                  Filari {scopeName && '· '+scopeName}
                 </h1>
                 <p className="text-gray-600 mt-1">
-                  {selectedGarden.name} • {fieldRows.length} filari configurati
+                  {selectedGarden.name} • {fieldRows.length} {fieldRows.length===1?'filare':'filari'}
                 </p>
               </div>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-2 text-sm">
               <button
                 onClick={() => setShowPredictions(!showPredictions)}
                 className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${
@@ -131,22 +150,22 @@ export default function GardenRowsPage() {
                 }`}
               >
                 <Brain size={16} />
-                AI Predictions
+                Previsioni
                 {predictionsLoading && <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>}
               </button>
               <Link
-                href={`/app/garden/rows/edit?garden=${selectedGarden.id}`}
+                href={'/app/garden/rows/edit?'+landQuery(selectedGarden.id,zone)}
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
               >
                 <Plus size={16} />
-                Nuovo Filare
+                Nuovo filare
               </Link>
               <Link
                 href="/app/settings?section=gardens"
                 className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
               >
                 <Settings size={16} />
-                Impostazioni Orto
+                Impostazioni
               </Link>
             </div>
           </div>
@@ -178,7 +197,7 @@ export default function GardenRowsPage() {
 
       {/* Content */}
       <main className="max-w-7xl mx-auto p-4">
-        {/* AI Predictions Panel */}
+        {/* Previsioni Panel */}
         {showPredictions && fieldRows.length > 0 && (
           <div className="mb-8">
             <div className="bg-gradient-to-r from-purple-500 to-blue-600 rounded-lg p-6 text-white mb-6">
@@ -186,7 +205,7 @@ export default function GardenRowsPage() {
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">
                     <Brain size={28} />
-                    AI Predictions Dashboard
+                    Previsioni Dashboard
                   </h2>
                   <p className="text-purple-100 mt-2">
                     Analisi predittiva avanzata per {fieldRows.length} filari • Powered by Director AI
@@ -275,7 +294,7 @@ export default function GardenRowsPage() {
               Inizia creando il tuo primo filare per organizzare le coltivazioni del campo aperto
             </p>
             <Link
-              href={`/app/garden/rows/edit?garden=${selectedGarden.id}`}
+              href={'/app/garden/rows/edit?'+landQuery(selectedGarden.id,zone)}
               className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
             >
               <Plus size={20} />
@@ -284,102 +303,27 @@ export default function GardenRowsPage() {
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Summary Stats - Larger and more prominent */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl border-2 border-green-200 p-6 hover:shadow-lg transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-2xl">🌾</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-green-700">Filari Totali</p>
-                    <p className="text-3xl font-bold text-green-900">{fieldRows.length}</p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200 p-6 hover:shadow-lg transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
-                    <Droplets className="text-white" size={28} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-blue-700">Con Irrigazione</p>
-                    <p className="text-3xl font-bold text-blue-900">
-                      {fieldRows.filter(row => row.irrigationConfig?.lineType).length}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border-2 border-purple-200 p-6 hover:shadow-lg transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-2xl">🌱</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-purple-700">Coltivati</p>
-                    <p className="text-3xl font-bold text-purple-900">
-                      {fieldRows.filter(row => row.cultivar).length}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl border-2 border-orange-200 p-6 hover:shadow-lg transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-orange-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-2xl">📏</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-orange-700">Lunghezza Tot.</p>
-                    <p className="text-3xl font-bold text-orange-900">
-                      {fieldRows.reduce((sum, row) => sum + (row.length_meters || 0), 0)}m
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+            <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-[#dfe5dc] bg-white p-5 text-sm sm:grid-cols-4">
+              <div><dt>Filari</dt><dd className="text-xl font-semibold">{fieldRows.length}</dd></div>
+              <div><dt>Con irrigazione</dt><dd className="text-xl font-semibold">{fieldRows.filter(row=>row.irrigationConfig?.lineType).length}</dd></div>
+              <div><dt>Coltivati</dt><dd className="text-xl font-semibold">{fieldRows.filter(row=>row.cultivar).length}</dd></div>
+              <div><dt>Lunghezza totale</dt><dd className="text-xl font-semibold">{fieldRows.reduce((sum,row)=>sum+(row.lengthMeters??row.length_meters??0),0).toLocaleString('it-IT')} m</dd></div>
+            </dl>
             {/* Field Rows Grid - Larger cards with plant icons */}
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {fieldRows.map((row, index) => {
                 const prediction = predictions.get(row.id)
-                
+                const planted=row.plantedDate ?? row.planted_date
+                const spacing=row.plantSpacing ?? row.plant_spacing
+                const distance=row.distanceFromPreviousRow ?? row.distance_from_previous_row
                 return (
-                  <div key={row.id} className="bg-white rounded-xl border-2 border-gray-200 hover:border-green-300 hover:shadow-xl transition-all duration-300 overflow-hidden">
-                    {/* Header with plant visualization */}
-                    <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 text-white">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <h3 className="text-xl font-bold">{row.name}</h3>
-                          <p className="text-green-100">Filare #{row.row_number || index + 1}</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl mb-1">🌾</div>
-                          <div className="text-xs text-green-100">{row.length_meters}m</div>
-                        </div>
-                      </div>
-                      
-                      {/* Plant visualization */}
-                      <div className="bg-green-400/30 rounded-lg p-3">
-                        <div className="flex items-center justify-between text-sm text-green-100 mb-2">
-                          <span>Visualizzazione Piante</span>
-                          {row.plant_spacing && (
-                            <span>~{Math.floor(((row.length_meters || 0) * 100) / row.plant_spacing)} piante</span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-1">
-                          {Array.from({ length: Math.min(20, Math.floor(((row.length_meters || 0) * 100) / (row.plant_spacing || 50))) }).map((_, i) => (
-                            <span key={i} className="text-lg">🌱</span>
-                          ))}
-                          {Math.floor(((row.length_meters || 0) * 100) / (row.plant_spacing || 50)) > 20 && (
-                            <span className="text-green-200 text-sm">+{Math.floor(((row.length_meters || 0) * 100) / (row.plant_spacing || 50)) - 20}</span>
-                          )}
-                        </div>
-                      </div>
+                  <div id={'row-'+row.id} style={{scrollMarginTop:140}} key={row.id} className="bg-white rounded-xl border-2 border-gray-200 hover:border-green-300 hover:shadow-xl transition-all duration-300 overflow-hidden">
+                    <div className="border-b border-[#e6ebe4] bg-emerald-50 px-6 py-4">
+                      <h3 className="break-words text-lg font-semibold text-emerald-950">{row.name}</h3>
+                      <p className="mt-1 text-sm text-emerald-800">Filare {row.rowNumber ?? row.row_number ?? index+1}
+                        {row.plantCount!=null && ' · '+row.plantCount+' piante'}
+                      </p>
                     </div>
-
                     {/* Content */}
                     <div className="p-6">
                       {/* AI Prediction Compact Widget */}
@@ -406,10 +350,10 @@ export default function GardenRowsPage() {
                             {row.cultivar}
                           </span>
                         )}
-                        {row.planted_date && (
+                        {planted && (
                           <span className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 text-sm font-medium rounded-full">
                             <span>📅</span>
-                            {new Date(row.planted_date).toLocaleDateString('it-IT')}
+                            {new Date(planted).toLocaleDateString('it-IT')}
                           </span>
                         )}
                       </div>
@@ -420,24 +364,24 @@ export default function GardenRowsPage() {
                           <span className="text-lg">📏</span>
                           <div>
                             <div className="font-medium text-gray-900">Lunghezza</div>
-                            <div>{row.length_meters}m</div>
+                            <div>{row.lengthMeters ?? row.length_meters}m</div>
                           </div>
                         </div>
-                        {row.distance_from_previous_row && (
+                        {distance && (
                           <div className="flex items-center gap-2">
                             <span className="text-lg">↔️</span>
                             <div>
                               <div className="font-medium text-gray-900">Distanza</div>
-                              <div>{row.distance_from_previous_row}cm</div>
+                              <div>{distance}cm</div>
                             </div>
                           </div>
                         )}
-                        {row.plant_spacing && (
+                        {spacing && (
                           <div className="flex items-center gap-2">
                             <span className="text-lg">📐</span>
                             <div>
                               <div className="font-medium text-gray-900">Spaziatura</div>
-                              <div>{row.plant_spacing}cm</div>
+                              <div>{spacing}cm</div>
                             </div>
                           </div>
                         )}
@@ -474,34 +418,27 @@ export default function GardenRowsPage() {
                     
                     {/* Actions */}
                     <div className="px-6 pb-6">
-                      <div className="grid grid-cols-4 gap-2">
+                      <div className="grid grid-cols-1 gap-2 min-[365px]:grid-cols-3">
                         <Link
-                          href={`/app/garden/rows?garden=${selectedGarden.id}`}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                        >
-                          <span className="text-sm">🌾</span>
-                          Filari
-                        </Link>
-                        <Link
-                          href={`/app/plants?garden=${selectedGarden.id}&fieldRow=${row.id}`}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                          href={'/app/plants?'+landQuery(selectedGarden.id,zone,{fieldRow:row.id})}
+                          className="flex items-center justify-center gap-1 px-1 py-3 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                         >
                           <span className="text-sm">🌱</span>
                           Piante
                         </Link>
                         <button
                           onClick={() => setSelectedRowForHistory(row.id)}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                          className="flex items-center justify-center gap-1 px-1 py-3 text-xs font-medium bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                         >
                           <History size={14} />
                           Storico
                         </button>
                         <Link
-                          href={`/app/garden/rows/edit?garden=${selectedGarden.id}&id=${row.id}`}
-                          className="flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors"
+                          href={'/app/garden/rows/edit?'+landQuery(selectedGarden.id,zone,{id:row.id})}
+                          className="flex items-center justify-center gap-1 px-1 py-3 text-xs font-medium border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors"
                         >
                           <Edit2 size={14} />
-                          Config
+                          Modifica
                         </Link>
                       </div>
                       

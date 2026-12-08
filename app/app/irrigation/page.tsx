@@ -36,6 +36,8 @@ export default function IrrigationPage() {
   const { storageProvider } = useStorage()
   const searchParams = useSearchParams()
   const [gardens, setGardens] = useState<Garden[]>([])
+  const requestedGarden=searchParams.get('garden')
+  const addWatering=searchParams.get('action')==='add'
   const [activeGarden, setActiveGarden] = useState<Garden | null>(null)
   const [showConfigWizard, setShowConfigWizard] = useState(false)
   const [editingSystem, setEditingSystem] = useState<IrrigationSystem | null>(null)
@@ -103,14 +105,16 @@ export default function IrrigationPage() {
         const loadedGardens = await storageProvider.getGardens()
         setGardens(loadedGardens)
         if (loadedGardens.length > 0) {
-          setActiveGarden(loadedGardens[0])
+          const garden=requestedGarden ? loadedGardens.find(g=>g.id===requestedGarden) : loadedGardens[0]
+          setActiveGarden(garden??null)
+          if (garden && addWatering) setShowWateringLogForm(true)
         }
       } catch (error) {
         console.error('Error loading gardens:', error)
       }
     }
     void loadGardens()
-  }, [storageProvider])
+  }, [storageProvider, requestedGarden, addWatering])
 
   useEffect(() => {
     if (!activeGarden) {

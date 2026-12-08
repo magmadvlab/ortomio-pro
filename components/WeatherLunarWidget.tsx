@@ -19,6 +19,7 @@ import {
 import { getLocationInfo, formatLocationForDisplay } from '@/services/geocodingService';
 
 interface WeatherLunarWidgetProps {
+  compact?: boolean;
   latitude: number;
   longitude: number;
   activePlants?: Array<{ plantName: string; minTemp?: number }>;
@@ -51,6 +52,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   longitude,
   activePlants = [],
   gardens = [],
+  compact,
   onAlertsChange,
   onForecast,
 }) => {
@@ -233,7 +235,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
           // Transform the data to match expected interface
           const transformedData = data.map(item => ({
             date: item.date,
-            temp: item.temp_max || item.temp_min || 20,
+            temp: item.temp_max ?? item.temp_min ?? Number.NaN,
             code: item.weathercode ?? Number.NaN,
             rainForecastMm: item.precipitation || 0,
             windSpeed: item.wind_speed || 0,
@@ -415,6 +417,32 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   }
 
   const scene = weatherSceneFromCode(forecast[0]?.code, new Date().getHours() >= 6 && new Date().getHours() < 20);
+  if (compact) {
+    const today=forecast[0]
+    return <div className="p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Meteo in campo</h2>
+        <span className="text-sm text-[#58695f]">{locationName}</span>
+      </div>
+      {loading ? <p role="status">Caricamento meteo…</p> : error || !today ? <p role="status">{error || 'Previsioni non disponibili.'}</p> : <>
+        <div className="my-4 flex items-center gap-3">
+          <LivingWeather scene={scene} moonPhase={moonFractionFromDays(calculateMoonPhase(new Date()).daysInCycle)}
+            label="Previsione meteo di oggi" className="h-14 w-14" fallback={getWeatherIcon(today.code,today.temp)}/>
+          <strong className="text-3xl tabular-nums">{Number.isFinite(today.temp)?Math.round(today.temp)+'°':'—'}</strong>
+          <div className="text-sm">{getWeatherCondition(today.code)}<p className="text-[#58695f]">{today.rainForecastMm} mm · {today.windSpeed} km/h</p></div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 border-t border-[#e6ebe4] pt-3">
+          {forecast.slice(1,4).map(day=><div key={day.date} className="flex flex-col items-center gap-1 text-sm">
+            <span>{formatDate(day.date)}</span>{getWeatherIcon(day.code,day.temp)}<strong>{Number.isFinite(day.temp)?Math.round(day.temp)+'°':'—'}</strong><span className="text-xs">{day.rainForecastMm} mm</span>
+          </div>)}
+        </div>
+        <details className="mt-4 text-sm"><summary className="cursor-pointer py-2 font-semibold text-emerald-800">Settimana e fase lunare</summary>
+          {forecast.slice(4).map(day=><p key={day.date} className="py-1">{formatDate(day.date)} · {getWeatherCondition(day.code)} · {Number.isFinite(day.temp)?Math.round(day.temp)+'°':'—'} · {day.rainForecastMm} mm</p>)}
+          {lunarAdvice && <p className="mt-3"><strong>{lunarAdvice.phase}</strong> · {lunarAdvice.todayAdvice}</p>}
+        </details>
+      </>}
+    </div>
+  }
   return (
     <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg border border-blue-200 p-6">
       {/* Header */}

@@ -1,5 +1,7 @@
 'use client'
 
+import { LandTrail } from '@/components/shared/LandTrail'
+import { landQuery } from '@/services/workspaceNavigation'
 import { useState, useEffect, useCallback, type FormEvent } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -219,17 +221,18 @@ export default function LandZonesPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
+          <LandTrail garden={selectedGarden.id} current="Zone"/>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
               <Link
-                href="/app"
+                href={'/app/garden?'+landQuery(selectedGarden.id)} aria-label="Torna ai terreni"
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <ArrowLeft size={20} />
               </Link>
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  🌍 Gestione Zone Terreno
+                  Zone del terreno
                 </h1>
                 <p className="text-gray-600 mt-1">
                   {selectedGarden.name} • {zones.length} zone configurate

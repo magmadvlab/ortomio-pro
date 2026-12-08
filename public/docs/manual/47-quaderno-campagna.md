@@ -4,9 +4,9 @@ Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti e
 
 ## Aprire la campagna
 
-Apri **Gestione professionale → Quaderno di campagna**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
+Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
 
-Le schede raccolgono le operazioni dai rispettivi registri. Se hai già registrato un’irrigazione, cercala in **Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
+Su computer le sette sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
 
 ## Preparare la prima registrazione
 
@@ -18,11 +18,11 @@ Le schede raccolgono le operazioni dai rispettivi registri. Se hai già registra
 
 ## Dal piano al trattamento eseguito
 
-1. Apri **Trattamento** e scegli l’orto in **Nutrizione e trattamenti**. Nella scheda **Trattamenti** individua il lavoro previsto.
+1. Premi **Trattamento** per aprire la scheda **Trattamenti** dell’orto scelto. Individua il lavoro previsto. Usa **Torna al Quaderno** per riprendere la selezione precedente.
 2. Quando inizi il lavoro scegli **Avvia trattamento**. A lavoro finito apri **Modifica** (matita) prima di premere la spunta.
 3. Verifica data e ora, superficie, coltura e codice EPPO, **Avversità bersaglio**, stadio BBCH, prodotto, numero di autorizzazione, dose e unità. Controlla chi ha eseguito il lavoro e con quale attrezzatura. L’eventuale suggerimento BBCH deriva da un’osservazione degli ultimi 14 giorni. Verifica che sia ancora attuale.
 4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. La spunta **Completa trattamento** registra subito i dati salvati. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
-5. Nel Quaderno apri **Trattamenti** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
+5. Nel Quaderno apri **Operazioni → Trattamenti** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
 
 ## Verificare gli avvisi
 
@@ -32,7 +32,7 @@ Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, 
 
 ## Rettificare o annullare
 
-In **Trattamenti** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
+In **Operazioni → Trattamenti** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
 

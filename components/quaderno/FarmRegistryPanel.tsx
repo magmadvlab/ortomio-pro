@@ -29,9 +29,12 @@ export default function FarmRegistryPanel() {
     Promise.all([storage.getGardens(), storage.getFarmProfiles()]).then(([gs, farms]) => {
       if (!current) return
       setGardens(gs)
-      setGardenId(gs[0]?.id ?? '')
+      const params=new URLSearchParams(window.location.search)
+      const garden=params.get('garden')
+      const farm=params.get('farm')
+      setGardenId(garden ? gs.find(g=>g.id===garden)?.id ?? '' : gs[0]?.id ?? '')
       setProfiles(farms)
-      setFarmId(farms[0]?.id ?? '')
+      setFarmId(farm ? farms.find(f=>f.id===farm)?.id ?? '' : farms[0]?.id ?? '')
       setMode(farms.length ? 'list' : 'new')
     }).catch(err => { if (current) setError(registryError(err)) })
       .finally(() => { if (current) setLoading(false) })
@@ -64,20 +67,22 @@ export default function FarmRegistryPanel() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="min-w-0 text-sm font-medium">Azienda
               <select className={control} value={farmId} onChange={e => { setNotice(''); setFarmId(e.target.value) }}>
+                {!farmId && <option value="">Seleziona un’azienda</option>}
                 {profiles.map(p => <option key={p.id} value={p.id}>{p.legal_name} · {p.cuaa}</option>)}
               </select>
             </label>
             <label className="min-w-0 text-sm font-medium">Orto
               <select className={control} value={gardenId} onChange={e => { setNotice(''); setGardenId(e.target.value) }}>
+                {!gardenId && <option value="">Seleziona un orto</option>}
                 {gardens.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
               </select>
             </label>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className={secondary} onClick={() => { setNotice(''); setMode('edit') }}>Modifica azienda</button>
+            <button className={secondary} disabled={!profile} onClick={() => { setNotice(''); setMode('edit') }}>Modifica azienda</button>
             <button className={secondary} onClick={() => { setNotice(''); setMode('new') }}>Nuova azienda</button>
           </div>
-          {!gardenId && <p>Crea prima un orto nella sezione I Miei Orti.</p>}
+          {!gardens.length && <p>Crea prima un orto nella sezione I Miei Orti.</p>}
           {gardenId && profile && <ParcelList key={gardenId + ':' + farmId} gardenId={gardenId} farm={profile} storage={storage} />}
         </>
       )}

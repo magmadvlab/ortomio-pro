@@ -45,6 +45,34 @@ export async function loadNotebookData(db: SupabaseClient, gardenId: string, own
   return result
 }
 
+// Fetch both dates for batches and completed tasks. Their effective date depends on the event.
+export async function recentOperations(db:SupabaseClient, garden:string) {
+  const dates = [
+    ['treatment_register','treatment_date'],['fertilizer_application_logs','application_date'],
+    ['watering_logs','date'],['mechanical_work_register','work_date'],['harvest_logs','harvest_date'],
+    ['planting_batches','sowing_date'],['planting_batches','transplanting_date'],
+    ['garden_tasks','actual_completed_date'],['garden_tasks','date'],
+  ] as const
+  const pages=await Promise.all(dates.map(async ([table,date])=>{
+    let query=db.from(table).select(sources[table]).eq('garden_id',garden).not(date,'is',null)
+    if(table==='treatment_register') query=query.is('voided_at',null)
+    if(table==='watering_logs'||table==='garden_tasks') query=query.eq('completed',true)
+    if(table==='garden_tasks') {
+      query=query.in('task_type',['Sowing','Transplant'])
+      if(date==='date') query=query.is('actual_completed_date',null)
+    }
+    const {data,error}=await query.order(date,{ascending:false}).order('id',{ascending:false}).limit(3)
+    if(error) throw error
+    return {table,rows:data as unknown as NotebookRow[]}
+  }))
+  const data:NotebookData={}
+  for(const {table,rows} of pages){
+    const items=data[table]??=[]
+    for(const row of rows) if(!items.some(item=>item.id===row.id)) items.push(row)
+  }
+  return buildEntries(data).slice(-3).reverse()
+}
+
 export function buildEntries(data: NotebookData, includeVoided = false): NotebookEntry[] {
   const rows: NotebookEntry[]=[]
   const parcels=data.farm_parcels??[]
