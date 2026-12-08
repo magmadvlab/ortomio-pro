@@ -40,7 +40,7 @@
         {
           "id": "quaderno",
           "title": "Quaderno di campagna digitale",
-          "description": "Dal primo trattamento ai controlli su lotti, giacenze e rettifiche.",
+          "description": "Controlla quantità, date, lotti e rettifiche. Nel selettore Orto trovi anche gli orti archiviati.",
           "type": "manual",
           "link": "/docs/manual/47-quaderno-campagna"
         },
@@ -54,7 +54,7 @@
         {
           "id": "notebook-export",
           "title": "Esportare il Quaderno e il registro fitosanitario",
-          "description": "Scegli periodo e formato CSV, PDF o JSON per il tuo CAA.",
+          "description": "Prepara i file per il CAA o per un controllo. Per il committente seleziona trattamenti, periodo e scadenza.",
           "type": "manual",
           "link": "/docs/manual/23-export-system#quaderno-e-registro-fitosanitario"
         },

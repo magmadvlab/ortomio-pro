@@ -8,6 +8,10 @@ Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e
 
 Su computer le sette sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
 
+## Consultare un orto archiviato
+
+In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto cloud scompare dagli orti attivi e i link dei committenti vengono revocati. Apri **Quaderno → Orto → Orti archiviati** e scegli la campagna. Puoi consultare ed esportare semine, trapianti, trattamenti, concimazioni, irrigazioni, lavorazioni e raccolte. Le rettifiche e gli annullamenti restano visibili. L’archivio è in sola lettura anche se hai archiviato l’ultimo orto.
+
 ## Preparare la prima registrazione
 
 1. In [Aziende e appezzamenti](./41-settings-organization.md#aziende-e-appezzamenti) salva l’azienda con il CUAA, poi collega gli appezzamenti alle zone o ai filari. Puoi anche importarli da CSV.
@@ -29,6 +33,12 @@ Su computer le sette sezioni sono a sinistra. Su telefono usa il selettore **Sez
 In **Controlli** esamina i dati mancanti e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
 
 Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
+
+## Controllare le quantità e la data di registrazione
+
+Scegli il tipo di utilizzo nel modulo del trattamento. Per le superfici indica i metri quadrati e il metodo di identificazione. Per un ambiente chiuso indica il riferimento della struttura e il volume o la superficie. Per le sementi indica la quantità, l’unità e il lotto quando pertinente. Se mancano dati per convertire la dose, il valore calcolato resta vuoto e la riga compare in **Controlli**.
+
+Il confronto fra esecuzione e registrazione usa il calendario italiano. La soglia di 30 giorni è un promemoria indicativo da verificare con il consulente. Se manca la data di registrazione, controlla il documento originale.
 
 ## Rettificare o annullare
 

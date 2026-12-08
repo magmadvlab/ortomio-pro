@@ -54,7 +54,7 @@ Requisiti trasversali:
 - **G6 Export.** Schema `ortomio-qdca-v1` con i campi dell'allegato più `generatedAt`, azienda, CUAA. Formati JSON e CSV (UTF-8, separatore documentato). Test di validazione dello schema.
 - **G7 Ritardo.** Calcolare `registered_at - treatment_date`. Mostrare un avviso quando mancano 7 giorni alla finestra di 30 e quando è superata. Il termine usato è configurabile, con default 30 giorni, e verificato sul testo nazionale quando disponibile.
 - **G8 Esporta per autorità.** Pulsante "Esporta per controllo" con periodo, che scrive una voce nel registro attività.
-- **G9 Accesso committente.** Ruolo di sola lettura limitato al registro, con scadenza opzionale.
+- **G9 Accesso committente.** Link di sola lettura limitato ai trattamenti selezionati, con periodo e scadenza obbligatori.
 
 Vincoli: nessuna modifica distruttiva ai dati esistenti, migrazioni retrocompatibili, RLS invariata, revisioni obbligatorie per ogni modifica (già in vigore).
 
@@ -100,13 +100,19 @@ Strumento di coordinamento: ruflo-ai-team (team "QDCA Reg. 2023/564 — fase 1-2
 | G4 | Fatto (tipo B, ambienti chiusi): numero deposito/serra, volume m³ o superficie m², quantità per m³/m² calcolata, mai inventata. Nel form, nella rettifica con storico, nel planner e nell'export | `computeStructureAmounts()`, migrazione `20261208240000` |
 | G5 | Fatto (tipo C, sementi): quantità trattata in kg, t o numero, quantità per unità calcolata, lotto sementi se presente | `computeSeedAmounts()`, migrazione `20261208240000` |
 | G8 | Fatto: pulsante "Esporta per controllo" (PDF e JSON, ultimi 12 mesi, annullati inclusi) nella pagina export. Il download è già tracciato in `export_audit_log` con periodo e SHA-256 | `authorityExportParams()`, `app/app/export/page.tsx` |
-| G9 | Fatto: link di sola lettura per la persona contraente, revocabile, scadenza opzionale (1-365 giorni), token a 256 bit con solo l'hash nel database, ogni lettura tracciata con `share_id`. Espone solo il registro fitosanitario senza annullati | migrazione `20261208230000`, `services/notebookShare.server.ts`, `app/api/quaderno/share`, `app/api/quaderno/shared/[token]` |
+| G9 | Link revocabile per 1–100 trattamenti selezionati in un periodo, con scadenza di 1–365 giorni. Token nel frammento, invio via POST, solo hash nel database. Esclusi annullati, CUAA, dati operatore e note. Audit per download e limite di 20 richieste al minuto per link. | Migrazioni 20261208230000 e 20261209002000, servizi di condivisione ed export |
 | Fase 5 | Non eseguibile da codice: checklist in `QDCA_VALIDAZIONE_CAMPO.md` | |
 
-Non testato: le due migrazioni SQL non sono state eseguite su un database (nessun database locale in questa sessione). Test automatici: 4 unitari e 1 di export nuovi, suite `regulatory-exports-admin` e `precision-hub` verdi tranne `analytics computes stable benchmark and top gaps deterministically`, che fallisce anche senza queste modifiche.
+### Risultati iniziali, prima dell’integrazione nella PR #180
+
+Nella prima verifica le due migrazioni SQL non sono state eseguite su un database (nessun database locale in questa sessione). Test automatici: 4 unitari e 1 di export nuovi, suite `regulatory-exports-admin` e `precision-hub` verdi tranne `analytics computes stable benchmark and top gaps deterministically`, che fallisce anche senza queste modifiche.
 
 Fasi 1-4 chiuse lato codice. Fase 1 (T4): campi G2/G3 nel planner, colonne su `nutrition_treatments`, trigger `notebook_prepare_execution` esteso (copia completa della funzione precedente più due righe), avviso G7. Un test legge le migrazioni e verifica che gli enum SQL coincidano con quelli del codice. Il limite di 30 giorni è fisso in interfaccia: da rendere configurabile se lo Stato lo accorcia.
 
 Verifica indipendente (verificatore ruflo, commit 91b48ea): conversioni, migrazioni, export e form corretti. Test eseguiti dal verificatore: 20 su 20 su `qdcaCompliance` e `regulatory-exports-admin`. La suite `precision-hub` l'ho eseguita io: 1 fallimento (`analytics computes stable benchmark and top gaps deterministically`), presente anche prima delle modifiche (stash). Criterio 1 parziale: G2 e G3 mancano nel form di nuovo trattamento, G4, G5, G8, G9 non fatti.
 
 Verifica indipendente fasi 2-4 (commit 2a4a6d4): migrazioni, sicurezza del link e export corretti. Difetti trovati e corretti: quantità piccole arrotondate a 0 (ora 6 cifre significative), campi di un tipo di utilizzo precedente esportati dopo un cambio di tipo (ora filtrati per tipo e azzerati nel form). Limiti noti, non corretti: il lotto delle sementi è facoltativo nel form (l'allegato dice "se del caso"); l'endpoint pubblico del link non ha limite di richieste, rischio basso per il token a 256 bit; il token compare nel percorso dell'URL e quindi nei log d'accesso della piattaforma.
+
+### Verifica della versione integrata nella PR #180
+
+La prova locale su PostgreSQL con dati sintetici include le cinque migrazioni iniziali e le due successive per archivio e condivisione. Nella suite completa è passato anche il test di analytics citato sopra. Per i limiti della prova e la validazione ancora necessaria consultare [la checklist](QDCA_VALIDAZIONE_CAMPO.md).

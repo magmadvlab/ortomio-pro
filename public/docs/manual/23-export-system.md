@@ -38,6 +38,17 @@ Dal [Quaderno di campagna](./47-quaderno-campagna.md) scegli **Esporta** per rip
 
 Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export identifica la versione `ortomio-notebook-v1`. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
 
+### Per un controllo
+
+Con **PDF per controllo** o **JSON leggibile da macchina** scarichi il registro fitosanitario degli ultimi dodici mesi fino a oggi, inclusi i trattamenti annullati. Questi pulsanti usano un periodo proprio, indipendente dalle date del modulo.
+
+### Per un committente
+
+1. Scegli un orto attivo e vai in **Accesso per il committente**. Imposta le date e spunta i trattamenti dell’incarico. Se ci sono più di 100 risultati, restringi il periodo.
+2. Scegli una scadenza da 1 a 365 giorni. Il nome è un promemoria per te. Chi possiede il link può usarlo senza account.
+3. Premi **Crea link**, copialo subito e invialo solo al destinatario. Il link consente di scaricare PDF, CSV e JSON delle righe selezionate ancora valide nel periodo. Sono esclusi annullati, CUAA, dati dell’operatore, patentino e note. Ogni download è tracciato.
+4. Usa **Revoca** per interrompere l’accesso. Anche l’archiviazione dell’orto revoca i link. I file già scaricati restano al destinatario.
+
 ## Conservazione
 
 Il Quaderno non prevede cancellazione automatica dei trattamenti e delle revisioni. Le registrazioni protette impediscono anche la cancellazione a cascata dell’orto o dell’account associato. Per una richiesta di cancellazione occorre valutare gli obblighi di conservazione applicabili.

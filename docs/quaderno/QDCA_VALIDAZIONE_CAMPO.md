@@ -1,12 +1,20 @@
 # Validazione sul campo del registro fitosanitario (fase 5)
 
-Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronomi e un CAA prima del 1/1/2027. Nessuna di queste verifiche è stata eseguita.
+Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronomi e un CAA prima del 1/1/2027. La validazione con agronomi e CAA e il collaudo su staging sono ancora da eseguire.
 
-## Da eseguire prima
-- [ ] Applicare le migrazioni `20261208200000` … `20261208240000` su un database di staging e lanciare `__tests__/precision-hub/notebookRevisions.sql` e `__tests__/regulatory-exports-admin/p7_sql_assertions.sql`.
+## Prove locali della PR #180
+
+- [x] Applicate su PostgreSQL 18 locale le cinque migrazioni da 20261208200000 a 20261208240000 e le due successive 20261209001000 e 20261209002000. Schema di base parziale con dati sintetici, inclusa una registrazione precedente.
+- [x] Eseguiti p7_sql_assertions.sql, notebookRevisions.sql e notebookArchive.sql. Provati i tre tipi di utilizzo, rettifica, annullamento, storico, archivio, protezione delle date e limite di letture. Una prova con due connessioni ha bloccato una scrittura concorrente sull’orto in archiviazione.
+- [x] Verificati in browser locale con risposte Supabase simulate il download anonimo dei trattamenti selezionati in PDF, CSV e JSON, la revoca, il cambio orto e la consultazione senza orti attivi. La scadenza è coperta da un test automatico del servizio.
+
+## Da ripetere su staging prima del rilascio
+
+- [ ] Applicare le sette migrazioni in ordine su staging con lo schema effettivo. Lanciare __tests__/precision-hub/notebookRevisions.sql, __tests__/precision-hub/notebookArchive.sql e __tests__/regulatory-exports-admin/p7_sql_assertions.sql.
 - [ ] Creare un trattamento per ciascun tipo (superfici, ambiente chiuso, sementi) dal planner, controllare che i campi arrivino nel registro e nell'export.
 - [ ] Rettificare e annullare un trattamento: lo storico deve riportare i nuovi campi.
-- [ ] Creare un link per il committente, aprirlo da una finestra anonima, revocarlo, verificare 404 dopo la revoca e dopo la scadenza.
+- [ ] Creare un link per un solo trattamento fra due nello stesso periodo. Da una finestra anonima verificare tutti i formati, i dati esclusi, la revoca e la scadenza. Il download deve rispondere 404 dopo revoca o scadenza. Verificare che il token manchi nei log URL.
+- [ ] Archiviare l’ultimo orto attivo. Confrontare righe, identificativi, revisioni e riferimenti di tutte le fonti, comprese semine, trapianti e raccolte. Verificare l’export, il blocco delle modifiche, la revoca dei link e il rifiuto dell’accesso da un secondo account.
 
 ## Domande per agronomo e CAA
 1. L'export per controllo contiene i campi che l'organo di controllo chiede in pratica? Quale formato accetta (PDF, CSV, JSON)?
