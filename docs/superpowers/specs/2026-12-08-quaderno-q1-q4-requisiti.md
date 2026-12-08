@@ -4,24 +4,24 @@ Data: 2026-12-08 · Stato: bozza per approvazione · Origine: `docs/superpowers/
 Base di codice: `main` con Fasi 0–5 integrate (`services/campaignNotebookService.ts`, `services/treatmentCompletenessService.ts`, `components/quaderno/*`, `app/app/quaderno/page.tsx`, migrazioni `20261208*`).
 
 ## Problema
-Il registro trattamenti è completo, ma l'app non aiuta l'utente su sei punti richiesti o attesi dalla normativa 2027: termine di registrazione, conservazione, soggezione all'obbligo, dati di concimazione e irrigazione, controlli su macchine e operatori, trattamenti su sementi e prodotti stoccati. Scadenza operativa: 1/1/2027.
+L’app non aiuta l'utente su sei punti richiesti o attesi dalla normativa 2027: termine di registrazione, conservazione, soggezione all'obbligo, dati di concimazione e irrigazione, controlli su macchine e operatori, trattamenti su sementi e prodotti stoccati. Scadenza operativa: 1/1/2027.
 
 ## Principi
 1. **Mai dichiarare conformità.** L'app segnala e stima; la decisione resta all'utente e al CAA. Ogni esito di soggezione porta le sue ipotesi in chiaro.
 2. **Regole come dati.** Termini, soglie ed esenzioni stanno in configurazione versionata (`rules/*.json`) con data di validità, perché la bozza AGEA può cambiare.
 3. **Una sola regola, più ingressi.** Verifica patentino, taratura e termini è una funzione pura usata sia dal percorso planner sia dagli inserimenti diretti.
-4. **Dati privati e storico intatto.** Nessuna modifica rende un record storico meno conservato di oggi. Migrazioni solo additive, con RLS e `search_path=''` come le esistenti.
+4. **Dati privati e storico intatto.** Nessuna modifica rende un record storico meno conservato di oggi. Migrazioni senza perdita di dati, con RLS e `search_path=''` come le esistenti.
 5. **Dato mancante non è dato falso.** Se manca un'informazione, l'esito è «da verificare», mai «non dovuto».
 
 ## Requisiti (accettazione = test automatici + verifica manuale indicata)
 
 ### Q1 — Tempo e conservazione
-- **R1.1 Termine.** `deadlineFor(treatmentDate, regime)`: regime `standard` = data + 30 giorni; regime `annual` = 31 gennaio dell'anno successivo (uso consentito fino al 2029). Il regime è una scelta del profilo azienda, predefinito `standard`.
-- **R1.2 Stato ritardo.** `lateStatus(treatmentDate, registeredAt, today, regime)` → `ok` | `in_scadenza` (da 20 giorni dal trattamento, non ancora registrato) | `tardivo` (registrato dopo il termine). Date in fuso `Europe/Rome`. Bordi testati: giorno 29, 30, 31; 31 dicembre → 1 gennaio; anno bisestile; regime `annual` a cavallo d'anno.
+- **R1.1 Termine.** `deadlineFor(treatmentDate, regime)`: regime `standard` = data + 30 giorni; regime `annual` = 31 gennaio dell'anno successivo (ipotesi da confermare per l’Italia). Il regime è una scelta del profilo azienda, predefinito `standard`.
+- **R1.2 Stato ritardo.** Usare `Europe/Rome`. Calcolare il ritardo delle righe registrate dalla data effettiva di trattamento e dalla registrazione attendibile. Per i piani ancora senza registro collegato, solo un’esecuzione confermata permette di calcolare `in_scadenza` dal giorno 20 o segnalare il termine superato. Una data prevista da sola non prova un trattamento. Testare giorni 19/20/29/30/31, anno bisestile, fine anno, piano annullato e duplicati.
 - **R1.3 Visibilità.** Nel quaderno e nella lista trattamenti compare «Registrato in ritardo» o «Da registrare entro il …». Compare anche nel PDF/JSON/CSV (campo `lateness`, `deadline`).
-- **R1.4 Data di inserimento affidabile.** `registered_at` è impostata dal database all'inserimento, non dal client, e non modificabile. Se la colonna `created_at` esiste già e soddisfa questo requisito, si riusa.
-- **R1.5 Conservazione.** Eliminare un orto o un account **non cancella** né lascia orfani i trattamenti: l'operazione viene bloccata con messaggio chiaro oppure richiede un export e un archivio. Test su database di prova con orto che ha trattamenti: la cancellazione non perde righe silenziosamente.
-- **R1.6 Archivio.** Una funzione `archive_garden_register(garden_id)` produce l'export JSON del registro e lo conserva in una tabella/archivio privato prima di qualunque eliminazione consentita.
+- **R1.4 Data di inserimento affidabile.** Il server sovrascrive `created_at` all’inserimento e ne impedisce ogni modifica, anche con una motivazione. Per i dati pregressi non verificabili indicare «da verificare». Rettifica e annullamento producono una revisione ciascuno senza alterare la data iniziale.
+- **R1.5 Conservazione.** La rimozione di un orto con registrazioni archivia l’orto intero e conserva collegamenti, proprietario, storico ed etichette. Sono inclusi trattamenti e revisioni, concimazioni, irrigazioni, lavorazioni, semine, trapianti e raccolti. Verificare anche richieste dirette al database, errori e operazioni concorrenti. Nessuna modifica ai vincoli dell’account in questa fase.
+- **R1.6 Consultazione.** L’orto scompare dagli attivi. Il proprietario può aprire «Orti archiviati», consultare ed esportare il Quaderno anche senza altri orti attivi. Verificare che un secondo utente non possa consultarlo, esportarlo o archiviarlo. L’export non autorizza la cancellazione.
 
 ### Q2 — Dati azienda ed esenzioni
 - **R2.1 Tipo profilo.** `farm_profiles.profile_kind` ∈ `professional` | `family`. Se `family`, il quaderno mostra che l'obbligo non si applica agli orti familiari per autoconsumo e rimanda al CAA per conferma. Il valore non blocca la registrazione volontaria.
@@ -44,7 +44,7 @@ Il registro trattamenti è completo, ma l'app non aiuta l'utente su sei punti ri
 - **R3.3 Irrigazioni.** Tabella `water_sources` (tipo: pozzo | consorzio | corso_acqua | acquedotto | altro; n. concessione; ente; scadenza; note) per azienda; `watering_logs.water_source_id` opzionale; volume per ettaro calcolato quando c'è la superficie. Concessione scaduta alla data dell'irrigazione → avviso «Verifica concessione».
 - **R3.4 Macchine.** `farm_equipment`: `functional_check_number`, `functional_check_date`, `functional_check_expiry`, `functional_check_body`, allegato opzionale. `equipmentStatus(equipment, date)` → `ok` | `controllo_scaduto` | `controllo_mancante` | `taratura_scaduta`. L'intervallo non è fissato nel codice: viene dal dato (`expiry`) e, per la taratura, da `calibration_months`.
 - **R3.5 Operatori.** `farm_operators`: `license_kind` ∈ `acquisto` | `utilizzo` | `entrambi`, `license_issued`, `license_body`, `license_expiry`, allegato opzionale. `operatorStatus(operator, date, productRequiresLicense)` → `ok` | `scaduto` | `mancante` | `non_richiesto`.
-- **R3.6 Stessi avvisi ovunque.** Le funzioni R3.4 e R3.5 sono richiamate sia dal trigger del planner sia dal percorso di inserimento diretto (`treatmentRegistryService.ts`); stesso testo di avviso e stesso campo `register_warnings`.
+- **R3.6 Stessi avvisi ovunque.** Planner, operazioni unificate, registrazione diretta e API devono conservare dati storici di macchina e operatore verificati lato server. Applicare gli stessi controlli e messaggi anche in assenza di `planner_execution_id`. Verificare `register_warnings` dopo la scrittura.
 - **R3.7 Oggetto trattato.** `treatment_register.treated_object` ∈ `coltura` | `sementi` | `prodotto_stoccato`, predefinito `coltura`. Per `sementi` e `prodotto_stoccato` non sono obbligatori filare/appezzamento ma lo sono lotto e quantità; `missingTreatmentFields` si adegua.
 - **R3.8 Allegati.** Certificati (patentino, controllo funzionale, concessione) in storage privato per utente, con URL firmato a scadenza breve; nessun accesso pubblico.
 
@@ -58,9 +58,9 @@ Dichiarare conformità. Trasmettere al SIAN. Importare il PCG dal SIAN. Registro
 
 ## Rischi
 - **Bozza AGEA cambia** → regole in file versionati e `status: "bozza"` mostrato all'utente.
-- **Migrazione su dati reali** → solo colonne nuove con default; nessun `NOT NULL` senza default; prova su copia del database.
+- **Migrazione su dati reali** → preservare le righe storiche, verificare funzioni e trigger su copia isolata; nessun `NOT NULL` senza default; prova su copia del database.
 - **Falsa sicurezza** → l'esito `probabilmente_non_dovuto` non nasconde mai la registrazione e non disattiva il quaderno.
-- **Cascade e archivio** → cambiare le chiavi esterne tocca tabelle usate ovunque: prima test su database di prova, poi migrazione.
+- **Archivio** → conservare orto e collegamenti. Verificare consultazione ed esportazione su una copia isolata dello schema con dati sintetici.
 - **Proroga 31 gennaio non confermata** → il regime `annual` resta selezionabile ma l'interfaccia scrive che è «da confermare».
 
 ## Domande aperte (per l'utente / il consulente)
