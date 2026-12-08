@@ -1,30 +1,55 @@
 # Piano — Interfaccia viva (three.js)
 
 Spec: `docs/superpowers/specs/2026-12-08-interfaccia-viva-three.md`
+Regola di lavoro: ogni fase termina con `npx tsc --noEmit` pulito, `npm run test:living` verde, revisione del diff, commit e push. Nessuna fase resta a metà.
 
-## Fase A — Fondamenta e primi tre punti (fatta)
-- [x] A1 Dipendenze: `three`, `@react-three/fiber`, `@types/three`
-- [x] A2 Logica pura testata (`components/living/math.ts`): `decideLiving`, `moonLightPosition`, `growthStage`, `weatherSceneFromCode`, `moonFractionFromDays`, `irrigationFlowFromDays` — `__tests__/living/livingMath.test.ts` (14 test)
-- [x] A3 `LivingCanvas` (gating, visibilità, boundary, perdita contesto, ripiego)
-- [x] A4 Scene: `LivingWeather`, `LivingGrowth`, `LivingDrop` + import lazy `components/living/index.tsx`
+## Fase A — Fondamenta e primi tre punti (FATTA, PR #174)
+- [x] A1 Dipendenze `three`, `@react-three/fiber`, `@types/three`
+- [x] A2 `components/living/math.ts` + 14 test
+- [x] A3 `LivingCanvas` (gating, visibilità, boundary, perdita contesto)
+- [x] A4 `LivingWeather`, `LivingGrowth` (pomodoro), `LivingDrop`, import lazy
 - [x] A5 Integrazione: `WeatherLunarWidget`, `ProgressCard`, `IrrigationZoneList`
 - [x] A6 Pagina prova `/test/living` (solo dev)
-- [x] A7 `npm run test:living` aggiunto a `test:app`; `tsc` pulito
+- [x] A7 `test:living` dentro `test:app`
 
-## Fase B — Testata dashboard (da fare)
-- [ ] B1 `LivingFieldScene`: terreno, filari, cielo con ora/stagione/meteo reali (props da `HomeDashboard`)
-- [ ] B2 Test pura: `skyForHour(hour, season)` (colori/luce)
-- [ ] B3 Integrazione in `components/shared/HomeDashboard.tsx` con ripiego statico (gradiente)
+## Fase B — Diorama dashboard
+Dipende da: ok sullo stile (decisione 1).
+- [ ] B1 Test prima: aggiungere a `__tests__/living/livingMath.test.ts` i casi di `skyForHour` (alba/giorno/tramonto/notte, inverno vs estate), `seasonForDate` (emisfero nord/sud, bordi 20–21 mar/giu/set/dic), `seasonTint`
+- [ ] B2 Implementare le tre funzioni pure in `components/living/math.ts` (rosso → verde)
+- [ ] B3 `components/living/LivingFieldScene.tsx`: terreno, filari, piantine (riuso geometrie di `LivingGrowth`, estrarle in `components/living/plantParts.ts`), cielo, sole/luna, meteo
+- [ ] B4 Export lazy in `components/living/index.tsx`
+- [ ] B5 Integrare in `components/shared/HomeDashboard.tsx` sopra la riga garden/meteo; props da `activeGarden`, `forecast`, colture attive; ripiego = gradiente statico di pari altezza
+- [ ] B6 Aggiungere il diorama a `/test/living` con selettori ora/stagione/meteo per prova manuale
+- [ ] B7 Screenshot headless: mattina/mezzogiorno/notte × sole/pioggia; controllo nessun salto di layout
+- [ ] B8 Revisione, `tsc`, test, commit, push
+Criterio: cambiando ora/stagione/meteo la scena cambia coerentemente; con reduced-motion si vede il gradiente.
 
-## Fase C — Salute e segnali (da fare)
-- [ ] C1 `LivingHealthOrb` (punteggio → colore/respiro) in `components/health`
-- [ ] C2 `LivingSignal` per stato sensori (misurato/stimato/assente/simulato)
+## Fase C — Salute e segnali
+- [ ] C1 Test: `healthScore`, `healthTone`, `signalStyle` (tutti gli stati, incluso «simulated non pulsa»)
+- [ ] C2 Funzioni pure in `math.ts`
+- [ ] C3 `LivingHealthOrb.tsx` + integrazione in `components/health/HealthDashboard.tsx` (accanto a `healthyCount`)
+- [ ] C4 `LivingSignal.tsx` + integrazione nelle card dispositivi/sensori (individuare i file con `grep -rn "simulated" components`)
+- [ ] C5 Aggiungere entrambi a `/test/living`
+- [ ] C6 Revisione, `tsc`, test, commit, push
+Criterio: lo stato visivo non è mai «più vivo» del dato; testo del punteggio sempre presente in HTML.
 
-## Fase D — Shell (da fare)
-- [ ] D1 Marchio vivo nella `ProfessionalSidebar` (solo header, voci restano lucide)
-- [ ] D2 Valutare canvas condiviso (`View`) se le pagine superano ~6 canvas
+## Fase D — Shell
+- [ ] D1 `LivingMark.tsx` (foglia che oscilla) e uso in `components/professional/Sidebar.tsx` con ripiego `logo.png`
+- [ ] D2 Contatore canvas per pagina in dev (`console.warn` oltre 6) in `LivingCanvas`
+- [ ] D3 Decisione su `View` condiviso solo se il contatore supera la soglia nelle pagine reali
+- [ ] D4 Revisione, `tsc`, test, commit, push
 
-## Fase E — Qualità
-- [ ] E1 Verifica sull'app autenticata con dati reali (richiede login) su desktop e mobile
-- [ ] E2 Misura: FPS, memoria, peso bundle con/ senza three; budget: scena ≤ 5% CPU a riposo
-- [ ] E3 Verifica reduced-motion e senza WebGL (screenshot del ripiego)
+## Fase E — Qualità (chiusura)
+- [ ] E1 Verifica sull'app autenticata con dati reali, desktop e mobile (richiede login: la fai tu o mi dai un account di prova)
+- [ ] E2 Misura FPS, CPU a riposo, memoria, peso bundle con/senza three; riportare i numeri nella PR
+- [ ] E3 Matrice: reduced-motion, WebGL off, tab in background, rotazione, Safari iOS
+- [ ] E4 Aggiornare spec con esito misure; PR da draft a pronta; il merge lo fai tu
+
+## Rischi e mitigazioni
+| Rischio | Mitigazione |
+|---|---|
+| Troppi contesti WebGL | contatore D2, `View` condiviso se > 6 |
+| Peso bundle | three solo in `next/dynamic`, mai importato da pagine senza scene |
+| Batteria mobile | `frameloop` fermo fuori schermo, `low-power`, dpr ≤ 2, gating dispositivi deboli |
+| Scena che dice più del dato | `signalStyle`, test dedicati, testo reale sempre accanto |
+| Verifica visiva senza login | pagina `/test/living` + E1 con te |
