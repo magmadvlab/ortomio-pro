@@ -71,3 +71,19 @@ export function irrigationFlowFromDays(daysSinceWatering: number | null): number
   if (daysSinceWatering <= 2) return 0.5
   return 0.15
 }
+
+/** Smooth transitions tied to actual progress, never to the time spent on the page. */
+export function growthPose(progress: number) {
+  const p = clamp01(progress)
+  const ease = (start: number, end: number) => {
+    const t = clamp01((p - start) / (end - start))
+    return t * t * (3 - 2 * t)
+  }
+  return {
+    stem: 0.19 + 0.81 * ease(0.06, 0.63),
+    leaves: Array.from({ length: 6 }, (_, i) => ease(0.26 + i * 0.052, 0.44 + i * 0.052)),
+    flowers: ease(0.67, 0.77) * (1 - 0.42 * ease(0.88, 1)),
+    fruit: ease(0.865, 0.95),
+    ripeness: ease(0.92, 1),
+  }
+}

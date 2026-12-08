@@ -1,79 +1,65 @@
 'use client'
 
-import { Canvas } from '@react-three/fiber'
-import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
-import { decideLiving, type LivingEnv } from './math'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { ContactShadows } from '@react-three/drei/core/ContactShadows'
+import { Suspense, useContext, useEffect, useRef, type ReactNode } from 'react'
+import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
+import { SceneContext } from './LivingIcon'
+import { moonLightPosition } from './math'
+import { preloadLivingModel, type LivingModel } from './useLivingModel'
 
-function detectEnv(): LivingEnv {
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
-  let hasWebGL = false
-  try {
-    const probe = document.createElement('canvas')
-    hasWebGL = Boolean(probe.getContext('webgl2') || probe.getContext('webgl'))
-  } catch { /* no WebGL */ }
-  return {
-    hasWebGL,
-    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    saveData: Boolean(nav.connection?.saveData),
-    lowEnd: (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2,
-  }
-}
-
-class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? this.props.fallback : this.props.children }
+function FirstFrame({ ready }: { ready: () => void }) {
+  const sent = useRef(false)
+  useFrame(() => {
+    if (!sent.current) {
+      sent.current = true
+      ready()
+    }
+  })
+  return null
 }
 
 interface LivingCanvasProps {
-  /** Flat icon shown on unsupported devices, reduced motion, before mount, or on any 3D failure. */
-  fallback: ReactNode
-  /** Accessible name: the canvas itself is decorative. */
-  label: string
-  className?: string
-  fov?: number
   children: ReactNode
+  model: LivingModel
+  moonPhase?: number
+  angle?: number
 }
 
-/**
- * One small transparent WebGL view. Renders only while on screen and only on devices
- * that can afford it; everything else gets the flat fallback, so the UI never depends on 3D.
- */
-export function LivingCanvas({ fallback, label, className = 'h-16 w-16', fov = 30, children }: LivingCanvasProps) {
-  const host = useRef<HTMLDivElement>(null)
-  const [enabled, setEnabled] = useState(false)
-  const [visible, setVisible] = useState(false)
-
+export function LivingCanvas({ children, model, moonPhase, angle = 0 }: LivingCanvasProps) {
+  const { visible, ready, failed } = useContext(SceneContext)
+  const lunar = moonPhase !== undefined
   useEffect(() => {
-    setEnabled(decideLiving(detectEnv()))
-  }, [])
-
-  useEffect(() => {
-    const node = host.current
-    if (!node || !enabled) return
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.01 })
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [enabled])
+    preloadLivingModel(model)
+    if (model === 'rain-cloud') preloadLivingModel('water-drop')
+  }, [model])
 
   return (
-    <div ref={host} role="img" aria-label={label} className={`relative inline-flex shrink-0 items-center justify-center ${className}`}>
-      {enabled ? (
-        <SceneBoundary fallback={fallback}>
-          <Canvas
-            frameloop={visible ? 'always' : 'never'}
-            dpr={[1, 2]}
-            gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
-            camera={{ position: [0, 0, 5], fov }}
-            onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setEnabled(false))}
-            aria-hidden
-          >
-            <ambientLight intensity={0.9} />
-            <directionalLight position={[2, 3, 4]} intensity={1.6} />
-            {children}
-          </Canvas>
-        </SceneBoundary>
-      ) : fallback}
-    </div>
+    <Canvas
+      frameloop={!visible ? 'never' : lunar || model === 'cloud' ? 'demand' : 'always'}
+      dpr={[1, 2]}
+      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+      camera={{ position: [0, 0.88, 4.92], fov: 13.5 }}
+      onCreated={({ gl }) => {
+        gl.outputColorSpace = SRGBColorSpace
+        gl.toneMapping = ACESFilmicToneMapping
+        gl.domElement.addEventListener('webglcontextlost', failed, { once: true })
+      }}
+      aria-hidden
+    >
+      <hemisphereLight args={['#fffefa', '#ffc9a1', lunar ? 0.1 : 1.15]} />
+      <group rotation-x={lunar ? -Math.atan2(0.88, 4.92) : 0}>
+        <directionalLight position={lunar ? moonLightPosition(moonPhase) : [-3, 4, 5]}
+          color={lunar ? '#fff7df' : '#fff1db'} intensity={lunar ? 3.6 : 2.25} />
+      </group>
+      <directionalLight position={[4, 1, 2]} color="#abd9ff" intensity={lunar ? 0.03 : 0.8} />
+      <directionalLight position={[1, 4, -4]} color="#fff4dd" intensity={lunar ? 0.08 : 1.8} />
+      <Suspense fallback={null}>
+        <group rotation-y={angle}>{children}</group>
+        <ContactShadows position={[0, -0.51, 0]} opacity={0.32} scale={1.3}
+          frames={1} far={0.55} resolution={64} blur={3.5} smooth={false} color="#183535" />
+        <FirstFrame ready={ready} />
+      </Suspense>
+    </Canvas>
   )
 }

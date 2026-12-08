@@ -1,12 +1,26 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { LivingIcon } from './LivingIcon'
+import type { LivingDropProps } from './LivingDrop'
+import type { LivingGrowthProps } from './LivingGrowth'
+import type { LivingWeatherProps } from './LivingWeather'
 
-/** three.js loads on demand and only in the browser: pages that never show a living icon pay nothing. */
-const placeholder = () => <span className="inline-block h-full w-full" aria-hidden />
+const Weather = dynamic(() => import('./LivingWeather'), { ssr: false })
+const Growth = dynamic(() => import('./LivingGrowth'), { ssr: false })
+const Drop = dynamic(() => import('./LivingDrop'), { ssr: false })
 
-export const LivingWeather = dynamic(() => import('./LivingWeather'), { ssr: false, loading: placeholder })
-export const LivingGrowth = dynamic(() => import('./LivingGrowth'), { ssr: false, loading: placeholder })
-export const LivingDrop = dynamic(() => import('./LivingDrop'), { ssr: false, loading: placeholder })
+export function LivingWeather(props: LivingWeatherProps) {
+  return <LivingIcon {...props} key={props.scene}><Weather {...props} /></LivingIcon>
+}
+
+export function LivingGrowth(props: LivingGrowthProps) {
+  return <LivingIcon {...props}><Growth {...props} /></LivingIcon>
+}
+
+export function LivingDrop(props: LivingDropProps) {
+  return <LivingIcon {...props}><Drop {...props} /></LivingIcon>
+}
+
 export { decideLiving, growthStage, irrigationFlowFromDays, moonFractionFromDays, moonLightPosition, weatherSceneFor, weatherSceneFromCode } from './math'
 export type { WeatherScene, GrowthStage } from './math'
