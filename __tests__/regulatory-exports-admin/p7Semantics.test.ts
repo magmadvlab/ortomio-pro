@@ -66,3 +66,31 @@ test('P7 migration makes regulatory evidence append-only and excludes demo evide
   assert.match(sql, /export_audit_log/)
   assert.match(sql, /admin_audit_log/)
 })
+
+test('treatments export uses the original parcel label and supports records without a parcel', async () => {
+  const { loadAuthorizedExportDataset } = await import('@/services/regulatoryExportService.server')
+  const rows = [
+    { id: 'one', parcel_id: 'p-100', parcel_label: 'Campo Nord - Fg. 007 part. 24' },
+    { id: 'two', parcel_id: null, parcel_label: null },
+  ]
+  const query = {
+    select(columns: string) {
+      assert.ok(columns.split(',').includes('parcel_id'))
+      assert.ok(columns.split(',').includes('parcel_label'))
+      return this
+    },
+    eq(column: string, value: string) {
+      assert.equal(column, 'garden_id')
+      assert.equal(value, 'garden-a')
+      return this
+    },
+    order: async () => ({ data: rows, error: null }),
+  }
+  const client = { from(table: string) { assert.equal(table, 'treatment_register'); return query } }
+  const output = await loadAuthorizedExportDataset(client as unknown as Parameters<typeof loadAuthorizedExportDataset>[0], { id: 'garden-a' }, 'treatments')
+  assert.equal(output.rows[0].parcelId, 'p-100')
+  assert.equal(output.rows[1].parcel, null)
+  for (const payload of [renderExportCsv(output), renderExportPdf(output)]) {
+    assert.match(new TextDecoder().decode(payload), /Campo Nord - Fg\. 007 part\. 24/)
+  }
+})

@@ -1690,6 +1690,12 @@ export class LocalStorageProvider implements IStorageProvider {
   }
 
   // Treatments
+  async getFarmProfiles(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
+  async upsertFarmProfile(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
+  async getFarmParcels(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
+  async upsertFarmParcel(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
+  async importFarmParcels(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
+
   async getTreatments(gardenId?: string, options?: { dateFrom?: string; dateTo?: string }): Promise<TreatmentRecordDB[]> {
     const key = 'ortomio_treatments';
     const allTreatments = JSON.parse(localStorage.getItem(key) || '[]') as TreatmentRecordDB[];

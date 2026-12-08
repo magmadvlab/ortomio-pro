@@ -1906,6 +1906,8 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  parcel_id?: string
+  parcel_label?: string
   planner_execution_id?: string
   id: string
   user_id: string

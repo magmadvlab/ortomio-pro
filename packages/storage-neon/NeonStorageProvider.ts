@@ -416,6 +416,12 @@ export class NeonStorageProvider implements IStorageProvider {
   async updateFertilizerApplicationLog(): Promise<FertilizerApplicationLogDB> { return this.notImplemented('updateFertilizerApplicationLog'); }
   async deleteFertilizerApplicationLog(): Promise<void> { return this.notImplemented('deleteFertilizerApplicationLog'); }
 
+  async getFarmProfiles(): Promise<never> { return this.notImplemented('getFarmProfiles'); }
+  async upsertFarmProfile(): Promise<never> { return this.notImplemented('upsertFarmProfile'); }
+  async getFarmParcels(): Promise<never> { return this.notImplemented('getFarmParcels'); }
+  async upsertFarmParcel(): Promise<never> { return this.notImplemented('upsertFarmParcel'); }
+  async importFarmParcels(): Promise<never> { return this.notImplemented('importFarmParcels'); }
+
   async getTreatments(): Promise<TreatmentRecordDB[]> { return []; }
   async getTreatment(): Promise<TreatmentRecordDB | null> { return null; }
   async createTreatment(): Promise<TreatmentRecordDB> { return this.notImplemented('createTreatment'); }

@@ -29,7 +29,9 @@ import type { FieldAlert } from '../../../types/fieldAlerts';
 import type { DiaryEvent, DiaryEventCreate } from '../../../types/diary';
 import type { UnifiedAgronomicMemoryEvent } from '../../../types/unifiedAgronomicMemory';
 
-export interface IStorageProvider {
+import type { FarmRegistryStorage } from '../../../types/farmRegistry';
+
+export interface IStorageProvider extends FarmRegistryStorage {
   readonly persistenceKind?: 'local' | 'cloud' | 'server';
   // Canonical durable diary and agronomic memory. Optional for legacy providers;
   // critical writers must fail closed when these capabilities are unavailable.
