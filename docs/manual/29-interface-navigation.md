@@ -18,6 +18,7 @@ Puoi leggere il manuale anche dall’[indice pubblico](./README.md). È utile qu
 | Planner AI | Pianificazione, calendario e lista attività | [Planner](./09-planner-ai-chat.md) |
 | Piante | Semi, piantine, piante e alberelli | [Piante](./21-individual-plants.md) |
 | Salute | Rischi, osservazioni e foto | [Salute](./39-health-monitoring.md) |
+| Quaderno di campagna | Operazioni per anno e appezzamento, magazzino e controlli | [Quaderno](./47-quaderno-campagna.md) |
 | Diario operativo | Cronologia di attività ed esiti | [Diario](./10-activity-registry.md) |
 | Raccolti | Quantità e qualità raccolte | [Raccolti](./40-harvest.md) |
 | Frutteto, Oliveto, Vigneto | Impianti e piante specializzate | Capitoli dedicati nell’indice |

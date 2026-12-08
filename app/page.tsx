@@ -3,12 +3,14 @@ import { redirect } from 'next/navigation'
 import LandingPage from '@/components/landing/LandingPage'
 import AuthedRedirect from '@/components/landing/AuthedRedirect'
 
+const description = 'Pianifica i lavori con OrtoMio, controlla i trattamenti per appezzamento ed esporta il Quaderno di campagna digitale in CSV, PDF o JSON.'
+
 export const metadata: Metadata = {
   title: 'OrtoMio | Decisioni agronomiche verificabili',
-  description: 'OrtoMio registra ogni intervento, punteggia le azioni del giorno su urgenza, impatto, fattibilità e costo, e firma ogni previsione con i dati usati. La decisione resta tua.',
+  description,
   alternates: { canonical: '/' },
-  openGraph: { title: 'OrtoMio | Decisioni agronomiche verificabili', description: 'L’orchestratore agronomico: registra, analizza, prevede — e spiega ogni proposta.', type: 'website' },
-  twitter: { card: 'summary_large_image', title: 'OrtoMio | Decisioni agronomiche verificabili', description: 'L’orchestratore agronomico: registra, analizza, prevede — e spiega ogni proposta.' },
+  openGraph: { title: 'OrtoMio | Decisioni agronomiche verificabili', description, type: 'website' },
+  twitter: { card: 'summary_large_image', title: 'OrtoMio | Decisioni agronomiche verificabili', description },
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>

@@ -6,7 +6,11 @@ Usa questo glossario quando una schermata contiene un termine poco familiare. Le
 
 | Termine | Significato pratico |
 | --- | --- |
-| Appezzamento, orto, giardino, garden | Lo spazio agricolo a cui sono collegati i dati. Può contenere ortaggi, alberi o viti. |
+| Appezzamento aziendale | Una parte dell’orto identificata nel Quaderno con superficie ed eventuali riferimenti catastali o al piano di coltivazione grafico (PCG). |
+| CUAA | Codice unico di identificazione delle aziende agricole. Nel profilo aziendale corrisponde al codice fiscale. |
+| CAA | Centro di assistenza agricola. Verifica con il tuo centro il formato da consegnare. |
+| SIAN | Sistema informativo agricolo nazionale. Il download dal Quaderno non trasmette i dati al portale. |
+| Orto, giardino, garden | Lo spazio agricolo a cui sono collegati i dati. Può contenere ortaggi, alberi o viti. |
 | Organizzazione | Il gruppo o l’azienda che riunisce persone e permessi. |
 | Zona terreno | Una parte dell’appezzamento che vuoi descrivere separatamente. |
 | Zona irrigua | Un settore gestito per l’irrigazione; non coincide automaticamente con una zona terreno. |
@@ -18,6 +22,10 @@ Usa questo glossario quando una schermata contiene un termine poco familiare. Le
 
 | Termine | Significato pratico |
 | --- | --- |
+| Codice EPPO | Identificativo usato nel registro per riconoscere la coltura. |
+| Stadio BBCH | Codice che descrive la fase di sviluppo osservata nella pianta. |
+| Intervallo di carenza (PHI) | Tempo da rispettare tra trattamento e raccolta secondo l’etichetta del prodotto. |
+| Lotto di magazzino | Partita di prodotto di cui controlli carichi, scarichi e giacenza. |
 | Task | Un’attività pianificata, con data e stato. |
 | Registro o log | La registrazione di ciò che è avvenuto. |
 | Timeline | La cronologia degli eventi. |

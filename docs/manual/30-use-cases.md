@@ -31,6 +31,8 @@ Se il task manca dopo un suggerimento AI, controlla la lista prima di crearne un
 5. Scarica e apri il file; confronta alcune righe con i registri.
 6. Condividi il documento indicando ciò che è misurato, stimato o mancante.
 
+Se il CAA ti chiede il registro dei trattamenti, apri il [Quaderno di campagna](./47-quaderno-campagna.md), verifica **Controlli** e scegli **Esporta → Registro fitosanitario**. Prima della consegna controlla che il file riguardi l’intero orto e il periodo concordato.
+
 ## Quando fermarsi
 
 Se il terreno non coincide, il salvataggio è incerto, il dispositivo non conferma o manca una valutazione necessaria, chiarisci prima quel punto. Proseguire con dati sbagliati rende meno affidabile anche il resoconto finale.

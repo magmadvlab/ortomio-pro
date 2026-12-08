@@ -5,9 +5,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ManualMarkdown from '@/components/help/ManualMarkdown'
+import CampaignNotebook from '@/components/landing/sections/CampaignNotebook'
 import ManualIndex from '@/components/help/ManualIndex'
 import { getManualChapters, readManualChapter } from '@/lib/manual/content'
 import { manualHref, headingId, matchesManualSearch } from '@/lib/manual/navigation'
+import { guidesService } from '@/services/guidesService'
+import helpResources from '@/docs/guides/help-resources.json'
 import { CAPABILITIES } from '@/config/capabilities'
 
 const chapters = getManualChapters()
@@ -93,7 +96,7 @@ test('search finds instructions within chapters and tolerates accents and word o
 
 test('the index offers beginner, daily and troubleshooting entry points with a labeled search', () => {
   const html = renderToStaticMarkup(<ManualIndex chapters={chapters} />)
-  for (const slug of ['27-quick-start', '44-daily-checklist', '42-troubleshooting']) assert.ok(html.includes(`/docs/manual/${slug}`))
+  for (const slug of ['27-quick-start', '44-daily-checklist', '47-quaderno-campagna', '42-troubleshooting']) assert.ok(html.includes(`/docs/manual/${slug}`))
   assert.match(html, /for="manual-search"/)
   assert.match(html, /id="manual-search"/)
   assert.match(html, /role="status"/)
@@ -104,4 +107,43 @@ test('the public copy contains exactly the same documents as the source', () => 
   const publicNames = readdirSync('public/docs/manual').filter(file => file.endsWith('.md')).sort()
   assert.deepEqual(publicNames, sourceNames)
   for (const file of sourceNames) assert.equal(readFileSync(`public/docs/manual/${file}`, 'utf8'), readFileSync(`docs/manual/${file}`, 'utf8'), file)
+})
+
+test('notebook help, onboarding and the manual agree on the execution and export workflow', () => {
+  const href = '/docs/manual/47-quaderno-campagna'
+  assert.equal(CAPABILITIES.find(item => item.id === 'quaderno')?.helpHref, href)
+  assert.equal(guidesService.getOnboardingTour().find(step => step.id === 'quaderno')?.action?.route, href)
+  for (const context of ['quaderno', 'settings', 'nutrition', 'export']) {
+    assert.ok(guidesService.getContextualHelp(context).some(item => item.link === href), context)
+  }
+  const chapter = chapters.find(item => item.slug === '47-quaderno-campagna')!
+  assert.ok(matchesManualSearch(chapter.content, 'CUAA lotto avversità rettifica'))
+  assert.match(chapter.content, /Avvia trattamento[\s\S]+Modifica[\s\S]+Salva[\s\S]+Completa trattamento/)
+  assert.match(chapter.content, /tutti gli appezzamenti dell’orto/)
+  assert.match(chapter.content, /non invia dati al SIAN o ad AGEA/)
+})
+
+test('in-app guides link to public manual routes and existing headings', () => {
+  const links = [
+    ...guidesService.getHelpResources().flatMap(category => category.resources.map(item => item.link)),
+    ...helpResources.quickLinks.filter(item => item.action.type === 'link').map(item => item.action.value),
+    ...guidesService.getOnboardingTour().flatMap(step => step.action?.route?.startsWith('/docs/') ? [step.action.route] : []),
+  ]
+  for (const link of links) {
+    if (link === '/docs/manual' || link.startsWith('https://')) continue
+    const [path, anchor] = link.split('#')
+    const chapter = chapters.find(item => '/docs/manual/' + item.slug === path)
+    assert.ok(chapter, link)
+    if (anchor) assert.ok(render(chapter.content).includes('id="' + anchor + '"'), link)
+  }
+})
+
+test('the public notebook example and manual agree on exports and transmission', () => {
+  const section = renderToStaticMarkup(<CampaignNotebook />)
+  const chapter = readManualChapter('47-quaderno-campagna')!
+  for (const text of ['Quaderno di campagna digitale', 'CSV, PDF o JSON', 'non invia dati al SIAN o ad AGEA']) {
+    assert.ok(section.includes(text) && chapter.includes(text), text)
+  }
+  for (const label of ['Registra', 'Controlla', 'Esporta']) assert.ok(section.includes('>' + label + '</button>'))
+  assert.ok(section.includes('id="quaderno-di-campagna"'))
 })

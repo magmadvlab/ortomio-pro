@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "categories": [
     {
       "id": "getting-started",
@@ -11,7 +11,7 @@
           "title": "Guida Rapida - 5 Minuti",
           "description": "Setup iniziale e primi passi con OrtoMio",
           "type": "manual",
-          "link": "/docs/manual/27-quick-start.md",
+          "link": "/docs/manual/27-quick-start",
           "duration": "5 min"
         },
         {
@@ -19,16 +19,51 @@
           "title": "Navigazione Interfaccia",
           "description": "Come muoversi nell'app e trovare le funzionalità",
           "type": "manual",
-          "link": "/docs/manual/29-interface-navigation.md",
+          "link": "/docs/manual/29-interface-navigation",
           "duration": "3 min"
         },
         {
           "id": "first-garden",
-          "title": "Crea il Tuo Primo Orto",
-          "description": "Video tutorial per configurare il primo orto",
-          "type": "video",
-          "link": "https://youtube.com/watch?v=example1",
+          "title": "Crea il tuo primo orto",
+          "description": "Organizza il terreno in zone e filari.",
+          "type": "manual",
+          "link": "/docs/manual/37-gardens-zones-rows",
           "duration": "8 min"
+        }
+      ]
+    },
+    {
+      "id": "quaderno",
+      "name": "Quaderno di campagna",
+      "icon": "book-open",
+      "resources": [
+        {
+          "id": "quaderno",
+          "title": "Quaderno di campagna digitale",
+          "description": "Dal primo trattamento ai controlli su lotti, giacenze e rettifiche.",
+          "type": "manual",
+          "link": "/docs/manual/47-quaderno-campagna"
+        },
+        {
+          "id": "farm-parcels",
+          "title": "Aziende e appezzamenti",
+          "description": "Configura il CUAA, i riferimenti catastali e le importazioni CSV.",
+          "type": "manual",
+          "link": "/docs/manual/41-settings-organization#aziende-e-appezzamenti"
+        },
+        {
+          "id": "notebook-export",
+          "title": "Esportare il Quaderno e il registro fitosanitario",
+          "description": "Scegli periodo e formato CSV, PDF o JSON per il tuo CAA.",
+          "type": "manual",
+          "link": "/docs/manual/23-export-system#quaderno-e-registro-fitosanitario"
+        },
+        {
+          "id": "notebook-help",
+          "title": "Problemi con il Quaderno",
+          "description": "Controlla registrazioni mancanti, scarichi di magazzino e filtri.",
+          "type": "manual",
+          "link": "/docs/manual/42-troubleshooting#quaderno-di-campagna"
         }
       ]
     },
@@ -42,7 +77,7 @@
           "title": "Predizioni AI",
           "description": "Come funzionano i consigli intelligenti",
           "type": "manual",
-          "link": "/docs/manual/01-ai-predictions.md",
+          "link": "/docs/manual/01-ai-predictions",
           "duration": "5 min"
         },
         {
@@ -50,7 +85,7 @@
           "title": "Chat AI Planner",
           "description": "Usa l'assistente AI per pianificare",
           "type": "manual",
-          "link": "/docs/manual/09-planner-ai-chat.md",
+          "link": "/docs/manual/09-planner-ai-chat",
           "duration": "4 min"
         },
         {
@@ -58,7 +93,7 @@
           "title": "Chat AI Globale",
           "description": "Assistente AI sempre disponibile",
           "type": "manual",
-          "link": "/docs/manual/08-global-ai-chat.md",
+          "link": "/docs/manual/08-global-ai-chat",
           "duration": "3 min"
         }
       ]
@@ -71,9 +106,9 @@
         {
           "id": "certifications",
           "title": "Certificazioni GlobalG.A.P.",
-          "description": "Gestione certificazioni e compliance",
+          "description": "Raccogli le evidenze da verificare con il tuo organismo di controllo.",
           "type": "manual",
-          "link": "/docs/manual/04-certifications.md",
+          "link": "/docs/manual/04-certifications",
           "duration": "10 min"
         },
         {
@@ -81,7 +116,7 @@
           "title": "Operazioni Drone",
           "description": "Monitoraggio aereo e analisi AI",
           "type": "manual",
-          "link": "/docs/manual/02-drone-operations.md",
+          "link": "/docs/manual/02-drone-operations",
           "duration": "8 min"
         },
         {
@@ -89,7 +124,7 @@
           "title": "Dati Satellitari NDVI",
           "description": "Analisi vegetazione da satellite",
           "type": "manual",
-          "link": "/docs/manual/05-ndvi-satellite.md",
+          "link": "/docs/manual/05-ndvi-satellite",
           "duration": "6 min"
         },
         {
@@ -97,7 +132,7 @@
           "title": "Mappe Prescrizione",
           "description": "Agricoltura di precisione VRT",
           "type": "manual",
-          "link": "/docs/manual/06-prescription-maps.md",
+          "link": "/docs/manual/06-prescription-maps",
           "duration": "12 min"
         }
       ]
@@ -112,15 +147,15 @@
           "title": "Sistema Irrigazione",
           "description": "Gestione irrigazione e calcoli automatici",
           "type": "manual",
-          "link": "/docs/manual/15-irrigation-system.md",
+          "link": "/docs/manual/15-irrigation-system",
           "duration": "7 min"
         },
         {
           "id": "nutrition-treatments",
-          "title": "Nutrizione e Trattamenti",
-          "description": "Fertilizzanti e fitofarmaci",
+          "title": "Nutrizione e trattamenti",
+          "description": "Cerca i prodotti nel catalogo del Ministero della Salute e registra i trattamenti eseguiti.",
           "type": "manual",
-          "link": "/docs/manual/16-nutrition-treatments.md",
+          "link": "/docs/manual/16-nutrition-treatments",
           "duration": "8 min"
         },
         {
@@ -128,7 +163,7 @@
           "title": "Tracking Piante Individuali",
           "description": "Monitoraggio plant-level avanzato",
           "type": "manual",
-          "link": "/docs/manual/21-individual-plants.md",
+          "link": "/docs/manual/21-individual-plants",
           "duration": "6 min"
         }
       ]
@@ -143,7 +178,7 @@
           "title": "Gestione Frutteto",
           "description": "Funzionalità specifiche per frutteti",
           "type": "manual",
-          "link": "/docs/manual/18-orchard-management.md",
+          "link": "/docs/manual/18-orchard-management",
           "duration": "9 min"
         },
         {
@@ -151,7 +186,7 @@
           "title": "Gestione Oliveto",
           "description": "Strumenti per olivicoltura",
           "type": "manual",
-          "link": "/docs/manual/19-olive-management.md",
+          "link": "/docs/manual/19-olive-management",
           "duration": "9 min"
         },
         {
@@ -159,7 +194,7 @@
           "title": "Gestione Vigneto",
           "description": "Viticoltura professionale",
           "type": "manual",
-          "link": "/docs/manual/20-vineyard-management.md",
+          "link": "/docs/manual/20-vineyard-management",
           "duration": "10 min"
         }
       ]
@@ -174,7 +209,7 @@
           "title": "Smart Hub Integrato",
           "description": "IoT, droni e automazioni",
           "type": "manual",
-          "link": "/docs/manual/14-smart-hub.md",
+          "link": "/docs/manual/14-smart-hub",
           "duration": "8 min"
         },
         {
@@ -182,7 +217,7 @@
           "title": "Diario Automatico",
           "description": "Registrazione automatica operazioni",
           "type": "manual",
-          "link": "/docs/manual/35-automated-diary.md",
+          "link": "/docs/manual/35-automated-diary",
           "duration": "5 min"
         }
       ]
@@ -197,23 +232,23 @@
           "title": "Contatti Supporto",
           "description": "Come contattare il team di supporto",
           "type": "guide",
-          "link": "/docs/manual/33-support-contacts.md",
+          "link": "/docs/manual/33-support-contacts",
           "duration": "2 min"
         },
         {
           "id": "use-cases",
           "title": "Casi d'Uso",
-          "description": "Esempi pratici di utilizzo",
+          "description": "Segui tre percorsi di esempio e verifica i dati salvati.",
           "type": "manual",
-          "link": "/docs/manual/30-use-cases.md",
+          "link": "/docs/manual/30-use-cases",
           "duration": "10 min"
         },
         {
           "id": "success-stories",
-          "title": "Storie di Successo",
-          "description": "Testimonianze e risultati reali",
+          "title": "Risultati ed esempi",
+          "description": "Come distinguere gli esempi dai risultati documentati.",
           "type": "manual",
-          "link": "/docs/manual/31-success-stories.md",
+          "link": "/docs/manual/31-success-stories",
           "duration": "8 min"
         }
       ]
@@ -221,33 +256,33 @@
   ],
   "quickLinks": [
     {
-      "id": "emergency-support",
-      "title": "Supporto Urgente",
-      "description": "Contatta il supporto per problemi urgenti",
-      "icon": "alert-circle",
+      "id": "manual",
+      "title": "Manuale utente",
+      "description": "Cerca un argomento nel manuale.",
+      "icon": "book",
       "action": {
-        "type": "email",
-        "value": "support@ortomio.com"
+        "type": "link",
+        "value": "/docs/manual"
       }
     },
     {
-      "id": "video-tutorials",
-      "title": "Video Tutorial",
-      "description": "Playlist completa su YouTube",
-      "icon": "video",
+      "id": "notebook",
+      "title": "Quaderno di campagna",
+      "description": "Prepara la campagna e verifica il registro.",
+      "icon": "book-open",
       "action": {
         "type": "link",
-        "value": "https://youtube.com/ortomio"
+        "value": "/docs/manual/47-quaderno-campagna"
       }
     },
     {
-      "id": "community",
-      "title": "Community Forum",
-      "description": "Discuti con altri utenti",
-      "icon": "users",
+      "id": "support",
+      "title": "Assistenza",
+      "description": "Scopri come segnalare un problema.",
+      "icon": "help-circle",
       "action": {
         "type": "link",
-        "value": "https://community.ortomio.com"
+        "value": "/docs/manual/33-support-contacts"
       }
     }
   ]

@@ -2,10 +2,11 @@
 
 La guida spiega dove andare, cosa compilare, quando intervenire e come verificare il risultato. È pensata anche per chi usa l’app per la prima volta.
 
-**Aggiornamento:** 18 novembre 2026. Le guide spiegano dove andare, quali campi compilare, quando intervenire e come verificare il risultato.
+**Aggiornamento:** 8 dicembre 2026. Le guide spiegano dove andare, quali campi compilare, quando intervenire e come verificare il risultato.
 
-## Tre punti di partenza
+## Quattro punti di partenza
 
+- [Quaderno di campagna digitale](./47-quaderno-campagna.md)
 - [È la prima volta](./27-quick-start.md)
 - [Che cosa faccio oggi?](./44-daily-checklist.md)
 - [Qualcosa non funziona](./42-troubleshooting.md)
@@ -37,6 +38,7 @@ Prima di salvare controlla terreno, data, luogo e unità. Dopo il salvataggio ri
 - [Planner AI: scegliere la vista giusta](./09-planner-ai-chat.md)
 - [Calendario e attività: creare, eseguire, verificare](./38-calendar-tasks.md)
 - [Irrigazione: impianti, zone e registrazioni](./15-irrigation-system.md)
+- [Quaderno di campagna digitale](./47-quaderno-campagna.md)
 - [Nutrizione e trattamenti: dal piano al registro](./16-nutrition-treatments.md)
 - [Lavorazioni: registrare un lavoro davvero eseguito](./17-mechanical-operations.md)
 - [Salute: leggere gli avvisi e raccogliere osservazioni](./39-health-monitoring.md)

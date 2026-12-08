@@ -1,0 +1,43 @@
+# Quaderno di campagna digitale
+
+Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti eseguiti e preparare i file da condividere con il tuo consulente o CAA. La funzione è in beta e richiede un account cloud con accesso alla gestione professionale.
+
+## Aprire la campagna
+
+Apri **Gestione professionale → Quaderno di campagna**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
+
+Le schede raccolgono le operazioni dai rispettivi registri. Se hai già registrato un’irrigazione, cercala in **Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
+
+## Preparare la prima registrazione
+
+1. In [Aziende e appezzamenti](./41-settings-organization.md#aziende-e-appezzamenti) salva l’azienda con il CUAA, poi collega gli appezzamenti alle zone o ai filari. Puoi anche importarli da CSV.
+2. Torna al Quaderno. In **Appezzamenti e colture** controlla che i riferimenti corrispondano al terreno su cui lavori.
+3. In **Operatori → Aggiungi operatore** registra chi esegue il lavoro e, se pertinente, numero e scadenza del patentino. Nel modulo del trattamento puoi anche selezionare **Profilo personale** come operatore.
+4. In **Macchinari → Aggiungi macchinario** inserisci tipo, eventuale targa e ultima taratura. L’intervallo impostato serve per il promemoria interno. Verifica le scadenze applicabili alla macchina.
+5. Prepara la scheda del prodotto in [Nutrizione e trattamenti](./16-nutrition-treatments.md#catalogo-del-ministero-della-salute). Per seguire le giacenze apri **Magazzino → Carica un nuovo lotto**, verifica quantità e unità e premi **Registra lotto**.
+
+## Dal piano al trattamento eseguito
+
+1. Apri **Trattamento** e scegli l’orto in **Nutrizione e trattamenti**. Nella scheda **Trattamenti** individua il lavoro previsto.
+2. Quando inizi il lavoro scegli **Avvia trattamento**. A lavoro finito apri **Modifica** (matita) prima di premere la spunta.
+3. Verifica data e ora, superficie, coltura e codice EPPO, **Avversità bersaglio**, stadio BBCH, prodotto, numero di autorizzazione, dose e unità. Controlla chi ha eseguito il lavoro e con quale attrezzatura. L’eventuale suggerimento BBCH deriva da un’osservazione degli ultimi 14 giorni. Verifica che sia ancora attuale.
+4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. La spunta **Completa trattamento** registra subito i dati salvati. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
+5. Nel Quaderno apri **Trattamenti** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
+
+## Verificare gli avvisi
+
+In **Controlli** esamina i dati mancanti e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
+
+Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
+
+## Rettificare o annullare
+
+In **Trattamenti** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
+
+Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
+
+## Preparare i file per il CAA
+
+Premi **Esporta** e controlla orto e periodo. **Il file comprende tutti gli appezzamenti dell’orto**, anche se nella pagina ne stavi guardando uno solo. Scegli **Quaderno di campagna** per tutte le operazioni oppure **Registro fitosanitario** per i soli trattamenti. Puoi scaricare CSV, PDF o JSON.
+
+Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Verifica con il CAA quale formato accetta. Il download non invia dati al SIAN o ad AGEA e non certifica la conformità del registro. Per lo schema JSON, gli annullamenti e la conservazione leggi [Export](./23-export-system.md#quaderno-e-registro-fitosanitario).

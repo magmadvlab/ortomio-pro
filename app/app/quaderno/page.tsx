@@ -90,6 +90,7 @@ export default function NotebookPage() {
       <div className="flex flex-wrap gap-2">
         <Link href="/app/nutrition" className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>
         <Link href={'/app/export?dataset=campaign_notebook&garden_id='+garden+'&year='+year} className={secondary+' inline-flex items-center gap-1'}><Download size={16}/>Esporta</Link>
+        <Link href="/docs/manual/47-quaderno-campagna" className={secondary+' inline-flex items-center gap-1'}><BookOpen size={16} aria-hidden/>Guida</Link>
         <button className={secondary} aria-label="Aggiorna quaderno" onClick={refresh}><RefreshCw size={16}/></button>
       </div>
     </header>

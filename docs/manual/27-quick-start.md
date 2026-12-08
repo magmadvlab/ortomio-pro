@@ -49,6 +49,8 @@ Non registrare lo stesso impianto due volte per farlo apparire in due schermate.
 4. Salva una volta e attendi l’esito. Riapri il registro per verificare il risultato.
 5. Controlla il task e il **Diario operativo**. Se manca una registrazione, non crearne subito una seconda: consulta [Problemi e soluzioni](./42-troubleshooting.md).
 
+Se usi la gestione professionale, segui la [prima configurazione del Quaderno](./47-quaderno-campagna.md#preparare-la-prima-registrazione) prima di registrare i trattamenti. Prepara il CUAA e i riferimenti degli appezzamenti.
+
 ## Come sai che hai finito
 
 Hai un appezzamento riconoscibile, almeno una coltura descritta e una prima attività coerente tra piano e registro. Un numero a zero non è sempre un errore: all’inizio mancano storico, misure e risultati.

@@ -69,6 +69,15 @@ export function OnboardingStep7Tutorial({ onComplete, onBack }: OnboardingStep7T
         </div>
       </div>
 
+      <p className="text-sm leading-6 text-gray-700">
+        Usi la gestione professionale? La{' '}
+        <a href="/docs/manual/47-quaderno-campagna" target="_blank" rel="noopener noreferrer"
+          className="font-semibold text-ortomio-green-800 underline underline-offset-2">
+          guida al Quaderno di campagna<span className="sr-only"> (si apre in una nuova scheda)</span>
+        </a>{' '}
+        spiega come collegare gli appezzamenti, registrare i trattamenti ed esportare i dati.
+      </p>
+
       <div className="flex gap-3">
         <Button
           variant="outline"

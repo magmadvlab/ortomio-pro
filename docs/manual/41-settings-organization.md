@@ -38,6 +38,17 @@ Apri **Aspetto**, scegli **Chiaro**, **Scuro** o **Automatico: segui il disposit
 4. I collegamenti a frutteto, oliveto e vigneto aprono il modulo della coltura mantenendo il terreno scelto.
 5. Dopo il salvataggio controlla nome, superficie e posizione nella scheda.
 
+## Aziende e appezzamenti
+
+1. Apri **Impostazioni → Aziende e appezzamenti**. Inserisci **Denominazione o nome e cognome** e **CUAA (codice fiscale)**. Tieni distinta l’eventuale partita IVA. Premi **Salva azienda**. Il controllo del formato non verifica il fascicolo SIAN.
+2. Seleziona l’orto e scegli **Aggiungi appezzamento**. Indica nome e superficie in ettari. Se disponibile, riporta il riferimento al piano di coltivazione grafico (PCG).
+3. Per i dati catastali compila insieme comune, foglio e particella. Puoi aggiungere subalterno, codice Belfiore e sezione censuaria. Il collegamento alla [consultazione delle particelle SIAN](https://www.sian.it/consBenePart/ricerca.do) apre il servizio esterno senza trasmettere i dati inseriti.
+4. In **Collegamento** scegli il filare o la zona e premi **Salva appezzamento**. Quando esistono entrambi i riferimenti, ha precedenza il filare. Controlla il risultato nel [Quaderno di campagna](./47-quaderno-campagna.md). Le modifiche anagrafiche valgono per le nuove registrazioni e lasciano invariati i dati storici.
+
+### Importare più appezzamenti
+
+Scegli **Importa da CSV → Scarica il modello CSV**. Mantieni le intestazioni del modello, inclusi i campi facoltativi `codice_belfiore` e `sezione_censuaria`. Salva in UTF-8. Carica il file e verifica in anteprima comune, particelle e superfici prima di scegliere **Conferma importazione**. L’importazione usa il file che fornisci e non scarica il fascicolo dal SIAN.
+
 ## Organizzazione, membri e inviti
 
 1. Apri **Organizzazione** e seleziona quella corretta.

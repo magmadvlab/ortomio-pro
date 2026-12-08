@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import LandingHeader from '@/components/landing/LandingHeader'
 import LandingFooter from '@/components/landing/LandingFooter'
+import CampaignNotebook from '@/components/landing/sections/CampaignNotebook'
 import FinalCta from '@/components/landing/sections/FinalCta'
 
 export const metadata: Metadata = {
   title: 'Come funziona OrtoMio | Dal satellite alla singola pianta',
   description:
-    'Come OrtoMio trasforma satellite, suolo, acqua e storia delle piante in una coda di azioni punteggiate e spiegate.',
+    'Scopri come OrtoMio collega i dati del campo alle attività quotidiane e come controllare ed esportare il Quaderno di campagna digitale.',
   alternates: { canonical: '/come-funziona' },
   robots: { index: false, follow: false },
 }
@@ -235,6 +236,16 @@ export default function ComeFunzionaPage() {
           </div>
         </section>
 
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <CampaignNotebook />
+          <p className="mx-auto mt-6 max-w-3xl leading-relaxed text-gray-700">
+            Per iniziare, apri Aziende e appezzamenti nelle Impostazioni. Puoi importare le
+            particelle da CSV e collegarle a zone o filari. Quando completi un trattamento,
+            verifica l’operatore, il macchinario e il lotto utilizzato. In Controlli trovi i dati
+            mancanti e le eventuali raccolte segnalate durante l’intervallo di carenza.
+          </p>
+        </div>
+
         <section aria-labelledby="certification-title" className="bg-white px-6 py-20 sm:py-28">
           <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[0.8fr_1fr] lg:gap-16">
             <div>
@@ -243,7 +254,7 @@ export default function ComeFunzionaPage() {
               </h2>
               <p className="mt-6 leading-relaxed text-gray-700">
                 Per biologico e GlobalG.A.P., OrtoMio aiuta a organizzare ciò che è già documentato
-                e a vedere cosa deve essere completato. Prepara evidenze; il certificato e la
+                e a vedere cosa deve essere completato. Il certificato e la
                 valutazione restano agli organismi competenti.
               </p>
             </div>
