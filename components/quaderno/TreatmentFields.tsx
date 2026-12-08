@@ -1,0 +1,76 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { eppoCandidates, eppoCrops, resolveEppo } from '@/data/eppoCrops'
+import { useStorage } from '@/packages/core/hooks/useStorage'
+import { latestBbch } from '@/services/treatmentCompletenessService'
+import type { NutritionTreatment, TreatmentProduct } from '@/types/nutrition'
+import type { FieldRow, PhytoInventoryItemDB } from '@/types'
+import { FarmResources } from './FarmResources'
+import { control } from './FarmProfileForm'
+
+const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
+export function TreatmentFields({ gardenId, form, product, change, disabled }: {
+  gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
+  change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean
+}) {
+  const { storageProvider: storage } = useStorage()
+  const [rows,setRows]=useState<FieldRow[]>([])
+  const [inventory,setInventory]=useState<PhytoInventoryItemDB[]>([])
+  const [error,setError]=useState('')
+  const [observation,setObservation]=useState<{scope:string; value?:number}>()
+  const plants = form.plantIds?.join(',') ?? ''
+  const date = form.actualApplicationDate || form.scheduledDate || ''
+  const crop = rows.find(row=>row.id===form.fieldRowId)?.cultivar ?? ''
+  const scope = [gardenId,form.fieldRowId,plants,date].join(':')
+  const suggested = observation?.scope === scope ? observation.value : undefined
+  const guess = resolveEppo(crop)
+  useEffect(()=>{
+    if (!disabled && guess && form.eppoCode === undefined) change({eppoCode:guess})
+  },[guess,disabled,form.eppoCode,change])
+  useEffect(()=>{
+    if (!disabled && suggested !== undefined && form.bbchStage === undefined) change({bbchStage:suggested})
+  },[suggested,disabled,form.bbchStage,change])
+  useEffect(()=>{
+    let active=true
+    Promise.all([storage.getFieldRows(gardenId),storage.getPhytoInventory(gardenId)]).then(([r,i])=>{
+      if(active){setRows(r);setInventory(i)}
+    }).catch(()=>{if(active)setError('Filari o giacenze non disponibili.')})
+    return ()=>{active=false}
+  },[storage,gardenId])
+  useEffect(()=>{
+    let active=true
+    setObservation(undefined)
+    if (form.fieldRowId || plants) {
+      const ids=plants.split(',').filter(Boolean)
+      const scopes = [...(form.fieldRowId ? [{fieldRowId:form.fieldRowId}] : []),...ids.map(plantId=>({plantId}))]
+      Promise.all(scopes.map(scope=>storage.getPhenologyObservations?.(gardenId,scope) ?? [])).then(groups=>{
+        if(active)setObservation({scope,value:latestBbch(groups.flat(),date,form.fieldRowId,ids)})
+      }).catch(()=>{if(active)setError('Osservazioni BBCH non disponibili.')})
+    }
+    return ()=>{active=false}
+  },[storage,gardenId,form.fieldRowId,plants,date,scope])
+  const suggestions=[...new Set([...(product?.targetPests??[]),...(product?.targetDiseases??[]),...(product?.targetWeeds??[])])]
+  return <fieldset disabled={disabled} className="grid min-w-0 gap-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm sm:grid-cols-2">
+    <legend className="px-1 font-semibold text-green-900">Registro fitosanitario</legend>
+    {error && <p role="alert" className="text-red-800 sm:col-span-2">{error}</p>}
+    <label>Filare<select className={control} value={form.fieldRowId ?? ''} onChange={e=>{
+      const row=rows.find(r=>r.id===e.target.value)
+      change({fieldRowId:row?.id ?? '',zoneId:row?.zoneId ?? '',eppoCode:undefined,bbchStage:undefined})
+    }}><option value="">Nessun filare</option>{rows.map(r=><option key={r.id} value={r.id}>{r.name} {r.cultivar}</option>)}</select></label>
+    <label>Coltura EPPO<select name="eppo" className={control} value={form.eppoCode ?? ''} onChange={e=>change({eppoCode:e.target.value || null})}>
+      <option value="">{eppoCandidates(crop).length>1 ? 'Più colture possibili, scegli' : 'Seleziona coltura'}</option>
+      {choices.map(([code,names])=><option key={code} value={code}>{names.join(' / ')} · {code}</option>)}
+    </select></label>
+    <label>Avversità bersaglio<input className={control} list="target-pests" value={form.targetPest ?? ''} onChange={e=>change({targetPest:e.target.value})}/>
+      <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist></label>
+    <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
+      {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>
+    <FarmResources kind="farm_operators" value={form.farmOperatorId} onChange={farmOperatorId=>change({farmOperatorId})} disabled={disabled}/>
+    <FarmResources kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
+    <label>Lotto da scaricare<select className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
+      <option value="">Automatico se univoco</option>{inventory.filter(i=>product?.registrationNumber && i.registration_number ? i.registration_number===product.registrationNumber : i.product_name.toLowerCase()===product?.name.toLowerCase()).map(i=><option key={i.id} value={i.id}>{i.product_name} · {i.lot_code || i.id.slice(0,8)} · {i.quantity} {i.quantity_unit || i.unit}</option>)}
+    </select></label>
+    <label>Volume effettivo miscela (L)<input className={control} type="number" min="0.001" step="any" value={form.mixtureLiters??''} onChange={e=>change({mixtureLiters:e.target.value?Number(e.target.value):null})}/></label>
+  </fieldset>
+}

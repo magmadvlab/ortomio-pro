@@ -33,7 +33,7 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 - [x] T1.4 Servizio di validazione e collegamento a filari o zone, con test e policy RLS.
 - [x] T1.5 Impostazioni → Aziende e appezzamenti. Inserimento, modifica e importazione CSV con anteprima ed errori per riga.
 - [x] T1.6 Il registro conserva `parcel_id` e `parcel_label` sui nuovi trattamenti collegati. CSV e PDF riportano il riferimento storico anche dopo una modifica.
-- [ ] Rilascio dopo revisione. Applicare la migrazione della Fase 1 prima del codice e verificare il flusso autenticato su Supabase. L'integrazione con il fascicolo AGEA resta in Fase 5.
+- [x] Fase 1 rilasciata nella PR #169 con prova SQL nel ruolo authenticated e rollback dei dati sintetici. L'integrazione con il fascicolo AGEA resta in Fase 5.
 
 ---
 
@@ -42,13 +42,13 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 **Obiettivo:** ogni trattamento ha tutti i campi richiesti, dati strutturati.
 
 **Task**
-- [ ] T2.1 Colture EPPO: `data/eppoCrops.ts` (codice EPPO ↔ nome IT, almeno le colture già presenti in `data/`), `treatment_register.eppo_code`. Risoluzione automatica da cultivar del filare; se ambigua → chiede all'utente. Test: mapping noto, ignoto, ambiguo.
-- [ ] T2.2 Avversità bersaglio nel modulo `TreatmentPlanner.tsx` (campo `targetPest`, già persistito in Fase 0) + suggerimenti da `targetPests/targetDiseases` del prodotto (solo suggerimento, mai auto-salvato).
-- [ ] T2.3 Stadio BBCH: `treatment_register.bbch_stage smallint (0-99)`; precompilato dall'ultima osservazione fenologica del filare/pianta entro 14 giorni, modificabile. Test: con/senza osservazione.
-- [ ] T2.4 Scarico magazzino: alla conferma trattamento, scalare `phyto_inventory` (unità convertite con `normalizeQuantityByArea` esistente in `services/agronomicOperationalEconomicsService.ts`); se scorta insufficiente → avviso, non blocco. **Prima verificare** se `treatmentRegistryService` già scarica (`updatePhytoInventoryItem`) per non duplicare. Test: scarico singolo, retry idempotente (`planner_execution_id`), scorta insufficiente.
-- [ ] T2.5 Operatori: tabella `farm_operators (id, user_id, name, license_number, license_expiry)`; `operator_id` su registro punta qui; fallback al profilo utente (`profiles.pesticide_license_*`). Avviso se patentino scaduto alla data trattamento, prodotto con `requires_license`. Test: scaduto/valido/non richiesto.
-- [ ] T2.6 Macchinari: `farm_equipment (id, user_id, name, type, plate_or_serial, last_calibration_date)`; `equipment_id` sul registro; `TreatmentPlanner` sostituisce testo libero `equipmentUsed` con selezione. Avviso se taratura > 12 mesi (soglia configurabile, da confermare con CAA).
-- [ ] T2.7 Controlli di completezza: `services/treatmentCompletenessService.ts` → lista campi mancanti per record (coltura EPPO, n. autorizzazione, dose+unità, operatore, data/ora, superficie, avversità, BBCH facoltativo). Test per ogni campo.
+- [x] T2.1 Colture EPPO: `data/eppoCrops.ts` (codice EPPO ↔ nome IT, almeno le colture già presenti in `data/`), `treatment_register.eppo_code`. Risoluzione automatica da cultivar del filare; se ambigua → chiede all'utente. Test: mapping noto, ignoto, ambiguo.
+- [x] T2.2 Avversità bersaglio nel modulo `TreatmentPlanner.tsx` (campo `targetPest`, già persistito in Fase 0) + suggerimenti da `targetPests/targetDiseases` del prodotto (solo suggerimento, mai auto-salvato).
+- [x] T2.3 Stadio BBCH: `treatment_register.bbch_stage smallint (0-99)`; precompilato dall'ultima osservazione fenologica del filare/pianta entro 14 giorni, modificabile. Test: con/senza osservazione.
+- [x] T2.4 Scarico magazzino: alla conferma trattamento, scalare `phyto_inventory` (conversioni atomiche nel database con area effettiva o volume misurato); se scorta insufficiente → avviso, non blocco. **Prima verificare** se `treatmentRegistryService` già scarica (`updatePhytoInventoryItem`) per non duplicare. Test: scarico singolo, retry idempotente (`planner_execution_id`), scorta insufficiente.
+- [x] T2.5 Operatori: tabella `farm_operators (id, user_id, name, license_number, license_expiry)`; `operator_id` su registro punta qui; fallback al profilo utente (`profiles.pesticide_license_*`). Avviso se patentino scaduto alla data trattamento, prodotto con `requires_license`. Test: scaduto/valido/non richiesto.
+- [x] T2.6 Macchinari: `farm_equipment (id, user_id, name, type, plate_or_serial, last_calibration_date)`; `equipment_id` sul registro; `TreatmentPlanner` sostituisce testo libero `equipmentUsed` con selezione. Avviso se taratura > 12 mesi (soglia configurabile, da confermare con CAA).
+- [x] T2.7 Controlli di completezza: `services/treatmentCompletenessService.ts` → lista campi mancanti per record (coltura EPPO, n. autorizzazione, dose+unità, operatore, data/ora, superficie, avversità, BBCH facoltativo). Test per ogni campo.
 - **Accettazione:** un trattamento completo non genera avvisi; uno incompleto elenca esattamente i campi mancanti; magazzino scalato una sola volta.
 - **Domanda aperta (bloccante solo per T2.6 soglia):** periodicità taratura accettata dai CAA.
 

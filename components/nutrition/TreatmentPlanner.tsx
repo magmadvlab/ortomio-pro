@@ -33,6 +33,9 @@ import {
 import { advancedNutritionService } from '@/services/advancedNutritionService'
 import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeedbackService'
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
+import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
+import { missingTreatmentFields } from '@/services/treatmentCompletenessService'
+import { eppoCrops } from '@/data/eppoCrops'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { executeNutritionTreatmentThroughUnifiedService } from '@/services/operationExecutionBridgeService'
 import { finalizeTaskExecutionPostAction } from '@/services/taskExecutionPostActionService'
@@ -195,7 +198,7 @@ export default function TreatmentPlanner({
     try {
       await advancedNutritionService.updateNutritionTreatment(treatmentId, {
         status: 'in_progress',
-        actualApplicationDate: new Date().toISOString().split('T')[0]
+        actualApplicationDate: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date())
       })
       await loadData()
     } catch (error) {
@@ -203,11 +206,13 @@ export default function TreatmentPlanner({
     }
   }
 
+  const [confirmation,setConfirmation] = useState('')
   const [executionError, setExecutionError] = useState<string | null>(null)
   const handleCompleteTreatment = async (treatment: NutritionTreatment) => {
     try {
       setExecutionError(null)
-      const executionDate = new Date().toISOString().split('T')[0]
+      setConfirmation('')
+      const executionDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date())
       const treatmentForExecution: NutritionTreatment = {
         ...treatment,
         actualApplicationDate: treatment.actualApplicationDate || executionDate,
@@ -215,13 +220,23 @@ export default function TreatmentPlanner({
       }
 
       const product = products.find((item): item is TreatmentProduct => item.id === treatment.productId && 'treatmentType' in item)
-      await executeNutritionTreatmentThroughUnifiedService(storageProvider, treatmentForExecution, {
+      const result = await executeNutritionTreatmentThroughUnifiedService(storageProvider, treatmentForExecution, {
+        cropName: !treatment.fieldRowId && treatment.eppoCode ? eppoCrops[treatment.eppoCode]?.[0] : undefined,
+        targetPest: treatment.targetPest || undefined,
         registrationNumber: product?.registrationNumber,
       })
       await advancedNutritionService.updateNutritionTreatment(treatment.id, {
         status: 'completed',
         actualApplicationDate: treatmentForExecution.actualApplicationDate
       })
+      if (treatment.treatmentType !== 'fertilization' && result.rowOperationIds[0]) {
+        const saved = await storageProvider.getTreatment(result.rowOperationIds[0])
+        if (saved) {
+          const missing = missingTreatmentFields(saved)
+          setConfirmation(['Trattamento registrato nel quaderno.', ...(saved.register_warnings ?? []),
+            missing.length ? 'Dati mancanti · ' + missing.join(', ') : ''].filter(Boolean).join(' '))
+        }
+      }
       await finalizeTaskExecutionPostAction({
         storageProvider,
         gardenId: garden.id,
@@ -279,6 +294,7 @@ export default function TreatmentPlanner({
 
   return (
     <div className="space-y-6">
+      {confirmation && <p role="status" className="mb-3 rounded-lg bg-green-50 p-3 text-green-900">{confirmation}</p>}
       {executionError && <p role="alert" className="text-red-700">{executionError}</p>}
       {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -711,6 +727,7 @@ function TreatmentModal({
   const { storageProvider } = useStorage()
   const [formData, setFormData] = useState<TreatmentFormData>({})
   const [saving, setSaving] = useState(false)
+  const [saveError,setSaveError] = useState('')
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
@@ -786,6 +803,7 @@ function TreatmentModal({
   const handleSave = async () => {
     try {
       setSaving(true)
+      setSaveError('')
       
       if (viewMode === 'treatments') {
         const treatmentPayload: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'> = {
@@ -793,6 +811,14 @@ function TreatmentModal({
           sourceTaskId: formData.sourceTaskId,
           zoneId: formData.zoneId,
           fieldRowId: formData.fieldRowId,
+          targetPest: formData.targetPest?.trim() || null,
+          eppoCode: formData.eppoCode ?? null,
+          bbchStage: formData.bbchStage ?? null,
+          farmOperatorId: formData.farmOperatorId,
+          equipmentId: formData.equipmentId,
+          inventoryId: formData.inventoryId,
+          mixtureLiters: formData.mixtureLiters,
+
           sectionId: formData.sectionId,
           plantIds: formData.plantIds || [],
           treatmentType: formData.treatmentType || 'fertilization',
@@ -886,13 +912,14 @@ function TreatmentModal({
       
       onSave()
     } catch (error) {
+      setSaveError('Salvataggio non riuscito. Controlla prodotto, dose, data e campi del registro.')
       console.error('Error saving:', error)
     } finally {
       setSaving(false)
     }
   }
 
-  const isReadOnly = mode === 'view'
+  const isReadOnly = mode === 'view' || !!(item && 'status' in item && item.status === 'completed')
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -997,7 +1024,7 @@ function TreatmentModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Copertura reale</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
                     <input
                       type="number"
                       min="0"
@@ -1024,6 +1051,7 @@ function TreatmentModal({
                     value={formData.treatmentType || 'fertilization'}
                     onChange={(e) => setFormData((prev) => ({
                       ...prev,
+                      productId: '', productName: '', inventoryId: null, targetPest: null,
                       treatmentType: e.target.value as NutritionTreatment['treatmentType']
                     }))}
                     disabled={isReadOnly}
@@ -1044,6 +1072,7 @@ function TreatmentModal({
                       const product = products.find((item) => item.id === e.target.value)
                       setFormData((prev) => ({
                         ...prev,
+                        inventoryId: null, targetPest: null,
                         productId: e.target.value,
                         productName: product?.name || '',
                         dosage: prev.dosage || product?.recommendedDosage || 0,
@@ -1056,7 +1085,7 @@ function TreatmentModal({
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
                     <option value="">Seleziona prodotto</option>
-                    {fertilizerProducts.length > 0 && (
+                    {formData.treatmentType === 'fertilization' && fertilizerProducts.length > 0 && (
                       <optgroup label="Fertilizzanti">
                         {fertilizerProducts.map((product) => (
                           <option key={product.id} value={product.id}>
@@ -1065,7 +1094,7 @@ function TreatmentModal({
                         ))}
                       </optgroup>
                     )}
-                    {treatmentProducts.length > 0 && (
+                    {formData.treatmentType !== 'fertilization' && treatmentProducts.length > 0 && (
                       <optgroup label="Trattamenti">
                         {treatmentProducts.map((product) => (
                           <option key={product.id} value={product.id}>
@@ -1130,7 +1159,7 @@ function TreatmentModal({
                   <input
                     type="date"
                     value={formData.scheduledDate || ''}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduledDate: e.target.value }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduledDate: e.target.value, bbchStage: undefined }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
@@ -1158,13 +1187,18 @@ function TreatmentModal({
                   >
                     <option value="planned">Pianificato</option>
                     <option value="in_progress">In corso</option>
-                    <option value="completed">Completato</option>
+                    {formData.status === 'completed' && <option value="completed">Completato</option>}
                     <option value="cancelled">Annullato</option>
                     <option value="postponed">Posticipato</option>
                   </select>
                 </div>
               </div>
 
+              {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
+                <TreatmentFields gardenId={garden.id} form={formData} disabled={isReadOnly}
+                  product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
+                  change={patch=>setFormData(prev=>({...prev,...patch}))} />
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <label className="flex items-center gap-2 text-sm text-gray-700">
                   <input
@@ -1383,6 +1417,7 @@ function TreatmentModal({
           )}
         </div>
 
+        {saveError && <p role="alert" className="px-6 text-red-700">{saveError}</p>}
         {/* Footer */}
         <div className="flex justify-between p-6 border-t border-gray-200">
           <button

@@ -69,6 +69,7 @@ export interface TreatmentProduct {
   brand?: string
   productCode?: string
   registrationNumber?: string // N. autorizzazione ministeriale (Min. Salute)
+  requiresLicense?: boolean
   
   // Product Classification
   treatmentType: 'pesticide' | 'fungicide' | 'herbicide' | 'insecticide' | 'bactericide' | 'nematicide'
@@ -123,6 +124,13 @@ export interface TreatmentProduct {
 }
 
 export interface NutritionTreatment {
+  targetPest?: string | null
+  eppoCode?: string | null
+  bbchStage?: number | null
+  farmOperatorId?: string | null
+  equipmentId?: string | null
+  inventoryId?: string | null
+  mixtureLiters?: number | null
   id: string
   gardenId: string
   sourceTaskId?: string
