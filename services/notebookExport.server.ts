@@ -1,0 +1,118 @@
+import 'server-only'
+import { z } from 'zod'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { jsPDF } from 'jspdf'
+import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
+import type { ExportEnvelope } from './regulatoryExportService.server'
+
+export const notebookVersion = 'ortomio-notebook-v1'
+const nullableText = z.string().nullable()
+const amount = z.number().finite().nullable()
+const rowSchema = z.strictObject({
+  date:z.iso.date(), kind:z.enum(kinds), title:z.string(), sourceTable:z.string(), sourceId:z.string(),
+  parcelId:z.string(), parcel:z.string(), crop:z.string(), cuaa:nullableText, farm:nullableText,
+  fieldRowId:nullableText, bedRowId:nullableText, zoneId:nullableText,
+  time:nullableText, eppo:nullableText, bbch:amount, product:nullableText, registrationNumber:nullableText,
+  activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
+  areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
+  license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
+  quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
+  reason:nullableText, notes:nullableText, warnings:z.string(), revision:amount,
+  voidedAt:nullableText, voidReason:nullableText,
+})
+export const notebookSchema = z.strictObject({
+  schemaVersion:z.literal(notebookVersion), generatedAt:z.iso.datetime(), timezone:z.literal('Europe/Rome'),
+  gardenId:z.string().min(1), gardenName:z.string(), dataset:z.enum(['campaign_notebook','phyto_register_eu']),
+  period:z.strictObject({from:z.iso.date().nullable(), to:z.iso.date().nullable()}),
+  sourceTables:z.array(z.string()), rows:z.array(rowSchema),
+})
+export function renderExportJson(envelope:ExportEnvelope) {
+  return new TextEncoder().encode(JSON.stringify(notebookSchema.parse(envelope),null,2))
+}
+
+export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
+  period:{from?:string|null;to?:string|null;includeVoided?:boolean}) {
+  if(!garden.user_id) throw new Error('export_owner_required')
+  const data=await loadNotebookData(db,garden.id,garden.user_id,phyto)
+  const parcels=new Map(data.farm_parcels?.map(p=>[p.id,p]))
+  const ids=[...new Set((data.farm_parcels??[]).map(p=>String(p.farm_id)))]
+  const farms=new Map<string,{cuaa:string;legal_name:string}>()
+  for(let i=0;i<ids.length;i+=100) {
+    const result=await db.from('farm_profiles').select('id,cuaa,legal_name').eq('user_id',garden.user_id).in('id',ids.slice(i,i+100))
+    if(result.error) throw new Error('export_source_unavailable:farm_profiles')
+    for(const f of result.data??[]) farms.set(f.id,f)
+  }
+  const rows=buildEntries(data,period.includeVoided).filter(e=>
+    (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
+  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,details:d,warnings})=>{
+    const farm=farms.get(String(parcels.get(parcelId)?.farm_id))
+    return rowSchema.parse({
+      date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,cuaa:farm?.cuaa??null,farm:farm?.legal_name??null,
+      fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
+      time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
+      registrationNumber:d.registration_number??null,activeIngredient:d.active_ingredient??null,lot:d.product_lot_code??null,
+      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.area_treated??d.area_applied??d.area_m2??null,
+      mixtureLiters:d.mixture_liters??null,method:d.method??d.application_method??null,intervalDays:d.pre_harvest_interval_days??null,
+      operator:d.operator_name??null,license:d.license_number??null,licenseExpiry:d.license_expiry??null,
+      equipment:d.equipment_name??d.equipment_type??null,serial:d.equipment_serial??null,quantity:d.quantity??d.liters_applied??null,
+      unit:d.unit??(d.liters_applied!=null?'L':null),durationMinutes:d.duration_minutes??null,variety:d.variety??null,plants:d.plants_count??null,
+      reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
+      voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
+    })
+  })
+  return {rows,sourceTables:[...Object.keys(data),...(ids.length?['farm_profiles']:[])]}
+}
+
+const columns:Record<string,string>={
+  farm:'Azienda',cuaa:'CUAA',time:'Ora',eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
+  lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',
+  method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
+  equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
+  revision:'Rev.',voidedAt:'ANNULLATO',voidReason:'Motivo annullamento',warnings:'Verifiche',sourceId:'ID',
+}
+
+export function notebookPdf(envelope:ExportEnvelope) {
+  const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
+  const widths=[27,52,54,140]
+  let y=0
+  function header(section:string) {
+    if(y) pdf.addPage()
+    pdf.setTextColor(17,77,69).setFontSize(15)
+    pdf.text(envelope.dataset==='phyto_register_eu'?'Registro fitosanitario':'Quaderno di campagna',12,13)
+    pdf.setFontSize(9).text('Pag. '+pdf.getNumberOfPages(),265,13)
+    const heading=pdf.splitTextToSize([envelope.gardenName,envelope.period.from||'inizio',envelope.period.to||'fine',envelope.generatedAt,envelope.schemaVersion].join('  /  '),270)
+    pdf.text(heading,12,20)
+    y=22+heading.length*4
+    pdf.setFontSize(11).text(section,12,y+3)
+    y+=6
+    pdf.setFillColor(227,242,238).rect(12,y,273,8,'F')
+    let x=14
+    pdf.setFontSize(9)
+    ;['Data','Appezzamento / coltura','Operazione','Dettagli'].forEach((label,i)=>{pdf.text(label,x,y+5);x+=widths[i]})
+    y+=13
+    pdf.setTextColor(25,35,34)
+  }
+  if(!envelope.rows.length) header('Nessuna registrazione nel periodo')
+  for(const kind of kinds) {
+    const rows=envelope.rows.filter(r=>r.kind===kind)
+    if(!rows.length) continue
+    const section=kind+' ('+rows.length+')'
+    header(section)
+    for(const r of rows) {
+      const details=Object.entries(columns).filter(([k])=>r[k]!=null && r[k]!=='').map(([k,label])=>label+' '+r[k]).join('  |  ')
+      const cells=[r.date,[r.parcel,r.crop].filter(Boolean).join(' / '),r.title,details]
+        .map((value,i)=>pdf.splitTextToSize(String(value||'-'),widths[i]-4) as string[])
+      const lines=Math.max(...cells.map(c=>c.length))
+      if(y+Math.min(lines,30)*4>197) header(section)
+      for(let j=0;j<lines;j++){
+        if(y>197) header(section+' (segue)')
+        let x=14
+        cells.forEach((c,i)=>{if(c[j]) pdf.text(c[j],x,y);x+=widths[i]})
+        y+=4
+      }
+      pdf.setDrawColor(206,221,218).line(12,y-1,285,y-1)
+      y+=4
+    }
+  }
+  return new Uint8Array(pdf.output('arraybuffer'))
+}

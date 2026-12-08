@@ -5,10 +5,12 @@ import { BarChart3, Calendar, Database, Download, FileText, Leaf, Package, Shiel
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import type { Garden } from '@/types'
 
-type ExportFormat = 'csv' | 'pdf'
-type ExportDataset = 'garden' | 'tasks' | 'diary' | 'treatments' | 'certification_dossier'
+type ExportFormat = 'csv' | 'pdf' | 'json'
+type ExportDataset = 'garden' | 'tasks' | 'diary' | 'treatments' | 'certification_dossier' | 'campaign_notebook' | 'phyto_register_eu'
 
 const datasets: Array<{ id: ExportDataset; label: string; description: string; icon: typeof Calendar }> = [
+  { id: 'campaign_notebook', label: 'Quaderno di campagna', description: 'Tutte le operazioni registrate', icon: Calendar },
+  { id: 'phyto_register_eu', label: 'Registro fitosanitario', description: 'Trattamenti, operatori e macchinari', icon: Leaf },
   { id: 'garden', label: 'Orto', description: 'Configurazione minimizzata', icon: Package },
   { id: 'tasks', label: 'Attività', description: 'Task e operazioni', icon: Calendar },
   { id: 'diary', label: 'Diario', description: 'Registro giornaliero', icon: FileText },
@@ -24,18 +26,29 @@ export default function ExportPage() {
   const [format, setFormat] = useState<ExportFormat>('csv')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [includeVoided,setIncludeVoided] = useState(false)
+  const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const params=new URLSearchParams(window.location.search)
+    const desired=datasets.find(d=>d.id===params.get('dataset'))
+    const year=params.get('year')
+    if(desired) setDataset(desired.id)
+    if(year && /^\d{4}$/.test(year)) {
+      setFrom(year+'-01-01')
+      setTo(year+'-12-31')
+    }
     storageProvider.getGardens().then(items => {
       setGardens(items)
-      setGardenId(current => current || items[0]?.id || '')
+      setGardenId(items.find(g=>g.id===params.get('garden_id'))?.id || items[0]?.id || '')
     }).catch(error => console.error('Error loading gardens for export:', error)).finally(() => setLoading(false))
   }, [storageProvider])
 
   const startExport = () => {
     if (!gardenId) return
     const params = new URLSearchParams({ garden_id: gardenId, dataset })
+    if (notebook && includeVoided) params.set('includeVoided','true')
     if (from) params.set('from', from)
     if (to) params.set('to', to)
     window.location.assign(`/api/export/${format}?${params.toString()}`)
@@ -47,7 +60,7 @@ export default function ExportPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-5xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3"><Download className="text-green-600" />Export autorizzato</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3"><Download className="text-green-600" />Export autorizzato</h1>
           <p className="text-gray-600 mt-1">File server-side per un singolo orto, con schema, periodo, fonti, timezone, checksum e audit.</p>
         </div>
       </header>
@@ -56,7 +69,7 @@ export default function ExportPage() {
         <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Orto autorizzato</label>
-            <select value={gardenId} onChange={event => setGardenId(event.target.value)} className="w-full px-3 py-2 border rounded-lg">
+            <select aria-label="Orto autorizzato" value={gardenId} onChange={event => setGardenId(event.target.value)} className="w-full px-3 py-2 border rounded-lg">
               {gardens.length === 0 && <option value="">Nessun orto disponibile</option>}
               {gardens.map(garden => <option key={garden.id} value={garden.id}>{garden.name}</option>)}
             </select>
@@ -65,19 +78,25 @@ export default function ExportPage() {
 
           <div>
             <p className="text-sm font-medium text-gray-700 mb-3">Dataset</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {datasets.map(item => <button key={item.id} onClick={() => setDataset(item.id)} className={`p-4 border-2 rounded-lg text-left ${dataset === item.id ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {datasets.map(item => <button key={item.id} aria-pressed={dataset === item.id} onClick={() => {setDataset(item.id);setIncludeVoided(false);if(format==='json' && !['campaign_notebook','phyto_register_eu'].includes(item.id)) setFormat('csv')}} className={`p-4 border-2 rounded-lg text-left ${dataset === item.id ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}>
                 <item.icon className="mb-2 text-green-700" size={22} /><div className="font-medium">{item.label}</div><div className="text-xs text-gray-600">{item.description}</div>
               </button>)}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="text-sm font-medium text-gray-700">Dal<input type="date" value={from} onChange={event => setFrom(event.target.value)} className="mt-2 w-full px-3 py-2 border rounded-lg" /></label>
-            <label className="text-sm font-medium text-gray-700">Al<input type="date" value={to} min={from || undefined} onChange={event => setTo(event.target.value)} className="mt-2 w-full px-3 py-2 border rounded-lg" /></label>
+            <label className="text-sm font-medium text-gray-700">Dal<input type="date" value={from} onChange={event => setFrom(event.target.value)} className="mt-2 min-w-0 w-full px-3 py-2 border rounded-lg" /></label>
+            <label className="text-sm font-medium text-gray-700">Al<input type="date" value={to} min={from || undefined} onChange={event => setTo(event.target.value)} className="mt-2 min-w-0 w-full px-3 py-2 border rounded-lg" /></label>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          {notebook && <div className="space-y-2 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={includeVoided} onChange={e=>setIncludeVoided(e.target.checked)}/>Includi trattamenti annullati e motivi</label>
+            <p>Il file comprende tutti gli appezzamenti dell’orto nel periodo indicato. Può contenere CUAA e dati del patentino. Il download non invia dati al SIAN.</p>
+            <a className="inline-block text-green-800 underline" href="/schemas/ortomio-notebook-v1.json" download>Scarica lo schema JSON</a>
+          </div>}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {notebook && <button aria-pressed={format==='json'} onClick={()=>setFormat('json')} className={'rounded-lg border-2 p-4 '+(format==='json'?'border-green-500 bg-green-50':'border-gray-200')}><FileText className="mx-auto mb-2"/>JSON strutturato</button>}
             <button onClick={() => setFormat('csv')} className={`p-4 border-2 rounded-lg ${format === 'csv' ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}><Database className="mx-auto mb-2" />CSV stabile</button>
             <button onClick={() => setFormat('pdf')} className={`p-4 border-2 rounded-lg ${format === 'pdf' ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}><BarChart3 className="mx-auto mb-2" />PDF paginato</button>
           </div>

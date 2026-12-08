@@ -1,0 +1,81 @@
+'use client'
+
+import { useState } from 'react'
+import { getSupabaseClient } from '@/config/supabase'
+import { treatmentRevisions } from '@/services/treatmentRegistryService'
+import type { NotebookEntry, NotebookRow } from '@/services/campaignNotebookService'
+import { control, primary, secondary } from './FarmProfileForm'
+
+const fields = [
+  ['treatment_date','Data','date'],['application_time','Ora','time'],['crop_name','Coltura'],
+  ['eppo_code','EPPO'],['bbch_stage','BBCH','number'],['product_name','Prodotto'],
+  ['active_ingredient','Principio attivo'],['registration_number','N. autorizzazione'],
+  ['product_lot_code','Lotto'],['target_pest','Avversità'],['dosage','Dose','number'],
+  ['dosage_unit','Unità'],['area_treated','Superficie (m²)','number'],['method','Metodo'],
+  ['pre_harvest_interval_days','Carenza in giorni','number'],['notes','Note']
+]
+type Revision = {revision:number; changed_at:string; reason:string; before:NotebookRow; after:NotebookRow}
+const labels = new Map(fields.map(([k,label])=>[k,label]))
+labels.set('void_reason','Annullamento')
+labels.set('outcome_notes','Esito')
+labels.set('effectiveness_score','Efficacia')
+
+export function TreatmentRevisions({entry,refresh}:{entry:NotebookEntry;refresh:()=>void}) {
+  const [mode,setMode]=useState<'edit'|'void'|'history'>()
+  const [history,setHistory]=useState<Revision[]>([])
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const row=entry.details
+  async function view() {
+    setError(''); setBusy(true)
+    try {
+      const db=getSupabaseClient()
+      if(!db) throw Error()
+      const {data,error}=await db.from('treatment_register_revisions').select('revision,changed_at,reason,before,after')
+        .eq('treatment_id',entry.sourceId).order('revision',{ascending:false})
+      if(error) throw error
+      setHistory(data??[]);setMode('history')
+    } catch {setError('Storico non disponibile. Riprova.')} finally {setBusy(false)}
+  }
+  async function save(form: FormData) {
+    setError('');setBusy(true)
+    try {
+      const db=getSupabaseClient()
+      if(!db) throw Error()
+      const service=treatmentRevisions(db,Number(row.revision_no))
+      const reason=String(form.get('reason')??'')
+      if(mode==='void') await service.voidTreatment(entry.sourceId,reason)
+      else {
+        const patch:Record<string,string|number|null>={}
+        for(const [key,,type] of fields) {
+          const value=String(form.get(key)??'').trim()
+          if(value===String(row[key]??'') || (type==='time' && value+':00'===row[key])) continue
+          patch[key]=!value?null:type==='number'?Number(value):key==='eppo_code'?value.toUpperCase():value
+        }
+        await service.amendTreatment(entry.sourceId,patch,reason)
+      }
+      setMode(undefined);refresh()
+    } catch(e) {setError(e instanceof Error && e.message ? e.message : 'Salvataggio non riuscito. Ricarica il quaderno e riprova.')}
+    finally {setBusy(false)}
+  }
+  return <div className="mt-4 space-y-3 text-sm">
+    <div className="flex flex-wrap gap-2">
+      <button disabled={busy} className={secondary} onClick={view}>Storico ({String(row.revision_no??0)})</button>
+      {!row.voided_at && <><button disabled={busy} className={secondary} onClick={()=>{setMode('edit');setError('')}}>Rettifica</button>
+      <button disabled={busy} className={secondary} onClick={()=>{setMode('void');setError('')}}>Annulla registrazione</button></>}
+    </div>
+    {mode==='history' && <ol>{!history.length && <li>Nessuna rettifica.</li>}{history.map(h=><li className="break-words border-t py-2" key={h.revision}>
+      <strong>Rev. {h.revision} · {new Date(h.changed_at).toLocaleString('it-IT')}</strong> · {h.reason}
+      {[...labels].map(([key,title])=>h.before[key]!==h.after[key] && <p key={key}>{title} · {String(h.before[key]??'—')} → {String(h.after[key]??'—')}</p>)}
+    </li>)}</ol>}
+    {(mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
+      {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key,label,type])=>
+        <label key={key} className="min-w-0">{label}<input className={control} name={key} pattern={key==='eppo_code'?'[a-zA-Z0-9]{5}':undefined} type={type||'text'} step={type==='time'?1:type==='number'?'any':undefined} defaultValue={String(row[key]??'')}/></label>)}</div>}
+      <p className="text-amber-900">{mode==='void'?'La registrazione resterà nello storico e sarà esclusa dai conteggi. ':''}Lo scarico di magazzino originale resta invariato. Verifica le giacenze dopo la modifica.</p>
+      <label className="block">Motivo obbligatorio<input name="reason" className={control} required maxLength={1000}/></label>
+      <div className="flex flex-wrap gap-2"><button disabled={busy} className={primary}>{mode==='edit'?'Salva rettifica':'Conferma annullamento'}</button>
+      <button type="button" disabled={busy} className={secondary} onClick={()=>{setMode(undefined);setError('')}}>Chiudi</button></div>
+    </form>}
+    {error && <p role="alert" className="text-red-800">{error}</p>}
+  </div>
+}

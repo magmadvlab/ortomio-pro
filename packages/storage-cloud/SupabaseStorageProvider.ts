@@ -4762,6 +4762,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
     let query = client
       .from('treatment_register')
       .select('*')
+      .is('voided_at', null)
       .order('treatment_date', { ascending: false });
 
     if (gardenId) {
@@ -4784,6 +4785,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
     const { data, error } = await client
       .from('treatment_register')
       .select('*')
+      .is('voided_at', null)
       .eq('id', id)
       .single();
 
@@ -4891,14 +4893,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
     return this.mapTreatmentFromDB(data);
   }
 
-  async deleteTreatment(id: string): Promise<void> {
-    const client = this.ensureClient();
-    const { error } = await client
-      .from('treatment_register')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
+  async deleteTreatment(): Promise<void> {
+    throw new Error('Per annullare una registrazione specifica il motivo nel Quaderno di campagna.');
   }
 
   private mapTreatmentFromDB(db: any): TreatmentRecordDB {

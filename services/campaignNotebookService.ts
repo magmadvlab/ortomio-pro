@@ -10,10 +10,10 @@ export type NotebookEntry = {
 }
 
 const sources = {
-  treatment_register: 'id,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes',
+  treatment_register: 'id,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason',
   fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,dosage,dosage_unit,area_applied,application_method',
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
-  mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type',
+  mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',
   harvest_logs:'id,harvest_date,field_row_id,zone_id,plant_name,quantity,unit,variety',
   planting_batches:'id,field_row_id,plant_name,variety,sowing_date,transplanting_date,plants_count',
   garden_tasks:'id,field_row_id,bed_row_id,zone_id,task_type,completed,actual_completed_date,date,plant_name,variety',
@@ -24,12 +24,14 @@ type Source = keyof typeof sources
 export type NotebookData = Partial<Record<Source, NotebookRow[]>>
 export const notebookSources = Object.keys(sources) as Source[]
 
-export async function loadNotebookData(db: SupabaseClient, gardenId: string) {
+export async function loadNotebookData(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false) {
   const result: NotebookData = {}
   await Promise.all(notebookSources.map(async table => {
+    if (treatmentsOnly && !['treatment_register','farm_parcels'].includes(table)) return
     const rows: NotebookRow[] = []
     for (;;) {
       let q = db.from(table).select(sources[table], {count:'exact'}).eq('garden_id',gardenId)
+      if (ownerId && table==='treatment_register') q=q.eq('user_id',ownerId)
       if (table==='garden_tasks') q=q.eq('completed',true).in('task_type',['Sowing','Transplant'])
       if (table==='watering_logs') q=q.eq('completed',true)
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)

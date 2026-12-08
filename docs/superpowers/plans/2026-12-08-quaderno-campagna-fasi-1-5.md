@@ -72,11 +72,11 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 **Obiettivo:** nessun dato perso/sovrascritto in silenzio; export strutturati per agronomo/CAA.
 
 **Task**
-- [ ] T4.1 Storico immutabile: tabella `treatment_register_revisions (id, treatment_id, revision, changed_by, changed_at, reason, before jsonb, after jsonb)`; trigger `before update` su `treatment_register` che scrive la revisione; `reason` obbligatorio nel servizio. Cancellazione → soft delete (`voided_at`, `void_reason`), mai `delete`. RLS: insert/select owner, nessun update/delete.
-- [ ] T4.2 `treatmentRegistryService`: `amendTreatment(id, patch, reason)` e `voidTreatment(id, reason)`. Test: revisione scritta, motivo mancante rifiutato, record voided escluso dall'export di default ma incluso con flag.
-- [ ] T4.3 Export: nuovi dataset `campaign_notebook` e `phyto_register_eu` in `regulatoryExportService.server.ts`; estendere il check `export_audit_log.dataset` (nuova migration, drop/recreate constraint come in Fase 0). Formati: CSV, PDF, **JSON** (nuovo, `schemaVersion` esplicito) per lettura automatica. Includere particella, EPPO, BBCH, operatore+patentino, macchinario, n. autorizzazione.
-- [ ] T4.4 PDF leggibile per campagna (riuso `renderExportPdf`, tabelle per sezione, hash SHA-256 già presente).
-- [ ] T4.5 Conservazione: documentare e impostare nessuna cancellazione automatica; periodo (minimo 3 anni UE) da confermare → **domanda aperta legale**.
+- [x] T4.1 Storico immutabile: tabella `treatment_register_revisions (id, treatment_id, revision, changed_by, changed_at, reason, before jsonb, after jsonb)`; trigger `before update` su `treatment_register` che scrive la revisione; `reason` obbligatorio nel servizio. Cancellazione → soft delete (`voided_at`, `void_reason`), mai `delete`. RLS: insert/select owner, nessun update/delete.
+- [x] T4.2 `treatmentRegistryService`: `amendTreatment(id, patch, reason)` e `voidTreatment(id, reason)`. Test: revisione scritta, motivo mancante rifiutato, record voided escluso dall'export di default ma incluso con flag.
+- [x] T4.3 Export: nuovi dataset `campaign_notebook` e `phyto_register_eu` in `regulatoryExportService.server.ts`; estendere il check `export_audit_log.dataset` (nuova migration, drop/recreate constraint come in Fase 0). Formati: CSV, PDF, **JSON** (nuovo, `schemaVersion` esplicito) per lettura automatica. Includere particella, EPPO, BBCH, operatore+patentino, macchinario, n. autorizzazione.
+- [x] T4.4 PDF leggibile per campagna (riuso `renderExportPdf`, tabelle per sezione, hash SHA-256 già presente).
+- [x] T4.5 Conservazione: documentare e impostare nessuna cancellazione automatica; periodo (minimo 3 anni UE) da confermare → **domanda aperta legale**.
 - **Accettazione:** modifica di un trattamento produce revisione consultabile; export JSON valida contro lo schema; test verdi.
 
 ---

@@ -69,3 +69,21 @@ export async function exportRegistry(storage: TreatmentStorage, gardenId: string
   const escape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`
   return [['Data','Prodotto','Pianta','Dosaggio','Metodo','Target','Fine Carenza','Note'].map(escape).join(','), ...records.map(row => [row.treatmentDate.toISOString().slice(0, 10), row.productName, row.plantName, row.dosage, row.applicationMethod, row.targetPestDisease, row.safetyIntervalEndDate.toISOString().slice(0, 10), row.notes].map(escape).join(','))].join('\n')
 }
+
+export function treatmentRevisions(db: Pick<import('@supabase/supabase-js').SupabaseClient,'rpc'>, revision: number) {
+  type Patch = Record<string,string|number|null>
+  async function revise(id: string, patch: Patch, reason: string, cancel: boolean) {
+    if (!reason.trim()) throw new Error('Indica il motivo della modifica.')
+    if (!cancel && !Object.keys(patch).length) throw new Error('Modifica almeno un campo.')
+    const { data,error } = await db.rpc('revise_notebook_treatment',{
+      p_id:id,p_patch:patch,p_reason:reason.trim(),p_void:cancel,p_expected_revision:revision,
+    })
+    if (error || data!==revision+1) throw new Error(error?.message.startsWith('Versione non disponibile') ?
+      'La versione è cambiata. Aggiorna il quaderno prima di riprovare.' : 'Rettifica non salvata. Verifica i valori e ricarica il quaderno.')
+    return data as number
+  }
+  return {
+    amendTreatment:(id:string,patch:Patch,reason:string)=>revise(id,patch,reason,false),
+    voidTreatment:(id:string,reason:string)=>revise(id,{},reason,true),
+  }
+}

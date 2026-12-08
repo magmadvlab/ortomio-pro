@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from('treatment_register')
       .select('*')
+      .is('voided_at', null)
       .eq('user_id', user.id)
       .order('treatment_date', { ascending: false })
       .limit(limit)

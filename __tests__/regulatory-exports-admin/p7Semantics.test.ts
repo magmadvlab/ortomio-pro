@@ -35,7 +35,10 @@ test('anonymous garden and admin exports are rejected server-side', async () => 
 })
 
 test('export routes contain no mock/bypass data and require persisted audit', () => {
-  const routes = readFileSync('app/api/export/csv/route.ts', 'utf8') + readFileSync('app/api/export/pdf/route.ts', 'utf8')
+  const routes = readFileSync('app/api/export/handler.ts', 'utf8')
+  for (const fmt of ['csv','pdf','json']) {
+    assert.ok(readFileSync('app/api/export/'+fmt+'/route.ts','utf8').includes("exportFile(request, '"+fmt+"')"))
+  }
   assert.doesNotMatch(routes, /mock|BYPASS_MODE|text\/plain/)
   assert.match(routes, /requireGardenAccess/)
   assert.match(routes, /export_audit_log/)

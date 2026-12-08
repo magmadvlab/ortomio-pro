@@ -31,3 +31,11 @@ A fine giornata confronta task e registri. Dopo un errore di salvataggio usa lo 
 Riapri la registrazione dalla sua fonte e dal diario, quando il collegamento esiste. I due percorsi devono descrivere lo stesso evento. Non tutti i flussi storici sono uniformi: l’assenza di una riga nel diario non dimostra da sola che l’intervento sia perso.
 
 Per il riepilogo generato consulta [Diario automatico](./35-automated-diary.md). Per condividere dati usa [Export](./23-export-system.md).
+
+## Quaderno di campagna
+
+Apri **Quaderno di campagna**, scegli l’orto, la campagna e, se serve, l’appezzamento. Le operazioni provengono dai registri esistenti. Dopo aver confermato un trattamento nel pianificatore, usa **Aggiorna quaderno** se la pagina era già aperta. Evita di reinserirlo.
+
+In **Controlli** verifica i campi mancanti e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalla posizione e dalle date disponibili. Controlla sempre coltura ed etichetta.
+
+In **Trattamenti** apri una riga e scegli **Rettifica** o **Annulla registrazione**. Inserisci il motivo e conferma. **Storico** mostra le modifiche, anche nella sezione **Annullati**. Se un altro dispositivo ha modificato la riga, aggiorna prima di riprovare. Gli scarichi di magazzino e gli avvisi registrati all’esecuzione restano quelli originali. Verifica e riconcilia la giacenza dopo una variazione.

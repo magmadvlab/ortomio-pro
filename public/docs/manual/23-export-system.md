@@ -9,10 +9,10 @@ Apri **Export**. La pagina è intitolata **Export autorizzato**. Serve una sessi
 ## Passo per passo
 
 1. In **Orto autorizzato** seleziona il terreno. La pagina può proporre inizialmente il primo disponibile.
-2. Scegli il **Dataset**, cioè il contenuto: **Orto**, **Attività**, **Diario**, **Trattamenti** oppure **Dossier**.
+2. Scegli il **Dataset**, cioè il contenuto: **Orto**, **Attività**, **Diario**, **Trattamenti**, **Dossier**, **Quaderno di campagna** oppure **Registro fitosanitario**.
 3. Compila **Dal** e **Al** per limitare il periodo. Controlla che la data finale non preceda quella iniziale.
 4. Scegli **CSV stabile** per lavorare con una tabella, oppure **PDF paginato** per leggere e condividere un documento.
-5. Premi **Esporta CSV** o **Esporta PDF**.
+5. Premi **Esporta** per il formato scelto.
 6. Attendi il download. Se compare un errore, leggilo prima di ripetere.
 7. Apri il file e verifica terreno, periodo, colonne o sezioni e numero di registrazioni.
 
@@ -31,3 +31,15 @@ Prima di una riunione, una verifica o una consegna documentale, dopo avere contr
 L’export è per un singolo terreno. Non rappresenta un backup completo dell’account. L’operazione richiede anche la registrazione del download nello storico di controllo: se questo passaggio fallisce, il file può non essere prodotto.
 
 Dati demo e simulazioni non sono evidenze certificative. Un file vuoto può dipendere da periodo, terreno o dati assenti; non prova che l’app abbia perso lo storico.
+
+## Quaderno e registro fitosanitario
+
+Dal **Quaderno di campagna** scegli **Esporta** per riprendere orto e anno. Il file comprende tutti gli appezzamenti dell’orto. Scegli **Quaderno di campagna** per tutte le operazioni o **Registro fitosanitario** per i soli trattamenti. Gli annullati sono esclusi salvo richiesta esplicita. Ogni riga riporta la versione disponibile al momento del download. Puoi consultare le versioni precedenti nel Quaderno.
+
+Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export identifica la versione `ortomio-notebook-v1`. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
+
+## Conservazione
+
+Il Quaderno non prevede cancellazione automatica dei trattamenti e delle revisioni. Le registrazioni protette impediscono anche la cancellazione a cascata dell’orto o dell’account associato. Per una richiesta di cancellazione occorre valutare gli obblighi di conservazione applicabili.
+
+Per gli utilizzatori professionali, l’[articolo 67 del regolamento (CE) 1107/2009](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX%3A32009R1107) prevede almeno tre anni per i registri dei prodotti fitosanitari utilizzati. Concorda con il consulente la decorrenza e gli eventuali termini più lunghi per la tua azienda. Conserva copie periodiche protette e verificabili.
