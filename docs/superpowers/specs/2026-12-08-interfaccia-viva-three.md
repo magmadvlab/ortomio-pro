@@ -1,6 +1,6 @@
 # Spec — Interfaccia viva (three.js) nell'app
 
-Data: 2026-12-08 · Ambito: **solo l'app** (`/app/*`), non landing né login · Stato: bozza, prototipo fatto
+Data: 2026-12-08 · Ambito: **solo l'app** (`/app/*`), non landing né login · Stato: direzione approvata, implementazione in revisione nella PR #174
 
 ## Problema
 L'app interna è un cruscotto statico: sfondo grigio, card bianche, icone piatte `lucide-react` (366 file). Dati vivi (meteo, fase lunare, irrigazione, avanzamento colture) sono mostrati come glifi identici a quelli di qualsiasi gestionale.
@@ -94,7 +94,7 @@ Pagina di prova solo dev: `/test/living` (404 in produzione, esclusa da robots).
 - Budget: 60 fps su desktop medio, ≥ 30 fps su telefono di fascia media, ≤ 5% CPU a scena ferma, +≤ 160 KB gzip solo sulle pagine con scene (three lazy).
 - Matrice di verifica: desktop Chrome/Firefox, Safari iOS, Android Chrome; reduced-motion on/off; WebGL disabilitato; tab in background; rotazione schermo.
 
-## Decisioni aperte (servono a te)
+## Decisioni iniziali
 1. Stile: il look low-poly morbido piace, o vuoi un'altra direzione (più illustrato, più realistico)?
 2. Marchio vivo in sidebar: sì o lasciamo `logo.png`?
 3. Diorama sempre visibile o richiudibile dall'utente (preferenza salvata)?
@@ -103,7 +103,7 @@ Pagina di prova solo dev: `/test/living` (404 in produzione, esclusa da robots).
 
 # Fase A2 — Rifacimento dell'arte (l'idea resta, cambia la realizzazione)
 
-Feedback utente: lo stile low-poly va bene, il disegno degli oggetti no. Questa sezione dice cosa va fatto. Nessuna implementazione finché non è approvata.
+Feedback utente: lo stile low-poly va bene, il disegno degli oggetti no. Questa sezione dice cosa va fatto. La direzione grafica è stata approvata l’8 dicembre 2026.
 
 ## Difetti osservati nel prototipo (screenshot `/test/living`)
 1. **Pianta:** a 56 px è un bastoncino verde. Foglie = ellissoidi minuscoli, nessuna sagoma di foglia di pomodoro (dentata, lobata). Fiori e pomodori quasi invisibili. Terra = disco piatto senza vaso né ombra.
@@ -150,3 +150,11 @@ Feedback utente: lo stile low-poly va bene, il disegno degli oggetti no. Questa 
 - `better-colors`, `better-ui`: palette e contrasto su sfondo chiaro e scuro.
 - `img2threejs`: solo come metodo di verifica (confronto a schede affiancate, orbita su 2+ angoli). Non si usa la pipeline completa: non esistono immagini di riferimento, i modelli sono procedurali.
 - Coordinamento: team ruflo `Orto Mio Pro — Interfaccia viva`, run `run_10df91c8`, con task A2 pianta, A2 meteo/goccia, A2 verifica, fasi B–E.
+
+## Esito delle fasi B–E · 8 dicembre 2026
+
+Il panorama si può chiudere. Il browser memorizza la preferenza. La pagina Salute e il riepilogo usano lo stesso indice stimato. Gli anelli dei sensori e la foglia del marchio sono SVG per evitare un canvas per dispositivo e il caricamento di Three.js su tutte le pagine. Il marchio originale resta il ripiego. La lista irrigua riserva al massimo sei scene e il contatore di sviluppo avvisa se la pagina supera la soglia.
+
+Nelle prove su dati di esempio il panorama ha raggiunto circa 60 fps su Chrome desktop e nei due formati mobili emulati. Fuori schermo si sono misurati zero disegni e 1,99% di CPU del browser. Il costo dei file dinamici sulla dashboard è 277.781 byte gzip e supera l’obiettivo di 160 KB. Nessuno di questi file compare nei manifest iniziali di home pubblica e login.
+
+La [relazione di verifica](../reports/interfaccia-viva-be/README.md) contiene schermate, metodo, risultati e limiti. Restano la verifica grafica indipendente, Firefox e i telefoni fisici. Per la prova finale l’utente ha scelto i dati di esempio.

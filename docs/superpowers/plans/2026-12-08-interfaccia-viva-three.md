@@ -12,7 +12,7 @@ Regola di lavoro: ogni fase termina con `npx tsc --noEmit` pulito, `npm run test
 - [x] A6 Pagina prova `/test/living` (solo dev)
 - [x] A7 `test:living` dentro `test:app`
 
-## Fase A2 — Rifacimento dell'arte (PR #174 in bozza, in revisione)
+## Fase A2 — Rifacimento dell'arte (direzione approvata)
 Requisiti nella sezione «Fase A2» della spec e nel [passaggio di consegne](./2026-12-08-interfaccia-viva-HANDOFF-codex.md). [Anteprime e verifiche](../reports/interfaccia-viva-a2/README.md).
 - [x] A2.1 Luce e resa comuni in `LivingCanvas` (tre punti, emisferica, ombra di contatto, gradiente per vertice, tone mapping unico)
 - [x] A2.2 Pianta di pomodoro: vaso, fusto curvo, foglia composta dentata con nervatura, fiori a 5 petali, pomodori con calice e riflesso, 4 stadi di crescita
@@ -51,10 +51,10 @@ Criterio: lo stato visivo non è mai «più vivo» del dato; testo del punteggio
 - [x] D4 Revisione, `tsc`, test, commit, push
 
 ## Fase E — Qualità (chiusura)
-- [ ] E1 Verifica sull'app autenticata con dati reali, desktop e mobile (richiede login: la fai tu o mi dai un account di prova)
-- [ ] E2 Misura FPS, CPU a riposo, memoria, peso bundle con/senza three; riportare i numeri nella PR
-- [ ] E3 Matrice: reduced-motion, WebGL off, tab in background, rotazione, Safari iOS
-- [ ] E4 Aggiornare spec con esito misure; PR da draft a pronta; il merge lo fai tu
+- [x] E1 Verifica con dati di esempio concordata con l’utente, in formato desktop e mobile. Accesso autenticato e dati reali esclusi da questa prova.
+- [x] E2 [Misure e schermate](../reports/interfaccia-viva-be/README.md) nella PR. Il peso dinamico della dashboard supera il budget di 160 KB gzip.
+- [ ] E3 Verificati Chrome e WebKit, movimento ridotto, WebGL disabilitato, scheda nascosta simulata e rotazione emulata. Restano Firefox e i dispositivi fisici iOS e Android.
+- [x] E4 Spec aggiornata e PR predisposta per la revisione. Il merge resta all’utente.
 
 ## Rischi e mitigazioni
 | Rischio | Mitigazione |

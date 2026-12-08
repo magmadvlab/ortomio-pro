@@ -1,6 +1,6 @@
 # Interfaccia viva · Verifica della Fase A2
 
-8 dicembre 2026 · PR #174 in bozza · In attesa della valutazione grafica.
+8 dicembre 2026 · PR #174 · Direzione grafica approvata dall’utente.
 
 La prova usa i componenti dell’app con dati di esempio. Per ripeterla, avvia `npm run dev`, apri `/test/living` e passa da **Meteo** a **Coltura e acqua**. Cambia dimensione, sfondo, rotazione e fase lunare. **Nelle schede** mostra il traguardo e le zone irrigue. Questa pagina è disponibile solo in sviluppo.
 
@@ -28,4 +28,4 @@ La prova usa i componenti dell’app con dati di esempio. Per ripeterla, avvia `
 
 - A 56 pixel i fiocchi di neve e le nervature delle foglie perdono dettaglio. Il lato in ombra della luna si distingue meno sul fondo scuro.
 - La lista irrigua limita le scene alle prime sei posizioni. Le altre zone e quelle senza una data attendibile conservano l’icona e lo stato testuale. La velocità della goccia rappresenta il tempo dall’ultima irrigazione registrata, non la portata istantanea.
-- Il controllo grafico indipendente e l’approvazione dell’utente restano aperti. Le misure su dispositivi fisici, la prova con account autenticato e il bilancio delle prestazioni appartengono alla Fase E. Nessun dato di produzione è stato usato per queste anteprime.
+- Il controllo grafico indipendente resta aperto. Le [misure delle fasi B–E](../interfaccia-viva-be/README.md) riportano i limiti delle prove con dati di esempio. Nessun dato di produzione è stato usato per queste anteprime.
