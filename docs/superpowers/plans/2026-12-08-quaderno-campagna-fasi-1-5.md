@@ -59,10 +59,10 @@ Spec: `docs/superpowers/specs/2026-12-08-quaderno-campagna-2027.md` · Fase 0: `
 **Obiettivo:** una vista campagna alimentata dalle operazioni esistenti (nessun doppio inserimento).
 
 **Task**
-- [ ] T3.1 `services/campaignNotebookService.ts`: aggrega per campagna (anno) trattamenti (`treatment_register`), concimazioni (`fertilizer_application_logs`), irrigazioni (`watering_logs`), lavorazioni (`mechanical_work_register`), semine/trapianti/raccolte (log esistenti). Uscita: `NotebookEntry[]` con `kind, date, parcel, crop, details, sourceTable, sourceId`. Test: dataset misto, ordine cronologico, filtro campagna/particella.
-- [ ] T3.2 Pagina `app/(dashboard)/quaderno/page.tsx` (verificare la cartella del routing reale prima) con sezioni: Riepilogo, Appezzamenti e colture, Operazioni, Trattamenti, Fertilizzazioni, Irrigazioni, Raccolte, Magazzino, Operatori, Macchinari, Controlli.
-- [ ] T3.3 Riepilogo campagna: conteggi per tipo, trattamenti incompleti (da T2.7), prodotti con carenza (PHI) non rispettata verso raccolta registrata. Test sul calcolo PHI.
-- [ ] T3.4 Ingresso unico: dopo conferma di un trattamento mostra "registrato nel quaderno" con eventuali avvisi (Fase 2).
+- [x] T3.1 `services/campaignNotebookService.ts`: aggrega per campagna (anno) trattamenti (`treatment_register`), concimazioni (`fertilizer_application_logs`), irrigazioni (`watering_logs`), lavorazioni (`mechanical_work_register`), semine/trapianti/raccolte (log esistenti). Uscita: `NotebookEntry[]` con `kind, date, parcel, crop, details, sourceTable, sourceId`. Test: dataset misto, ordine cronologico, filtro campagna/particella.
+- [x] T3.2 Pagina `app/app/quaderno/page.tsx` (verificare la cartella del routing reale prima) con sezioni: Riepilogo, Appezzamenti e colture, Operazioni, Trattamenti, Fertilizzazioni, Irrigazioni, Raccolte, Magazzino, Operatori, Macchinari, Controlli.
+- [x] T3.3 Riepilogo campagna: conteggi per tipo, trattamenti incompleti (da T2.7), prodotti con carenza (PHI) non rispettata verso raccolta registrata. Test sul calcolo PHI.
+- [x] T3.4 Ingresso unico: dopo conferma di un trattamento mostra "registrato nel quaderno" con eventuali avvisi (Fase 2).
 - **Accettazione:** registrare un trattamento dal planner lo fa comparire nel quaderno senza altri passi; test verdi su aggregazione.
 
 ---

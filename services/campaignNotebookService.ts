@@ -1,0 +1,96 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { missingTreatmentFields } from './treatmentCompletenessService'
+
+export const kinds = ['Semina','Trapianto','Trattamento','Concimazione','Irrigazione','Lavorazione','Raccolta'] as const
+export type NotebookKind = typeof kinds[number]
+export type NotebookRow = Record<string, string | number | boolean | null | undefined | string[]>
+export type NotebookEntry = {
+  kind: NotebookKind; date: string; parcel: string; parcelId: string; crop: string; title: string
+  details: NotebookRow; sourceTable: string; sourceId: string; warnings: string[]
+}
+
+const sources = {
+  treatment_register: 'id,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes',
+  fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,dosage,dosage_unit,area_applied,application_method',
+  watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
+  mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type',
+  harvest_logs:'id,harvest_date,field_row_id,zone_id,plant_name,quantity,unit,variety',
+  planting_batches:'id,field_row_id,plant_name,variety,sowing_date,transplanting_date,plants_count',
+  garden_tasks:'id,field_row_id,bed_row_id,zone_id,task_type,completed,actual_completed_date,date,plant_name,variety',
+  farm_parcels:'id,farm_id,name,pcg_reference,cadastral_municipality,sheet,parcel,subparcel,area_ha,field_row_id,zone_id',
+  field_rows:'id,zone_id',
+}
+type Source = keyof typeof sources
+export type NotebookData = Partial<Record<Source, NotebookRow[]>>
+export const notebookSources = Object.keys(sources) as Source[]
+
+export async function loadNotebookData(db: SupabaseClient, gardenId: string) {
+  const result: NotebookData = {}
+  await Promise.all(notebookSources.map(async table => {
+    const rows: NotebookRow[] = []
+    for (;;) {
+      let q = db.from(table).select(sources[table], {count:'exact'}).eq('garden_id',gardenId)
+      if (table==='garden_tasks') q=q.eq('completed',true).in('task_type',['Sowing','Transplant'])
+      if (table==='watering_logs') q=q.eq('completed',true)
+      const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
+      if (error) throw new Error('Dati non disponibili per ' + table)
+      if (!data?.length) break
+      rows.push(...data as unknown as NotebookRow[])
+      if (count!==null && rows.length>=count) break
+    }
+    result[table]=rows
+  }))
+  return result
+}
+
+export function buildEntries(data: NotebookData, includeVoided = false): NotebookEntry[] {
+  const rows: NotebookEntry[]=[]
+  const parcels=data.farm_parcels??[]
+  const zones=new Map(data.field_rows?.map(row=>[row.id,row.zone_id]))
+  const add=(sourceTable:Source, r:NotebookRow, kind:NotebookKind, day:unknown, title:unknown)=>{
+    if (!day || (!includeVoided && r.voided_at)) return
+    const date=String(day).slice(0,10)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+    const zone=zones.get(r.field_row_id) || r.zone_id
+    const parcel=kind==='Trattamento' ? undefined :
+      parcels.find(p=>p.field_row_id && p.field_row_id===r.field_row_id) ?? parcels.find(p=>p.zone_id && p.zone_id===zone)
+    const warnings=kind==='Trattamento' ? [...missingTreatmentFields(r),...(Array.isArray(r.register_warnings)?r.register_warnings:[])] : []
+    rows.push({sourceTable,sourceId:String(r.id),kind,date,title:String(title || kind),details:r,
+      crop:String(r.crop_name || r.plant_name || ''),parcelId:String(r.parcel_id || parcel?.id || ''),
+      parcel:String(r.parcel_label || parcel?.name || ''),warnings})
+  }
+  for(const r of data.treatment_register??[]) add('treatment_register',r,'Trattamento',r.treatment_date,r.product_name)
+  for(const r of data.fertilizer_application_logs??[]) add('fertilizer_application_logs',r,'Concimazione',r.application_date,r.fertilizer_name)
+  for(const r of data.watering_logs??[]) if(r.completed) add('watering_logs',r,'Irrigazione',r.date,r.liters_applied+' L')
+  for(const r of data.mechanical_work_register??[]) add('mechanical_work_register',r,'Lavorazione',r.work_date,r.work_type)
+  for(const r of data.harvest_logs??[]) add('harvest_logs',r,'Raccolta',r.harvest_date,[r.quantity,r.unit].filter(Boolean).join(' '))
+  for(const r of data.planting_batches??[]){
+    add('planting_batches',r,'Semina',r.sowing_date,r.variety)
+    add('planting_batches',r,'Trapianto',r.transplanting_date,r.variety)
+  }
+  for(const r of data.garden_tasks??[]){
+    if (!r.completed || !['Sowing','Transplant'].includes(String(r.task_type))) continue
+    const kind=r.task_type==='Sowing'?'Semina':'Trapianto'
+    const day=String(r.actual_completed_date || r.date || '').slice(0,10)
+    if(r.field_row_id && rows.some(e=>e.sourceTable==='planting_batches' && e.kind===kind && e.date===day &&
+      e.details.field_row_id===r.field_row_id && e.crop===r.plant_name && (e.details.variety??'')===(r.variety??''))) continue
+    add('garden_tasks',r,kind,day,r.variety)
+  }
+  return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId))
+}
+
+export const campaignView=(rows:NotebookEntry[],year:number,parcelId='')=>rows.filter(r=>
+  r.date.startsWith(year+'-') && (!parcelId || r.parcelId===parcelId))
+
+export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='') {
+  const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at && Number(r.details.pre_harvest_interval_days)>0)
+  return campaignView(rows,year,parcelId).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
+    const sameArea=harvest.details.field_row_id && treatment.details.field_row_id
+      ? harvest.details.field_row_id===treatment.details.field_row_id
+      : harvest.parcelId ? harvest.parcelId===treatment.parcelId : harvest.details.zone_id && harvest.details.zone_id===treatment.details.zone_id
+    const days=(Date.parse(harvest.date)-Date.parse(treatment.date))/86400000
+    const interval=Number(treatment.details.pre_harvest_interval_days)
+    if(!sameArea || days<0 || days>=interval) return []
+    return [{harvest,treatment,days,interval}]
+  }))
+}
