@@ -17,13 +17,13 @@ Orgoglio (alba, campo), poi stanchezza e colpa (sera, quaderno, figlia sulla por
 | # | Tempo | Emozione | Immagine | Voce (sottotitolo) |
 |---|---|---|---|---|
 | 1 | 0–5 s | Orgoglio | Alba. Il trattore esce dal capannone, luce radente | «Ti alzi prima del sole.» |
-| 2 | 5–11 s | Orgoglio | Mani nella terra, filari, primo piano sulle foglie | «Conosci ogni filare. Ogni pianta. Ogni annata.» |
-| 3 | 11–19 s | Stanchezza | Sera. Cucina, luce gialla. Lui al tavolo con il quaderno di carta, la penna ferma | «Poi arriva la sera. E invece di stare con loro, sei qui.» |
-| 4 | 19–25 s | Colpa | La figlia sulla porta, in pigiama, aspetta. Lui alza gli occhi, poi li riabbassa sul quaderno | «A ricordare cosa hai fatto. Quanto. Dove.» |
+| 2 | 5–11 s | Orgoglio | Mani nella terra, filari. Il telefono nel taschino vibra per il meteo: lo guarda un attimo | «Conosci ogni filare. Ogni pianta. Ogni annata.» |
+| 3 | 11–19 s | Stanchezza | Sera. Stivali infangati sull'uscio. Cucina, luce gialla. Lui al tavolo con il quaderno consumato, macchie di terra sulle pagine, la penna ferma | «Poi arriva la sera. E invece di stare con loro, sei qui.» |
+| 4 | 19–25 s | Colpa e dubbio | La figlia lo chiama dalla sala. Lui alza gli occhi, poi li riabbassa: sfoglia indietro, cerca una data | «A ricordare cosa hai fatto. Quanto. Dove. E a chiederti se hai scritto tutto.» |
 | 5 | 25–28 s | Silenzio | Nero. Solo il rumore della penna | — |
 | 6 | 28–34 s | Svolta | Giorno. Fine trattamento, scende dal trattore, tira fuori il telefono | «Da gennaio il quaderno si tiene in digitale. Con OrtoMio lo scrivi qui, a lavoro finito.» |
-| 7 | 34–40 s | Sollievo | Schermo: modulo compilato, avviso «Superficie trattata: da verificare», riga con il suo perché | «Se manca qualcosa, te lo dice. E accanto a ogni trattamento resta il perché.» |
-| 8 | 40–46 s | Calore | Stessa cucina, stessa sera. Il quaderno di carta chiuso sullo scaffale. Lui sul divano, la figlia gli si addormenta addosso | «La sera torna tua.» |
+| 7 | 34–40 s | Sollievo | Schermo: avviso «Superficie trattata: da verificare»; poi la riga completa, con il pannello del suo perché che si apre | «Se manca qualcosa, te lo dice. E accanto a ogni trattamento resta il perché. Nessun dubbio.» |
+| 8 | 40–46 s | Calore | Stessa cucina, stessa sera. Il quaderno di carta riposto sullo scaffale, accanto a quello vecchio di famiglia. Lui in sala con la figlia, che gli si addormenta addosso | «La sera torna tua.» |
 | 9 | 46–50 s | Chiusura | Cartello: logo, «Il quaderno in regola. Tu, a casa.», «Prenota la prova guidata · ortomioapp.it», «Quaderno di campagna · beta» | «OrtoMio. Il quaderno in regola. Tu, a casa.» |
 
 **Taglio 20 s (Reels):** scene 3, 4, 6, 8, 9.
@@ -35,14 +35,21 @@ Orgoglio (alba, campo), poi stanchezza e colpa (sera, quaderno, figlia sulla por
 Ti alzi prima del sole.
 Conosci ogni filare. Ogni pianta. Ogni annata.
 Poi arriva la sera. E invece di stare con loro, sei qui.
-A ricordare cosa hai fatto. Quanto. Dove.
+A ricordare cosa hai fatto. Quanto. Dove. E a chiederti se hai scritto tutto.
 [pausa]
 Da gennaio il quaderno si tiene in digitale. Con OrtoMio lo scrivi qui, a lavoro finito.
-Se manca qualcosa, te lo dice. E accanto a ogni trattamento resta il perché.
+Se manca qualcosa, te lo dice. E accanto a ogni trattamento resta il perché. Nessun dubbio.
 La sera torna tua.
 OrtoMio. Il quaderno in regola. Tu, a casa.
 
 **Voce:** calda, lenta, vicina. Adriatico (`eleven_v4`) va provata su questo tono; se risulta piatta, si prova un'altra voce.
+
+## Tre ganci da mettere a confronto su Meta (stesso video dopo i primi 3 secondi)
+- **A — la sera:** «Ti alzi prima del sole.» (scena 1, come sopra)
+- **B — il dubbio:** quaderno aperto, dito su una riga vuota. «Hai scritto tutto?»
+- **C — il quaderno di famiglia:** un quaderno vecchio con la grafia del padre. «Quello di tuo padre era di carta.»
+
+Revisione del consiglio di marketing: `docs/marketing/campagna-quaderno-2026/10_COUNCIL_VIDEO.md`.
 
 ## Produzione: cosa serve
 Le scene 1–4 e 8 sono girato di persone. Oggi abbiamo una sola ripresa con licenza (`1b-6326847.mp4`). Tre strade, decide il CEO:
