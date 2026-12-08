@@ -5,6 +5,10 @@
   "framework": "nextjs",
   "crons": [
     {
+      "path": "/api/cron/phyto-catalog",
+      "schedule": "15 4 * * 2"
+    },
+    {
       "path": "/api/cron/daily-diary",
       "schedule": "0 23 * * *"
     },

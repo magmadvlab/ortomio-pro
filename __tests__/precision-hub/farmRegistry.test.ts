@@ -35,3 +35,13 @@ test('validazione prima della persistenza', async () => {
   await assert.rejects(saveFarmParcel(store, { ...parcel, zone_id: 'z', field_row_id: 'r' }), /zona/i)
   assert.equal((await saveFarmParcel(store, parcel)).area_ha, 3)
 })
+
+test('Belfiore e sezione censuaria distinguono particelle e rispettano il CSV precedente', () => {
+  const csv=['foglio;particella;superficie;comune;codice_belfiore;sezione_censuaria',
+    '01;02;1;Roma;h501;a','01;02;1;Roma;H501;B','01;02;1;Roma;H501;A',
+    '01;02;1;Altro;H501;A','01;03;1;Roma;BAD;A','01;04;1;Roma;H501;?'].join('\n')
+  const result=parseParcelCsv(csv,'')
+  assert.deepEqual(result.rows.map(p=>[p.belfiore_code,p.census_section]),[['H501','A'],['H501','B']])
+  assert.deepEqual(result.errors.map(e=>e.line),[4,5,6,7])
+  assert.equal(parseParcelCsv('foglio;particella;superficie\n01;02;1','Roma').rows[0].belfiore_code,'')
+})

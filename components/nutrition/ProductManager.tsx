@@ -1,5 +1,6 @@
 'use client'
 
+import { MinistryCatalog, ProductStatus } from '@/components/quaderno/MinistryCatalog'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
   Package, 
@@ -385,6 +386,7 @@ interface ProductModalProps {
 
 function ProductModal({ mode, productType, product, garden, onClose, onSave }: ProductModalProps) {
   const [formData, setFormData] = useState<ProductFormData>({})
+  const [saveError,setSaveError]=useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -423,6 +425,12 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
 
   const handleSave = async () => {
     try {
+      setSaveError('')
+      if(productType==='treatment' && (!formData.concentration || formData.concentration<=0 ||
+        (formData.concentrationUnit==='percentage' && formData.concentration>100))) {
+        setSaveError('Inserisci la concentrazione indicata in etichetta. La percentuale deve essere maggiore di zero e al massimo 100.')
+        return
+      }
       setSaving(true)
       
       if (productType === 'fertilizer') {
@@ -441,6 +449,7 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
       
       onSave()
     } catch (error) {
+      setSaveError('Prodotto non salvato. Controlla i valori inseriti e riprova.')
       console.error('Error saving product:', error)
     } finally {
       setSaving(false)
@@ -475,6 +484,10 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
 
         {/* Form */}
         <div className="p-6 space-y-6">
+          {productType==='treatment' && !isReadOnly && <MinistryCatalog onCopy={item=>
+            setFormData(previous=>({...previous,name:item.name,registrationNumber:item.registration_number,
+              activeIngredient:item.active_ingredient??''}))}/>}
+          {productType==='treatment' && formData.registrationNumber && <ProductStatus number={formData.registrationNumber}/>}
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -558,6 +571,7 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
           </div>
         </div>
 
+        {saveError && <p role="alert" className="mx-6 mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-900">{saveError}</p>}
         {/* Footer */}
         <div className="flex justify-between p-6 border-t border-gray-200">
           <button
@@ -703,6 +717,19 @@ function TreatmentFields({ formData, setFormData, isReadOnly }: ProductFieldsPro
             placeholder="Es: Rame ossicloruro"
           />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 text-sm font-medium md:grid-cols-2">
+        <label>Concentrazione in etichetta *
+          <input type="number" step="any" min="0" disabled={isReadOnly} className="mt-2 block w-full rounded-lg border px-3 py-2"
+            value={formData.concentration||''} onChange={e=>setFormData(prev=>({...prev,concentration:Number(e.target.value)}))}/>
+        </label>
+        <label>Unità di concentrazione
+          <select className="mt-2 block w-full rounded-lg border px-3 py-2" disabled={isReadOnly} value={formData.concentrationUnit||'percentage'}
+            onChange={e=>setFormData(prev=>({...prev,concentrationUnit:e.target.value as TreatmentProduct['concentrationUnit']}))}>
+            <option value="percentage">%</option><option value="g_per_liter">g/L</option><option value="mg_per_liter">mg/L</option>
+          </select>
+        </label>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

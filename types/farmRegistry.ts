@@ -17,6 +17,8 @@ export interface FarmParcelInput {
   name: string
   pcg_reference: string
   cadastral_municipality: string
+  belfiore_code?: string
+  census_section?: string
   sheet: string
   parcel: string
   subparcel: string

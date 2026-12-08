@@ -21,6 +21,8 @@ function validateParcel(p: ImportedParcel) {
   if (!Number.isFinite(p.area_ha) || p.area_ha <= 0 || p.area_ha > 99999999 || Number(p.area_ha.toFixed(6)) !== p.area_ha)
     throw new Error('Indica una superficie positiva in ettari con massimo sei decimali.')
   if (p.zone_id && p.field_row_id) throw new Error('Scegli una zona oppure un filare.')
+  if (p.belfiore_code && !/^[A-Z][0-9]{3}$/.test(p.belfiore_code)) throw new Error('Codice Belfiore non valido. Usa una lettera seguita da tre cifre.')
+  if (p.census_section && !/^[A-Z0-9]+$/.test(p.census_section)) throw new Error('Sezione censuaria non valida.')
   if ((p.sheet || p.parcel || p.subparcel) && !(p.sheet && p.parcel && p.cadastral_municipality))
     throw new Error('Completa comune catastale, foglio e particella.')
 }
@@ -28,6 +30,7 @@ function validateParcel(p: ImportedParcel) {
 export async function saveFarmParcel(storage: Pick<FarmRegistryStorage, 'upsertFarmParcel'>, input: FarmParcelInput) {
   if (!input.farm_id || !input.garden_id) throw new Error('Seleziona azienda e orto.')
   const parcel = { ...input, name: input.name.trim(), pcg_reference: input.pcg_reference.trim(),
+    belfiore_code: input.belfiore_code?.trim().toUpperCase(), census_section: input.census_section?.trim().toUpperCase(),
     cadastral_municipality: input.cadastral_municipality.trim(), sheet: input.sheet.trim(),
     parcel: input.parcel.trim(), subparcel: input.subparcel.trim() }
   validateParcel(parcel)
@@ -35,7 +38,13 @@ export async function saveFarmParcel(storage: Pick<FarmRegistryStorage, 'upsertF
 }
 
 export function cadastralKey(p: ImportedParcel) {
-  return JSON.stringify([p.cadastral_municipality, p.sheet, p.parcel, p.subparcel].map(v => v.trim().toUpperCase()))
+  return JSON.stringify([p.cadastral_municipality, p.census_section ?? '', p.sheet, p.parcel, p.subparcel].map(v => v.trim().toUpperCase()))
+}
+
+function parcelKeys(p: ImportedParcel) {
+  const keys = [cadastralKey(p)]
+  if (p.belfiore_code) keys.push('code:' + cadastralKey({...p, cadastral_municipality: p.belfiore_code}))
+  return keys
 }
 
 // Una riga per superficie. Supporta virgolette raddoppiate e separatori nei campi quotati.
@@ -65,7 +74,7 @@ export function parseParcelCsv(text: string, municipality: string, existing: Imp
   const rows: ImportedParcel[] = []
   const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
   const separator = lines[0].includes(';') ? ';' : ','
-  const seen = new Set(existing.map(cadastralKey))
+  const seen = new Set(existing.flatMap(parcelKeys))
   let headers: string[]
   try {
     headers = splitLine(lines[0].toLowerCase(), separator)
@@ -83,13 +92,14 @@ export function parseParcelCsv(text: string, municipality: string, existing: Imp
       const row: ImportedParcel = {
         source: 'import', field_row_id: null, zone_id: null, area_ha: /^\d+(\.\d+)?$/.test(area) ? Number(area) : NaN,
         name: get('nome') || 'Foglio ' + get('foglio') + ' · Particella ' + get('particella'),
+        belfiore_code: get('codice_belfiore').toUpperCase(), census_section: get('sezione_censuaria').toUpperCase(),
         cadastral_municipality: get('comune') || municipality.trim(), sheet: get('foglio'),
         parcel: get('particella'), subparcel: get('subalterno'), pcg_reference: get('pcg'),
       }
       validateParcel(row)
-      const key = cadastralKey(row)
-      if (seen.has(key)) throw new Error('Particella già presente.')
-      seen.add(key)
+      const keys = parcelKeys(row)
+      if (keys.some(key=>seen.has(key))) throw new Error('Particella già presente.')
+      keys.forEach(key=>seen.add(key))
       rows.push(row)
     } catch (e) { errors.push({ line: i + 1, message: (e as Error).message }) }
   }
