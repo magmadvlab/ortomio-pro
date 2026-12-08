@@ -48,6 +48,22 @@ Le agenzie concordano su una sequenza: **gancio, problema, soluzione, prova, inv
 **Verticale 9:16:** soggetto al centro, testo nel terzo alto, lontano dai bordi dove l'app mette i pulsanti.
 **Colore:** il «prima» in toni scuri e caldi, il «dopo» con luce piena: il contrasto racconta il cambiamento.
 
+## Come si monta: l'ordine di lavoro
+
+| Passo | Cosa si fa | Perché in quest'ordine | Nel nostro sistema |
+|---|---|---|---|
+| 1 | **Voce** registrata e approvata | La voce dà i tempi a tutto il resto | ElevenLabs, poi `scripts/align_voice.py` per i tempi di ogni parola |
+| 2 | **Montaggio grezzo**: le inquadrature in fila, blocco per blocco, sotto la voce | Si vede subito se la storia regge | Composizione Remotion con le riprese in `public/footage` |
+| 3 | **Taglio fine**: si accorciano le inquadrature, si taglia sul movimento, l'audio della scena dopo entra un attimo prima dell'immagine | Dà ritmo e fluidità | Durate in fotogrammi in Remotion |
+| 4 | **Schermate del prodotto**: modulo, avviso, il perché | Sono la prova: vanno messe sui tempi della voce | Componenti UI già pronti (`ui.tsx`) |
+| 5 | **Testo a schermo e sottotitoli** | Il video deve funzionare senza audio | Componente `Captions` |
+| 6 | **Marchio e cartello finale** | Logo entro 8 secondi e invito chiaro | `LogoCard`, `EndCard` |
+| 7 | **Suono**: rumori veri (pioggia, trattore, penna), poi musica sotto la voce | I rumori rendono vera la scena; la musica dà l'emozione | Tracce audio in Remotion |
+| 8 | **Colore**: «prima» scuro e caldo, «dopo» luminoso | Il contrasto racconta il cambiamento | Filtri sulle riprese |
+| 9 | **Ganci**: si montano per ultimi, 2–3 versioni intercambiabili sullo stesso corpo | Così si provano più ganci senza rifare il video | Una composizione per gancio |
+| 10 | **Versioni**: dal 30 s si ricavano 15 s e 9:16; dal materiale lungo il 45–60 s | Un solo lavoro, più formati | Composizioni Titolare/Brevi/Vertical |
+| 11 | **Controllo**: guardarlo senza audio, sul telefono, e solo i primi 3 secondi | Così lo vede il cliente | Render MP4 e verifica con ffprobe |
+
 ## Come si misura
 | Metrica | Cosa dice |
 |---|---|
