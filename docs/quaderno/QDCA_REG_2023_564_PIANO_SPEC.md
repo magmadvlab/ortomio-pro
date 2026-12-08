@@ -74,7 +74,7 @@ Priorità per la scadenza del 31/12/2026: fasi 1 e 2.
 ## 6. Criteri di accettazione
 
 1. Ogni riga di trattamento di superfici esportata contiene tutti i campi dell'allegato o un avviso esplicito sul campo mancante.
-2. L'export valida lo schema `ortomio-qdca-v1` in test automatici.
+2. L'export valida lo schema `ortomio-notebook-v1` esteso con i campi dell'allegato (scelta additiva, nessuno schema separato) in test automatici.
 3. Un trattamento registrato dopo 30 giorni è segnalato in ritardo.
 4. Nessun valore derivato (kg/ha, ha) è mostrato se non calcolabile.
 5. Type-check, lint e test esistenti restano verdi.
@@ -102,3 +102,5 @@ Strumento di coordinamento: ruflo-ai-team (team "QDCA Reg. 2023/564 — fase 1-2
 Non testato: le due migrazioni SQL non sono state eseguite su un database (nessun database locale in questa sessione). Test automatici: 4 unitari e 1 di export nuovi, suite `regulatory-exports-admin` e `precision-hub` verdi tranne `analytics computes stable benchmark and top gaps deterministically`, che fallisce anche senza queste modifiche.
 
 Da fare per chiudere la fase 1: campi G2 e G3 nel form di pianificazione (`TreatmentPlanner`, `nutrition_treatments`, trigger di copia verso `treatment_register`) e avviso G7 nel quaderno.
+
+Verifica indipendente (verificatore ruflo, commit 91b48ea): conversioni, migrazioni, export e form corretti. Test eseguiti dal verificatore: 20 su 20 su `qdcaCompliance` e `regulatory-exports-admin`. La suite `precision-hub` l'ho eseguita io: 1 fallimento (`analytics computes stable benchmark and top gaps deterministically`), presente anche prima delle modifiche (stash). Criterio 1 parziale: G2 e G3 mancano nel form di nuovo trattamento, G4, G5, G8, G9 non fatti.
