@@ -45,10 +45,10 @@ Criterio: cambiando ora/stagione/meteo la scena cambia coerentemente; con reduce
 Criterio: lo stato visivo non è mai «più vivo» del dato; testo del punteggio sempre presente in HTML.
 
 ## Fase D — Shell
-- [ ] D1 `LivingMark.tsx` (foglia che oscilla) e uso in `components/professional/Sidebar.tsx` con ripiego `logo.png`
-- [ ] D2 Contatore canvas per pagina in dev (`console.warn` oltre 6) in `LivingCanvas`
-- [ ] D3 Decisione su `View` condiviso solo se il contatore supera la soglia nelle pagine reali
-- [ ] D4 Revisione, `tsc`, test, commit, push
+- [x] D1 `LivingMark.tsx` (foglia che oscilla) e uso in `components/professional/Sidebar.tsx` con ripiego `logo.png`
+- [x] D2 Contatore canvas per pagina in dev (`console.warn` oltre 6) in `LivingCanvas`
+- [x] D3 Decisione su `View` condiviso solo se il contatore supera la soglia nelle pagine reali
+- [x] D4 Revisione, `tsc`, test, commit, push
 
 ## Fase E — Qualità (chiusura)
 - [ ] E1 Verifica sull'app autenticata con dati reali, desktop e mobile (richiede login: la fai tu o mi dai un account di prova)

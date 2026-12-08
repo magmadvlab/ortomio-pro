@@ -8,6 +8,8 @@ import { SceneContext } from './LivingIcon'
 import { moonLightPosition } from './math'
 import { preloadLivingModel, type LivingModel } from './useLivingModel'
 
+let livingCanvasCount = 0
+
 function FirstFrame({ ready }: { ready: () => void }) {
   const sent = useRef(false)
   useFrame(() => {
@@ -29,6 +31,13 @@ interface LivingCanvasProps {
 
 export function LivingCanvas({ children, model, moonPhase, angle = 0, field }: LivingCanvasProps) {
   const { visible, ready, failed } = useContext(SceneContext)
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return
+    livingCanvasCount++
+    if (livingCanvasCount > 6) console.warn('Interfaccia viva, troppi canvas WebGL nella pagina', livingCanvasCount)
+    return () => { livingCanvasCount-- }
+  }, [])
+
   const light = field?.light ?? 1
   const lunar = moonPhase !== undefined
   useEffect(() => {
