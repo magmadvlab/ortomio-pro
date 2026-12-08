@@ -147,3 +147,47 @@ export function fieldCrops(plants: FieldCrop[], gardenId: string, time: number) 
   }
   return { plantCount: count ? Math.max(3, Math.min(7, count)) : 0, avgProgress: dated ? total / dated : null }
 }
+
+export function healthScore(active: number, critical: number, high: number, medium: number) {
+  if (active === 0 || ![active, critical, high, medium].every(n => Number.isSafeInteger(n) && n >= 0)) return null
+  return Math.max(0, Math.round(100 * (active - 3 * critical - 2 * high - medium) / active))
+}
+
+export function healthTone(score: number) {
+  return score >= 80 ? 'ok' : score >= 50 ? 'attenzione' : 'critico'
+}
+
+export type DataTrust = 'measured' | 'estimated' | 'simulated' | 'absent'
+
+export function signalStyle(trust: DataTrust) {
+  return {
+    pulse: trust === 'measured',
+    dashed: trust === 'estimated',
+    moving: trust === 'measured' || trust === 'estimated',
+    ring: trust !== 'absent',
+  }
+}
+
+export const LIVE_READING_MS = 15 * 60 * 1000
+
+type Reading = { value: number; reading_date: string; provider?: string; is_simulated?: boolean }
+
+export function readingTrust(reading: Reading | undefined, online: boolean, now: number): DataTrust {
+  if (!reading || !Number.isFinite(reading.value)) return 'absent'
+  const source = reading.provider?.toLowerCase()
+  if (reading.is_simulated || /simulat|mock|demo/.test(source ?? '')) return 'simulated'
+  const age = now - Date.parse(reading.reading_date)
+  if (!online || !Number.isFinite(age) || age < 0 || age >= LIVE_READING_MS) return 'absent'
+  if (source === 'estimated' || source === 'forecast') return 'estimated'
+  return reading.is_simulated === false && (source === 'tuya' || source === 'thingsboard') ? 'measured' : 'absent'
+}
+
+export function isMonitoredCrop(task: Pick<import('../../types').GardenTask, 'gardenId' | 'taskType' | 'completed' | 'operationalStatus'>, gardenId: string) {
+  return task.gardenId === gardenId && !task.completed && task.operationalStatus !== 'cancelled' &&
+    task.operationalStatus !== 'completed' && (task.taskType === 'Sowing' || task.taskType === 'Transplant')
+}
+
+export function scoreFromAlerts(active: number, alerts: { severity: string }[]) {
+  const count = (severity: string) => alerts.filter(alert => alert.severity === severity).length
+  return healthScore(active, count('critical'), count('high'), count('medium') + count('warning'))
+}

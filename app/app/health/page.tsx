@@ -1,5 +1,7 @@
 'use client'
 
+import { HealthIndicator } from '@/components/living/HealthIndicator'
+import { isMonitoredCrop, scoreFromAlerts } from '@/components/living/math'
 import RequestConsultationModal from '@/components/agronomist/RequestConsultationModal'
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
@@ -488,6 +490,8 @@ export default function PlantHealthPage() {
   const { activeGarden, loading: gardenLoading } = useGarden()
   const { storageProvider, isInitialized } = useStorage()
   const healthContext = inferHealthCropContext(activeGarden)
+  const requestId = useRef(0)
+  const [monitored, setMonitored] = useState<{ gardenId: string; count: number } | null>(null)
   const [alerts, setAlerts] = useState<HealthAlert[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedSeverity, setSelectedSeverity] = useState<string>('all')
@@ -589,6 +593,8 @@ export default function PlantHealthPage() {
   }, [stopCamera])
 
   const loadHealthAlerts = useCallback(async () => {
+    const request = ++requestId.current
+    setMonitored(null)
     try {
       setLoading(true)
       if (!activeGarden) {
@@ -610,6 +616,7 @@ export default function PlantHealthPage() {
         getScopedHealthMicroclimateSnapshot(activeGarden, { devices }).catch(() => null),
         getHealthScopeInsights(activeGarden, normalizedTasks, storageProvider).catch(() => []),
       ])
+      if (request !== requestId.current) return
       const durableAlerts: HealthAlert[] = persistedHealthAlerts
         .filter(alert => !alert.resolved)
         .map(alert => {
@@ -642,13 +649,14 @@ export default function PlantHealthPage() {
             workflowStage: metadata.workflowStage || 'risk',
           } as HealthAlert
         })
+      setMonitored({ gardenId: activeGarden.id, count: normalizedTasks.filter(task => isMonitoredCrop(task, activeGarden.id)).length })
       setAlerts(durableAlerts.length > 0 ? durableAlerts : computedHealthAlerts as HealthAlert[])
       setMicroclimate(microclimateSnapshot)
       setScopeInsights(topScopeInsights)
     } catch (error) {
       console.error('Error loading health alerts:', error)
     } finally {
-      setLoading(false)
+      if (request === requestId.current) setLoading(false)
     }
   }, [activeGarden, storageProvider])
 
@@ -1009,12 +1017,11 @@ export default function PlantHealthPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                <Heart className="w-6 h-6 text-green-600" />
-              </div>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">{healthContext.title}</h1>
                 <p className="text-gray-600">{healthContext.subtitle}</p>
+                <HealthIndicator score={!loading && monitored && monitored.gardenId === activeGarden?.id
+                  ? scoreFromAlerts(monitored.count, alerts) : null} />
                 {activeGarden && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <span className="px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-200">

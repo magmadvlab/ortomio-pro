@@ -234,7 +234,7 @@ function mapSensorReadingFromDb(data: SensorReadingRow): SensorReading {
     unit: data.unit,
     reading_date: data.reading_date,
     sensor_id: data.sensor_id || undefined,
-    is_simulated: data.is_simulated || false,
+    is_simulated: data.is_simulated ?? undefined,
     provider: data.provider || undefined,
     data_quality_score:
       data.data_quality_score !== null && data.data_quality_score !== undefined

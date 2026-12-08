@@ -36,12 +36,12 @@ Dipende da: A2.8 (approvazione arte) e decisioni 2–3.
 Criterio: cambiando ora/stagione/meteo la scena cambia coerentemente; con reduced-motion si vede il gradiente.
 
 ## Fase C — Salute e segnali
-- [ ] C1 Test: `healthScore`, `healthTone`, `signalStyle` (tutti gli stati, incluso «simulated non pulsa»)
-- [ ] C2 Funzioni pure in `math.ts`
-- [ ] C3 `LivingHealthOrb.tsx` + integrazione in `components/health/HealthDashboard.tsx` (accanto a `healthyCount`)
-- [ ] C4 `LivingSignal.tsx` + integrazione nelle card dispositivi/sensori (individuare i file con `grep -rn "simulated" components`)
-- [ ] C5 Aggiungere entrambi a `/test/living`
-- [ ] C6 Revisione, `tsc`, test, commit, push
+- [x] C1 Test: `healthScore`, `healthTone`, `signalStyle` (tutti gli stati, incluso «simulated non pulsa»)
+- [x] C2 Funzioni pure in `math.ts`
+- [x] C3 `LivingHealthOrb.tsx` + integrazione in `components/health/HealthDashboard.tsx` (accanto a `healthyCount`)
+- [x] C4 `LivingSignal.tsx` + integrazione nelle card dispositivi/sensori (individuare i file con `grep -rn "simulated" components`)
+- [x] C5 Aggiungere entrambi a `/test/living`
+- [x] C6 Revisione, `tsc`, test, commit, push
 Criterio: lo stato visivo non è mai «più vivo» del dato; testo del punteggio sempre presente in HTML.
 
 ## Fase D — Shell

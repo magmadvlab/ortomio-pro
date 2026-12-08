@@ -1,5 +1,6 @@
 'use client'
 
+import StatusPreview from './StatusPreview'
 import FieldPreview from './FieldPreview'
 import { useState } from 'react'
 import { Cloud, CloudRain, Droplets, Moon, Snowflake, Sprout, Sun } from 'lucide-react'
@@ -19,7 +20,7 @@ const ZONES = [
 const FLAT = { sun: Sun, moon: Moon, cloud: Cloud, rain: CloudRain, snow: Snowflake } as const
 const SCENES: Array<[WeatherScene, string]> = [['sun', 'Sereno'], ['cloud', 'Nuvoloso'], ['rain', 'Pioggia'], ['snow', 'Neve'], ['moon', 'Notte']]
 
-const views = ['Meteo', 'Coltura e acqua', 'Panorama', 'Nelle schede'] as const
+const views = ['Meteo', 'Coltura e acqua', 'Panorama', 'Salute e segnali', 'Nelle schede'] as const
 const stages = [['Germoglio', 0.19], ['Foglie', 0.6], ['Fiori', 0.8]] as const
 
 export default function LivingShowcase() {
@@ -41,7 +42,7 @@ export default function LivingShowcase() {
         <div className="my-6 flex flex-wrap gap-2" role="group" aria-label="Anteprima">
           {views.map(v => <button key={v} className={controls} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}
         </div>
-        {view === 'Panorama' ? <FieldPreview /> : view === 'Nelle schede' ? (
+        {view === 'Salute e segnali' ? <StatusPreview /> : view === 'Panorama' ? <FieldPreview /> : view === 'Nelle schede' ? (
           <section className="space-y-6 rounded-xl bg-gray-50 p-4 text-gray-900">
             <ProgressCard tasks={TASKS} gardenId="g" />
             <IrrigationZoneList zones={ZONES} onEditZone={() => {}} onDeleteZone={() => {}} onWaterZone={() => {}} />
