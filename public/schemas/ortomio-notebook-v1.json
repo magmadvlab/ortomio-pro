@@ -315,6 +315,54 @@
               "string",
               "null"
             ]
+          },
+          "areaIdentificationMethod": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "surfaceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hectares": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHaUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationDelayDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "registrationStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -360,7 +408,15 @@
           "warnings",
           "revision",
           "voidedAt",
-          "voidReason"
+          "voidReason",
+          "areaIdentificationMethod",
+          "surfaceType",
+          "hectares",
+          "quantityPerHa",
+          "quantityPerHaUnit",
+          "registeredAt",
+          "registrationDelayDays",
+          "registrationStatus"
         ],
         "additionalProperties": false
       }

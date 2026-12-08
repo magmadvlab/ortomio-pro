@@ -10,7 +10,7 @@ export type NotebookEntry = {
 }
 
 const sources = {
-  treatment_register: 'id,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason',
+  treatment_register: 'id,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type',
   fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,dosage,dosage_unit,area_applied,application_method',
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
   mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',

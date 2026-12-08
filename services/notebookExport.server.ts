@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
 import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
 import type { ExportEnvelope } from './regulatoryExportService.server'
+import { computeTreatmentAmounts, missingQdcaFields, registrationStatus } from './qdcaCompliance'
 
 export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
@@ -19,6 +20,9 @@ const rowSchema = z.strictObject({
   quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
   reason:nullableText, notes:nullableText, warnings:z.string(), revision:amount,
   voidedAt:nullableText, voidReason:nullableText,
+  areaIdentificationMethod:nullableText, surfaceType:nullableText, hectares:amount,
+  quantityPerHa:amount, quantityPerHaUnit:nullableText, registeredAt:nullableText,
+  registrationDelayDays:amount, registrationStatus:nullableText,
 })
 export const notebookSchema = z.strictObject({
   schemaVersion:z.literal(notebookVersion), generatedAt:z.iso.datetime(), timezone:z.literal('Europe/Rome'),
@@ -28,6 +32,25 @@ export const notebookSchema = z.strictObject({
 })
 export function renderExportJson(envelope:ExportEnvelope) {
   return new TextEncoder().encode(JSON.stringify(notebookSchema.parse(envelope),null,2))
+}
+
+const pending={areaIdentificationMethod:null,surfaceType:null,hectares:null,quantityPerHa:null,quantityPerHaUnit:null,
+  registeredAt:null,registrationDelayDays:null,registrationStatus:null}
+type Details=Record<string,unknown>
+function qdcaWarnings(sourceTable:string,d:Details) {
+  return sourceTable==='treatment_register' ? missingQdcaFields(d) : []
+}
+// Campi derivati dell'allegato Reg. UE 2023/564, solo per le righe del registro fitosanitario.
+function qdcaColumns(sourceTable:string,date:string,d:Details) {
+  if(sourceTable!=='treatment_register') return pending
+  const {hectares,quantityPerHa}=computeTreatmentAmounts(d)
+  const registeredAt=typeof d.created_at==='string'?d.created_at:null
+  const reg=registrationStatus({treatmentDate:date,registeredAt,now:new Date().toISOString()})
+  return {
+    areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:(d.surface_type as string|null)??null,
+    hectares,quantityPerHa:quantityPerHa?.value??null,quantityPerHaUnit:quantityPerHa?.unit??null,
+    registeredAt,registrationDelayDays:reg.days,registrationStatus:reg.status,
+  }
 }
 
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
@@ -56,8 +79,9 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       operator:d.operator_name??null,license:d.license_number??null,licenseExpiry:d.license_expiry??null,
       equipment:d.equipment_name??d.equipment_type??null,serial:d.equipment_serial??null,quantity:d.quantity??d.liters_applied??null,
       unit:d.unit??(d.liters_applied!=null?'L':null),durationMinutes:d.duration_minutes??null,variety:d.variety??null,plants:d.plants_count??null,
-      reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
+      reason:d.reason??null,notes:d.notes??null,warnings:[...warnings,...qdcaWarnings(sourceTable,d)].join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
+      ...qdcaColumns(sourceTable,date,d),
     })
   })
   return {rows,sourceTables:[...Object.keys(data),...(ids.length?['farm_profiles']:[])]}
@@ -69,6 +93,8 @@ const columns:Record<string,string>={
   lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',
   method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
+  areaIdentificationMethod:'Identificazione area',surfaceType:'Superficie',hectares:'Ettari',quantityPerHa:'Quantità/ha',quantityPerHaUnit:'Unità/ha',
+  registrationStatus:'Registrazione',
   revision:'Rev.',voidedAt:'ANNULLATO',voidReason:'Motivo annullamento',warnings:'Verifiche',sourceId:'ID',
 }
 

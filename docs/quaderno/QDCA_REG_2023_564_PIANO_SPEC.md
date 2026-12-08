@@ -85,3 +85,20 @@ Priorità per la scadenza del 31/12/2026: fasi 1 e 2.
 - Se il termine nazionale per la conversione resta 30 giorni o il 31 gennaio successivo (art. 3 comma 3): da confermare con CAA o MASAF.
 - Interoperabilità con SIAN o CAA: la funzione è disattivata, serve il formato di caricamento richiesto dal CAA.
 - Prezzi e posizionamento rispetto a Image Line e TeamSystem: ricerca non completata.
+
+## 8. Avanzamento (2026-12-08)
+
+Strumento di coordinamento: ruflo-ai-team (team "QDCA Reg. 2023/564 — fase 1-2", ruoli coordinator, builder, verifier). Scelto perché il lavoro è composto da task limitati con un verificatore indipendente. Ruflo registra lo stato, non esegue codice.
+
+| Gap | Stato | Dove |
+|---|---|---|
+| G1 | Fatto | `services/qdcaCompliance.ts` (`computeTreatmentAmounts`), esposto in export |
+| G2 | Fatto (dato + modifica con storico). Non ancora nel form di nuovo trattamento | migrazioni `20261208200000`, `20261208210000`; `TreatmentRevisions.tsx` |
+| G3 | Come G2 | idem |
+| G6 | Fatto in forma additiva: stesso schema `ortomio-notebook-v1` con nuovi campi null per le righe non fitosanitarie. Nessuno schema `ortomio-qdca-v1` separato | `notebookExport.server.ts`, `public/schemas/ortomio-notebook-v1.json` |
+| G7 | Calcolo e colonne `registrationStatus` e `registrationDelayDays` in export. Avvisi in interfaccia non ancora fatti | `registrationStatus()` |
+| G4, G5, G8, G9 | Non iniziati (fasi 3 e 4) | |
+
+Non testato: le due migrazioni SQL non sono state eseguite su un database (nessun database locale in questa sessione). Test automatici: 4 unitari e 1 di export nuovi, suite `regulatory-exports-admin` e `precision-hub` verdi tranne `analytics computes stable benchmark and top gaps deterministically`, che fallisce anche senza queste modifiche.
+
+Da fare per chiudere la fase 1: campi G2 e G3 nel form di pianificazione (`TreatmentPlanner`, `nutrition_treatments`, trigger di copia verso `treatment_register`) e avviso G7 nel quaderno.
