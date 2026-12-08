@@ -1,5 +1,7 @@
 // Accesso in sola lettura al registro per la persona contraente (art. 4 Reg. UE 2023/564).
 // Il token in chiaro esiste solo nella risposta di creazione. Nel database resta l'hash.
+import { z } from 'zod'
+import type { ExportEnvelope } from './regulatoryExportService.server'
 import { createHash, randomBytes } from 'node:crypto'
 
 export const MAX_SHARE_DAYS = 365
@@ -19,16 +21,37 @@ export type ShareSummary = {
 
 export const hashShareToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
-export async function createShare(db: Db, input: {
-  gardenId: string; userId: string; label?: string | null; days: number | null; now?: Date
+const periodSchema = z.object({ from: z.iso.date(), to: z.iso.date() }).refine(d => d.from <= d.to)
+const scopeSchema = z.object({
+  treatmentIds: z.array(z.uuid()).min(1).max(100).refine(ids => new Set(ids).size === ids.length),
+}).and(periodSchema)
+type Scope = z.infer<typeof scopeSchema>
+
+export async function shareCandidates(db: Db, input: { gardenId: string; userId: string; from: string; to: string }, ids?: string[]) {
+  if (!periodSchema.safeParse(input).success) throw new ShareError('invalid_share')
+  let query = db.from('treatment_register').select('id,treatment_date,product_name,crop_name,parcel_label')
+    .eq('garden_id', input.gardenId).eq('user_id', input.userId).is('voided_at', null)
+    .gte('treatment_date', input.from).lte('treatment_date', input.to)
+  if (ids) query = query.in('id', ids)
+  const { data, error } = await query.order('treatment_date', { ascending: false }).limit(101)
+  if (error) throw new Error('share_candidates_failed')
+  return data ?? []
+}
+
+export async function createShare(db: Db, input: Scope & {
+  gardenId: string; userId: string; label?: string | null; days: number; now?: Date
 }) {
   const { days } = input
-  if (days !== null && (!Number.isInteger(days) || days < 1 || days > MAX_SHARE_DAYS)) throw new ShareError('invalid_share')
+  if (!scopeSchema.safeParse(input).success || !Number.isInteger(days) || days < 1 || days > MAX_SHARE_DAYS)
+    throw new ShareError('invalid_share')
+  const candidates = await shareCandidates(db, input, input.treatmentIds)
+  if (candidates.length !== input.treatmentIds.length) throw new ShareError('invalid_share')
   const label = input.label?.trim().slice(0, 80) || null
   const token = randomBytes(32).toString('base64url')
-  const expiresAt = days === null ? null : new Date((input.now ?? new Date()).getTime() + days * DAY).toISOString()
+  const expiresAt = new Date((input.now ?? new Date()).getTime() + days * DAY).toISOString()
   const { data, error } = await db.from('notebook_shares')
-    .insert({ garden_id: input.gardenId, user_id: input.userId, label, token_hash: hashShareToken(token), expires_at: expiresAt })
+    .insert({ garden_id: input.gardenId, user_id: input.userId, label, period_from: input.from, period_to: input.to,
+      treatment_ids: input.treatmentIds, token_hash: hashShareToken(token), expires_at: expiresAt })
     .select('id').single()
   if (error || !data) throw new Error('share_create_failed')
   return { id: String(data.id), token, expiresAt }
@@ -54,9 +77,32 @@ export async function revokeShare(db: Db, input: { id: string; userId: string; n
 export async function resolveShare(db: Db, token: string, now = new Date()) {
   if (!TOKEN_FORMAT.test(token)) return null
   const { data, error } = await db.from('notebook_shares')
-    .select('id,garden_id,user_id,expires_at,revoked_at').eq('token_hash', hashShareToken(token)).maybeSingle()
+    .select('id,garden_id,user_id,expires_at,revoked_at,period_from,period_to,treatment_ids').eq('token_hash', hashShareToken(token)).maybeSingle()
   if (error) throw new Error('share_lookup_failed')
   if (!data || data.revoked_at) return null
-  if (data.expires_at && Date.parse(data.expires_at) <= now.getTime()) return null
-  return { shareId: String(data.id), gardenId: String(data.garden_id), userId: String(data.user_id) }
+  if (!(Date.parse(data.expires_at) > now.getTime())) return null
+  const scope = scopeSchema.safeParse({from:data.period_from, to:data.period_to, treatmentIds:data.treatment_ids})
+  if (!scope.success) return null
+  return { ...scope.data, shareId: String(data.id), gardenId: String(data.garden_id), userId: String(data.user_id) }
+}
+
+// Solo campi tecnici. Le nuove colonne restano escluse finché non vengono valutate.
+const publicFields = new Set([
+  'date','kind','title','sourceTable','sourceId','parcel','crop','time','eppo','bbch','product',
+  'registrationNumber','activeIngredient','lot','targetPest','dose','doseUnit','areaSqm','mixtureLiters',
+  'method','intervalDays','revision','areaIdentificationMethod','surfaceType','hectares','quantityPerHa',
+  'quantityPerHaUnit','useType','structureRef','structureVolumeM3','structureSurfaceM2','quantityPerUnit',
+  'quantityPerUnitUnit','seedQuantity','seedQuantityUnit','seedLotCode',
+])
+
+export function sharedExport(envelope: ExportEnvelope, scope: Scope): ExportEnvelope {
+  const ids = new Set(scope.treatmentIds)
+  const rows = envelope.rows.filter(row =>
+    row.sourceTable === 'treatment_register' && !row.voidedAt && ids.has(String(row.sourceId)) &&
+    typeof row.date === 'string' && row.date >= scope.from && row.date <= scope.to
+  ).map(row => Object.fromEntries(Object.entries(row).map(([field, value]) => [
+    field, publicFields.has(field) ? value : field === 'warnings' || field === 'parcelId' ? '' : null,
+  ])))
+  return { ...envelope, gardenId: 'condiviso', gardenName: 'Registro condiviso', sourceTables: ['treatment_register'],
+    period: {from: scope.from, to: scope.to}, rows }
 }

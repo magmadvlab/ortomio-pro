@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Garden, GardenTask } from '@/types'
@@ -145,13 +146,14 @@ export default function AppPage() {
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
           <div className="text-center p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Benvenuto in OrtoMio PRO!</h2>
-            <p className="text-gray-600 mb-6">Crea il tuo primo orto per iniziare</p>
+            <p className="text-gray-600 mb-6">Nessun orto attivo</p>
             <button 
               onClick={() => setShowGardenWizard(true)}
               className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
             >
               Crea il tuo orto
             </button>
+            {storageProvider.archiveGarden && <Link className="mt-5 block text-emerald-800 underline" href="/app/quaderno">Consulta gli orti archiviati nel Quaderno</Link>}
           </div>
         </div>
 

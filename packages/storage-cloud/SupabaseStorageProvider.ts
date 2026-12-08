@@ -730,7 +730,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   // Gardens
-  async getGardens(): Promise<Garden[]> {
+  async getGardens(options?: { includeArchived?: boolean }): Promise<Garden[]> {
     const client = this.ensureClient();
     const { data, error } = await client
       .from('gardens')
@@ -738,7 +738,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return this.mapGardensFromDB(data || []);
+    return this.mapGardensFromDB(data || []).filter(g => options?.includeArchived || !g.archivedAt);
   }
 
   async getGarden(id: string): Promise<Garden | null> {
@@ -753,7 +753,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       if (error.code === 'PGRST116') return null; // Not found
       throw error;
     }
-    return this.mapGardenFromDB(data);
+    return data.archived_at ? null : this.mapGardenFromDB(data);
   }
 
   async createGarden(garden: Omit<Garden, 'id' | 'createdAt'>): Promise<Garden> {
@@ -980,14 +980,13 @@ export class SupabaseStorageProvider implements IStorageProvider {
     return (await this.getGarden(id)) ?? this.mapGardenFromDB(data);
   }
 
-  async deleteGarden(id: string): Promise<void> {
-    const client = this.ensureClient();
-    const { error } = await client
-      .from('gardens')
-      .delete()
-      .eq('id', id);
-
+  async archiveGarden(id: string): Promise<void> {
+    const { error } = await this.ensureClient().rpc('archive_garden', { p_garden_id: id });
     if (error) throw error;
+  }
+
+  async deleteGarden(id: string): Promise<void> {
+    await this.archiveGarden(id);
   }
 
   // Tasks
@@ -2898,6 +2897,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
   private mapGardenFromDB(db: any): Garden {
     return {
       id: db.id,
+      archivedAt: db.archived_at ?? undefined,
       name: db.name,
       coordinates:
         this.normalizeCoordinates(db.coordinates) ??
@@ -4823,6 +4823,15 @@ export class SupabaseStorageProvider implements IStorageProvider {
         operator_id: treatment.operator_id || null,
         dosage: treatment.dosage || null,
         dosage_unit: treatment.dosage_unit || null,
+        area_identification_method: treatment.area_identification_method ?? null,
+        surface_type: treatment.surface_type ?? null,
+        use_type: treatment.use_type ?? null,
+        structure_ref: treatment.structure_ref ?? null,
+        structure_volume_m3: treatment.structure_volume_m3 ?? null,
+        structure_surface_m2: treatment.structure_surface_m2 ?? null,
+        seed_quantity: treatment.seed_quantity ?? null,
+        seed_quantity_unit: treatment.seed_quantity_unit ?? null,
+        seed_lot_code: treatment.seed_lot_code ?? null,
         area_treated: treatment.area_treated || null,
         method: treatment.method || null,
         reason: treatment.reason || null,
@@ -4930,6 +4939,15 @@ export class SupabaseStorageProvider implements IStorageProvider {
       active_ingredient: db.active_ingredient,
       dosage: db.dosage ? parseFloat(db.dosage) : undefined,
       dosage_unit: db.dosage_unit,
+      area_identification_method: db.area_identification_method ?? undefined,
+      surface_type: db.surface_type ?? undefined,
+      use_type: db.use_type ?? undefined,
+      structure_ref: db.structure_ref ?? undefined,
+      structure_volume_m3: db.structure_volume_m3 ?? undefined,
+      structure_surface_m2: db.structure_surface_m2 ?? undefined,
+      seed_quantity: db.seed_quantity ?? undefined,
+      seed_quantity_unit: db.seed_quantity_unit ?? undefined,
+      seed_lot_code: db.seed_lot_code ?? undefined,
       area_treated: db.area_treated ? parseFloat(db.area_treated) : undefined,
       method: db.method,
       reason: db.reason,

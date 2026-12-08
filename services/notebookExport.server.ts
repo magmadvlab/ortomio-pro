@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
 import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
 import type { ExportEnvelope } from './regulatoryExportService.server'
-import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, missingQdcaFields, registrationStatus, USE_TYPES } from './qdcaCompliance'
+import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, USE_TYPES } from './qdcaCompliance'
 
 export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
@@ -41,13 +41,10 @@ const pending={areaIdentificationMethod:null,surfaceType:null,hectares:null,quan
   useType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,quantityPerUnit:null,quantityPerUnitUnit:null,
   seedQuantity:null,seedQuantityUnit:null,seedLotCode:null}
 type Details=Record<string,unknown>
-function qdcaWarnings(sourceTable:string,d:Details) {
-  return sourceTable==='treatment_register' ? missingQdcaFields(d) : []
-}
 // Campi derivati dell'allegato Reg. UE 2023/564, solo per le righe del registro fitosanitario.
 function qdcaColumns(sourceTable:string,date:string,d:Details) {
   if(sourceTable!=='treatment_register') return pending
-  const useType=String(d.use_type||'superfici') in USE_TYPES?String(d.use_type||'superfici'):null
+  const useType=Object.hasOwn(USE_TYPES,String(d.use_type||'superfici'))?String(d.use_type||'superfici'):null
   // Ettari e quantità/ha valgono solo per il trattamento di superfici.
   const {hectares,quantityPerHa}=useType==='superfici'?computeTreatmentAmounts(d):{hectares:null,quantityPerHa:null}
   const structure=useType==='ambiente_chiuso'?computeStructureAmounts(d):null
@@ -56,11 +53,11 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
     :seeds?.quantity?{value:seeds.quantity.value,unit:`${seeds.quantity.unit}/${seeds.per}`}:null
   const num=(v:unknown)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v)
   const registeredAt=typeof d.created_at==='string'?d.created_at:null
-  const reg=registrationStatus({treatmentDate:date,registeredAt,now:new Date().toISOString()})
+  const reg=recordedDelay(date,registeredAt)
   return {
-    areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:(d.surface_type as string|null)??null,
+    areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:useType==='superfici'?(d.surface_type as string|null)??null:null,
     hectares,quantityPerHa:quantityPerHa?.value??null,quantityPerHaUnit:quantityPerHa?.unit??null,
-    registeredAt,registrationDelayDays:reg.days,registrationStatus:reg.status,
+    registeredAt,registrationDelayDays:reg?.days??null,registrationStatus:reg?.status??null,
     useType,structureRef:useType==='ambiente_chiuso'?(d.structure_ref as string|null)??null:null,
     structureVolumeM3:useType==='ambiente_chiuso'?num(d.structure_volume_m3):null,
     structureSurfaceM2:useType==='ambiente_chiuso'?num(d.structure_surface_m2):null,quantityPerUnit:perUnit?.value??null,quantityPerUnitUnit:perUnit?.unit??null,
@@ -71,9 +68,9 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
 }
 
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
-  period:{from?:string|null;to?:string|null;includeVoided?:boolean}) {
+  period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[]}) {
   if(!garden.user_id) throw new Error('export_owner_required')
-  const data=await loadNotebookData(db,garden.id,garden.user_id,phyto)
+  const data=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
   const parcels=new Map(data.farm_parcels?.map(p=>[p.id,p]))
   const ids=[...new Set((data.farm_parcels??[]).map(p=>String(p.farm_id)))]
   const farms=new Map<string,{cuaa:string;legal_name:string}>()
@@ -91,12 +88,12 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
       time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
       registrationNumber:d.registration_number??null,activeIngredient:d.active_ingredient??null,lot:d.product_lot_code??null,
-      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.area_treated??d.area_applied??d.area_m2??null,
+      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.use_type==='sementi'||d.use_type==='ambiente_chiuso'?null:d.area_treated??d.area_applied??d.area_m2??null,
       mixtureLiters:d.mixture_liters??null,method:d.method??d.application_method??null,intervalDays:d.pre_harvest_interval_days??null,
       operator:d.operator_name??null,license:d.license_number??null,licenseExpiry:d.license_expiry??null,
       equipment:d.equipment_name??d.equipment_type??null,serial:d.equipment_serial??null,quantity:d.quantity??d.liters_applied??null,
       unit:d.unit??(d.liters_applied!=null?'L':null),durationMinutes:d.duration_minutes??null,variety:d.variety??null,plants:d.plants_count??null,
-      reason:d.reason??null,notes:d.notes??null,warnings:[...warnings,...qdcaWarnings(sourceTable,d)].join(' · '),revision:d.revision_no??null,
+      reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...qdcaColumns(sourceTable,date,d),
     })

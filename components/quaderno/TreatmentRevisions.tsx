@@ -26,7 +26,7 @@ labels.set('void_reason','Annullamento')
 labels.set('outcome_notes','Esito')
 labels.set('effectiveness_score','Efficacia')
 
-export function TreatmentRevisions({entry,refresh}:{entry:NotebookEntry;refresh:()=>void}) {
+export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
   const [mode,setMode]=useState<'edit'|'void'|'history'>()
   const [history,setHistory]=useState<Revision[]>([])
   const [error,setError]=useState('')
@@ -67,14 +67,14 @@ export function TreatmentRevisions({entry,refresh}:{entry:NotebookEntry;refresh:
   return <div className="mt-4 space-y-3 text-sm">
     <div className="flex flex-wrap gap-2">
       <button disabled={busy} className={secondary} onClick={view}>Storico ({String(row.revision_no??0)})</button>
-      {!row.voided_at && <><button disabled={busy} className={secondary} onClick={()=>{setMode('edit');setError('')}}>Rettifica</button>
+      {!readOnly && !row.voided_at && <><button disabled={busy} className={secondary} onClick={()=>{setMode('edit');setError('')}}>Rettifica</button>
       <button disabled={busy} className={secondary} onClick={()=>{setMode('void');setError('')}}>Annulla registrazione</button></>}
     </div>
     {mode==='history' && <ol>{!history.length && <li>Nessuna rettifica.</li>}{history.map(h=><li className="break-words border-t py-2" key={h.revision}>
       <strong>Rev. {h.revision} · {new Date(h.changed_at).toLocaleString('it-IT')}</strong> · {h.reason}
       {[...labels].map(([key,title])=>h.before[key]!==h.after[key] && <p key={key}>{title} · {String(h.before[key]??'—')} → {String(h.after[key]??'—')}</p>)}
     </li>)}</ol>}
-    {(mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
+    {!readOnly && (mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
       {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key,label,type])=>
         <label key={key} className="min-w-0">{label}{type==='select'
           ? <select className={control} name={key} defaultValue={String(row[key]??'')}><option value="">Non indicato</option>

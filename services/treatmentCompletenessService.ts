@@ -13,8 +13,9 @@ const checks = {
   eppo_code: 'Coltura EPPO', registration_number: 'N. autorizzazione', dosage: 'Dose', dosage_unit: 'Unità',
   operator_name: 'Operatore', treatment_date: 'Data', application_time: 'Ora', area_treated: 'Superficie', target_pest: 'Avversità',
 }
-export function missingTreatmentFields(row: Partial<Record<keyof typeof checks, unknown>>) {
+export function missingTreatmentFields(row: Partial<Record<keyof typeof checks | 'use_type', unknown>>) {
   return (Object.keys(checks) as (keyof typeof checks)[]).filter(key => {
+    if (key === 'area_treated' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
     const value = row[key]
     if (key === 'dosage' || key === 'area_treated') return !Number.isFinite(Number(value)) || Number(value) <= 0
     return !String(value ?? '').trim()

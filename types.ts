@@ -346,6 +346,7 @@ export interface StructureConfig {
 }
 
 export interface Garden {
+  archivedAt?: string;
   id: string;
   name: string;
   location?: string;
@@ -1906,6 +1907,15 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  area_identification_method?: string
+  surface_type?: string
+  use_type?: string
+  structure_ref?: string
+  structure_volume_m3?: number
+  structure_surface_m2?: number
+  seed_quantity?: number
+  seed_quantity_unit?: string
+  seed_lot_code?: string
   eppo_code?: string
   bbch_stage?: number
   equipment_id?: string

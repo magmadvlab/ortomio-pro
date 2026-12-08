@@ -43,7 +43,8 @@ export interface IStorageProvider extends FarmRegistryStorage {
   createAgronomicMemoryEvent?(event: UnifiedAgronomicMemoryEvent): Promise<UnifiedAgronomicMemoryEvent>;
 
   // Gardens
-  getGardens(): Promise<Garden[]>;
+  getGardens(options?: { includeArchived?: boolean }): Promise<Garden[]>;
+  archiveGarden?(id: string): Promise<void>;
   getGarden(id: string): Promise<Garden | null>;
   createGarden(garden: Omit<Garden, 'id' | 'createdAt'>): Promise<Garden>;
   updateGarden(id: string, updates: Partial<Garden>): Promise<Garden>;

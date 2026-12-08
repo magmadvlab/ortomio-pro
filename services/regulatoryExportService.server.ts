@@ -68,7 +68,7 @@ export async function loadAuthorizedExportDataset(
   supabase: SupabaseClient,
   garden: ExportGardenRow,
   dataset: ExportDataset,
-  period: { from?: string | null; to?: string | null; includeVoided?: boolean } = {},
+  period: { from?: string | null; to?: string | null; includeVoided?: boolean; sharedIds?: string[] } = {},
 ): Promise<ExportEnvelope> {
   let rows: ExportEnvelope['rows'] = []
   let sourceTables: string[] = []

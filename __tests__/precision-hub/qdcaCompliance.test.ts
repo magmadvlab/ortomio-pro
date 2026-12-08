@@ -42,7 +42,7 @@ test('ritardo di registrazione: 30 giorni, avviso a 7 giorni dalla scadenza', ()
   assert.equal(registrationStatus({ treatmentDate: d, registeredAt: '2027-01-30T10:00:00Z', now: '2027-06-01' }).status, 'ok')
   assert.equal(registrationStatus({ treatmentDate: d, registeredAt: '2027-02-15T10:00:00Z', now: '2027-06-01' }).status, 'late')
   assert.equal(registrationStatus({ treatmentDate: d, now: '2027-01-20', limitDays: 10 }).status, 'late')
-  assert.equal(registrationStatus({ treatmentDate: 'x', now: '2027-01-20' }).status, 'ok')
+  assert.equal(registrationStatus({ treatmentDate: 'x', now: '2027-01-20' }).status, 'unknown')
 })
 
 test('migrazioni: enum SQL allineati ai valori del codice e trigger copia i campi dal piano', async () => {
@@ -105,4 +105,65 @@ test('quantità minuscole non diventano 0', async () => {
   const { computeSeedAmounts, computeStructureAmounts } = await import('../../services/qdcaCompliance')
   assert.deepEqual(computeSeedAmounts({ dosage: 100, dosage_unit: 'g', seed_quantity: 1000000, seed_quantity_unit: 'n' }).quantity, { value: 1e-7, unit: 'kg' })
   assert.deepEqual(computeStructureAmounts({ dosage: 1, dosage_unit: 'g', structure_volume_m3: 10000 }).quantity, { value: 1e-7, unit: 'kg' })
+})
+
+test('superficie piccola, dosi minime e date italiane non vengono troncate', () => {
+  assert.equal(computeTreatmentAmounts({area_treated:4}).hectares, 0.0004)
+  assert.equal(computeTreatmentAmounts({area_treated:100000,dosage:1,dosage_unit:'g'}).quantityPerHa?.value, 0.0001)
+  assert.equal(registrationStatus({treatmentDate:'2027-01-01',registeredAt:'2027-01-31T23:15:00Z',now:'2027-02-05'}).status, 'late')
+  assert.deepEqual(missingQdcaFields({use_type:'constructor'}), ['Tipo di utilizzo'])
+})
+
+test('avvio e completamento conservano i campi del planner, null li cancella esplicitamente', async () => {
+  const { advancedNutritionService } = await import('../../services/advancedNutritionService')
+  const mapper = advancedNutritionService as unknown as { mapTreatmentToDatabase(t:Record<string,unknown>):Record<string,unknown> }
+  const patch = (t:Record<string,unknown>) => JSON.parse(JSON.stringify(mapper.mapTreatmentToDatabase(t)))
+  const input = {areaIdentificationMethod:'catastale', surfaceType:'agricola', useType:'sementi',
+    structureRef:'S',structureVolumeM3:100,structureSurfaceM2:30,seedQuantity:2,seedQuantityUnit:'kg',seedLotCode:'A'}
+  const stored = patch(input)
+  for(const status of ['in_progress','completed']) {
+    Object.assign(stored,patch({status,actualApplicationDate:'2026-12-08'}))
+    for (const [k,v] of Object.entries(patch(input))) assert.equal(stored[k],v,k)
+  }
+  assert.equal(patch({seedLotCode:null}).seed_lot_code,null)
+})
+
+test('i controlli del Quaderno riportano le verifiche di dose e data sulle stesse righe', async () => {
+  const { buildEntries } = await import('../../services/campaignNotebookService')
+  const base = {id:'1',treatment_date:'2027-01-01',product_name:'Prova'}
+  const [entry] = buildEntries({treatment_register:[{...base, created_at:'2027-02-01'}]})
+  assert.ok(entry.warnings.includes('Ettari trattati'))
+  assert.ok(entry.warnings.some(w=>w.includes('31 giorni')))
+  const [legacy] = buildEntries({treatment_register:[base]})
+  assert.ok(legacy.warnings.includes('Data di registrazione da verificare'))
+})
+
+test('il provider cloud rilegge i dati QDCA dopo il salvataggio', async () => {
+  const { SupabaseStorageProvider } = await import('../../packages/storage-cloud/SupabaseStorageProvider')
+  const provider: InstanceType<typeof SupabaseStorageProvider> = Object.create(SupabaseStorageProvider.prototype)
+  let stored: Record<string,unknown> = {}
+  const query = {
+    insert(values:Record<string,unknown>) { stored = values; return query },
+    select:()=>query, is:()=>query, eq:()=>query, single:async()=>({data:{...stored,id:'r'}}),
+  }
+  Object.assign(provider,{client:{auth:{getUser:async()=>({data:{user:{id:'u'}}})},from:()=>query}})
+  await provider.createTreatment({garden_id:'g',crop_name:'Prova',treatment_date:'2026-12-08',product_name:'Test',
+    area_identification_method:'gps',use_type:'sementi',seed_quantity:200,seed_quantity_unit:'kg',seed_lot_code:'L1'})
+  const saved = await provider.getTreatment('r')
+  assert.equal(saved?.seed_quantity,200)
+  assert.equal(saved?.seed_lot_code,'L1')
+  assert.equal(saved?.use_type,'sementi')
+  assert.equal(saved?.area_identification_method,'gps')
+})
+
+test('in cloud la rimozione non esegue mai DELETE se l’archiviazione fallisce', async () => {
+  const { SupabaseStorageProvider } = await import('../../packages/storage-cloud/SupabaseStorageProvider')
+  const provider: InstanceType<typeof SupabaseStorageProvider> = Object.create(SupabaseStorageProvider.prototype)
+  const calls:string[] = []
+  Object.assign(provider,{client:{
+    rpc:async(name:string,args:{p_garden_id:string})=>{calls.push(name+' '+args.p_garden_id);return {error:new Error('Rifiutato')}},
+    from:()=>{calls.push('delete');throw new Error('Forbidden')},
+  }})
+  await assert.rejects(provider.deleteGarden('g'),/Rifiutato/)
+  assert.deepEqual(calls,['archive_garden g'])
 })

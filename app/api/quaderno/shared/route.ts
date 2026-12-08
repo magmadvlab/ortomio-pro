@@ -3,29 +3,31 @@ import { getSupabaseClient } from '@/lib/auth.server'
 import {
   EXPORT_TIMEZONE, loadAuthorizedExportDataset, renderExportCsv, renderExportJson, renderExportPdf, sha256Hex,
 } from '@/services/regulatoryExportService.server'
-import { resolveShare } from '@/services/notebookShare.server'
+import { resolveShare, sharedExport } from '@/services/notebookShare.server'
 
-const validDate = (v: string | null) => v === null || (/^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(v).toISOString().slice(0, 10) === v)
 const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' }
 const notFound = () => NextResponse.json({ error: 'not_found' }, { status: 404, headers })
 
 // Accesso pubblico in sola lettura per la persona contraente. Solo registro fitosanitario, senza annullati.
-export async function GET(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+export async function POST(request: NextRequest) {
   try {
-    const { token } = await params
-    const format = (request.nextUrl.searchParams.get('format') || 'pdf') as 'csv' | 'pdf' | 'json'
-    const from = request.nextUrl.searchParams.get('from')
-    const to = request.nextUrl.searchParams.get('to')
-    if (!['csv', 'pdf', 'json'].includes(format) || !validDate(from) || !validDate(to) || (from && to && from > to)) {
+    const body = await request.formData().catch(() => null)
+    const token = String(body?.get('token') || '')
+    const format = String(body?.get('format') || 'pdf') as 'csv' | 'pdf' | 'json'
+    if (!['csv', 'pdf', 'json'].includes(format) || body?.has('from') || body?.has('to') || request.nextUrl.search) {
       return NextResponse.json({ error: 'invalid_export_request' }, { status: 400, headers })
     }
     const db = getSupabaseClient()
     const share = await resolveShare(db, token)
     if (!share) return notFound()
     const { data: garden } = await db.from('gardens').select('*').eq('id', share.gardenId).eq('user_id', share.userId).maybeSingle()
-    if (!garden) return notFound()
+    if (!garden || garden.archived_at) return notFound()
+    const { from, to } = share
+    const { data: permitted, error: limitError } = await db.rpc('allow_notebook_share_read', { p_id: share.shareId })
+    if (limitError) throw new Error('share_limit_unavailable')
+    if (!permitted) return NextResponse.json({ error: 'too_many_requests' }, { status: 429, headers: { ...headers, 'Retry-After': '60' } })
 
-    const envelope = await loadAuthorizedExportDataset(db, garden, 'phyto_register_eu', { from, to, includeVoided: false })
+    const envelope = sharedExport(await loadAuthorizedExportDataset(db, garden, 'phyto_register_eu', { from, to, includeVoided: false, sharedIds: share.treatmentIds }), share)
     const content = { csv: renderExportCsv, pdf: renderExportPdf, json: renderExportJson }[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await db.from('export_audit_log').insert({
@@ -36,9 +38,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (auditError) throw new Error('export_audit_failed')
     await db.rpc('touch_notebook_share', { p_id: share.shareId })
     const mime = { csv: 'text/csv; charset=utf-8', pdf: 'application/pdf', json: 'application/json; charset=utf-8' }
-    return new NextResponse(content.buffer as ArrayBuffer, { headers: {
+    return new NextResponse(Uint8Array.from(content).buffer, { headers: {
       ...headers, 'Content-Type': mime[format], 'X-OrtoMio-Schema-Version': envelope.schemaVersion, 'X-Content-SHA256': checksum,
-      'Content-Disposition': `inline; filename="registro-fitosanitario.${format}"`,
+      'Content-Disposition': `attachment; filename="registro-fitosanitario.${format}"`,
     } })
   } catch (error) {
     console.error('Registro condiviso non disponibile', error instanceof Error ? error.name : 'error')

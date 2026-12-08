@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { missingQdcaFields, recordedDelay } from './qdcaCompliance'
 import { missingTreatmentFields } from './treatmentCompletenessService'
 
 export const kinds = ['Semina','Trapianto','Trattamento','Concimazione','Irrigazione','Lavorazione','Raccolta'] as const
@@ -24,13 +25,15 @@ type Source = keyof typeof sources
 export type NotebookData = Partial<Record<Source, NotebookRow[]>>
 export const notebookSources = Object.keys(sources) as Source[]
 
-export async function loadNotebookData(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false) {
+export async function loadNotebookData(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false, sharedIds?:string[]) {
   const result: NotebookData = {}
   await Promise.all(notebookSources.map(async table => {
+    if (sharedIds && table !== 'treatment_register') return
     if (treatmentsOnly && !['treatment_register','farm_parcels'].includes(table)) return
     const rows: NotebookRow[] = []
     for (;;) {
       let q = db.from(table).select(sources[table], {count:'exact'}).eq('garden_id',gardenId)
+      if (sharedIds) q=q.in('id',sharedIds).is('voided_at',null)
       if (ownerId && table==='treatment_register') q=q.eq('user_id',ownerId)
       if (table==='garden_tasks') q=q.eq('completed',true).in('task_type',['Sowing','Transplant'])
       if (table==='watering_logs') q=q.eq('completed',true)
@@ -84,7 +87,15 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     const zone=zones.get(r.field_row_id) || r.zone_id
     const parcel=kind==='Trattamento' ? undefined :
       parcels.find(p=>p.field_row_id && p.field_row_id===r.field_row_id) ?? parcels.find(p=>p.zone_id && p.zone_id===zone)
-    const warnings=kind==='Trattamento' ? [...missingTreatmentFields(r),...(Array.isArray(r.register_warnings)?r.register_warnings:[])] : []
+    const warnings: string[] = []
+    if (kind === 'Trattamento') {
+      const delay = recordedDelay(date, r.created_at)
+      const checks = [...missingTreatmentFields(r), ...missingQdcaFields(r),
+        ...(Array.isArray(r.register_warnings) ? r.register_warnings : [])]
+      if (!delay) checks.push('Data di registrazione da verificare')
+      else if (delay.status === 'late') checks.push('Registrato dopo ' + delay.days + ' giorni (soglia indicativa di 30 giorni)')
+      warnings.push(...new Set<string>(checks))
+    }
     rows.push({sourceTable,sourceId:String(r.id),kind,date,title:String(title || kind),details:r,
       crop:String(r.crop_name || r.plant_name || ''),parcelId:String(r.parcel_id || parcel?.id || ''),
       parcel:String(r.parcel_label || parcel?.name || ''),warnings})

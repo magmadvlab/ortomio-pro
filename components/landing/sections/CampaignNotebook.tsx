@@ -18,7 +18,7 @@ const steps = [
   {
     label: 'Esporta',
     title: 'Un file da condividere',
-    text: 'Scegli il Quaderno completo o il solo registro fitosanitario. Il file comprende tutti gli appezzamenti dell’orto nel periodo scelto.',
+    text: 'Scegli il Quaderno completo o il solo registro fitosanitario. Per un committente puoi selezionare i trattamenti e creare un link a scadenza.',
     rows: [['Periodo', 'Gennaio – dicembre'], ['Appezzamenti', 'Tutti'], ['Formati', 'CSV, PDF, JSON']],
   },
 ] as const

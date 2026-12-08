@@ -34,6 +34,7 @@ import { advancedNutritionService } from '@/services/advancedNutritionService'
 import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeedbackService'
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
+import { missingQdcaFields } from '@/services/qdcaCompliance'
 import { missingTreatmentFields } from '@/services/treatmentCompletenessService'
 import { eppoCrops } from '@/data/eppoCrops'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -232,7 +233,7 @@ export default function TreatmentPlanner({
       if (treatment.treatmentType !== 'fertilization' && result.rowOperationIds[0]) {
         const saved = await storageProvider.getTreatment(result.rowOperationIds[0])
         if (saved) {
-          const missing = missingTreatmentFields(saved)
+          const missing = [...missingTreatmentFields(saved), ...missingQdcaFields(saved)]
           setConfirmation(['Trattamento registrato nel quaderno.', ...(saved.register_warnings ?? []),
             missing.length ? 'Dati mancanti · ' + missing.join(', ') : ''].filter(Boolean).join(' '))
         }
@@ -297,20 +298,20 @@ export default function TreatmentPlanner({
       {confirmation && <p role="status" className="mb-3 rounded-lg bg-green-50 p-3 text-green-900">{confirmation}</p>}
       {executionError && <p role="alert" className="text-red-700">{executionError}</p>}
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="w-12 h-12 shrink-0 bg-blue-600 rounded-xl flex items-center justify-center">
               <Calendar className="text-white" size={24} />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Pianificazione Trattamenti</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Pianificazione Trattamenti</h1>
               <p className="text-gray-600">Gestisci trattamenti e programmazioni automatiche</p>
             </div>
           </div>
           <button
             onClick={handleCreateTreatment}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             <Plus size={16} />
             Nuovo {viewMode === 'treatments' ? 'Trattamento' : 'Programmazione'}
@@ -324,7 +325,7 @@ export default function TreatmentPlanner({
           <nav className="-mb-px flex">
             <button
               onClick={() => setViewMode('treatments')}
-              className={`flex items-center gap-2 py-4 px-6 border-b-2 font-medium text-sm ${
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1 py-4 px-1 border-b-2 font-medium text-xs sm:flex-none sm:px-6 sm:text-sm ${
                 viewMode === 'treatments'
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -335,7 +336,7 @@ export default function TreatmentPlanner({
             </button>
             <button
               onClick={() => setViewMode('schedules')}
-              className={`flex items-center gap-2 py-4 px-6 border-b-2 font-medium text-sm ${
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1 py-4 px-1 border-b-2 font-medium text-xs sm:flex-none sm:px-6 sm:text-sm ${
                 viewMode === 'schedules'
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -349,8 +350,8 @@ export default function TreatmentPlanner({
 
         {/* Filters */}
         <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="flex-1 relative">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1 relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"

@@ -8,12 +8,11 @@ import {
   type DirectorPromptOption,
   type HarvestLogData,
 } from '@/types'
-import type { FieldRow } from '@/types/fieldRow'
 import type { GardenPlant } from '@/types/individualPlant'
 import {
   Droplets,
   Package, Calendar,
-  CheckCircle, X,
+  X,
 } from 'lucide-react'
 import VacationMode from '@/components/VacationMode'
 import SeedInventory from '@/components/SeedInventory'
@@ -137,7 +136,6 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
   const [, setLoadingPlan] = useState(false)
   const [seedlingBatches, setSeedlingBatches] = useState<SeedlingBatch[]>([])
   const [seedPackets, setSeedPackets] = useState<SeedPacket[]>([])
-  const [fieldRows, setFieldRows] = useState<FieldRow[]>([]) // Field rows del garden
   const [showAllBaselinePrompts, setShowAllBaselinePrompts] = useState(false)
   const [baselineSearch, setBaselineSearch] = useState('')
   const [baselinePriorityFilter, setBaselinePriorityFilter] = useState<'All' | 'High' | 'Medium' | 'Low'>('All')
@@ -185,7 +183,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
 
       try {
         // Load all data in parallel to reduce re-renders
-        const [batches, packets, zones, rows, plants] = await Promise.all([
+        const [batches, packets, zones, plants] = await Promise.all([
           storageProvider.getSeedlingBatches(activeGarden.id).catch(err => {
             console.error('Error loading seedling batches:', err);
             return [];
@@ -211,12 +209,6 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
               setLoadingIrrigationZones(false);
             }
           })(),
-          // Load field rows
-          storageProvider.getFieldRows?.(activeGarden.id).catch(err => {
-            console.error('Error loading field rows:', err);
-            return [];
-          }) || Promise.resolve([]),
-
           // Load individual plants
           (async () => {
             try {
@@ -232,7 +224,6 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
         setSeedlingBatches(batches);
         setSeedPackets(packets || []);
         setIrrigationZones(zones);
-        setFieldRows(rows || []);
         setFieldRowPlants(plants || []);
       } catch (error) {
         console.error('Error loading garden data:', error);

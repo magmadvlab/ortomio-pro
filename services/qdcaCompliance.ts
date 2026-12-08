@@ -30,7 +30,6 @@ const positive = (v: unknown) => {
   const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v)
   return Number.isFinite(n) && n > 0 ? n : null
 }
-const round = (n: number) => Math.round(n * 1000) / 1000
 
 /**
  * Ettari trattati e quantità di prodotto per ettaro (kg o L).
@@ -38,7 +37,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000
  */
 export function computeTreatmentAmounts(row: DoseRow): TreatmentAmounts {
   const area = positive(row.area_treated)
-  const hectares = area === null ? null : round(area / 10000)
+  const hectares = area === null ? null : area / 10000
   const dose = positive(row.dosage)
   if (area === null || dose === null) return { hectares, quantityPerHa: null }
   const ha = area / 10000
@@ -55,7 +54,7 @@ export function computeTreatmentAmounts(row: DoseRow): TreatmentAmounts {
     case 'g_per_liter': if (mixture) per = { value: (dose * mixture) / 1000 / ha, unit: 'kg' }; break
     case 'ml_per_liter': if (mixture) per = { value: (dose * mixture) / 1000 / ha, unit: 'L' }; break
   }
-  return { hectares, quantityPerHa: per && { value: round(per.value), unit: per.unit } }
+  return { hectares, quantityPerHa: per && { value: round6(per.value), unit: per.unit } }
 }
 
 export const USE_TYPES = {
@@ -114,7 +113,7 @@ export type SeedAmounts = { per: SeedUnit | null; quantity: Amounts | null }
 
 /** Sementi: prodotto applicato per kg, tonnellata o numero di sementi (nell'unità scelta). */
 export function computeSeedAmounts(row: SeedRow): SeedAmounts {
-  const per = String(row.seed_quantity_unit ?? '') in SEED_UNITS ? (row.seed_quantity_unit as SeedUnit) : null
+  const per = Object.hasOwn(SEED_UNITS, String(row.seed_quantity_unit ?? '')) ? (row.seed_quantity_unit as SeedUnit) : null
   const treated = positive(row.seed_quantity)
   if (!per || treated === null) return { per, quantity: null }
   const total = totalProduct(row)
@@ -129,8 +128,8 @@ type QdcaRow = StructureRow & SeedRow & {
 export function missingQdcaFields(row: QdcaRow): string[] {
   const out: string[] = []
   const rawType = row.use_type == null || row.use_type === '' ? 'superfici' : String(row.use_type)
-  if (!(rawType in USE_TYPES)) return ['Tipo di utilizzo']
-  const method = String(row.area_identification_method ?? '') in IDENTIFICATION_METHODS
+  if (!(Object.hasOwn(USE_TYPES, rawType))) return ['Tipo di utilizzo']
+  const method = Object.hasOwn(IDENTIFICATION_METHODS, String(row.area_identification_method ?? ''))
   if (!method) out.push('Metodo di identificazione area')
   if (rawType === 'ambiente_chiuso') {
     if (!String(row.structure_ref ?? '').trim()) out.push('Numero deposito/serra')
@@ -142,7 +141,7 @@ export function missingQdcaFields(row: QdcaRow): string[] {
     if (!per || positive(row.seed_quantity) === null) out.push('Quantità di sementi trattata')
     else if (!quantity) out.push('Quantità per unità di sementi')
   } else {
-    if (!(String(row.surface_type ?? '') in SURFACE_TYPES)) out.push('Tipo di superficie')
+    if (!(Object.hasOwn(SURFACE_TYPES, String(row.surface_type ?? '')))) out.push('Tipo di superficie')
     const { hectares, quantityPerHa } = computeTreatmentAmounts(row)
     if (hectares === null) out.push('Ettari trattati')
     if (quantityPerHa === null) out.push('Quantità per ettaro')
@@ -150,9 +149,16 @@ export function missingQdcaFields(row: QdcaRow): string[] {
   return out
 }
 
-export type RegistrationStatus = 'ok' | 'due_soon' | 'late'
+export type RegistrationStatus = 'ok' | 'due_soon' | 'late' | 'unknown'
 const DAY = 86400000
-const day = (s: string) => Date.parse(s.slice(0, 10))
+const italy = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' })
+function calendarDate(s: string) {
+  const d = new Date(s)
+  if (!Number.isFinite(d.getTime())) return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return d.toISOString().startsWith(s) ? s : ''
+  return italy.format(d)
+}
+const day = (s: string) => Date.parse(calendarDate(s))
 
 /**
  * Art. 3 Reg. 2023/564: registrazione senza indebito ritardo, conversione in formato
@@ -165,8 +171,8 @@ export function registrationStatus(input: {
   const limit = input.limitDays ?? 30
   const warn = input.warnDays ?? 7
   const start = day(input.treatmentDate)
-  if (!Number.isFinite(start)) return { days: 0, status: 'ok' }
   const end = input.registeredAt ? day(input.registeredAt) : day(input.now)
+  if (!Number.isFinite(end - start)) return { days: 0, status: 'unknown' }
   const days = Math.max(0, Math.floor((end - start) / DAY))
   if (days > limit) return { days, status: 'late' }
   if (!input.registeredAt && days >= limit - warn) return { days, status: 'due_soon' }
@@ -175,7 +181,7 @@ export function registrationStatus(input: {
 
 /** Periodo per una richiesta dell'autorità (art. 4): ultimi 12 mesi fino a oggi, estremi inclusi. */
 export function authorityExportPeriod(now: string): { from: string; to: string } {
-  const to = now.slice(0, 10)
+  const to = calendarDate(now)
   const [y, m, d] = to.split('-').map(Number)
   const from = new Date(Date.UTC(y - 1, m - 1, d))
   if (from.getUTCMonth() !== m - 1) from.setUTCDate(0) // 29 febbraio: ultimo giorno del mese
@@ -185,4 +191,10 @@ export function authorityExportPeriod(now: string): { from: string; to: string }
 export function authorityExportParams(gardenId: string, now: string): URLSearchParams {
   const { from, to } = authorityExportPeriod(now)
   return new URLSearchParams({ garden_id: gardenId, dataset: 'phyto_register_eu', from, to, includeVoided: 'true' })
+}
+
+export function recordedDelay(date: string, createdAt: unknown) {
+  if (typeof createdAt !== 'string' || !createdAt) return null
+  const result = registrationStatus({ treatmentDate: date, registeredAt: createdAt, now: createdAt })
+  return result.status === 'unknown' ? null : result
 }

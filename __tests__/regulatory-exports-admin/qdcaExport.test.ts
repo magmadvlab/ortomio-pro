@@ -14,7 +14,7 @@ const sources: Record<string, object[]> = {
       structure_volume_m3: 250, seed_quantity: 9, seed_quantity_unit: 'kg' },
     { id: 'd', parcel_id: 'p', treatment_date: '2027-01-03', product_name: 'Semi', crop_name: 'Grano', dosage: 200, dosage_unit: 'ml',
       created_at: '2027-01-04T08:00:00Z', use_type: 'sementi', area_identification_method: 'altro', seed_quantity: 100,
-      seed_quantity_unit: 'kg', seed_lot_code: 'L1', structure_ref: 'residuo' },
+      seed_quantity_unit: 'kg', seed_lot_code: 'L1', structure_ref: 'residuo', surface_type:'agricola', area_treated:200 },
     { id: 'b', parcel_id: 'p', treatment_date: '2027-01-03', product_name: 'Vecchio', dosage: 1,
     dosage_unit: 'kg', created_at: '2027-03-01T08:00:00Z' }],
 }
@@ -60,6 +60,9 @@ test('export: ambiente chiuso e sementi, senza campi del tipo sbagliato', async 
   assert.equal(semi.quantityPerUnitUnit, 'L/kg')
   assert.equal(semi.seedLotCode, 'L1')
   assert.equal(semi.structureRef, null)
+  assert.equal(semi.surfaceType, null)
+  assert.equal(semi.areaSqm, null)
+  assert.doesNotMatch(String(serra.warnings), /Superficie/)
   assert.equal(legacy.useType, 'superfici')
   assert.equal(legacy.quantityPerUnit, null)
 })
