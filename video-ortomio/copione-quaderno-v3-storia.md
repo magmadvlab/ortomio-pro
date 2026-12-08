@@ -1,5 +1,7 @@
 # Copione — V1 «La sera torna tua» (v3, storytelling, proposta)
 
+> **BOZZA NON APPROVATA.** Scritta prima del brief creativo (`docs/marketing/campagna-quaderno-2026/11_BRIEF_CREATIVO_VIDEO.md`). Non produrre.
+
 **Data:** 8 dicembre 2026 · **Skill usate:** visual-storyteller (arco e mappa emotiva), copywriting (voce), marketing-psychology (leve in `docs/marketing/campagna-quaderno-2026/09_LEVE_MARKETING.md`)
 **Durata:** ~50 s · **Formati:** 16:9 (YouTube, sito) e 9:16 (Reels), taglio 20 s · **Sottotitoli:** sempre · **Stato:** da approvare dal CEO.
 **Ruolo di `copione-quaderno-v2.md`:** diventa il video «prodotto» per chi ha già visto questo (retargeting).

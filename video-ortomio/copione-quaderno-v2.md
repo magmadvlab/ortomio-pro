@@ -1,5 +1,7 @@
 # Copione — V1 «Prima e dopo» (v2.2, proposta)
 
+> **BOZZA NON APPROVATA.** Scritta prima del brief creativo (`docs/marketing/campagna-quaderno-2026/11_BRIEF_CREATIVO_VIDEO.md`). Non produrre.
+
 **Data:** 8 dicembre 2026 · **Leve:** `docs/marketing/campagna-quaderno-2026/09_LEVE_MARKETING.md` · **Sostituisce:** `copione-quaderno-v1.md`
 **Durata:** ~40 s · **Formati:** 16:9 e 9:16, taglio 15 s · **Voce:** Adriatico, `eleven_v4` · **Sottotitoli:** sempre (si guarda senza audio) · **Stato:** da approvare dal CEO.
 **Struttura:** gancio, prima, svolta, dopo, un solo invito. Nessun articolo, decreto o sigla. Nessun numero inventato.
