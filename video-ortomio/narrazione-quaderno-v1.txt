@@ -1,0 +1,27 @@
+Trentuno dicembre duemilaventisei.
+
+Entro questa data, il registro dei trattamenti fitosanitari va tenuto in formato elettronico.
+
+Lo stabilisce il decreto del Ministero dell'agricoltura del trenta dicembre duemilaventicinque.
+
+Vale per chi usa prodotti fitosanitari per lavoro.
+
+Il registro dei trattamenti è il tuo quaderno di campagna: va aggiornato entro trenta giorni e conservato per tre anni.
+
+Per chi riceve aiuti PAC è un obbligo di condizionalità: se manca, i pagamenti possono essere ridotti.
+
+Con il Quaderno di campagna di OrtoMio registri ogni trattamento una volta sola, a lavoro finito.
+
+Prodotto dal catalogo del Ministero della Salute, dose, superficie, avversità e operatore, nello stesso modulo.
+
+I controlli ti segnalano i dati mancanti.
+
+Se correggi un dato, lo storico conserva la versione precedente e il motivo.
+
+A fine campagna esporti il quaderno o il solo registro fitosanitario, in PDF, CSV o JSON.
+
+Il formato da consegnare concordalo con il tuo Centro di assistenza agricola: OrtoMio non invia dati al SIAN e non certifica la conformità.
+
+Ti aiuta a tenere il registro completo e in ordine, ogni giorno.
+
+OrtoMio. Il quaderno di campagna, digitale.
