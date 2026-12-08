@@ -25,7 +25,7 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
 
     const { user, garden } = await requireGardenAccess(request, gardenId)
     const supabase = getSupabaseClient()
-    const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided })
+    const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided, v2: notebook && request.nextUrl.searchParams.get('schema')==='v2' })
     const render = {csv:renderExportCsv,pdf:renderExportPdf,json:renderExportJson}
     const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
     const content = render[format](envelope)

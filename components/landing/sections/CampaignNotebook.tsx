@@ -12,7 +12,7 @@ const steps = [
   {
     label: 'Controlla',
     title: 'Prima di chiudere il registro',
-    text: 'Controlla i dati mancanti e le giacenze dei lotti. Se correggi un trattamento, nello storico restano il dato precedente e il motivo della rettifica.',
+    text: 'Controlla le quantità, le giacenze dei lotti e i dati mancanti prima della raccolta. Se correggi un trattamento, nello storico restano il dato precedente e il motivo della rettifica.',
     rows: [['Posizione', 'Filare 3'], ['Lotto utilizzato', 'L-024'], ['Superficie trattata', 'Da verificare']],
   },
   {

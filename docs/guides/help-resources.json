@@ -40,7 +40,7 @@
         {
           "id": "quaderno",
           "title": "Quaderno di campagna digitale",
-          "description": "Controlla quantità, date, lotti e rettifiche. Nel selettore Orto trovi anche gli orti archiviati.",
+          "description": "Apri una riga per integrare i dati. In Controlli trovi importazione e fascicolo privato con il database aggiornato. Nel selettore Orto trovi anche gli orti archiviati.",
           "type": "manual",
           "link": "/docs/manual/47-quaderno-campagna"
         },
@@ -54,7 +54,7 @@
         {
           "id": "notebook-export",
           "title": "Esportare il Quaderno e il registro fitosanitario",
-          "description": "Prepara i file per il CAA o per un controllo. Per il committente seleziona trattamenti, periodo e scadenza.",
+          "description": "Per i totali e i dati storici seleziona la versione 2. Conserva lo ZIP privato. Per il committente seleziona trattamenti, periodo e scadenza.",
           "type": "manual",
           "link": "/docs/manual/23-export-system#quaderno-e-registro-fitosanitario"
         },

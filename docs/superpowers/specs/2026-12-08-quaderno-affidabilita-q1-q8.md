@@ -1,6 +1,6 @@
 # Quaderno di campagna · Specifica di affidabilità Q1–Q8
 
-8 dicembre 2026 · Bozza da approvare · [Piano esecutivo](../plans/2026-12-08-quaderno-affidabilita-q1-q8.md) · [PR #180](https://github.com/magmadvlab/ortomio-pro/pull/180) al commit `c3b05199`
+8 dicembre 2026 · Avvio autorizzato · [Stato parziale e collaudo](../reports/2026-12-08-quaderno-affidabilita-q1-q8.md) · [Piano esecutivo](../plans/2026-12-08-quaderno-affidabilita-q1-q8.md) · [PR #180](https://github.com/magmadvlab/ortomio-pro/pull/180) al commit `c3b05199`
 
 ## Obiettivo e perimetro
 

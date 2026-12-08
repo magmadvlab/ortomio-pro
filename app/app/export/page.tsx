@@ -83,7 +83,7 @@ function ContractorAccess({ gardenId }: { gardenId: string }) {
         <label>Dal <input className="rounded border p-2" type="date" value={period.from} onChange={e=>changeDate('from',e.target.value)}/></label>
         <label>Al <input className="rounded border p-2" type="date" value={period.to} onChange={e=>changeDate('to',e.target.value)}/></label>
       </div>
-      {treatments.length > 100 ? <p>Restringi il periodo a un massimo di 100 trattamenti.</p> :
+      {treatments.length > 1000 ? <p>Restringi il periodo a un massimo di 1.000 trattamenti.</p> :
         !treatments.length ? <p className="text-sm">Nessun trattamento selezionabile in questo periodo.</p> :
         <div className="max-h-60 overflow-auto divide-y">{treatments.map(t=><label key={t.id} className="flex items-center gap-3 py-3 text-sm">
           <input type="checkbox" checked={selected.includes(t.id)} onChange={e=>setSelected(e.target.checked ? [...selected,t.id] : selected.filter(id=>id!==t.id))}/>
@@ -115,6 +115,7 @@ export default function ExportPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [includeVoided,setIncludeVoided] = useState(false)
+  const [v2,setV2]=useState(false)
   const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
   const [loading, setLoading] = useState(true)
 
@@ -142,6 +143,7 @@ export default function ExportPage() {
   const startExport = () => {
     if (!gardenId) return
     const params = new URLSearchParams({ garden_id: gardenId, dataset })
+    if (notebook && v2) params.set('schema','v2')
     if (notebook && includeVoided) params.set('includeVoided','true')
     if (from) params.set('from', from)
     if (to) params.set('to', to)
@@ -190,7 +192,8 @@ export default function ExportPage() {
           {notebook && <div className="space-y-2 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={includeVoided} onChange={e=>setIncludeVoided(e.target.checked)}/>Includi trattamenti annullati e motivi</label>
             <p>Il file comprende tutti gli appezzamenti dell’orto nel periodo indicato. Può contenere CUAA e dati del patentino. Il download non invia dati al SIAN.</p>
-            <a className="inline-block text-green-800 underline" href="/schemas/ortomio-notebook-v1.json" download>Scarica lo schema JSON</a>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={v2} onChange={e=>setV2(e.target.checked)}/>Versione 2 · Totali, integrazioni e dati storici. Richiede il database aggiornato.</label>
+            <a className="inline-block text-green-800 underline" href={v2?'/schemas/ortomio-notebook-v2.json':'/schemas/ortomio-notebook-v1.json'} download>Scarica lo schema JSON</a>
           </div>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {notebook && <button aria-pressed={format==='json'} onClick={()=>setFormat('json')} className={'rounded-lg border-2 p-4 '+(format==='json'?'border-green-500 bg-green-50':'border-gray-200')}><FileText className="mx-auto mb-2"/>JSON strutturato</button>}
@@ -203,12 +206,18 @@ export default function ExportPage() {
 
         <section aria-labelledby="authority-export" className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-3">
           <h2 id="authority-export" className="text-lg font-semibold text-gray-900">Esporta per controllo</h2>
-          <p className="text-sm text-gray-600">Registro fitosanitario degli ultimi 12 mesi, con i trattamenti annullati e i motivi. Pronto da consegnare all’autorità entro 10 giorni lavorativi dalla richiesta. Ogni download è tracciato.</p>
+          <p className="text-sm text-gray-600">Registro fitosanitario degli ultimi 12 mesi, con i trattamenti annullati e i motivi. Controlla il periodo richiesto e prepara la consegna tempestivamente. Il termine di 10 giorni lavorativi riguarda solo le richieste elettroniche anticipate previste dall’art. 4, se anteriore alla scadenza della conversione. Ogni download è tracciato.</p>
           <div className="flex flex-wrap gap-3">
             <button disabled={!gardenId} onClick={() => authorityExport('pdf')} className="bg-green-600 disabled:opacity-50 text-white px-5 py-2 rounded-lg">PDF per controllo</button>
             <button disabled={!gardenId} onClick={() => authorityExport('json')} className="border border-green-600 disabled:opacity-50 text-green-800 px-5 py-2 rounded-lg">JSON leggibile da macchina</button>
           </div>
         </section>
+
+        {gardenId&&<section className="space-y-3 rounded-lg border bg-white p-6">
+          <h2 className="font-semibold">Copia privata di tutte le campagne</h2>
+          <p className="text-sm">Include dati personali, revisioni, annullamenti, pratiche e impronte degli allegati per l’intero orto, indipendentemente dai filtri. Scarica gli originali separatamente da Controlli. Proteggi questa copia.</p>
+          <a className="inline-block font-semibold text-emerald-800 underline" href={'/api/export/zip?garden_id='+encodeURIComponent(gardenId)}>Scarica ZIP privato</a>
+        </section>}
 
         {gardenId && gardens.some(g=>g.id===gardenId && !g.archivedAt) && <ContractorAccess key={gardenId} gardenId={gardenId} />}
 

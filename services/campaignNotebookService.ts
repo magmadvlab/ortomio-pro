@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
+import { contextOf, evidenceChecks } from './notebookChecks'
 import { recordedWarning } from './registrationReminders'
 import { missingTreatmentFields } from './treatmentCompletenessService'
 
@@ -26,7 +27,21 @@ type Source = keyof typeof sources
 export type NotebookData = Partial<Record<Source, NotebookRow[]>>
 export const notebookSources = Object.keys(sources) as Source[]
 
+export async function notebookSnapshot(db:SupabaseClient, gardenId:string, ownerId:string|null, phyto=false):Promise<NotebookData> {
+  const {data,error}=await db.rpc('notebook_snapshot',{p_garden:gardenId,p_owner:ownerId,p_phyto:phyto})
+  if(error || !data || !Array.isArray(data.treatment_register)) throw new Error('Istantanea del Quaderno non disponibile')
+  return data as NotebookData
+}
+
 export async function loadNotebookData(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false, sharedIds?:string[]) {
+  if(sharedIds && sharedIds.length>100) {
+    const rows:NotebookRow[]=[]
+    for(let i=0;i<sharedIds.length;i+=100){
+      const page=await loadNotebookData(db,gardenId,ownerId,true,sharedIds.slice(i,i+100))
+      rows.push(...(page.treatment_register??[]))
+    }
+    return {treatment_register:rows}
+  }
   const result: NotebookData = {}
   await Promise.all(notebookSources.map(async table => {
     if (sharedIds && table !== 'treatment_register') return
@@ -86,19 +101,20 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     const date=String(day).slice(0,10)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return
     const zone=zones.get(r.field_row_id) || r.zone_id
-    const parcel=kind==='Trattamento' ? undefined :
+    const ctx=contextOf(r)
+    const parcel=kind==='Trattamento'||ctx.origin ? undefined :
       parcels.find(p=>p.field_row_id && p.field_row_id===r.field_row_id) ?? parcels.find(p=>p.zone_id && p.zone_id===zone)
-    const warnings: string[] = []
+    const warnings = evidenceChecks(r,kind,date)
     if (kind === 'Trattamento') {
-      const warning = recordedWarning(r)
+      const warning = ctx.origin==='legacy' ? null : recordedWarning(r)
       const checks = [...missingTreatmentFields(r), ...missingQdcaFields(r),
         ...(Array.isArray(r.register_warnings) ? r.register_warnings : [])]
       if (warning) checks.push(warning)
       warnings.push(...new Set<string>(checks))
     }
     rows.push({sourceTable,sourceId:String(r.id),kind,date,title:String(title || kind),details:r,
-      crop:String(r.crop_name || r.plant_name || ''),parcelId:String(r.parcel_id || parcel?.id || ''),
-      parcel:String(r.parcel_label || parcel?.name || ''),warnings})
+      crop:String(r.crop_name || r.plant_name || ''),parcelId:String(r.parcel_id || ctx.parcel_id || parcel?.id || ''),
+      parcel:String(r.parcel_label || ctx.parcel_label || parcel?.name || ''),warnings})
   }
   for(const r of data.treatment_register??[]) add('treatment_register',r,'Trattamento',r.treatment_date,r.product_name)
   for(const r of data.fertilizer_application_logs??[]) add('fertilizer_application_logs',r,'Concimazione',r.application_date,r.fertilizer_name)

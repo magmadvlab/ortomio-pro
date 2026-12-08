@@ -4,6 +4,10 @@ import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
 import { loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
 import { GardenOptions } from '@/components/quaderno/GardenOptions'
 
+import { sectionInventory } from '@/services/sian/notebookReadiness'
+import { NotebookDossier } from '@/components/quaderno/NotebookDossier'
+import { NotebookImport } from '@/components/quaderno/NotebookImport'
+import { NotebookEvidence } from '@/components/quaderno/NotebookEvidence'
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -15,7 +19,7 @@ import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
-import { buildEntries, campaignView, harvestWarnings, kinds, loadNotebookData, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
+import { buildEntries, campaignView, harvestWarnings, kinds, loadNotebookData, notebookSnapshot, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
 
 const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,Users,Tractor,ClipboardCheck]
@@ -54,6 +58,7 @@ function Events({entries,refresh,detail,onDetail,readOnly}:{readOnly:boolean;ent
       <div><dt className="text-gray-500">Appezzamento</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
+    {detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions readOnly={readOnly} entry={e} refresh={refresh}/>}
     </details>
   </li>)}</ul>
@@ -81,6 +86,7 @@ function Notebook() {
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
   const [loadedGarden,setLoadedGarden]=useState('')
+  const [legacy,setLegacy]=useState(false)
   const [records,setRecords]=useState<NotebookData>()
   const data=loadedGarden===garden?records:undefined
   const today=useRegistrationDay()
@@ -112,11 +118,11 @@ function Notebook() {
       if(!list.some(g=>g.id===garden)){setError('Orto non disponibile.');return}
       const readOnly=!!list.find(g=>g.id===garden)?.archivedAt
       const [records,items,executionPlans]=await Promise.all([
-        loadNotebookData(db,garden),
+        notebookSnapshot(db,garden,null).then(rows=>({rows,legacy:false})).catch(async()=>({rows:await loadNotebookData(db,garden),legacy:true})),
         readOnly ? [] : storage.getPhytoInventory(garden),
         readOnly ? [] : loadExecutionPlans(db,garden).catch(()=>null),
       ])
-      if(current){setLoadedGarden(garden);setRecords(records);setInventory(items);setPlans(executionPlans)}
+      if(current){setLoadedGarden(garden);setRecords(records.rows);setLegacy(records.legacy);setInventory(items);setPlans(executionPlans)}
     }
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
@@ -128,7 +134,7 @@ function Notebook() {
   const warnings=useMemo(()=>harvestWarnings(entries,year,parcel),[entries,year,parcel])
   const issues=filtered.filter(e=>e.warnings.length)
   const reminders=useMemo(()=>data && plans && !archived
-    ? registrationReminders(plans,data,garden,today) : [],[plans,data,garden,today,archived])
+    ? registrationReminders(plans,data,garden,today,true) : [],[plans,data,garden,today,archived])
   const pending=remindersForCampaign(reminders,year,parcel)
   const issueCount=issues.length+warnings.length+pending.length
   const parcels=new Map((data?.farm_parcels??[]).map(p=>[String(p.id),String(p.name)]))
@@ -177,6 +183,7 @@ function Notebook() {
           })}
         </nav>
         <div className="min-w-0 space-y-5">
+      {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">Vista base. Storico esteso e dati integrativi non disponibili. Verifica la connessione e la migrazione del database. <button className="underline" onClick={refresh}>Riprova</button></p>}
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
         Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>
       </p>}
@@ -215,6 +222,13 @@ function Notebook() {
         </> : tab==='Operatori'||tab==='Macchinari' ? <FarmResources key={tab} kind={tab==='Operatori'?'farm_operators':'farm_equipment'}/> :
         tab==='Magazzino' ? <NotebookStock gardenId={garden} items={inventory} refresh={refresh}/> :
         tab==='Controlli' ? <>
+          {!legacy&&<NotebookDossier key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
+          {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
+          <details className="mb-4 rounded-xl border p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">Dati disponibili per il CAA</summary>
+            <p className="my-2">Operazioni nei filtri correnti, raggruppate secondo le sezioni storiche AGEA. Verifica le corrispondenze con il CAA. Nessun invio al SIAN.</p>
+            <dl>{sectionInventory(filtered).map(([name,value])=><div key={name} className="flex justify-between gap-3 border-t py-2"><dt>{name}</dt><dd>{value??'Da censire'}</dd></div>)}</dl>
+          </details>
           <h2 className="font-semibold">Intervalli di carenza da verificare</h2>
           <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con intervallo registrato e posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}

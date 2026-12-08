@@ -29,6 +29,8 @@ export async function POST(request: NextRequest) {
 
     const envelope = sharedExport(await loadAuthorizedExportDataset(db, garden, 'phyto_register_eu', { from, to, includeVoided: false, sharedIds: share.treatmentIds }), share)
     const content = { csv: renderExportCsv, pdf: renderExportPdf, json: renderExportJson }[format](envelope)
+    const confirmed=await resolveShare(db,token)
+    if(!confirmed || confirmed.shareId!==share.shareId) return notFound()
     const checksum = sha256Hex(content)
     const { error: auditError } = await db.from('export_audit_log').insert({
       user_id: share.userId, garden_id: share.gardenId, dataset: 'phyto_register_eu', format, schema_version: envelope.schemaVersion,

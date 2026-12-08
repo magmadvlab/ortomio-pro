@@ -2,10 +2,12 @@ import 'server-only'
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
-import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
+import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campaignNotebookService'
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
+import { contextOf, detailOf, totalApplied } from './notebookChecks'
+export const notebookV2='ortomio-notebook-v2'
 export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
 const amount = z.number().finite().nullable()
@@ -32,8 +34,19 @@ export const notebookSchema = z.strictObject({
   period:z.strictObject({from:z.iso.date().nullable(), to:z.iso.date().nullable()}),
   sourceTables:z.array(z.string()), rows:z.array(rowSchema),
 })
+const extraSchema = {
+  sourceVersion:amount, historyOrigin:nullableText, totalProduct:amount, totalProductUnit:nullableText,
+  firstNote:nullableText, medium:nullableText, converted:nullableText, cropHa:amount, fraction:nullableText,
+  latitude:amount,longitude:amount,reference:nullableText,labelVersion:nullableText,
+  fertilizerKind:nullableText,phosphorus:amount,basis:nullableText,nitrogen:amount,potassium:amount,
+  waterSource:nullableText,permit:nullableText,permitExpiry:nullableText,waterArea:amount,fertilizerId:nullableText,
+  client:nullableText,compiler:nullableText,executor:nullableText,signing:nullableText,equipmentCheck:nullableText,
+  adjusted:nullableText,sprayVolume:amount,declaredTotal:amount,totalUnit:nullableText,
+}
+const rowV2=rowSchema.extend(extraSchema)
+export const notebookSchemaV2=notebookSchema.extend({schemaVersion:z.literal(notebookV2),rows:z.array(rowV2)})
 export function renderExportJson(envelope:ExportEnvelope) {
-  return new TextEncoder().encode(JSON.stringify(notebookSchema.parse(envelope),null,2))
+  return new TextEncoder().encode(JSON.stringify((envelope.schemaVersion===notebookV2?notebookSchemaV2:notebookSchema).parse(envelope),null,2))
 }
 
 const pending={areaIdentificationMethod:null,surfaceType:null,hectares:null,quantityPerHa:null,quantityPerHaUnit:null,
@@ -68,13 +81,22 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
 }
 
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
-  period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[]}) {
+  period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[];v2?:boolean;snapshot?:import("./campaignNotebookService").NotebookData}) {
   if(!garden.user_id) throw new Error('export_owner_required')
-  const data=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
+  if(period.v2 && period.sharedIds) throw new Error('private_export_only')
+  // Anche la copia v1 del proprietario usa i dati storici quando l'RPC è installata.
+  // Le copie pubbliche continuano a leggere solo gli ID autorizzati.
+  let data=period.v2 ? period.snapshot??await notebookSnapshot(db,garden.id,garden.user_id,phyto) : undefined
+  if(!period.v2 && !period.sharedIds && typeof db.rpc==='function'){
+    const result=await db.rpc('notebook_snapshot',{p_garden:garden.id,p_owner:garden.user_id,p_phyto:phyto})
+    if(result.error && result.error.code!=='PGRST202') throw new Error('export_snapshot_unavailable')
+    if(!result.error&&Array.isArray(result.data?.treatment_register)) data=result.data
+  }
+  data??=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
   const parcels=new Map(data.farm_parcels?.map(p=>[p.id,p]))
   const ids=[...new Set((data.farm_parcels??[]).map(p=>String(p.farm_id)))]
   const farms=new Map<string,{cuaa:string;legal_name:string}>()
-  for(let i=0;i<ids.length;i+=100) {
+  for(let i=0;!period.v2 && i<ids.length;i+=100) {
     const result=await db.from('farm_profiles').select('id,cuaa,legal_name').eq('user_id',garden.user_id).in('id',ids.slice(i,i+100))
     if(result.error) throw new Error('export_source_unavailable:farm_profiles')
     for(const f of result.data??[]) farms.set(f.id,f)
@@ -83,7 +105,9 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
   ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,details:d,warnings})=>{
     const farm=farms.get(String(parcels.get(parcelId)?.farm_id))
-    return rowSchema.parse({
+    const ctx=contextOf(d), detail=detailOf(d)
+    const total=kind==='Trattamento'||kind==='Concimazione'?totalApplied(d):null
+    const base=rowSchema.parse({
       date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,cuaa:farm?.cuaa??null,farm:farm?.legal_name??null,
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
       time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
@@ -97,11 +121,39 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...qdcaColumns(sourceTable,date,d),
     })
+    if(ctx.origin==='recorded'){
+      base.cuaa=ctx.cuaa??null
+      base.farm=ctx.farm??null
+    }
+    if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){
+      base.registrationDelayDays=null
+      base.registrationStatus=null
+      base.registrationDeadline=null
+    }
+    if(!period.v2) return base
+    const extra=Object.fromEntries(Object.entries(extraSchema).map(([k,schema])=>[
+      k,detail[k]==null?null:schema===amount?Number(detail[k]):detail[k]
+    ]))
+    return rowV2.parse({...base,...extra,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
+      cuaa:ctx.cuaa??null,farm:ctx.farm??null,
+      reference:detail.reference??(d.area_identification_method==='catastale'?
+        [ctx.municipality,ctx.sheet,ctx.parcel].filter(Boolean).join(' / ')||null:ctx.pcg??null),
+      fertilizerKind:detail.fertilizerKind??d.fertilizer_type??null,
+      totalProduct:total?.value??null,totalProductUnit:total?.unit??null})
+
   })
-  return {rows,sourceTables:[...Object.keys(data),...(ids.length?['farm_profiles']:[])]}
+  return {rows,sourceTables:[...Object.keys(data),...(period.v2?['notebook_history']:ids.length?['farm_profiles']:[])]}
 }
 
 const columns:Record<string,string>={
+  historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',
+  firstNote:'Prima annotazione',medium:'Supporto',converted:'Conversione',cropHa:'Coltura (ha)',fraction:'Porzione',
+  latitude:'Lat.',longitude:'Lon.',reference:'Riferimento',labelVersion:'Etichetta',fertilizerKind:'Tipo concime',
+  phosphorus:'Titolo (%)',basis:'Base',nitrogen:'N (%)',potassium:'K (%)',waterSource:'Fonte',permit:'Concessione',
+  permitExpiry:'Scadenza concessione',waterArea:'Area irrigata (m²)',fertilizerId:'Apporto collegato',
+  client:'Committente',compiler:'Compilatore',executor:'Esecutore',signing:'Firma',equipmentCheck:'Scadenza controllo',
+  adjusted:'Regolazione',sprayVolume:'Volume (L/ha)',declaredTotal:'Totale dichiarato',totalUnit:'Unità dichiarata',
+  quantity:'Quantità',unit:'Unità',registeredAt:'Inserimento',
   farm:'Azienda',cuaa:'CUAA',fieldRowId:'Filare',bedRowId:'Aiuola',time:'Ora',
   eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
   lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',

@@ -309,7 +309,7 @@ export default function TreatmentPlanner({
       product_type:t.treatmentType==='fertilization'?'fertilizer':'treatment',
       actual_application_date:t.actualApplicationDate,
     }))
-    for(const alert of registrationReminders(plans,{treatment_register:links},garden.id,today)) {
+    for(const alert of registrationReminders(plans,{treatment_register:links},garden.id,today,true)) {
       messages.set(alert.id,alert.message)
     }
     for(const row of links) {

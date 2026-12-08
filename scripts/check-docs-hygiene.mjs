@@ -8,6 +8,10 @@ import { resolve } from 'node:path'
 const root = process.cwd()
 const rootAllowlist = new Set(['README.md', 'MASTERDOC.md', 'TASKS.md', 'PRODUCT.md', 'AGENTS.md'])
 const exactAllowlist = new Set([
+  'docs/quaderno/QDCA_REG_2023_564_PIANO_SPEC.md',
+  'docs/quaderno/QDCA_VALIDAZIONE_CAMPO.md',
+  'docs/reports/execution-plans/ORTOMIO_ONBOARDING_TERRENO_2026-11-19.md',
+  'public/models/living/CREDITS.md',
   'components/lunar/README.md',
   'docs/DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-15_APPROFONDITO.md',
   'docs/landing-media-sources.md',

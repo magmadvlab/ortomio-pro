@@ -1,5 +1,5 @@
 import 'server-only'
-import { notebookRows, notebookVersion, notebookPdf } from './notebookExport.server'
+import { notebookRows, notebookVersion, notebookV2, notebookPdf } from './notebookExport.server'
 export { renderExportJson } from './notebookExport.server'
 import { createHash } from 'node:crypto'
 import type { SupabaseClient, PostgrestError } from '@supabase/supabase-js'
@@ -68,7 +68,7 @@ export async function loadAuthorizedExportDataset(
   supabase: SupabaseClient,
   garden: ExportGardenRow,
   dataset: ExportDataset,
-  period: { from?: string | null; to?: string | null; includeVoided?: boolean; sharedIds?: string[] } = {},
+  period: { from?: string | null; to?: string | null; includeVoided?: boolean; sharedIds?: string[]; v2?: boolean; snapshot?: import("./campaignNotebookService").NotebookData } = {},
 ): Promise<ExportEnvelope> {
   let rows: ExportEnvelope['rows'] = []
   let sourceTables: string[] = []
@@ -157,7 +157,7 @@ export async function loadAuthorizedExportDataset(
   }
 
   return {
-    schemaVersion: notebook ? notebookVersion : EXPORT_SCHEMA_VERSION,
+    schemaVersion: notebook ? (period.v2 ? notebookV2 : notebookVersion) : EXPORT_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
     timezone: EXPORT_TIMEZONE,
     gardenId: garden.id,
@@ -183,7 +183,7 @@ export function renderExportCsv(envelope: ExportEnvelope): Uint8Array {
 }
 
 export function renderExportPdf(envelope: ExportEnvelope): Uint8Array {
-  if (envelope.schemaVersion === notebookVersion) return notebookPdf(envelope)
+  if (envelope.schemaVersion === notebookVersion || envelope.schemaVersion === notebookV2) return notebookPdf(envelope)
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
   const margin = 14
   const pageBottom = 282

@@ -15,6 +15,7 @@ const checks = {
 }
 export function missingTreatmentFields(row: Partial<Record<keyof typeof checks | 'use_type', unknown>>) {
   return (Object.keys(checks) as (keyof typeof checks)[]).filter(key => {
+    if (key === 'application_time' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
     if (key === 'area_treated' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
     const value = row[key]
     if (key === 'dosage' || key === 'area_treated') return !Number.isFinite(Number(value)) || Number(value) <= 0

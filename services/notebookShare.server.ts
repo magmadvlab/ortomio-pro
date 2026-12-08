@@ -23,19 +23,25 @@ export const hashShareToken = (token: string) => createHash('sha256').update(tok
 
 const periodSchema = z.object({ from: z.iso.date(), to: z.iso.date() }).refine(d => d.from <= d.to)
 const scopeSchema = z.object({
-  treatmentIds: z.array(z.uuid()).min(1).max(100).refine(ids => new Set(ids).size === ids.length),
+  treatmentIds: z.array(z.uuid()).min(1).max(1000).refine(ids => new Set(ids).size === ids.length),
 }).and(periodSchema)
 type Scope = z.infer<typeof scopeSchema>
 
 export async function shareCandidates(db: Db, input: { gardenId: string; userId: string; from: string; to: string }, ids?: string[]) {
   if (!periodSchema.safeParse(input).success) throw new ShareError('invalid_share')
-  let query = db.from('treatment_register').select('id,treatment_date,product_name,crop_name,parcel_label')
-    .eq('garden_id', input.gardenId).eq('user_id', input.userId).is('voided_at', null)
-    .gte('treatment_date', input.from).lte('treatment_date', input.to)
-  if (ids) query = query.in('id', ids)
-  const { data, error } = await query.order('treatment_date', { ascending: false }).limit(101)
-  if (error) throw new Error('share_candidates_failed')
-  return data ?? []
+  const rows = []
+  for(let offset=0;offset<(ids?.length??1001);offset+=100) {
+    let query = db.from('treatment_register').select('id,treatment_date,product_name,crop_name,parcel_label')
+      .eq('garden_id', input.gardenId).eq('user_id', input.userId).is('voided_at', null)
+      .gte('treatment_date', input.from).lte('treatment_date', input.to)
+    if (ids) query = query.in('id', ids.slice(offset,offset+100))
+    query=query.order('treatment_date', { ascending: false }).order('id')
+    const { data, error } = await (ids ? query.limit(100) : query.range(offset,offset+99))
+    if (error) throw new Error('share_candidates_failed')
+    rows.push(...(data??[]))
+    if(!ids && (data?.length??0)<100)break
+  }
+  return rows
 }
 
 export async function createShare(db: Db, input: Scope & {

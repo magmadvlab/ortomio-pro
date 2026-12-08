@@ -4,6 +4,9 @@ Serve a chiudere ciò che il codice non può confermare. Da fare con 2-3 agronom
 
 ## Prove locali della PR #180
 
+- [x] [Rapporto intermedio Q1–Q8](../superpowers/reports/2026-12-08-quaderno-affidabilita-q1-q8.md) con quattro nuove migrazioni su schema sintetico e ripristino locale di 502 trattamenti e 504 voci di storico.
+- [ ] Ripetere le verifiche Q1–Q8 sullo schema completo di staging, incluse sessioni reali, ripristino degli originali da Storage e confronto SHA-256.
+
 - [x] Applicate su PostgreSQL 18 locale le cinque migrazioni da 20261208200000 a 20261208240000 e le due successive 20261209001000 e 20261209002000. Schema di base parziale con dati sintetici, inclusa una registrazione precedente.
 - [x] Eseguiti p7_sql_assertions.sql, notebookRevisions.sql e notebookArchive.sql. Provati i tre tipi di utilizzo, rettifica, annullamento, storico, archivio, protezione delle date e limite di letture. Una prova con due connessioni ha bloccato una scrittura concorrente sull’orto in archiviazione.
 - [x] Verificati in browser locale con risposte Supabase simulate il download anonimo dei trattamenti selezionati in PDF, CSV e JSON, la revoca, il cambio orto e la consultazione senza orti attivi. La scadenza è coperta da un test automatico del servizio.

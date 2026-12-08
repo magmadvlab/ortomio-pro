@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NotebookData, NotebookRow } from './campaignNotebookService'
+import { detailOf } from './notebookChecks'
 import { calendarDate, recordedDelay, registrationDeadline, registrationStatus } from './qdcaCompliance'
 
 export type ExecutionPlan = {
@@ -19,7 +20,7 @@ export type RegistrationReminder = {
   date:string
   deadline:string
   parcelId:string
-  status:'verify'|'due_soon'|'late'
+  status:'verify'|'due_soon'|'late'|'pending'
   message:string
 }
 
@@ -54,11 +55,12 @@ export async function loadPlannerLinks(db:SupabaseClient, garden:string, ids:str
 
 const display = (date:string) => date.split('-').reverse().join('/')
 
-export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, garden:string, now:string) {
+export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, garden:string, now:string, immediate=false) {
   const seen=new Set((data.treatment_register??[]).map(row=>row.planner_execution_id))
   const parcels=data.farm_parcels??[]
   const zones=new Map(data.field_rows?.map(row=>[row.id,row.zone_id]))
   const today=calendarDate(now)
+  const harvests=[...(data.garden_tasks??[]).filter(r=>r.task_type==='Harvest'&&!r.completed),...(data.harvest_logs??[])]
   const alerts:RegistrationReminder[]=[]
   for(const plan of plans) {
     if(!plan.id || seen.has(plan.id) || plan.garden_id!==garden || plan.product_type!=='treatment' ||
@@ -66,7 +68,10 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
     const date=calendarDate(plan.actual_application_date)
     if(!date || date>today) continue
     const {status}=registrationStatus({treatmentDate:date,now:today})
-    if(status!=='due_soon' && status!=='late') continue
+    const harvest=harvests.filter(r=>plan.field_row_id ? r.field_row_id===plan.field_row_id :
+        !!plan.zone_id && r.zone_id===plan.zone_id)
+      .map(r=>calendarDate(String(r.harvest_date??r.date??''))).filter(d=>d>=date).sort()[0]
+    if(status!=='due_soon' && status!=='late' && !immediate && !harvest) continue
     const deadline=registrationDeadline(date)
     if(!deadline) continue
     seen.add(plan.id)
@@ -77,9 +82,11 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
     const verify=plan.status==='in_progress'
     const message=verify ? 'Verifica l’esecuzione. Se il lavoro è finito, conferma il trattamento.'
       : status==='late' ? 'Soglia di registrazione superata il '+display(deadline)
-      : 'Da registrare entro il '+display(deadline)
+      : harvest && harvest<=deadline ? 'Possibile raccolta nella stessa area il '+display(harvest)+'. Verifica subito coltura e annotazione.'
+      : status==='due_soon' ? 'Da registrare entro il '+display(deadline)
+      : 'Controlla ora la registrazione e la data di raccolta.'
     alerts.push({id:plan.id,product:plan.product_name,date,deadline,parcelId:String(parcel?.id??''),
-      status:verify?'verify':status,message})
+      status:verify?'verify':status==='late'?'late':status==='due_soon'?'due_soon':'pending',message})
   }
   return alerts.sort((a,b)=>a.deadline.localeCompare(b.deadline)||a.id.localeCompare(b.id))
 }
@@ -90,6 +97,8 @@ export function remindersForCampaign(alerts:RegistrationReminder[],year:number,p
 }
 
 export function recordedWarning(row:NotebookRow) {
+  const detail=detailOf(row)
+  if(['carta','ignoto'].includes(detail.medium)||detail.firstNote) return null
   const delay=recordedDelay(String(row.treatment_date??''),row.created_at)
   if(!delay) return 'Data di registrazione da verificare'
   if(delay.status!=='late') return null

@@ -21,7 +21,7 @@ export const SURFACE_TYPES = {
 export type IdentificationMethod = keyof typeof IDENTIFICATION_METHODS
 export type SurfaceType = keyof typeof SURFACE_TYPES
 
-type Amounts = { value: number; unit: 'kg' | 'L' }
+export type Amounts = { value: number; unit: 'kg' | 'L' }
 export type TreatmentAmounts = { hectares: number | null; quantityPerHa: Amounts | null }
 
 type DoseRow = {

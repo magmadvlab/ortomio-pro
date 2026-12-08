@@ -38,11 +38,23 @@ Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, 
 
 Scegli il tipo di utilizzo nel modulo del trattamento. Per le superfici indica i metri quadrati e il metodo di identificazione. Per un ambiente chiuso indica il riferimento della struttura e il volume o la superficie. Per le sementi indica la quantità, l’unità e il lotto quando pertinente. Se mancano dati per convertire la dose, il valore calcolato resta vuoto e la riga compare in **Controlli**.
 
-In **Riepilogo**, **Controlli** e **Operazioni → Trattamenti** trovi i lavori del planner senza una registrazione collegata. Dal 23° al 30° giorno dopo l’esecuzione, **Da registrare entro il** indica la data da controllare. Dal 31° giorno vedi che la soglia è stata superata. Il calcolo usa il calendario italiano. La soglia di 30 giorni è indicativa e va verificata con il consulente.
+In **Riepilogo**, **Controlli** e **Operazioni → Trattamenti** trovi i lavori del planner senza una registrazione collegata. Verifica l’annotazione appena esegui il lavoro e prima della raccolta. Una raccolta nella stessa area è un invito a controllare la coltura interessata. Dal 23° al 30° giorno dopo l’esecuzione, **Da registrare entro il** indica la data da controllare. Dal 31° giorno vedi che la soglia è stata superata. Il calcolo usa il calendario italiano. La soglia di 30 giorni è indicativa e va verificata con il consulente.
 
 Premi **Apri nel planner** per raggiungere il lavoro. Se è ancora **In corso**, conferma il completamento solo dopo aver verificato l’esecuzione e l’eventuale registrazione manuale. Un piano con la sola data prevista non attiva il promemoria. I promemoria restano separati dalle operazioni e dai file del registro.
 
-Per i trattamenti già registrati, l’eventuale ritardo si calcola alla data di inserimento. Se manca quella data, controlla il documento originale.
+Nella vista base la soglia è calcolata dalla data di inserimento. Per i registri pregressi verifica sempre il documento originale. Con il database aggiornato apri la riga e scegli **Dati integrativi e storico** per distinguere prima annotazione, supporto e conversione. I valori dichiarati non cambiano la data di inserimento sul server. Dopo una rettifica ricontrolla le integrazioni. Le versioni precedenti rimangono nello storico.
+
+### Integrare le operazioni
+
+Per il trattamento indica la superficie della coltura, la porzione e il riferimento effettivo. Il totale calcolato distingue il prodotto dalla miscela. Per un concime verifica il titolo e la base dichiarata (P o P₂O₅). Per la fertirrigazione usa l’ID della concimazione collegata. Salva con una motivazione. Se vedi **Vista base**, attendi il ripristino della connessione o l’aggiornamento del database prima di controllare questi dati.
+
+### Importare trattamenti e conservare documenti
+
+In **Controlli → Importa trattamenti su superfici agricole** scarica il modello. Usa un ID univoco e stabile per ogni intervento dell’orto. Inserisci date come testo gg/mm/aaaa e scegli kg, g, L, ml, kg/ha, L/ha o g/m². Il supporto può essere carta, digitale o ignoto. Usa CSV UTF-8 o il primo foglio XLSX con valori senza formule. Verifica le righe in anteprima e conferma quelle valide. Controlla gli scarti. Un ID già importato con dati diversi richiede una rettifica della registrazione originale. Importare lo storico lascia invariate le scorte.
+
+In **Controlli → Documenti privati e pratiche PAC** allega PDF, PNG o JPEG fino a 4 MB per l’orto e la campagna selezionati. Indica il riferimento dell’intervento o della pratica. Per sostituire un file seleziona la versione precedente e motiva il cambio. Gli originali restano consultabili. Il caricamento non appone firme.
+
+Per una verifica AMS registra la comunicazione, l’organismo e la corrispondenza tra appezzamenti. Verifica sempre le istruzioni della campagna e usa Agrifoto Monitoraggio quando previsto. Il quadro delle prove è indicativo. Nessuna pratica viene inviata. Per una richiesta elettronica anticipata inserisci le date e le festività verificate prima di usare la stima del termine.
 
 ## Rettificare o annullare
 
