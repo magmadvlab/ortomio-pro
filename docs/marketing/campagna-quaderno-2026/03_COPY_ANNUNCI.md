@@ -1,94 +1,101 @@
-# 03 — Copy per canale
+# 03 — Copy per canale (v2: beneficio, senza burocrazia)
 
-Data: 8 dicembre 2026 · Ruolo: copywriter · Ogni frase rimanda a `01_FONTI_NORMATIVE.md` (F#) o alla parte B (funzioni verificate).
+Data: 8 dicembre 2026 · Ruolo: copywriter · Leve: `09_LEVE_MARKETING.md`.
+Regola del CEO: nessun articolo, decreto o sigla nei testi pubblici. Le fonti restano interne (`01_FONTI_NORMATIVE.md`).
 Destinazione: `https://www.ortomioapp.it/#quaderno-di-campagna` + UTM (vedi brief §5).
 
 ## 1. Google Search — annuncio adattabile (RSA)
 
 **Titoli (max 30 caratteri)**
 1. Quaderno di campagna digitale
-2. Registro trattamenti digitale
-3. Entro il 31 dicembre 2026
-4. Registra ogni trattamento
-5. Catalogo fitosanitari Min.
-6. Export PDF, CSV e JSON
-7. Rettifiche con storico
+2. Il quaderno sempre in ordine
+3. Registra dal telefono
+4. A lavoro finito, una volta
+5. Ti avvisa se manca un dato
+6. Ogni trattamento, il perché
+7. Addio quaderno di carta
 8. Prenota la prova guidata
 9. Per aziende e tecnici
 10. OrtoMio · Quaderno beta
 
 **Descrizioni (max 90 caratteri)**
-1. Il registro dei trattamenti va tenuto in formato elettronico entro il 31 dicembre 2026.
-2. Prodotto, dose, superficie, avversità e operatore: li registri una volta sola.
-3. Controlli sui dati mancanti, storico delle rettifiche ed export per il tuo CAA.
-4. Funzione beta del piano PRO. Non invia dati al SIAN: il formato lo concordi col CAA.
+1. Da gennaio il quaderno di campagna si tiene in digitale. Con OrtoMio è semplice.
+2. Registri il trattamento a lavoro finito, dal telefono. Una volta sola.
+3. Se manca un dato te lo segnala. Correzioni con storico, export pronto.
+4. Accanto a ogni trattamento, il suo perché. Funzione beta: provala con noi.
 
-**Parole chiave (corrispondenza a frase):** «quaderno di campagna digitale», «quaderno di campagna elettronico», «registro trattamenti fitosanitari elettronico», «registro fitosanitari formato elettronico», «app quaderno di campagna», «registro trattamenti 2027».
+**Parole chiave (frase):** «quaderno di campagna digitale», «quaderno di campagna elettronico», «registro trattamenti elettronico», «app quaderno di campagna», «quaderno di campagna app».
 **Negative:** gratis pdf da stampare, fac simile, modello excel, corso, patentino esame.
 
 ## 2. Meta (Facebook / Instagram)
 
-**Variante A — scadenza (dic 2026)**
-- Testo: Entro il 31 dicembre 2026 il registro dei trattamenti fitosanitari va tenuto in formato elettronico (DM 30/12/2025). Con il Quaderno di campagna di OrtoMio registri ogni trattamento una volta sola e a fine campagna esporti il file da verificare con il tuo CAA.
-- Titolo: Il quaderno di campagna, digitale
-- Descrizione: Funzione beta · piano PRO
+**Variante A — tranquillità**
+- Testo: Da gennaio il quaderno di campagna si tiene in digitale. Con OrtoMio lo tieni in ordine senza pensarci: registri il trattamento quando hai finito, dal telefono.
+- Titolo: Il quaderno in regola, senza fatica
+- Descrizione: Quaderno di campagna · beta
 - Pulsante: Scopri di più
 
-**Variante B — trenta giorni (gen 2027)**
-- Testo: Ogni trattamento va annotato nel registro entro trenta giorni, e comunque entro la raccolta. Registralo dal telefono quando hai finito il lavoro: prodotto dal catalogo del Ministero della Salute, dose, superficie, avversità.
-- Titolo: Registra il trattamento, subito
+**Variante B — tempo**
+- Testo: Niente più sere a ricopiare i trattamenti. Prodotto, dose, superficie: li registri dal telefono a lavoro finito e il quaderno è aggiornato.
+- Titolo: Una volta sola, dal telefono
 - Descrizione: Quaderno di campagna · beta
 - Pulsante: Prenota
 
-**Variante C — storico**
-- Testo: Hai sbagliato una dose sul quaderno? In OrtoMio la rettifichi indicando il motivo: lo storico conserva la versione precedente. Nessuna cancellazione automatica.
-- Titolo: Correggi senza cancellare
+**Variante C — niente errori**
+- Testo: Hai dimenticato la superficie trattata? OrtoMio te lo dice prima che diventi un problema. E se sbagli, correggi: la versione vecchia resta nello storico.
+- Titolo: Se manca un dato, te lo dice lui
 - Pulsante: Scopri di più
 
 **Carosello (4 schede)**
-1. «31 dicembre 2026» — Il registro dei trattamenti va in formato elettronico. (DM 30/12/2025)
-2. «Registra» — Prodotto dal catalogo del Ministero, dose, superficie, avversità, operatore.
-3. «Controlla» — Dati mancanti, giacenze dei lotti, rettifiche con motivo.
-4. «Esporta» — Quaderno o registro fitosanitario in PDF, CSV o JSON. Il formato lo concordi con il CAA.
+1. «Da gennaio, digitale» — Il quaderno di campagna passa dalla carta al telefono.
+2. «Registra» — A lavoro finito, una volta sola.
+3. «Controlla» — Ti avvisa se manca un dato.
+4. «Capisci» — Accanto a ogni trattamento, il suo perché.
 
 ## 3. LinkedIn (tecnici, agronomi, CAA)
 
 **Post con video 16:9**
-Entro il 31 dicembre 2026 i registri dei trattamenti fitosanitari vanno convertiti nel formato elettronico (DM MASAF 30/12/2025, GU n. 94 del 23/4/2026).
-Il DM 17/6/2026 ricorda cosa deve contenere il quaderno di campagna: trattamenti in ordine cronologico, prodotto e quantità, superficie, avversità, fasi fenologiche. Va aggiornato entro trenta giorni e conservato per tre anni.
-Nel Quaderno di campagna di OrtoMio questi dati entrano dallo stesso modulo con cui si registra il lavoro. Le rettifiche restano nello storico con il motivo. L'export (PDF, CSV, JSON) è pensato per essere verificato con il CAA: OrtoMio non invia dati al SIAN e non certifica la conformità.
-La funzione è in beta. Se segui più aziende e vuoi provarla su un caso reale, prenota una prova guidata.
+Da gennaio il quaderno di campagna si tiene in digitale. Per chi segue più aziende vuol dire una cosa: ricevere registri completi, non quaderni da ricostruire.
+Con OrtoMio l'azienda registra il trattamento a lavoro finito, i dati mancanti vengono segnalati subito e le correzioni restano nello storico. Accanto a ogni trattamento c'è anche il motivo per cui è stato fatto.
+La funzione è in beta. Se vuoi provarla su un'azienda che segui, prenota una prova guidata.
 
-**Post documento (gennaio, fase D)**
-Riesami AMS: per la BCAA 6 le foto geolocalizzate vanno accompagnate dal quaderno di campagna con le date di semina, emergenza e raccolta (AGEA, IO n. 121/2026, §15.2.5). Un quaderno aggiornato durante la stagione evita di ricostruire le date a posteriori.
+**Post (gennaio, fase D)**
+Quando ti chiedono le date di semina e raccolta, le hai già? Un quaderno aggiornato durante la stagione evita di ricostruirle a memoria.
 
 ## 4. Email ai tecnici e ai contatti
 
-**Oggetto:** Registro dei trattamenti: formato elettronico entro il 31 dicembre
-**Anteprima:** Cosa dice il decreto e come lo gestisci in OrtoMio
+**Oggetto:** Il quaderno di campagna, da gennaio, è digitale
+**Anteprima:** Come tenerlo in ordine senza perderci le serate
 
 Buongiorno {{nome}},
 
-il DM del 30 dicembre 2025 (GU n. 94 del 23 aprile 2026) stabilisce che i registri dei trattamenti fitosanitari vanno convertiti nel formato elettronico entro il 31 dicembre 2026.
+da gennaio il quaderno di campagna si tiene in digitale. Abbiamo pensato a come farlo senza aggiungere lavoro.
 
-Nel Quaderno di campagna di OrtoMio:
-- registri il trattamento una volta, con prodotto dal catalogo del Ministero della Salute, dose, superficie, avversità, BBCH, operatore e attrezzatura;
-- i controlli segnalano i dati mancanti prima di chiudere il registro;
-- le rettifiche restano nello storico con il motivo;
-- esporti il quaderno o il solo registro fitosanitario in PDF, CSV o JSON.
+Con il Quaderno di campagna di OrtoMio:
+- registri il trattamento a lavoro finito, dal telefono, una volta sola;
+- se manca un dato, te lo segnala prima di chiudere;
+- se sbagli, correggi e la versione precedente resta nello storico;
+- accanto a ogni trattamento c'è il suo perché;
+- quando serve, scarichi il quaderno pronto.
 
-Due cose da sapere: la funzione è in beta e OrtoMio non invia dati al SIAN. Il formato da consegnare va concordato con il CAA.
+La funzione è in beta: preferiamo dirtelo subito.
 
-Se vuoi vederlo su una delle tue aziende, rispondi a questa email o prenota una prova guidata: https://www.ortomioapp.it/#quaderno-di-campagna
+Vuoi vederlo su una tua azienda? Rispondi a questa email o prenota una prova guidata: https://www.ortomioapp.it/#quaderno-di-campagna
 
 Il team di OrtoMio
 
 ## 5. Post organici (Facebook, Instagram, WhatsApp)
 
-1. «Il quaderno di campagna è digitale.» Entro il 31 dicembre 2026 il registro dei trattamenti va tenuto in formato elettronico. Ti spieghiamo cosa cambia in 60 secondi. 🎥
-2. Trenta giorni: è il tempo massimo per annotare un trattamento nel registro (DM 17/6/2026). Con OrtoMio lo registri quando hai finito il lavoro.
-3. Tre anni: per tanto va conservato il registro dei trattamenti. In OrtoMio le registrazioni non si cancellano in automatico e le correzioni restano nello storico.
-4. Messaggio WhatsApp: Ciao, entro il 31/12 il registro dei trattamenti va tenuto in formato elettronico. Qui c'è un video di un minuto che spiega cosa cambia e come lo gestisce OrtoMio: {{link}}
+1. «Il quaderno di campagna diventa digitale.» Ti mostriamo come tenerlo in ordine in 40 secondi. 🎥
+2. Hai finito di trattare? Lo registri dal telefono e il quaderno è aggiornato.
+3. La superficie trattata te la sei dimenticata? OrtoMio te lo ricorda.
+4. Messaggio WhatsApp: Ciao, da gennaio il quaderno di campagna si tiene in digitale. Qui c'è un video di 40 secondi su come farlo senza fatica: {{link}}
 
 ## 6. Frasi vietate (non usare)
-«conforme», «certificato», «a norma», «invia ad AGEA/SIAN», «evita le multe», «zero sanzioni», percentuali o numeri di clienti, testimonianze, countdown animati.
+- Articoli, decreti, gazzette, sigle di enti.
+- «conforme», «certificato», «a norma», «invia allo Stato / ad AGEA / al SIAN».
+- «evita le multe», «zero sanzioni».
+- Percentuali o numeri di clienti, testimonianze, conti alla rovescia.
+
+## 7. Dettaglio tecnico (solo FAQ e pagina guida)
+Formati di export, contenuti minimi del registro, conservazione, invio dei dati (in sviluppo): vanno nelle FAQ, non negli annunci.
