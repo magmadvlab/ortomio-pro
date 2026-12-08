@@ -1906,6 +1906,17 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  eppo_code?: string
+  bbch_stage?: number
+  equipment_id?: string
+  equipment_name?: string
+  equipment_serial?: string
+  license_number?: string
+  license_expiry?: string
+  register_warnings?: string[]
+  inventory_used?: number
+  inventory_unit?: string
+  mixture_liters?: number
   parcel_id?: string
   parcel_label?: string
   planner_execution_id?: string
@@ -1970,6 +1981,8 @@ export interface FertilizerInventoryItemDB {
 }
 
 export interface PhytoInventoryItemDB {
+  quantity_unit?: string
+  registration_number?: string
   id: string
   garden_id: string
   product_id?: string | null
