@@ -27,3 +27,17 @@ Nei materiali pubblici non citiamo articoli, decreti, gazzette o sigle di enti. 
 
 ## Dove va il dettaglio tecnico
 Nella pagina guida e nelle FAQ del sito, per chi lo cerca: tecnici, CAA, curiosi. Lì vanno anche l'invio dei dati (in sviluppo) e i formati di export.
+
+## Formato video: prima e dopo
+Struttura di ogni video: gancio sul problema (3 s), prima, svolta con il prodotto, dopo, un solo invito.
+- **V1 ora:** prima e dopo, raccontato con riprese e schermate (`video-ortomio/copione-quaderno-v2.md`).
+- **Mini-tutorial (V2):** «Hai finito di trattare? Ecco come lo registri», 30 s.
+- **Testimonianze:** solo con clienti veri della beta, con nome, volto e consenso scritto. Oggi non ne abbiamo: non le inventiamo e non usiamo attori spacciati per clienti.
+
+**Domande per le testimonianze (quando ci saranno):**
+1. Come tenevi il quaderno prima? Cosa ti pesava?
+2. Che dubbi avevi prima di provare OrtoMio?
+3. Cosa è cambiato nella tua settimana?
+4. Qual è la cosa più utile che ti ha dato finora?
+
+**Numeri di beneficio** («risparmi X ore»): solo misurati sui clienti beta. Fino ad allora parliamo di sere libere, non di ore.

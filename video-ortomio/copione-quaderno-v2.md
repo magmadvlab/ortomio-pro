@@ -1,29 +1,34 @@
-# Copione — V1 «Il quaderno, in regola» (v2.1, proposta)
+# Copione — V1 «Prima e dopo» (v2.2, proposta)
 
 **Data:** 8 dicembre 2026 · **Leve:** `docs/marketing/campagna-quaderno-2026/09_LEVE_MARKETING.md` · **Sostituisce:** `copione-quaderno-v1.md`
-**Durata:** ~40 s · **Formati:** 16:9 e 9:16, taglio 15 s · **Voce:** Adriatico, `eleven_v4` · **Stato:** da approvare dal CEO.
-**Regola:** nessun articolo, decreto o sigla. Si parla di benefici.
-Legenda: **STOCK** ripresa con licenza già usata · **UI** schermata ricostruita con dati demo · **MG** grafica.
+**Durata:** ~40 s · **Formati:** 16:9 e 9:16, taglio 15 s · **Voce:** Adriatico, `eleven_v4` · **Sottotitoli:** sempre (si guarda senza audio) · **Stato:** da approvare dal CEO.
+**Struttura:** gancio, prima, svolta, dopo, un solo invito. Nessun articolo, decreto o sigla. Nessun numero inventato.
+Legenda: **STOCK** ripresa con licenza · **UI** schermata ricostruita con dati demo · **MG** grafica.
 
-| # | Tempo | Voce (sottotitolo) | Immagine | Tipo | Leva |
+| # | Fase | Tempo | Voce (sottotitolo) | Immagine | Tipo |
 |---|---|---|---|---|---|
-| 1 | 0–4 s | «Da gennaio il quaderno di campagna si tiene in digitale.» | Mano che scrive sul quaderno di carta; stacco sul telefono | STOCK (`1b-6326847.mp4`) + UI | Momento |
-| 2 | 4–8 s | «Niente più sere a ricopiare i trattamenti.» | Quaderno di carta chiuso sul tavolo, luce di sera | STOCK o MG | Tempo |
-| 3 | 8–18 s | «Con OrtoMio lo registri a lavoro finito, dal telefono. Una volta sola.» | Modulo che si compila: prodotto, dose, superficie | UI | Tempo, facile cambiare |
-| 4 | 18–24 s | «Se manca un dato, te lo dice lui.» | Avviso «Superficie trattata: da verificare» | UI | Niente errori |
-| 5 | 24–32 s | «E accanto a ogni trattamento, il suo perché.» | Pannello «Perché viene prima» nella riga del quaderno | UI (`Transparency`) | Il perché |
-| 6 | 32–36 s | «Così il quaderno è sempre in ordine.» | Elenco trattamenti in ordine di data, tutti completi | UI | Tranquillità |
-| 7 | 36–40 s | «OrtoMio. Il quaderno in regola, senza fatica.» | Logo; «Quaderno di campagna · beta»; «Prova guidata · ortomioapp.it» | MG | Provare senza rischi |
+| 1 | Gancio | 0–3 s | «Ancora la sera a ricordare cosa hai trattato?» | Mano che scrive sul quaderno di carta, luce bassa | STOCK (`1b-6326847.mp4`) |
+| 2 | Prima | 3–11 s | «Date da ricostruire, dosi a memoria. E c'è sempre un dato che manca.» | Pagine scritte a mano, cancellature; cerchio su una casella vuota | STOCK + MG |
+| 3 | Svolta | 11–15 s | «Da gennaio il quaderno si tiene in digitale.» | Stacco netto: il quaderno si chiude, entra il telefono | MG + UI |
+| 4 | Svolta | 15–23 s | «Con OrtoMio lo registri a lavoro finito, dal telefono. Una volta sola.» | Modulo che si compila: prodotto, dose, superficie | UI |
+| 5 | Svolta | 23–28 s | «Se manca un dato, te lo dice lui.» | Avviso «Superficie trattata: da verificare» | UI |
+| 6 | Svolta | 28–33 s | «E accanto a ogni trattamento, il suo perché.» | Pannello «Perché viene prima» nella riga del quaderno | UI (`Transparency`) |
+| 7 | Dopo | 33–37 s | «La sera è di nuovo tua. E il quaderno è sempre in ordine.» | Elenco trattamenti completo, in ordine di data; telefono che si spegne | UI |
+| 8 | Invito | 37–40 s | «Prenota la prova guidata.» | Logo; «Il quaderno in regola, senza fatica»; «Quaderno di campagna · beta · ortomioapp.it» | MG |
 
-**Taglio 15 s (Reels):** righe 1, 3, 4, 7.
+**Contrasto visivo:** il «prima» è carta, toni caldi e scuri, inquadrature strette. Il «dopo» è luce piena e schermo pulito.
+**Taglio 15 s (Reels):** righe 1, 2, 4, 5, 8.
 
 **Testo parlato (per ElevenLabs):**
-Da gennaio il quaderno di campagna si tiene in digitale.
-Niente più sere a ricopiare i trattamenti.
+Ancora la sera a ricordare cosa hai trattato?
+Date da ricostruire, dosi a memoria. E c'è sempre un dato che manca.
+Da gennaio il quaderno si tiene in digitale.
 Con OrtoMio lo registri a lavoro finito, dal telefono. Una volta sola.
 Se manca un dato, te lo dice lui.
 E accanto a ogni trattamento, il suo perché.
-Così il quaderno è sempre in ordine.
-OrtoMio. Il quaderno in regola, senza fatica.
+La sera è di nuovo tua. E il quaderno è sempre in ordine.
+Prenota la prova guidata.
 
-**Nota claim (verificatore):** «in regola» e «in ordine» descrivono il quaderno tenuto completo e aggiornato, non una certificazione dell'azienda. «Da gennaio» riassume l'obbligo del formato elettronico dal 31/12/2026 (fonte F3, solo interna). «Beta» resta visibile nel cartello finale.
+**Riprese mancanti:** il «prima» ha solo `1b-6326847.mp4`. Per le righe 2 e 7 servono una ripresa di pagine scritte a mano e una di serata in casa (stock con licenza o girate dal CEO). In mancanza, la riga 2 si fa in grafica.
+
+**Nota claim (verificatore):** il «prima» descrive un disagio comune, non dati di clienti. «In regola» e «in ordine» descrivono il quaderno completo e aggiornato, non una certificazione dell'azienda. «Da gennaio» riassume l'obbligo del formato elettronico dal 31/12/2026 (fonte F3, solo interna). «Beta» resta nel cartello finale.
