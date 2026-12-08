@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { GardenTask } from '@/types'
 import { Trophy } from 'lucide-react'
+import { LivingGrowth } from '@/components/living'
 
 interface ProgressCardProps {
   tasks: GardenTask[]
@@ -103,9 +104,16 @@ export function ProgressCard({ tasks, gardenId }: ProgressCardProps) {
           </div>
           
           {/* Badge Icon */}
-          <div className="w-15 h-15 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
-            <span className="text-3xl">{challengeProgress.badge?.emoji || '🏆'}</span>
-          </div>
+          <LivingGrowth
+            progress={progressPercentage / 100}
+            label={`Avanzamento ${Math.round(progressPercentage)}%`}
+            className="h-20 w-16 rounded-2xl bg-amber-50"
+            fallback={
+              <div className="w-15 h-15 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <span className="text-3xl">{challengeProgress.badge?.emoji || '🏆'}</span>
+              </div>
+            }
+          />
         </div>
         
         <div className="mt-4 flex items-center justify-between">

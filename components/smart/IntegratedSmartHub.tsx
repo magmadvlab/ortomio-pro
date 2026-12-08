@@ -5,6 +5,7 @@
 
 'use client'
 
+import { SensorSignal } from '@/components/living/LivingSignal'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
   Wifi, 
@@ -1430,6 +1431,12 @@ export default function IntegratedSmartHub({
                             <span className="rounded-full bg-blue-50 px-2 py-1 text-blue-700">
                               {providerLabel(device.provider)}
                             </span>
+                            {device.sensorId && (
+                              <SensorSignal online={Boolean(device.isOnline)}
+                                reading={sensorQualityReadings[device.id]?.garden_id === garden.id &&
+                                  sensorQualityReadings[device.id]?.sensor_id === device.sensorId
+                                  ? sensorQualityReadings[device.id] : undefined} />
+                            )}
                             <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">
                               {categoryLabel(device.deviceCategory)}
                             </span>

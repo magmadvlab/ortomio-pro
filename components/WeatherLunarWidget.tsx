@@ -8,6 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { WeatherAlert, getWeatherForecast7Days, generateWeatherAlerts } from '@/services/weatherService';
 import { cacheForecast, getCachedForecast, normalizeForecastList } from '@/services/weatherCacheService';
 import { calculateMoonPhase } from '@/logic/lunarCalendar';
+import { LivingWeather, moonFractionFromDays, weatherSceneFromCode } from '@/components/living';
 import { useTier } from '@/packages/core/hooks/useTier';
 import { Garden } from '../types';
 import { normalizeGeoCoordinates } from '@/utils/coordinates';
@@ -22,6 +23,7 @@ interface WeatherLunarWidgetProps {
   longitude: number;
   activePlants?: Array<{ plantName: string; minTemp?: number }>;
   gardens?: Garden[];
+  onForecast?: (data: { latitude: number; longitude: number; code: number; date: string } | null) => void;
   onAlertsChange?: (alerts: WeatherAlert[]) => void;
 }
 
@@ -50,6 +52,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   activePlants = [],
   gardens = [],
   onAlertsChange,
+  onForecast,
 }) => {
   const { can } = useTier();
   const [forecast, setForecast] = useState<ExtendedWeatherForecast[]>([]);
@@ -81,8 +84,8 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   const selectedGarden = selectedGardenEntry?.garden;
 
   // Coordinate da usare per il meteo - priorità alle props se non c'è selezione manuale
-  const weatherLat = selectedGardenEntry?.coordinates.latitude || latitude;
-  const weatherLng = selectedGardenEntry?.coordinates.longitude || longitude;
+  const weatherLat = selectedGardenEntry?.coordinates.latitude ?? latitude;
+  const weatherLng = selectedGardenEntry?.coordinates.longitude ?? longitude;
 
   // DEBUG: Log dettagliato delle coordinate meteo
   useEffect(() => {
@@ -201,7 +204,10 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
     }
   }, [weatherLat, weatherLng]);
 
+  const request = React.useRef(0);
   const loadForecast = useCallback(async () => {
+    const id = ++request.current;
+    onForecast?.(null);
     try {
       setLoading(true);
       setError(null);
@@ -209,6 +215,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       onAlertsChange?.([]);
 
       const timeoutId = setTimeout(() => {
+        if (id !== request.current) return;
         setLoading(false);
         setError('Timeout: impossibile caricare le previsioni meteo');
       }, 10000);
@@ -220,13 +227,14 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
         // Fetch from API
         const data = await getWeatherForecast7Days(weatherLat, weatherLng);
         clearTimeout(timeoutId);
+        if (id !== request.current) return;
 
         if (data && data.length > 0) {
           // Transform the data to match expected interface
           const transformedData = data.map(item => ({
             date: item.date,
             temp: item.temp_max || item.temp_min || 20,
-            code: item.weathercode || 0,
+            code: item.weathercode ?? Number.NaN,
             rainForecastMm: item.precipitation || 0,
             windSpeed: item.wind_speed || 0,
             humidity: item.humidity || 60,
@@ -236,8 +244,11 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
           console.log('🌤️ Fresh weather data:', transformedData[0]);
           
           setForecast(transformedData);
+          const today = transformedData[0];
+          if (Number.isFinite(today.code)) onForecast?.({ latitude: weatherLat, longitude: weatherLng, code: today.code, date: today.date });
           // Aggiorna la cache con i nuovi dati
           await cacheForecast(weatherLat, weatherLng, normalizeForecastList(transformedData));
+          if (id !== request.current) return;
           const generatedAlerts = generateWeatherAlerts(data, activePlants);
           setAlerts(generatedAlerts);
           onAlertsChange?.(generatedAlerts);
@@ -250,6 +261,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
         throw innerErr;
       }
     } catch (err) {
+      if (id !== request.current) return;
       console.error('Error loading weather forecast:', err);
 
       // Fallback: se l'API live fallisce (es. rate limit 429), prova la
@@ -257,6 +269,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       // un errore all'utente.
       try {
         const cached = await getCachedForecast(weatherLat, weatherLng);
+        if (id !== request.current) return;
         if (cached && cached.length > 0) {
           console.warn('🌤️ Weather API failed, using cached forecast instead');
           setForecast(cached);
@@ -271,9 +284,9 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
         onAlertsChange?.([]);
       }
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
-  }, [weatherLat, weatherLng, activePlants, onAlertsChange]);
+  }, [weatherLat, weatherLng, activePlants, onAlertsChange, onForecast]);
 
   useEffect(() => {
     const hasAccess = can('advancedWeather');
@@ -288,7 +301,8 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
 
     // Carica previsioni meteo solo se le coordinate sono cambiate
     loadForecast();
-  }, [weatherLat, weatherLng, can, loadForecast]);
+    return () => { request.current++; onForecast?.(null); };
+  }, [weatherLat, weatherLng, can, loadForecast, onForecast]);
 
   const getWeatherCondition = (code: number) => {
     // Weather codes from Open-Meteo API
@@ -308,15 +322,16 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   };
 
   const getWeatherIcon = (code: number, temp: number) => {
+    if (!Number.isFinite(code)) return <Cloud className="text-gray-500" size={24} />;
     // Weather codes from Open-Meteo API
     // 0 = Clear sky, 1-3 = Partly cloudy, 45-48 = Fog, 51-67 = Rain, 71-77 = Snow, 80-99 = Showers/Thunderstorms
     if (code >= 51 && code <= 67) {
       return <CloudRain className="text-blue-500" size={24} />;
     }
-    if (code >= 80 && code <= 99) {
+    if ((code >= 80 && code <= 82) || (code >= 95 && code <= 99)) {
       return <CloudRain className="text-blue-600" size={24} />;
     }
-    if (code >= 71 && code <= 77) {
+    if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
       return <Snowflake className="text-blue-300" size={24} />;
     }
     if (code >= 1 && code <= 48) {
@@ -359,8 +374,14 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg border border-blue-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <Moon className="text-blue-600" size={24} />
+            <div className="p-1 bg-blue-100 rounded-lg">
+              <LivingWeather
+                scene="moon"
+                moonPhase={moonFractionFromDays(calculateMoonPhase(new Date()).daysInCycle)}
+                label="Fase lunare attuale"
+                className="h-12 w-12"
+                fallback={<Moon className="text-blue-600" size={24} />}
+              />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">Consigli Lunari</h3>
@@ -393,13 +414,22 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
     );
   }
 
+  const scene = weatherSceneFromCode(forecast[0]?.code, new Date().getHours() >= 6 && new Date().getHours() < 20);
   return (
     <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg border border-blue-200 p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-blue-100 rounded-lg">
-            <Sun className="text-blue-600" size={24} />
+          <div className="p-1 bg-blue-100 rounded-lg">
+            {!loading && !error && Number.isFinite(forecast[0]?.code) ? <LivingWeather
+              scene={scene}
+              moonPhase={moonFractionFromDays(calculateMoonPhase(new Date()).daysInCycle)}
+              label="Previsione meteo di oggi"
+              className="h-14 w-14"
+              fallback={scene === 'moon' ? <Moon className="text-blue-600" size={24} /> : getWeatherIcon(forecast[0].code, forecast[0].temp)}
+            /> : <div className="flex h-14 w-14 items-center justify-center">
+              <Cloud className="text-blue-600" size={24} aria-label="Previsione non disponibile" />
+            </div>}
           </div>
           <div>
             <h3 className="font-bold text-gray-900">Meteo & Luna</h3>

@@ -1,8 +1,11 @@
 'use client'
 
+import { HealthIndicator } from '@/components/living/HealthIndicator'
+import { isMonitoredCrop, scoreFromAlerts } from '@/components/living/math'
 import React, { useState, useEffect } from 'react'
 import { Garden, GardenTask } from '@/types'
 import { HealthAlert } from '@/types/healthAlert'
+import type { HealthAlert as ComputedAlert } from '@/logic/healthAlertEngine'
 import { HealthAlertSystem } from './HealthAlertSystem'
 import { QuickDiagnosis } from './QuickDiagnosis'
 import { AlertCard } from './AlertCard'
@@ -17,9 +20,10 @@ interface HealthDashboardProps {
 }
 
 export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
-  const [alerts, setAlerts] = useState<any[]>([]) // Old system alerts
+  const [snapshot, setSnapshot] = useState<{ gardenId: string; alerts: ComputedAlert[] } | null>(null)
+  const setAlerts = React.useCallback((alerts: ComputedAlert[]) => setSnapshot({ gardenId: garden.id, alerts }), [garden.id])
+  const alerts = snapshot?.gardenId === garden.id ? snapshot.alerts : []
   const [healthAlerts, setHealthAlerts] = useState<HealthAlert[]>([]) // New system alerts
-  const [loading, setLoading] = useState(true)
   const [weather, setWeather] = useState<{ temp: number; rainMm: number; condition: string } | null>(null)
   const { storageProvider } = useStorage()
 
@@ -90,7 +94,6 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
 
   useEffect(() => {
     // Gli alert vengono caricati da HealthAlertSystem
-    setLoading(false)
     loadHealthAlerts()
 
     // Carica meteo se disponibili coordinate
@@ -127,18 +130,13 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
   const mediumAlerts = alerts.filter(a => a.severity === 'medium')
   
   // Calcola stato generale
-  const activePlants = (tasks || []).filter(t => !t.completed && (t.taskType === 'Sowing' || t.taskType === 'Transplant'))
-  const healthyCount = activePlants.length - (highAlerts.length + criticalAlerts.length)
+  const activePlants = (tasks || []).filter(t => isMonitoredCrop(t, garden.id))
   const needsAttentionCount = highAlerts.length + criticalAlerts.length
-  
-  const getGeneralStatus = () => {
-    if (needsAttentionCount === 0 && activePlants.length > 0) return { emoji: '😊', label: 'Buono', color: 'green' }
-    if (needsAttentionCount <= 2) return { emoji: '🙂', label: 'Discreto', color: 'yellow' }
-    return { emoji: '😟', label: 'Attenzione', color: 'orange' }
-  }
-  
-  const generalStatus = getGeneralStatus()
-  
+  const healthyCount = Math.max(0, activePlants.length - needsAttentionCount)
+  const currentAlerts = healthAlerts.filter(alert => alert.gardenId === garden.id)
+  const score = snapshot?.gardenId === garden.id
+    ? scoreFromAlerts(activePlants.length, currentAlerts.length ? currentAlerts : alerts) : null
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 p-4 space-y-6">
       {/* Header */}
@@ -194,15 +192,8 @@ export function HealthDashboard({ garden, tasks }: HealthDashboardProps) {
       <div className="bg-white rounded-xl border-2 border-gray-200 p-6">
         <div className="flex items-center justify-center mb-4">
           <div className="text-center">
-            <div className="text-6xl mb-2">{generalStatus.emoji}</div>
             <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-1">STATO GENERALE</h2>
-            <p className={`text-lg font-semibold ${
-              generalStatus.color === 'green' ? 'text-green-600' :
-              generalStatus.color === 'yellow' ? 'text-yellow-600' :
-              'text-orange-600'
-            }`}>
-              {generalStatus.label}
-            </p>
+            <HealthIndicator score={score} />
             <p className="text-sm text-gray-600 mt-2">
               {activePlants.length} piante monitorate
             </p>

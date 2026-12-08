@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Edit, Trash2, Play, MapPin, Droplets, Clock } from 'lucide-react'
 import { IrrigationZone } from '@/types/irrigation'
+import { LivingDrop, irrigationFlowFromDays } from '@/components/living'
 
 interface IrrigationZoneListProps {
   zones: IrrigationZone[]
@@ -30,9 +31,9 @@ export function IrrigationZoneList({ zones, onEditZone, onDeleteZone, onWaterZon
     return days
   }
 
-  const getWateringStatus = (zone: IrrigationZone) => {
-    const days = getDaysSinceLastWatering(zone.lastWateredAt || null)
+  const getWateringStatus = (days: number | null) => {
     if (days === null) return { color: 'gray', text: 'Mai irrigata', bg: 'bg-gray-100' }
+    if (!Number.isFinite(days) || days < 0) return { color: 'gray', text: 'Data da verificare', bg: 'bg-gray-100' }
     if (days === 0) return { color: 'green', text: 'Irrigata oggi', bg: 'bg-green-100' }
     if (days <= 2) return { color: 'blue', text: `${days} giorni fa`, bg: 'bg-blue-100' }
     if (days <= 5) return { color: 'yellow', text: `${days} giorni fa`, bg: 'bg-yellow-100' }
@@ -53,8 +54,9 @@ export function IrrigationZoneList({ zones, onEditZone, onDeleteZone, onWaterZon
 
   return (
     <div className="grid gap-4 md:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-      {zones.map((zone) => {
-        const status = getWateringStatus(zone)
+      {zones.map((zone, index) => {
+        const days = getDaysSinceLastWatering(zone.lastWateredAt || null)
+        const status = getWateringStatus(days)
         const plants = Array.isArray(zone.plantTypes) ? zone.plantTypes : []
         const flowRateLph = zone.flowRateLph ?? 0
         const methodLabel = zone.method ? methodLabels[zone.method] || zone.method : 'Non definito'
@@ -93,8 +95,16 @@ export function IrrigationZoneList({ zones, onEditZone, onDeleteZone, onWaterZon
             {/* Card Header with Icon */}
             <div className="p-6 bg-gradient-to-br from-blue-50 to-cyan-50">
               <div className="flex items-start gap-4">
-                <div className="p-3 bg-blue-100 rounded-xl">
-                  <Droplets className="text-blue-600" size={28} />
+                <div className="rounded-xl bg-blue-100 p-1">
+                  {/* Bound WebGL contexts on long lists, keeping the status visible for every zone. */}
+                  {index < 6 && days !== null && Number.isFinite(days) && days >= 0 ? <LivingDrop
+                    flow={irrigationFlowFromDays(days)}
+                    label={`Zona ${zone.name}: ${status.text}`}
+                    className="h-16 w-14"
+                    fallback={<Droplets className="text-blue-600" size={28} />}
+                  /> : <div className="flex h-16 w-14 items-center justify-center">
+                    <Droplets className="text-blue-600" size={28} aria-hidden />
+                  </div>}
                 </div>
                 <div className="flex-1">
                   <h4 className="text-lg font-semibold text-gray-900 mb-1">{zone.name}</h4>
