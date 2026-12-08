@@ -49,6 +49,7 @@ import { useRouter } from 'next/navigation'
 import { QuickActions } from './QuickActions'
 import { GardenSelectorCard } from './GardenSelectorCard'
 import { TaskCard } from './TaskCard'
+import { DashboardField } from '@/components/living/DashboardField'
 import WeatherLunarWidget from '@/components/WeatherLunarWidget'
 import type { WeatherAlert } from '@/services/weatherService'
 import AISuggestionsWidget from '@/components/ai/AISuggestionsWidget'
@@ -129,9 +130,8 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
   const [irrigationZones, setIrrigationZones] = useState<IrrigationZone[]>([])
   const [, setLoadingIrrigationZones] = useState(false)
   const [showSeedInventory, setShowSeedInventory] = useState(false)
-  const [, setWeather] = useState<{ temp: number; code: number; rainForecastMm: number } | null>(null)
+  const [fieldForecast, setFieldForecast] = useState<{ latitude: number; longitude: number; code: number; date: string } | null>(null)
   const [weatherAlerts, setWeatherAlerts] = useState<WeatherAlert[]>([])
-  const [, setWeatherLoading] = useState(false)
   const [dailyPlan, setDailyPlan] = useState<DailyPlan | null>(null)
   const [, setLoadingPlan] = useState(false)
   const [seedlingBatches, setSeedlingBatches] = useState<SeedlingBatch[]>([])
@@ -341,19 +341,10 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
     loadShowAll()
   }, [activeGarden, storageProvider])
 
-  // Load weather when active garden coordinates change - with stable key
   const activeGardenCoordinates = normalizeGeoCoordinates(activeGarden?.coordinates)
-  const weatherKey = activeGardenCoordinates
-    ? `${activeGardenCoordinates.latitude.toFixed(4)}_${activeGardenCoordinates.longitude.toFixed(4)}`
-    : null
-  const weatherLatitude = activeGardenCoordinates?.latitude
-  const weatherLongitude = activeGardenCoordinates?.longitude
-
-  useEffect(() => {
-    if (weatherLatitude !== undefined && weatherLongitude !== undefined) {
-      fetchWeather(weatherLatitude, weatherLongitude)
-    }
-  }, [weatherKey, weatherLatitude, weatherLongitude])
+  const fieldCode = fieldForecast && activeGardenCoordinates &&
+    fieldForecast.latitude === activeGardenCoordinates.latitude && fieldForecast.longitude === activeGardenCoordinates.longitude
+    ? fieldForecast : null
 
   // Removed useCallback to avoid dependency array issues
   // Function is now defined inline in useEffect
@@ -472,27 +463,6 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
     }
   }, [activeGarden, currentTasks, annualPlan, seedlingBatches, seedPackets, storageProvider])
 
-  const fetchWeather = async (lat: number, lng: number) => {
-    setWeatherLoading(true)
-    try {
-      const response = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=precipitation_sum,weathercode&timezone=auto`
-      )
-      const data = await response.json()
-      if (data.current_weather && data.daily) {
-        setWeather({
-          temp: data.current_weather.temperature,
-          code: data.current_weather.weathercode,
-          rainForecastMm: data.daily.precipitation_sum[0] || 0
-        })
-      }
-    } catch (e) {
-      console.error('Weather fetch failed', e)
-    } finally {
-      setWeatherLoading(false)
-    }
-  }
-
   if (!activeGarden) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
@@ -529,6 +499,9 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
           </div>
         )}
 
+        <DashboardField gardenId={activeGarden.id} latitude={activeGardenCoordinates?.latitude}
+          forecast={fieldCode} plants={fieldRowPlants} />
+
         {/* Top Row: Garden Card + Weather Card */}
         <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Garden Card */}
@@ -561,6 +534,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
                 latitude={weatherCoordinates.latitude}
                 longitude={weatherCoordinates.longitude}
                 gardens={gardens}
+                onForecast={setFieldForecast}
                 onAlertsChange={setWeatherAlerts}
                 activePlants={weatherActivePlants}
               />

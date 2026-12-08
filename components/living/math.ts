@@ -87,3 +87,63 @@ export function growthPose(progress: number) {
     ripeness: ease(0.92, 1),
   }
 }
+
+export type Season = 'primavera' | 'estate' | 'autunno' | 'inverno'
+
+export function seasonForDate(date: Date, latitude: number): Season {
+  const day = (date.getMonth() + 1) * 100 + date.getDate()
+  const north = day < 321 || day >= 1221 ? 3 : day < 621 ? 0 : day < 921 ? 1 : 2
+  return (['primavera', 'estate', 'autunno', 'inverno'] as const)[(north + (latitude < 0 ? 2 : 0)) % 4]
+}
+
+export function seasonTint(season: Season) {
+  return {
+    primavera: { soil: '#ae714a', leaves: '#a6d963', hills: '#63afa0' },
+    estate: { soil: '#be7745', leaves: '#7fc442', hills: '#508f76' },
+    autunno: { soil: '#955035', leaves: '#e8a03a', hills: '#9e8058' },
+    inverno: { soil: '#885f50', leaves: '#487e6b', hills: '#6f949d' },
+  }[season]
+}
+
+export function skyForHour(hour: number, season: Season) {
+  const h = ((finite(hour, 12) % 24) + 24) % 24
+  const offset = season === 'inverno' ? 1 : season === 'estate' ? 0 : 0.5
+  const sunrise = 6 + offset
+  const sunset = 20 - offset
+  const isNight = h < sunrise || h >= sunset
+  const twilight = Math.min(h - sunrise, sunset - h) < 2
+  const arc = isNight ? ((h - sunset + 24) % 24) / (24 - sunset + sunrise) : (h - sunrise) / (sunset - sunrise)
+  const elevation = Math.sin(Math.PI * arc)
+  return {
+    top: isNight ? '#101d43' : twilight ? '#8b90bd' : '#63b9e8',
+    horizon: isNight ? '#406782' : twilight ? '#ffb369' : '#ffedc5',
+    light: isNight ? 0.26 : 0.58 + 0.52 * elevation,
+    sunX: -0.75 + arc * 1.5, sunY: 0.23 + elevation * 0.47, isNight,
+  }
+}
+
+interface FieldCrop {
+  gardenId: string
+  status: string
+  plantingDate?: string
+  plantedDate?: string
+  transplantDate?: string
+  expectedHarvestDate?: string
+}
+
+export function fieldCrops(plants: FieldCrop[], gardenId: string, time: number) {
+  let total = 0, dated = 0, count = 0
+  for (const plant of plants) {
+    if (plant.gardenId !== gardenId || ['dead', 'harvested'].includes(plant.status)) continue
+    const start = Date.parse(plant.plantingDate || plant.plantedDate || plant.transplantDate || '')
+    if (start > time) continue
+    count++
+    const end = Date.parse(plant.expectedHarvestDate || '')
+    if (end > start) {
+      // A calendar estimate may illustrate size, never assert flowering or fruit set.
+      total += clamp01((time - start) / (end - start))
+      dated++
+    }
+  }
+  return { plantCount: count ? Math.max(3, Math.min(7, count)) : 0, avgProgress: dated ? total / dated : null }
+}

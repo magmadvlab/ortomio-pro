@@ -21,18 +21,18 @@ Requisiti nella sezione «Fase A2» della spec e nel [passaggio di consegne](./2
 - [x] A2.5 Bozze sagoma a 56 e 160 px, su sfondo chiaro e scuro, per ogni oggetto
 - [ ] A2.6 Verifica grafica indipendente. Sono disponibili il confronto prima/dopo, due angoli di ripresa e l’elenco dei limiti residui.
 - [x] A2.7 `tsc` pulito, `test:living` verde, commit, push
-- [ ] A2.8 **Approvazione utente sull'arte** — blocca le fasi B–E
+- [x] A2.8 Direzione grafica approvata dall’utente l’8 dicembre 2026. Si procede con le fasi B–E.
 
 ## Fase B — Diorama dashboard
 Dipende da: A2.8 (approvazione arte) e decisioni 2–3.
-- [ ] B1 Test prima: aggiungere a `__tests__/living/livingMath.test.ts` i casi di `skyForHour` (alba/giorno/tramonto/notte, inverno vs estate), `seasonForDate` (emisfero nord/sud, bordi 20–21 mar/giu/set/dic), `seasonTint`
-- [ ] B2 Implementare le tre funzioni pure in `components/living/math.ts` (rosso → verde)
-- [ ] B3 `components/living/LivingFieldScene.tsx`: terreno, filari, piantine (riuso geometrie di `LivingGrowth`, estrarle in `components/living/plantParts.ts`), cielo, sole/luna, meteo
-- [ ] B4 Export lazy in `components/living/index.tsx`
-- [ ] B5 Integrare in `components/shared/HomeDashboard.tsx` sopra la riga garden/meteo; props da `activeGarden`, `forecast`, colture attive; ripiego = gradiente statico di pari altezza
-- [ ] B6 Aggiungere il diorama a `/test/living` con selettori ora/stagione/meteo per prova manuale
-- [ ] B7 Screenshot headless: mattina/mezzogiorno/notte × sole/pioggia; controllo nessun salto di layout
-- [ ] B8 Revisione, `tsc`, test, commit, push
+- [x] B1 Test prima: aggiungere a `__tests__/living/livingMath.test.ts` i casi di `skyForHour` (alba/giorno/tramonto/notte, inverno vs estate), `seasonForDate` (emisfero nord/sud, bordi 20–21 mar/giu/set/dic), `seasonTint`
+- [x] B2 Implementare le tre funzioni pure in `components/living/math.ts` (rosso → verde)
+- [x] B3 `components/living/LivingFieldScene.tsx`: terreno, filari, piantine (riuso geometrie di `LivingGrowth`, estrarle in `components/living/plantParts.ts`), cielo, sole/luna, meteo
+- [x] B4 Export lazy in `components/living/index.tsx`
+- [x] B5 Integrare in `components/shared/HomeDashboard.tsx` sopra la riga garden/meteo; props da `activeGarden`, `forecast`, colture attive; ripiego = gradiente statico di pari altezza
+- [x] B6 Aggiungere il diorama a `/test/living` con selettori ora/stagione/meteo per prova manuale
+- [x] B7 Screenshot headless: mattina/mezzogiorno/notte × sole/pioggia; controllo nessun salto di layout
+- [x] B8 Revisione, `tsc`, test, commit, push
 Criterio: cambiando ora/stagione/meteo la scena cambia coerentemente; con reduced-motion si vede il gradiente.
 
 ## Fase C — Salute e segnali

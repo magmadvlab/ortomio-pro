@@ -23,6 +23,7 @@ interface WeatherLunarWidgetProps {
   longitude: number;
   activePlants?: Array<{ plantName: string; minTemp?: number }>;
   gardens?: Garden[];
+  onForecast?: (data: { latitude: number; longitude: number; code: number; date: string } | null) => void;
   onAlertsChange?: (alerts: WeatherAlert[]) => void;
 }
 
@@ -51,6 +52,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   activePlants = [],
   gardens = [],
   onAlertsChange,
+  onForecast,
 }) => {
   const { can } = useTier();
   const [forecast, setForecast] = useState<ExtendedWeatherForecast[]>([]);
@@ -82,8 +84,8 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
   const selectedGarden = selectedGardenEntry?.garden;
 
   // Coordinate da usare per il meteo - priorità alle props se non c'è selezione manuale
-  const weatherLat = selectedGardenEntry?.coordinates.latitude || latitude;
-  const weatherLng = selectedGardenEntry?.coordinates.longitude || longitude;
+  const weatherLat = selectedGardenEntry?.coordinates.latitude ?? latitude;
+  const weatherLng = selectedGardenEntry?.coordinates.longitude ?? longitude;
 
   // DEBUG: Log dettagliato delle coordinate meteo
   useEffect(() => {
@@ -202,7 +204,10 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
     }
   }, [weatherLat, weatherLng]);
 
+  const request = React.useRef(0);
   const loadForecast = useCallback(async () => {
+    const id = ++request.current;
+    onForecast?.(null);
     try {
       setLoading(true);
       setError(null);
@@ -210,6 +215,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       onAlertsChange?.([]);
 
       const timeoutId = setTimeout(() => {
+        if (id !== request.current) return;
         setLoading(false);
         setError('Timeout: impossibile caricare le previsioni meteo');
       }, 10000);
@@ -221,6 +227,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
         // Fetch from API
         const data = await getWeatherForecast7Days(weatherLat, weatherLng);
         clearTimeout(timeoutId);
+        if (id !== request.current) return;
 
         if (data && data.length > 0) {
           // Transform the data to match expected interface
@@ -237,8 +244,11 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
           console.log('🌤️ Fresh weather data:', transformedData[0]);
           
           setForecast(transformedData);
+          const today = transformedData[0];
+          if (Number.isFinite(today.code)) onForecast?.({ latitude: weatherLat, longitude: weatherLng, code: today.code, date: today.date });
           // Aggiorna la cache con i nuovi dati
           await cacheForecast(weatherLat, weatherLng, normalizeForecastList(transformedData));
+          if (id !== request.current) return;
           const generatedAlerts = generateWeatherAlerts(data, activePlants);
           setAlerts(generatedAlerts);
           onAlertsChange?.(generatedAlerts);
@@ -251,6 +261,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
         throw innerErr;
       }
     } catch (err) {
+      if (id !== request.current) return;
       console.error('Error loading weather forecast:', err);
 
       // Fallback: se l'API live fallisce (es. rate limit 429), prova la
@@ -258,6 +269,7 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
       // un errore all'utente.
       try {
         const cached = await getCachedForecast(weatherLat, weatherLng);
+        if (id !== request.current) return;
         if (cached && cached.length > 0) {
           console.warn('🌤️ Weather API failed, using cached forecast instead');
           setForecast(cached);
@@ -272,9 +284,9 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
         onAlertsChange?.([]);
       }
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
-  }, [weatherLat, weatherLng, activePlants, onAlertsChange]);
+  }, [weatherLat, weatherLng, activePlants, onAlertsChange, onForecast]);
 
   useEffect(() => {
     const hasAccess = can('advancedWeather');
@@ -289,7 +301,8 @@ const WeatherLunarWidget: React.FC<WeatherLunarWidgetProps> = ({
 
     // Carica previsioni meteo solo se le coordinate sono cambiate
     loadForecast();
-  }, [weatherLat, weatherLng, can, loadForecast]);
+    return () => { request.current++; onForecast?.(null); };
+  }, [weatherLat, weatherLng, can, loadForecast, onForecast]);
 
   const getWeatherCondition = (code: number) => {
     // Weather codes from Open-Meteo API

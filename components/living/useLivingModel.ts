@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useGLTF } from '@react-three/drei/core/Gltf'
 import type { Mesh, BufferGeometry, MeshStandardMaterial } from 'three'
 
@@ -12,9 +13,9 @@ export function preloadLivingModel(model: LivingModel) {
 // The cached geometry and materials are read-only and shared by every instance.
 export function useLivingModel(model: LivingModel) {
   const { nodes } = useGLTF(url(model), decoder, false)
-  return (name: string) => {
+  return useCallback((name: string) => {
     const mesh = nodes[name] as Mesh<BufferGeometry, MeshStandardMaterial>
     if (!mesh?.isMesh) throw new Error('Modello incompleto: ' + model + '/' + name)
     return mesh
-  }
+  }, [model, nodes])
 }
