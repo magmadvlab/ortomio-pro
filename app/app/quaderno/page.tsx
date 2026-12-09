@@ -19,19 +19,23 @@ import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { notebookSections, operationMenu, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
-import { LayoutDashboard, ListChecks, Map as MapIcon, Warehouse, ScanEye, Users, Tractor, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
+import { notebookMacroSections, notebookSectionFor, operationMenu, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
+import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
 import { useLocalFertilizationRows } from '@/components/quaderno/useFertilizerStock'
 import { FertilizationForm, fertilizerMethods } from '@/components/quaderno/FertilizationForm'
+import { NotebookCompany } from '@/components/quaderno/NotebookCompany'
+import { NotebookReports } from '@/components/quaderno/NotebookReports'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, matchesNotebookParcel, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
 
-const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,ScanEye,Users,Tractor,ClipboardCheck,FolderOpen,Sprout]
+const sectionIcons = { Azienda: FolderOpen, 'Piano di coltivazione': Sprout, Magazzino: Warehouse,
+  Monitoraggi: ScanEye, Operazioni: ListChecks, Rintracciabilità: Route, Controlli: ClipboardCheck,
+  Stampe: Printer, Elaborazioni: ChartColumn }
 const yearNow = () => Number(new Intl.DateTimeFormat('it-IT',{year:'numeric',timeZone:'Europe/Rome'}).format(new Date()))
 const dateIt = (iso:string)=>iso.split('-').reverse().join('/')
 const fieldNames:Record<string,string> = {
@@ -191,7 +195,7 @@ function Notebook() {
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
   const selectedOperation=operationMenu.find(item=>item.tab===tab)
   const creatingFertilization = tab === 'Concimazioni' && detail === 'nuova' && !archived
-  const section=selectedOperation?'Operazioni':tab
+  const section=notebookSectionFor(tab)
   const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && detail!=='piantine' && !detail.startsWith('piantine:') && detail!=='sementi' && !detail.startsWith('sementi:') && !['carichi','scarichi','anno','campo'].includes(detail))
   return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
@@ -222,16 +226,19 @@ function Notebook() {
       <div className="grid items-start gap-5 lg:grid-cols-[235px_minmax(0,1fr)]">
         <label className="text-sm font-medium lg:hidden">Sezione
           <select className={control} value={section} onChange={e=>setTab(e.target.value as NotebookTab)}>
-            {notebookSections.filter(t=>!hidden(t)).map(t=><option key={t}>{t}</option>)}
+            <option value="Riepilogo">Riepilogo campagna</option>
+            {notebookMacroSections.filter(item=>!hidden(item.tab)).map(item=><option key={item.tab} value={item.tab}>{item.label}</option>)}
           </select>
         </label>
         <nav aria-label="Sezioni del quaderno" className="hidden rounded-2xl border border-[#dfe5dc] bg-white p-2 lg:block">
-          {notebookSections.map((t,index)=>{
+          <Link className="mb-2 flex min-h-11 items-center gap-2 border-b px-3 text-sm font-medium" aria-current={tab==='Riepilogo'?'page':undefined}
+            href={notebookHref({...location,tab:'Riepilogo',detail:''})}><LayoutDashboard size={18}/>Riepilogo campagna</Link>
+          {notebookMacroSections.map(({tab:t,label})=>{
             if (hidden(t)) return null
-            const Icon=sectionIcons[index]
-            return <div key={t}><button aria-current={tab===t?'page':undefined}
+            const Icon=sectionIcons[t]
+            return <div key={t}><Link aria-current={section===t?'page':undefined}
               className={'flex min-h-12 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold '+(section===t?'bg-emerald-50 text-emerald-900':'hover:bg-gray-50')}
-              onClick={()=>setTab(t)}><Icon size={18}/>{t}{t==='Controlli' && issueCount>0 ? ' ('+issueCount+')':''}</button>
+              href={notebookHref({...location,tab:t,detail:''})}><Icon size={18}/>{label}{t==='Controlli' && issueCount>0 ? ' ('+issueCount+')':''}</Link>
               {t==='Operazioni' && section===t && <ul aria-label="Tipi di operazione" className="ml-4 border-l pl-2">
                 {operationMenu.map(item=><li key={item.tab}><Link
                   href={notebookHref({...location,tab:item.tab,detail:''})}
@@ -242,6 +249,9 @@ function Notebook() {
           })}
         </nav>
         <div className="min-w-0 space-y-5">
+      {tab!==section && <Link className="inline-block text-sm underline" href={notebookHref({...location,tab:section,detail:''})}>
+        Torna a {section}
+      </Link>}
       {localFertilizations.error&&<p role="alert">{localFertilizations.error}</p>}
       {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">{basic?'Registro trattamenti in modalità di consultazione. Puoi leggere le operazioni registrate. Per inserire o rettificare trattamenti ed esportare il Quaderno occorre aggiornare il database.':'Vista base. Lo storico esteso e i dati integrativi saranno disponibili dopo l’aggiornamento del database.'} <button className="underline" onClick={refresh}>Riprova</button></p>}
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
@@ -273,9 +283,11 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Monitoraggi' ? <NotebookMonitoring key={[garden,year,parcel,detail,revision].join(':')} location={location} today={today} readOnly={archived}
+        {tab==='Azienda' ? <NotebookCompany location={location}/> :
+          tab==='Rintracciabilità'||tab==='Stampe'||tab==='Elaborazioni' ? <NotebookReports location={location} basic={basic} archived={archived}/> :
+          tab==='Monitoraggi' ? <NotebookMonitoring key={[garden,year,parcel,detail,revision].join(':')} location={location} today={today} readOnly={archived}
           fields={(data.farm_parcels??[]).map(p=>({id:String(p.id),name:String(p.name),hectares:typeof p.area_ha==='number'?p.area_ha:undefined,zone:typeof p.zone_id==='string'?p.zone_id:undefined}))}/> :
-          tab==='Piano di coltivazione' ? <CultivationPlan key={[garden,year,parcel,detail,revision].join(':')} location={location} data={data} entries={filtered} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} year={year} readOnly={archived} detail={detail}>
+          tab==='Piano di coltivazione' ? <CultivationPlan key={[garden,year,parcel,detail,revision].join(':')} location={location} data={data} entries={filtered} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} parcel={parcel} year={year} readOnly={archived} detail={detail}>
           {legacy?<p>Il fascicolo richiede l’aggiornamento del database.</p>:<NotebookDossier key={garden+year+detail} garden={garden} year={year} entries={all}
             parcels={parcels} readOnly={archived} allCampaigns initialDocument={detail.split(':')[1]}/>}
         </NotebookDirectory> : tab==='Appezzamenti e colture' ? <>

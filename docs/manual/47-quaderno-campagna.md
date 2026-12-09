@@ -6,6 +6,8 @@ Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti e
 
 Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
 
+Le nove sezioni del Quaderno sono **Azienda**, **Piano di coltivazione**, **Magazzini**, **Monitoraggi**, **Operazioni**, **Rintracciabilità**, **Controlli**, **Stampe** ed **Elaborazioni**. **Riepilogo campagna** dà accesso ai totali dell’anno. In **Azienda** scegli la scheda da consultare o aggiornare, per esempio Operatori o Fornitori.
+
 Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
 
 ## Piano di coltivazione
@@ -22,14 +24,14 @@ Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campag
 
 ## Magazzino
 
-Apri **Quaderno → Magazzino** e controlla il nome dell’orto. In **Agrofarmaci → Giacenze agrofarmaci** cerca un lotto per nome, codice, sostanza attiva o settore. Spunta **Includi giacenze a zero** per ritrovare i lotti esauriti.
+Apri **Quaderno → Magazzini** e controlla il nome dell’orto. In **Agrofarmaci → Giacenze agrofarmaci** cerca un lotto per nome, codice, sostanza attiva o settore. Spunta **Includi giacenze a zero** per ritrovare i lotti esauriti.
 
 - **Carichi**. Apri **Carica un nuovo lotto**. Indica data, prodotto, lotto, quantità e unità. Puoi scegliere un fornitore dall’anagrafica o scriverne il nome e riportare DDT, fattura, settore e note. Premi **Registra lotto**. Dopo il salvataggio si apre l’elenco della campagna del movimento.
 - **Scarichi manuali**. Per un reso o uno smaltimento scegli il lotto, indica la quantità nella sua unità, la data e la causale. Se pertinenti, seleziona operatore e macchinario dalle anagrafiche aziendali. Premi **Registra scarico**. Prima di registrare un consumo per un trattamento, controlla lo scarico già presente nel registro del trattamento.
 - **Revoche e scadenze**. La vista controlla i lotti con saldo positivo. Puoi distinguere la scadenza del lotto, la revoca e la scadenza dell’autorizzazione. Il confronto usa il numero ministeriale e mostra la data del catalogo consultato. Un numero mancante o sconosciuto richiede verifica.
 - **Impieghi per anno** e **Impieghi per unità produttiva**. Scegli la campagna. Nella seconda vista puoi selezionare un appezzamento. I totali derivano dalle dosi dei trattamenti registrati e mostrano separatamente kg e litri. Controlla i trattamenti con quantità non calcolabile prima di usare il riepilogo.
 
-Apri **Quaderno → Magazzino → Fertilizzanti**. In **Nuovo carico** seleziona la voce esistente oppure scegli **Aggiungi nuovo prodotto** per indicare nome, tipo, unità, settore e scadenza. Inserisci data e quantità e premi **Registra carico**. In **Nuovo scarico** scegli il prodotto e la causale (impiego, reso o smaltimento), poi premi **Registra scarico**. Puoi riportare un riferimento al documento e una nota. Se l’impiego è già contabilizzato nell’inventario, un secondo scarico ridurrebbe due volte la disponibilità.
+Apri **Quaderno → Magazzini → Fertilizzanti**. In **Nuovo carico** seleziona la voce esistente oppure scegli **Aggiungi nuovo prodotto** per indicare nome, tipo, unità, settore e scadenza. Inserisci data e quantità e premi **Registra carico**. In **Nuovo scarico** scegli il prodotto e la causale (impiego, reso o smaltimento), poi premi **Registra scarico**. Puoi riportare un riferimento al documento e una nota. Se l’impiego è già contabilizzato nell’inventario, un secondo scarico ridurrebbe due volte la disponibilità.
 
 **Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. In modalità locale il saldo del Quaderno somma i movimenti di questo browser alla quantità presente nell’inventario dell’orto. Le altre postazioni vedranno i movimenti dopo l’attivazione del registro condiviso e il trasferimento dal browser di origine. Quando disponibile, il pulsante **Trasferisci al database i movimenti locali** registra ciascun movimento una sola volta.
 
@@ -47,7 +49,7 @@ I movimenti locali appartengono all’account e all’orto in questo browser. Le
 
 **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
 
-Da **Quaderno → Magazzino** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
+Da **Quaderno → Magazzini** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
 
 La dicitura sotto il titolo indica dove sono conservati i dati. In modalità browser ritrovi i lotti con lo stesso account, orto e browser. Quando l’archivio aziendale Supabase sarà attivo, apri ogni categoria nello stesso browser e usa **Trasferisci al database i lotti di questo browser**. Il trasferimento conserva carichi, scarichi e identificativi. Se si interrompe, riapri la categoria e riprendi dai lotti ancora da trasferire.
 

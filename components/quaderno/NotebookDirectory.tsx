@@ -12,11 +12,11 @@ import { AllGardenDocuments, RecordDocuments } from './DocumentLinks'
 
 const supplierTypes:Record<string,string>={SEED:'Sementi',FERTILIZER:'Fertilizzanti',PESTICIDE:'Fitosanitari',EQUIPMENT:'Attrezzature',SERVICE:'Servizi'}
 const statuses:Record<string,string>={APPROVED:'Approvato',CONDITIONAL:'Con riserva',SUSPENDED:'Sospeso',REJECTED:'Respinto'}
-type Props={garden:string;year:number;detail:string;readOnly:boolean;children:React.ReactNode;gardens:{id:string;name:string}[]}
-export function NotebookDirectory({garden,year,detail,readOnly,children,gardens}:Props){
+type Props={garden:string;year:number;parcel?:string;detail:string;readOnly:boolean;children:React.ReactNode;gardens:{id:string;name:string}[]}
+export function NotebookDirectory({garden,year,parcel,detail,readOnly,children,gardens}:Props){
   const [searchAll,setSearchAll]=useState(false)
   const [section,id]=detail.split(':')
-  const href=(detail:string)=>notebookHref({garden,year,tab:directoryTab,detail})
+  const href=(detail:string)=>notebookHref({garden,year,parcel,tab:directoryTab,detail})
   return <section className="space-y-4">
     <h2 className="text-xl font-semibold">{directoryTab}</h2>
     <nav aria-label="Anagrafiche del Quaderno" className="flex flex-wrap gap-2">

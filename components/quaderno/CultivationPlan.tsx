@@ -51,6 +51,7 @@ export function CultivationPlan(props: Props) {
           <h3 className="text-lg font-semibold">{planSections[section]}</h3>
           {(section === 'unita' || section === 'catasto') && (
             <>
+              {section === 'unita' && <Link className="font-medium underline" href={notebookHref({...location,tab:'Appezzamenti e colture',detail:''})}>Riepilogo appezzamenti e colture</Link>}
               {!parcels.length && <p>Nessun appezzamento per questa selezione.</p>}
               <ul className="divide-y">
                 {parcels.map((p) => {

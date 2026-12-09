@@ -1,5 +1,7 @@
 # Quaderno di campagna · Piano delle operazioni
 
+Questa scheda dettaglia la macrovoce **Operazioni**. La sequenza complessiva e il censimento di Azienda, Magazzini e delle altre aree sono nel [piano delle nove macrovoci](2026-12-09-quaderno-macrovoci.md).
+
 ## Ordine di lavoro
 
 La schermata del menu Operazioni del 9 dicembre 2026, ore 14.04.14, stabilisce nomi e ordine. Si lavora su una voce alla volta. Su richiesta dell’utente la voce 02 ha la precedenza mentre la 01 resta sospesa. Per ogni voce si prepara un piano con riferimento, comportamento osservato, codice da riusare, modifiche, prove di accettazione ed esito della revisione. I link ricevuti in anticipo si raccolgono qui. Si apre la voce successiva quando quella precedente ha un verbale di chiusura con esito delle prove e rilievi risolti.
