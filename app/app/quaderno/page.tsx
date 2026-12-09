@@ -62,6 +62,7 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
       <div><dt className="text-gray-500">Appezzamento</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
+    {!readOnly && e.kind==='Semina' && <Link className="underline" href={notebookHref({garden,year:Number(e.date.slice(0,4)),tab:'Magazzino',detail:'sementi:'+entryKey(e)})}>Apri scarico sementi</Link>}
     {extended&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
     {extended&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions readOnly={readOnly} entry={e} refresh={refresh}/>}
@@ -153,7 +154,7 @@ function Notebook() {
   if(typeof selectedFarm==='string')farmQuery.set('farm',selectedFarm)
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
   const section=activeKind?'Operazioni':tab
-  const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && !['carichi','scarichi','anno','campo'].includes(detail))
+  const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && detail!=='sementi' && !detail.startsWith('sementi:') && !['carichi','scarichi','anno','campo'].includes(detail))
   return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>

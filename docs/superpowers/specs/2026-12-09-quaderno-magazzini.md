@@ -10,14 +10,14 @@ Il percorso parte dal Quaderno con l’orto selezionato. Il riferimento funziona
 | Fertilizzanti | Carichi, scarichi manuali, giacenze e storico annuale sulla stessa voce di inventario | Riconciliare gli impieghi con le concimazioni |
 | Corroboranti | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Identificare prodotti e unità nel catalogo |
 | Sostanze di base | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Identificare prodotti e composizione nel catalogo |
-| Sementi | Collegamento all’archivio sementi dell’orto | Riconciliare i movimenti con le semine |
+| Sementi | Carichi, scarichi per semina, resi, scarti, conteggio iniziale e giacenze su seed_inventory | Collaudare e attivare il registro condiviso |
 | Trappole | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Collegare scorte e installazioni |
 | Ausiliari | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Collegare scorte e rilasci |
 | Piantine | Collegamento al vivaio dell’orto | Riconciliare disponibilità e trapianti |
 | Derrate | Collegamento alle raccolte | Collegare lotti raccolti, settori e uscite |
-| Settori di stoccaggio | Consultazione per settore delle giacenze di sei categorie, inclusi i prodotti senza ubicazione | Anagrafica condivisa dei settori |
+| Settori di stoccaggio | Consultazione per settore delle giacenze di sette categorie, inclusi i prodotti senza ubicazione | Anagrafica condivisa dei settori |
 | Etichette e SDS | Collegamento al fascicolo documenti | Associare direttamente documento, revisione e prodotto |
-| Stampa situazione magazzino | Stampa o PDF delle giacenze attuali di sei categorie, suddivise per settore e orto | Estendere alle altre categorie e ai saldi storici |
+| Stampa situazione magazzino | Stampa o PDF delle giacenze attuali di sette categorie, suddivise per settore e orto | Estendere alle altre categorie e ai saldi storici |
 
 ## Dati e verifiche
 
@@ -38,3 +38,9 @@ L’operatore avvia il trasferimento per categoria dal browser di origine. Ogni 
 Il Quaderno legge le quantità da `fertilizer_inventory` per orto. I movimenti di questo browser sono separati per utente e orto e identificano la riga originale. Un primo carico assegna un UUID a un prodotto nuovo. I movimenti usano la precisione della tabella, fino a due decimali, nelle unità kg, g, L e ml. Giacenze, settori e stampa usano lo stesso saldo. Il cambio di anno filtra solo lo storico.
 
 Per attivare il registro condiviso occorre prima collaudare la migrazione `20261209140000_notebook_fertilizer_movements.sql` su un database di prova e poi configurare `NEXT_PUBLIC_NOTEBOOK_FERTILIZER_STORAGE=supabase` prima della build. Il trasferimento dei movimenti dal browser aggiorna la tabella di inventario e il registro in un’unica transazione, conservando gli identificativi. Verificare su database gli accessi per orto, la ripetizione del trasferimento e due scarichi concorrenti sull’ultima disponibilità.
+
+## Sementi
+
+Le bustine provengono da `seed_inventory`, lo stesso archivio usato da Piante → Sementi. Il saldo usa il conteggio corrente e i movimenti del browser. Un livello qualitativo richiede un conteggio iniziale, salvo una bustina esaurita che parte da zero. Le quantità sono numeri interi di semi. Il registro conserva l’UUID della bustina e, per la semina, la tabella e l’ID di origine del Quaderno. La stessa coppia semina/bustina può essere registrata una sola volta. Il collegamento di un consumo già contabilizzato conserva il saldo.
+
+La migrazione predisposta `20261209150000_notebook_seed_movements.sql` aggiorna bustine e storico in una transazione. Prima di attivare `NEXT_PUBLIC_NOTEBOOK_SEED_STORAGE=supabase` in fase di build, verificare su un database di prova l’isolamento per orto, il vincolo sul collegamento e il trasferimento ripetuto. I movimenti locali si trasferiscono dal browser di origine.

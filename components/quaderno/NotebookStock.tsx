@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { materialCategories, isMaterialCategory } from '@/services/notebookMaterials'
+import { SeedStock } from './SeedStock'
 import { FertilizerStock } from './FertilizerStock'
 import { MaterialStock } from './MaterialStock'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
@@ -45,10 +46,11 @@ export function NotebookStock({
   const href = (detail: string) => notebookHref({ ...location, detail })
   const [query, setQuery] = useState('')
   const [includeEmpty, setIncludeEmpty] = useState(false)
-  const section =
-    isMaterialCategory(detail) ||
-    ['fertilizzanti', 'settori', 'stampa'].includes(detail) ||
-    Object.hasOwn(tabs, detail)
+  const section = detail.startsWith('sementi:')
+    ? 'sementi'
+    : isMaterialCategory(detail) ||
+        ['fertilizzanti', 'sementi', 'settori', 'stampa'].includes(detail) ||
+        Object.hasOwn(tabs, detail)
       ? detail
       : 'agrofarmaci'
   const inventory = visibleLots(items, query, includeEmpty)
@@ -74,7 +76,11 @@ export function NotebookStock({
             {materialCategories[id]}
           </Link>
         ))}
-        <Link href={'/app/plants?tab=seeds&' + cropQuery} className={secondary}>
+        <Link
+          href={href('sementi')}
+          aria-current={section === 'sementi' ? 'page' : undefined}
+          className={section === 'sementi' ? primary : secondary}
+        >
           Sementi
         </Link>
         {(['trappole', 'ausiliari'] as const).map((id) => (
@@ -116,6 +122,8 @@ export function NotebookStock({
           items={items}
           printable={section === 'stampa'}
         />
+      ) : section === 'sementi' ? (
+        <SeedStock location={location} entries={entries} today={today} />
       ) : section === 'fertilizzanti' ? (
         <FertilizerStock garden={garden} today={today} year={year} />
       ) : (
