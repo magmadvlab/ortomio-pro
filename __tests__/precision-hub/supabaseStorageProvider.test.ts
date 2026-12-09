@@ -90,6 +90,29 @@ test('a local treatment retry reuses only the same garden and planner execution'
   assert.equal((await local.getTreatments('g1')).length, 3)
 })
 
+test('one treatment snapshots multiple farm parcels in its own garden and survives a planner retry', async () => {
+  const local = new LocalStorageProvider()
+  const parcels = [
+    { id: 'a', garden_id: 'g1', name: 'Campo nord' }, { id: 'b', garden_id: 'g1', name: 'Serra est' },
+    { id: 'x', garden_id: 'g2', name: 'Esterno' },
+  ]
+  local.getFarmParcels = async () => parcels as Awaited<ReturnType<typeof local.getFarmParcels>>
+  const input = {
+    garden_id: 'g1', planner_execution_id: 'p1', crop_name: 'Vite', product_name: 'A', treatment_date: '2020-05-01',
+    production_unit_ids: ['b','a','a'], production_unit_labels: ['Etichetta fornita dal client'],
+  }
+  await assert.rejects(local.createTreatment({ ...input, production_unit_ids: ['a','x'] }), /questo orto/)
+  assert.equal((await local.getTreatments('g1')).length, 0)
+  const [first, retry] = await Promise.all([local.createTreatment(input), local.createTreatment(input)])
+  assert.equal(first.id, retry.id)
+  assert.deepEqual(first.production_unit_ids, ['a','b'])
+  assert.deepEqual(first.production_unit_labels, ['Campo nord','Serra est'])
+  parcels[0].name = 'Nuovo nome'
+  assert.deepEqual((await new LocalStorageProvider().getTreatment(first.id))?.production_unit_labels, ['Campo nord','Serra est'])
+  await assert.rejects(local.updateTreatment(first.id, { production_unit_ids: ['b'] }), /immutabili/)
+  assert.equal((await local.getTreatments('g1')).length, 1)
+})
+
 test('createDevice throws StoragePersistenceError and does not fallback to localStorage when cloud insert fails', async () => {
   const provider = new SupabaseStorageProvider() as SupabaseStorageProvider & { client: any }
 

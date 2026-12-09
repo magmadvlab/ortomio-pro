@@ -61,6 +61,18 @@ test('gli impieghi distinguono kg e litri, campi omonimi, annullamenti e quantit
   )
   assert.equal(annual.missing, 1)
   assert.equal(productUsage(rows, true).rows.length, 3)
+  const nord = {id:'uno', name:'Nord'}
+  const sud = {id:'due', name:'Sud'}
+  const single = {...rows[0], productionUnits:[nord]}
+  const both = {...rows[0], parcelId:'', parcel:'Nord, Sud', productionUnits:[nord, sud]}
+  const mixed = [rows[0], single, both]
+  const all = productUsage(mixed, true)
+  assert.deepEqual(all.rows.map(r => [r.total, r.count]), [[1, 2], [0.5, 1]])
+  assert.equal(productUsage(mixed, true, 'uno').rows[0].total, 1)
+  assert.equal(productUsage(mixed, true, 'uno').unallocated, 1)
+  assert.equal(productUsage(mixed, true, 'due').rows.length, 0)
+  assert.equal(productUsage(mixed, true, 'due').unallocated, 1)
+  assert.equal(productUsage(mixed, false).rows[0].total, 1.5)
 })
 
 test('il prospetto conserva lotti e unità, include i prodotti senza settore e filtra solo lo zero', () => {

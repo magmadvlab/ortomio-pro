@@ -247,6 +247,7 @@ export async function executeNutritionTreatmentThroughUnifiedService(
   const response = await unifiedOperationsService.executeUnifiedOperation({
     level,
     gardenId: treatment.gardenId,
+    productionUnitIds: treatment.productionUnitIds,
     fieldRowId: treatment.fieldRowId,
     plantIds: treatment.plantIds,
     operationType: treatment.treatmentType === 'fertilization' ? 'fertilizing' : 'treatment',

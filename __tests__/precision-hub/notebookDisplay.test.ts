@@ -88,3 +88,10 @@ test('il catasto conserva i campi disponibili anche quando manca la vista snapsh
     for(const k of ['belfiore_code','census_section'])assert.equal(k in parcel,!absent.includes(k))
   }
 })
+
+test('lo schema precedente alle unità multiple conserva le registrazioni anche per export', async () => {
+  const {db, calls} = setup(['production_unit_ids', 'production_unit_labels'])
+  assert.equal((await loadNotebookData(db, 'orto')).treatment_register?.[0]?.id, 'rec')
+  assert.ok(calls.at(-1)?.includes('parcel_id'))
+  assert.ok(calls.at(-1)?.includes('revision_no'))
+})

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { PlanList, planClient } from './PlanList'
-import { type NotebookEntry } from '@/services/campaignNotebookService'
+import { matchesNotebookParcel, type NotebookEntry } from '@/services/campaignNotebookService'
 import { entryKey, notebookHref } from '@/services/workspaceNavigation'
 import {
   inUnit,
@@ -54,7 +54,7 @@ export function CultivationPlan(props: Props) {
               {!parcels.length && <p>Nessun appezzamento per questa selezione.</p>}
               <ul className="divide-y">
                 {parcels.map((p) => {
-                  const ops = entries.filter((e) => e.parcelId === p.id)
+                  const ops = entries.filter((e) => matchesNotebookParcel(e, String(p.id)))
                   const fields =
                     section === 'catasto'
                       ? [

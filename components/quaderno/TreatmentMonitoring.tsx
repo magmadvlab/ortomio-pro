@@ -33,8 +33,9 @@ export function TreatmentMonitoring({
     (r): r is TreatmentLink => r.kind === 'motivazione' && r.treatmentId === entry.sourceId,
   )
   const linked = new Set(links.filter((l) => l.revision === context.revision).map((l) => l.readingId))
+  const unitContexts = entry.productionUnits?.map(unit => ({ ...context, parcel: unit.id })) ?? [context]
   const candidates = (records ?? [])
-    .filter((r) => canLinkReading(r, context))
+    .filter((r): r is Extract<typeof r, {kind: 'rilievo'}> => unitContexts.some(unit => canLinkReading(r, unit)))
     .filter((r) => !linked.has(r.id))
     .sort((a, b) => b.date.localeCompare(a.date))
 
@@ -42,10 +43,12 @@ export function TreatmentMonitoring({
     event.preventDefault()
     if (busy || readOnly) return
     const readingId = String(new FormData(event.currentTarget).get('reading') ?? '')
+    const selected = candidates.find(r => r.id === readingId)
+    if (!selected) return
     setBusy(true)
     try {
       await save(
-        { ...context, kind: 'motivazione', id: crypto.randomUUID(), readingId },
+        { ...context, parcel: selected.parcel || context.parcel, kind: 'motivazione', id: crypto.randomUUID(), readingId },
         Number(entry.date.slice(0, 4)),
         today,
       )

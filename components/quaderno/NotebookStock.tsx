@@ -57,7 +57,7 @@ export function NotebookStock({
         ? detail
         : 'agrofarmaci'
   const inventory = visibleLots(items, query, includeEmpty)
-  const usage = productUsage(entries, section === 'campo')
+  const usage = productUsage(entries, section === 'campo', location.parcel)
   const cropQuery = new URLSearchParams({ garden })
   return (
     <section className="space-y-5">
@@ -280,6 +280,7 @@ export function NotebookStock({
                   </li>
                 ))}
               </ul>
+              {!!usage.unallocated && <p>Trattamenti su più unità con quantità non ripartita per questo campo: {usage.unallocated}.</p>}
               {!!usage.missing && <p>Trattamenti con quantità da verificare: {usage.missing}.</p>}
             </>
           )}

@@ -18,7 +18,10 @@ import type {
 } from '../types/controlledEnvironment';
 import type { IStorageProvider } from '@/packages/core/storage/interface';
 
+import { orderedUnitIds, sameTreatmentUnits } from './treatmentProductionUnits';
+
 export interface UnifiedOperationRequest {
+  productionUnitIds?: string[];
   // Target level
   level: 'garden' | 'row' | 'plant';
   executionMode?: ControlledEnvironmentExecutionMode;
@@ -563,6 +566,7 @@ export class UnifiedOperationsService {
       field_row_id: request.fieldRowId,
       zone_id: request.targetZoneId,
       planner_execution_id: request.plannerExecutionId,
+      production_unit_ids: request.productionUnitIds?.length ? orderedUnitIds(request.productionUnitIds) : undefined,
       crop_name: cropName,
       eppo_code: resolveEppo(cropName),
       treatment_date: request.operationDate,
@@ -585,6 +589,9 @@ export class UnifiedOperationsService {
 
     if (request.plannerExecutionId && treatment.treatment_date !== request.operationDate) {
       throw new Error(`Trattamento già registrato con data effettiva ${treatment.treatment_date}. Ricarica il piano.`);
+    }
+    if (!sameTreatmentUnits(request.productionUnitIds, treatment.production_unit_ids)) {
+      throw new Error('Le unità produttive registrate sono diverse da quelle selezionate. Ricarica il piano.');
     }
     return treatment.id;
   }

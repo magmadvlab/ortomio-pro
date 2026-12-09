@@ -7,6 +7,7 @@ import {
   planSection,
   planSections,
   productionUnit,
+  phytoUnitOptions,
 } from '../../services/cultivationPlan'
 import {
   notebookHref,
@@ -118,5 +119,23 @@ test('le successioni conservano le zone di due semine contemporanee e il giorno 
   const cycles = await cropRotationService.getHistory('orto')
   assert.deepEqual(cycles.map(c => [c.zoneId,c.plantedDate,c.year]), [
     ['nord','2025-01-03',2025], ['sud','2025-01-03',2025],
+  ])
+})
+
+test('le unità del trattamento recuperano colture e varietà dal proprio filare prima della zona', () => {
+  const options = phytoUnitOptions([
+    { id: 'nord', name: 'Campo nord', pcg_reference: 'PCG1', area_ha: 2, field_row_id: 'filare1', zone_id: null },
+    { id: 'sud', name: 'Campo sud', pcg_reference: 'PCG2', area_ha: 4, field_row_id: null, zone_id: 'zona' },
+  ], [
+    { id: 'filare1', cultivar: 'Pomodoro', zoneId: 'zona' },
+    { id: 'filare2', cultivar: 'Lattuga', zoneId: 'zona' },
+  ], [{ id: 'zona', primaryCultivar: 'Lattuga' }], [
+    { fieldRowId: 'filare1', plantName: 'Pomodoro', variety: 'Datterino' },
+    { fieldRowId: 'filare2', plantName: 'Lattuga', variety: 'Romana' },
+    { fieldRowId: 'estraneo', plantName: 'Carota', variety: 'Nantes' },
+  ])
+  assert.deepEqual(options, [
+    { id: 'nord', name: 'Campo nord', code: 'PCG1', hectares: 2, crops: ['Pomodoro'], varieties: ['Datterino'] },
+    { id: 'sud', name: 'Campo sud', code: 'PCG2', hectares: 4, crops: ['Lattuga'], varieties: ['Romana'] },
   ])
 })

@@ -33,6 +33,8 @@ import {
 import { advancedNutritionService } from '@/services/advancedNutritionService'
 import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeedbackService'
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
+import type { PhytoUnitOption } from '@/services/cultivationPlan'
+import { PhytoProductionUnits } from './PhytoProductionUnits'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
 import { getSupabaseClient } from '@/config/supabase'
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
@@ -316,7 +318,7 @@ export default function TreatmentPlanner({
     const plans = treatments.map(t=>({
       id:t.id,garden_id:t.gardenId,product_name:t.productName,status:t.status,
       product_type:t.treatmentType==='fertilization'?'fertilizer':'treatment',
-      actual_application_date:t.actualApplicationDate,
+      actual_application_date:t.actualApplicationDate, production_unit_ids:t.productionUnitIds,
     }))
     for(const alert of registrationReminders(plans,{treatment_register:links},garden.id,today,true)) {
       messages.set(alert.id,alert.message)
@@ -817,6 +819,8 @@ function TreatmentModal({
 }: TreatmentModalProps) {
   const { storageProvider } = useStorage()
   const today = useRegistrationDay()
+  const [selectedUnits, setSelectedUnits] = useState<PhytoUnitOption[]>([])
+  const [choosingUnits, setChoosingUnits] = useState(newPhyto)
   const [formData, setFormData] = useState<TreatmentFormData>({})
   const [saving, setSaving] = useState(false)
   const savePending = React.useRef(false)
@@ -830,6 +834,8 @@ function TreatmentModal({
   const selectedScheduleProduct = products.find((product) => product.id === formData.scheduleProductId)
 
   useEffect(() => {
+    setSelectedUnits([])
+    setChoosingUnits(newPhyto)
     if (item) {
       if (viewMode === 'treatments') {
         setFormData(item)
@@ -901,6 +907,10 @@ function TreatmentModal({
       setSaveError('')
       
       if (viewMode === 'treatments') {
+        if (newPhyto && (choosingUnits || !selectedUnits.length)) {
+          setSaveError('Seleziona almeno una unità produttiva.')
+          return
+        }
         if (newPhyto && (!formData.treatmentType || formData.treatmentType === 'fertilization')) {
           setSaveError('Seleziona il tipo di trattamento fitosanitario.')
           return
@@ -932,6 +942,7 @@ function TreatmentModal({
         const treatmentPayload: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'> = {
           gardenId: formData.gardenId || garden.id,
           sourceTaskId: formData.sourceTaskId,
+          productionUnitIds: newPhyto ? selectedUnits.map(unit => unit.id) : formData.productionUnitIds,
           zoneId: formData.zoneId,
           fieldRowId: formData.fieldRowId,
           targetPest: formData.targetPest?.trim() || null,
@@ -1048,7 +1059,8 @@ function TreatmentModal({
       
       onSave()
     } catch (error) {
-      setSaveError('Salvataggio non riuscito. Controlla prodotto, dose, data e campi del registro.')
+      setSaveError(newPhyto && error instanceof Error ? error.message :
+        'Salvataggio non riuscito. Controlla prodotto, dose, data e campi del registro.')
       console.error('Error saving:', error)
     } finally {
       savePending.current = false
@@ -1084,8 +1096,20 @@ function TreatmentModal({
 
         {/* Form Content */}
         <div className="p-6">
-          {viewMode === 'treatments' ? (
+          {newPhyto && choosingUnits ? (
+            <PhytoProductionUnits gardenId={garden.id} selected={selectedUnits} onProceed={units => {
+              setSelectedUnits(units)
+              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id) }))
+              setChoosingUnits(false)
+              setSaveError('')
+            }}/>
+          ) : viewMode === 'treatments' ? (
             <div className="space-y-4">
+              {newPhyto && <div>
+                <h3 className="font-semibold">Unità produttive selezionate</h3>
+                <ul>{selectedUnits.map(unit => <li key={unit.id}>{unit.name}{unit.code && ` · ${unit.code}`}{unit.crops.length > 0 && ` · ${unit.crops.join(', ')}`}</li>)}</ul>
+                <button type="button" className="text-sm underline" onClick={() => setChoosingUnits(true)}>Modifica selezione</button>
+              </div>}
               <TaskExecutionFormContextSummary sourceTaskId={formData.sourceTaskId} storageProvider={storageProvider} />
               <TaskExecutionEvidenceContract sourceTaskId={formData.sourceTaskId} storageProvider={storageProvider} />
               <TaskExecutionQuickFeedback
@@ -1580,7 +1604,7 @@ function TreatmentModal({
             {isReadOnly ? 'Chiudi' : 'Annulla'}
           </button>
           
-          {!isReadOnly && (
+          {!isReadOnly && !(newPhyto && choosingUnits) && (
             <button
               onClick={handleSave}
               disabled={saving}

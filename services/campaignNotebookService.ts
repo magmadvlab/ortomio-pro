@@ -10,10 +10,11 @@ export type NotebookRow = Record<string, string | number | boolean | null | unde
 export type NotebookEntry = {
   kind: NotebookKind; date: string; parcel: string; parcelId: string; crop: string; title: string
   details: NotebookRow; sourceTable: string; sourceId: string; warnings: string[]
+  productionUnits?: { id: string; name: string }[]
 }
 
 const sources = {
-  treatment_register: 'id,planner_execution_id,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
+  treatment_register: 'id,planner_execution_id,production_unit_ids,production_unit_labels,production_unit_farm_id,production_unit_farm_name,production_unit_cuaa,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
   fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,dosage,dosage_unit,area_applied,application_method',
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
   mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',
@@ -89,7 +90,7 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
       if (error) {
         // A missing optional column should not hide the rest of the parcel or operation.
-        const optional=table==='farm_parcels' ? ['belfiore_code','census_section'] :
+        const optional=table==='treatment_register' ? ['production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
           table==='garden_tasks' || table==='planting_batches' ? ['seed_packet_id','seeds_used','seedling_batch_id'] : []
         if (error.code==='42703' && optional.length) {
           const missing=/^column (?:[a-z_]+\.)?"?([a-z_]+)"? does not exist$/.exec(error.message)?.[1]
@@ -145,6 +146,7 @@ export async function recentOperations(db:SupabaseClient, garden:string) {
 export function buildEntries(data: NotebookData, includeVoided = false): NotebookEntry[] {
   const rows: NotebookEntry[]=[]
   const parcels=data.farm_parcels??[]
+  const parcelNames = new Map(parcels.map(p => [p.id, p.name]))
   const zones=new Map(data.field_rows?.map(row=>[row.id,row.zone_id]))
   const add=(sourceTable:Source, r:NotebookRow, kind:NotebookKind, day:unknown, title:unknown)=>{
     if (!day || (!includeVoided && r.voided_at)) return
@@ -162,9 +164,16 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
       if (warning) checks.push(warning)
       warnings.push(...new Set<string>(checks))
     }
+    const unitIds = kind === 'Trattamento' && Array.isArray(r.production_unit_ids) ? r.production_unit_ids : []
+    const names = Array.isArray(r.production_unit_labels) ? r.production_unit_labels : []
+    const productionUnits = unitIds.map((id, i) => ({ id, name: String(names[i] || parcelNames.get(id) || id) }))
+    const historicParcelId = String(r.parcel_id || ctx.parcel_id || parcel?.id || '')
+    const historicParcelName = String(r.parcel_label || ctx.parcel_label || parcel?.name || '')
     rows.push({sourceTable,sourceId:String(r.id),kind,date,title:String(title || kind),details:r,
-      crop:String(r.crop_name || r.plant_name || ''),parcelId:String(r.parcel_id || ctx.parcel_id || parcel?.id || ''),
-      parcel:String(r.parcel_label || ctx.parcel_label || parcel?.name || ''),warnings})
+      crop:String(r.crop_name || r.plant_name || ''),
+      parcelId:productionUnits.length ? (productionUnits.length === 1 ? productionUnits[0].id : '') : historicParcelId,
+      parcel:productionUnits.length ? productionUnits.map(unit => unit.name).join(', ') : historicParcelName,
+      ...(productionUnits.length ? { productionUnits } : {}), warnings})
   }
   for(const r of data.treatment_register??[]) add('treatment_register',r,'Trattamento',r.treatment_date,r.product_name)
   for(const r of data.fertilizer_application_logs??[]) add('fertilizer_application_logs',r,'Concimazione',r.application_date,r.fertilizer_name)
@@ -186,13 +195,19 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
   return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId))
 }
 
+export function matchesNotebookParcel(entry: NotebookEntry, parcelId: string) {
+  return entry.parcelId === parcelId || Boolean(entry.productionUnits?.some(unit => unit.id === parcelId))
+}
+
 export const campaignView=(rows:NotebookEntry[],year:number,parcelId='')=>rows.filter(r=>
-  r.date.startsWith(year+'-') && (!parcelId || r.parcelId===parcelId))
+  r.date.startsWith(year+'-') && (!parcelId || matchesNotebookParcel(r,parcelId)))
 
 export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='') {
   const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at && Number(r.details.pre_harvest_interval_days)>0)
   return campaignView(rows,year,parcelId).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
-    const sameArea=harvest.details.field_row_id && treatment.details.field_row_id
+    const sameArea=treatment.productionUnits?.length && harvest.parcelId
+      ? matchesNotebookParcel(treatment,harvest.parcelId)
+      : harvest.details.field_row_id && treatment.details.field_row_id
       ? harvest.details.field_row_id===treatment.details.field_row_id
       : harvest.parcelId ? harvest.parcelId===treatment.parcelId : harvest.details.zone_id && harvest.details.zone_id===treatment.details.zone_id
     const days=(Date.parse(harvest.date)-Date.parse(treatment.date))/86400000

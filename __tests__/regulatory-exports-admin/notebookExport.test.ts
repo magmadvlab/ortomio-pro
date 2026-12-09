@@ -66,6 +66,34 @@ test('Quaderno e registro conservano filare, aiuola, ora e avversità in tutti i
   }
 })
 
+test('un trattamento multiunità conserva entrambe le unità in una riga e soltanto l’azienda storica comune', async () => {
+  const withUnits = {
+    ...active, production_unit_ids: ['P-A', 'P-B'], production_unit_labels: ['Vigna', 'Frutteto'],
+    book_context: { origin: 'recorded', farm: 'Azienda di una sola parcella', cuaa: 'DA-SCARTARE' },
+  }
+  const data = {
+    farm_parcels: [],
+    treatment_register: [
+      { ...withUnits, id: 'a', production_unit_farm_id: 'f', production_unit_farm_name: 'Azienda storica', production_unit_cuaa: 'CUAA-STORICO' },
+      { ...withUnits, id: 'b', production_unit_farm_id: null, production_unit_farm_name: null, production_unit_cuaa: null },
+    ],
+  }
+  const db = { rpc: async () => ({ data, error: null }) } as unknown as typeof client
+  for (const v2 of [false, true]) {
+    const envelope = await loadAuthorizedExportDataset(db, garden, 'phyto_register_eu', { ...period, v2 })
+    assert.deepEqual(envelope.rows.map(r => [r.sourceId,r.parcelId,r.parcel,r.farm,r.cuaa]), [
+      ['a', '', 'Vigna [P-A], Frutteto [P-B]', 'Azienda storica', 'CUAA-STORICO'],
+      ['b', '', 'Vigna [P-A], Frutteto [P-B]', null, null],
+    ])
+    for (const render of [renderExportJson, renderExportCsv, renderExportPdf]) {
+      const file = new TextDecoder().decode(render(envelope))
+      assert.match(file, /P-A/)
+      assert.match(file, /P-B/)
+      assert.doesNotMatch(file, /DA-SCARTARE/)
+    }
+  }
+})
+
 test('JSON richiede accesso e periodo valido',async()=>{
   const route=(query:string)=>GET(new NextRequest('https://localhost/api/export/json?garden_id=g&'+query))
   assert.equal((await route('dataset=campaign_notebook')).status,401)

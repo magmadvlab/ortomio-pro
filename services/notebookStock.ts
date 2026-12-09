@@ -39,14 +39,23 @@ export function stockAlerts(lot: PhytoInventoryItemDB, product: OfficialProduct 
   return alerts
 }
 
-export function productUsage(entries: NotebookEntry[], byParcel: boolean) {
+export function productUsage(entries: NotebookEntry[], byParcel: boolean, selectedParcel = '') {
   const groups = new Map<
     string,
     { product: string; parcel: string; unit: string; total: number; count: number }
   >()
   let missing = 0
+  let unallocated = 0
   for (const entry of entries) {
     if (entry.kind !== 'Trattamento' || entry.details.voided_at) continue
+    const units = entry.productionUnits ?? []
+    if (byParcel && selectedParcel) {
+      if (entry.parcelId !== selectedParcel && !units.some(unit => unit.id === selectedParcel)) continue
+      if (units.length > 1) {
+        unallocated++
+        continue
+      }
+    }
     const amount = totalApplied(entry.details)
     if (!amount) {
       missing++
@@ -57,7 +66,7 @@ export function productUsage(entries: NotebookEntry[], byParcel: boolean) {
     const key = JSON.stringify([
       product,
       entry.details.registration_number || '',
-      byParcel ? entry.parcelId || parcel : '',
+      byParcel ? (units.length > 1 ? units.map(unit => unit.id).sort() : entry.parcelId || parcel) : '',
       amount.unit,
     ])
     const group = groups.get(key) || { product, parcel, unit: amount.unit, total: 0, count: 0 }
@@ -65,7 +74,7 @@ export function productUsage(entries: NotebookEntry[], byParcel: boolean) {
     group.count++
     groups.set(key, group)
   }
-  return { rows: [...groups.values()], missing }
+  return { rows: [...groups.values()], missing, unallocated }
 }
 
 export type FertilizerStockRow = {

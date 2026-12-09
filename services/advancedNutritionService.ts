@@ -1,3 +1,4 @@
+import { orderedUnitIds, sameTreatmentUnits, checkTreatmentUnitSchema } from './treatmentProductionUnits'
 import { requireTreatmentExecutionDate } from './qdcaCompliance'
 import { 
   FertilizerProduct,
@@ -331,7 +332,13 @@ class AdvancedNutritionService {
         .select()
         .single()
 
-      if (error) throw error
+      if (error) {
+        checkTreatmentUnitSchema(error)
+        throw error
+      }
+      if (!sameTreatmentUnits(treatment.productionUnitIds, data.production_unit_ids)) {
+        throw new Error('Impossibile verificare le unità produttive del trattamento salvato.')
+      }
 
       if (shouldComplete) {
         await this.completeTreatmentAndConsumeStock(data.id, treatment.dosage, treatment.dosageUnit)
@@ -368,7 +375,8 @@ class AdvancedNutritionService {
       const status = updates.status ?? originalTreatment.status
       const registeredPhyto = originalTreatment.treatment_type !== 'fertilization' && originalTreatment.status === 'completed'
       if (registeredPhyto && (status !== 'completed' || treatmentType !== originalTreatment.treatment_type ||
-          (updates.actualApplicationDate !== undefined && updates.actualApplicationDate !== originalTreatment.actual_application_date))) {
+          (updates.actualApplicationDate !== undefined && updates.actualApplicationDate !== originalTreatment.actual_application_date) ||
+          (updates.productionUnitIds !== undefined && !sameTreatmentUnits(updates.productionUnitIds, originalTreatment.production_unit_ids)))) {
         throw new Error('Trattamento già registrato. Usa la rettifica nel Quaderno di campagna.')
       }
       const executionChanged = status !== originalTreatment.status || updates.actualApplicationDate !== undefined ||
@@ -385,6 +393,7 @@ class AdvancedNutritionService {
         delete updatePayload.status
         delete updatePayload.treatment_type
         delete updatePayload.product_type
+        delete updatePayload.production_unit_ids
         delete updatePayload.actual_application_date
         if (Object.values(updatePayload).every(value => value === undefined)) {
           return this.mapTreatmentFromDatabase(originalTreatment)
@@ -393,6 +402,11 @@ class AdvancedNutritionService {
       let update = supabase.from('nutrition_treatments').update(updatePayload).eq('id', id)
       if (originalTreatment.treatment_type !== 'fertilization' || treatmentType !== 'fertilization') {
         update = update.eq('status', originalTreatment.status).eq('treatment_type', originalTreatment.treatment_type)
+        if ('production_unit_ids' in originalTreatment && (executionChanged || updates.productionUnitIds !== undefined)) {
+          update = originalTreatment.production_unit_ids == null
+            ? update.is('production_unit_ids', null)
+            : update.eq('production_unit_ids', `{${originalTreatment.production_unit_ids.join(',')}}`)
+        }
         if (executionChanged) {
           update = originalTreatment.actual_application_date == null
             ? update.is('actual_application_date', null)
@@ -400,7 +414,10 @@ class AdvancedNutritionService {
         }
       }
       const { data, error } = await update.select().maybeSingle()
-      if (error) throw error
+      if (error) {
+        checkTreatmentUnitSchema(error)
+        throw error
+      }
       if (!data) {
         // A concurrent register insert can complete the plan before this update reaches it.
         const confirmationOnly = updates.status === 'completed' &&
@@ -411,11 +428,14 @@ class AdvancedNutritionService {
           if (refreshError) throw refreshError
           const confirmedDate = updates.actualApplicationDate ?? originalTreatment.actual_application_date
           if (current?.status === 'completed' && current.treatment_type === treatmentType &&
-              current.actual_application_date === confirmedDate) return this.mapTreatmentFromDatabase(current)
+              current.actual_application_date === confirmedDate && sameTreatmentUnits(current.production_unit_ids, originalTreatment.production_unit_ids)) return this.mapTreatmentFromDatabase(current)
         }
         throw new Error('Il trattamento è cambiato. Ricarica il Quaderno prima di riprovare.')
       }
 
+      if (updates.productionUnitIds !== undefined && !sameTreatmentUnits(updates.productionUnitIds, data.production_unit_ids)) {
+        throw new Error('Impossibile verificare le unità produttive del trattamento aggiornato.')
+      }
       if (shouldComplete) {
         await this.completeTreatmentAndConsumeStock(
           id,
@@ -1531,6 +1551,7 @@ class AdvancedNutritionService {
 
   private mapTreatmentFromDatabase(data: DatabaseRow<NutritionTreatment>): NutritionTreatment {
     return {
+      productionUnitIds: data.production_unit_ids ?? undefined,
       id: data.id,
       gardenId: data.garden_id,
       zoneId: data.zone_id,
@@ -1594,6 +1615,7 @@ class AdvancedNutritionService {
 
   private mapTreatmentToDatabase(treatment: Partial<NutritionTreatment>): Record<string, unknown> {
     return {
+      production_unit_ids: treatment.productionUnitIds === undefined ? undefined : orderedUnitIds(treatment.productionUnitIds),
       garden_id: treatment.gardenId,
       zone_id: treatment.zoneId === '' ? null : treatment.zoneId,
       field_row_id: treatment.fieldRowId === '' ? null : treatment.fieldRowId,

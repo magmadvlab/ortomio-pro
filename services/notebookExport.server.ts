@@ -80,6 +80,12 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
   }
 }
 
+// The versioned formats expose one scalar parcelId. Preserve every identity in
+// the printable location when a single operation covers multiple parcels.
+export function exportUnitLabel(units: {id:string;name:string}[]):string {
+  return units.map(unit => units.length > 1 && unit.name !== unit.id ? `${unit.name} [${unit.id}]` : unit.name).join(', ')
+}
+
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
   period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[];v2?:boolean;snapshot?:import("./campaignNotebookService").NotebookData}) {
   if(!garden.user_id) throw new Error('export_owner_required')
@@ -103,12 +109,26 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
   }
   const rows=buildEntries(data,period.includeVoided).filter(e=>
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
-  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,details:d,warnings})=>{
-    const farm=farms.get(String(parcels.get(parcelId)?.farm_id))
+  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,productionUnits,crop,details:d,warnings})=>{
     const ctx=contextOf(d), detail=detailOf(d)
+    const parcelFarms = (productionUnits?.map(unit => unit.id) ?? [parcelId]).map(id => parcels.get(id)?.farm_id)
+    const farmId = parcelFarms[0]
+    const commonFarmId = typeof farmId === 'string' && parcelFarms.every(id => id === farmId) ? farmId : undefined
+    const farm = commonFarmId ? farms.get(commonFarmId) : undefined
+    let farmName = farm?.legal_name ?? null
+    let cuaa = farm?.cuaa ?? null
+    if (productionUnits && Object.hasOwn(d, 'production_unit_farm_id')) {
+      // Mixed-farm treatments carry a deliberate null snapshot.
+      farmName = d.production_unit_farm_id && typeof d.production_unit_farm_name === 'string' ? d.production_unit_farm_name : null
+      cuaa = d.production_unit_farm_id && typeof d.production_unit_cuaa === 'string' ? d.production_unit_cuaa : null
+    } else if (period.v2 || ctx.origin === 'recorded') {
+      const useContext = !productionUnits || (commonFarmId !== undefined && commonFarmId === ctx.farm_id)
+      farmName = useContext ? ctx.farm ?? null : farmName
+      cuaa = useContext ? ctx.cuaa ?? null : cuaa
+    }
     const total=kind==='Trattamento'||kind==='Concimazione'?totalApplied(d):null
     const base=rowSchema.parse({
-      date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,cuaa:farm?.cuaa??null,farm:farm?.legal_name??null,
+      date,kind,title,sourceTable,sourceId,parcelId,parcel:productionUnits ? exportUnitLabel(productionUnits) : parcel,crop,cuaa,farm:farmName,
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
       time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
       registrationNumber:d.registration_number??null,activeIngredient:d.active_ingredient??null,lot:d.product_lot_code??null,
@@ -121,10 +141,6 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...qdcaColumns(sourceTable,date,d),
     })
-    if(ctx.origin==='recorded'){
-      base.cuaa=ctx.cuaa??null
-      base.farm=ctx.farm??null
-    }
     if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){
       base.registrationDelayDays=null
       base.registrationStatus=null
@@ -135,8 +151,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       k,detail[k]==null?null:schema===amount?Number(detail[k]):detail[k]
     ]))
     return rowV2.parse({...base,...extra,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
-      cuaa:ctx.cuaa??null,farm:ctx.farm??null,
-      reference:detail.reference??(d.area_identification_method==='catastale'?
+      reference:detail.reference??(productionUnits && productionUnits.length > 1 ? null : d.area_identification_method==='catastale'?
         [ctx.municipality,ctx.sheet,ctx.parcel].filter(Boolean).join(' / ')||null:ctx.pcg??null),
       fertilizerKind:detail.fertilizerKind??d.fertilizer_type??null,
       totalProduct:total?.value??null,totalProductUnit:total?.unit??null})

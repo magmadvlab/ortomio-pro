@@ -25,7 +25,7 @@ import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
-import { buildEntries, campaignView, harvestWarnings, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
+import { buildEntries, campaignView, harvestWarnings, matchesNotebookParcel, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
 
 const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,ScanEye,Users,Tractor,ClipboardCheck,FolderOpen,Sprout]
@@ -61,7 +61,7 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
     </summary>
     <dl className="my-3 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
       {Object.entries(fieldNames).map(([key,title])=>showField(key,e) && e.details[key]!=null && e.details[key]!=='' && <div key={key} className="break-words"><dt className="text-gray-500">{title}</dt><dd>{String(e.details[key])}</dd></div>)}
-      <div><dt className="text-gray-500">Appezzamento</dt><dd>{e.parcel || 'Non associato'}</dd></div>
+      <div><dt className="text-gray-500">{e.productionUnits?.length ? 'Unità produttive' : 'Appezzamento'}</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
     {!readOnly && e.kind==='Semina' && <Link className="underline" href={notebookHref({garden,year:Number(e.date.slice(0,4)),tab:'Magazzino',detail:'sementi:'+entryKey(e)})}>Apri scarico sementi</Link>}
@@ -151,7 +151,10 @@ function Notebook() {
   const pending=remindersForCampaign(reminders,year,parcel)
   const issueCount=issues.length+warnings.length+pending.length
   const parcels=new Map((data?.farm_parcels??[]).map(p=>[String(p.id),String(p.name)]))
-  for(const entry of all) if(entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId,entry.parcel)
+  for (const entry of all) {
+    if (entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId, entry.parcel)
+    for (const unit of entry.productionUnits ?? []) if (!parcels.has(unit.id)) parcels.set(unit.id, unit.name)
+  }
   const years=[...new Set([yearNow(),year,yearNow()-1,yearNow()+1,...reminders.map(e=>Number(e.date.slice(0,4))),...all.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
   const selectedFarm=data?.farm_parcels?.find(item=>item.id===parcel)?.farm_id
   const farmQuery=new URLSearchParams({section:'farm',garden,returnTo:notebookHref(location)})
@@ -213,7 +216,7 @@ function Notebook() {
             {(tab==='Riepilogo'?pending.slice(0,3):pending).map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
               <div className="min-w-0 break-words">
                 <strong>{item.product}</strong> · {item.status==='verify'?'Avviato':'Eseguito'} il {dateIt(item.date)}
-                {item.parcelId && parcels.get(item.parcelId) ? ' · '+parcels.get(item.parcelId) : ''}
+                {item.parcelIds.map(id=>parcels.get(id)).filter(Boolean).map(name=>' · '+name).join('')}
                 <p className={item.status==='late'?'font-medium text-red-800':''}>{item.message}</p>
               </div>
               <Link className="inline-flex min-h-11 items-center font-semibold underline" aria-label={'Apri nel planner '+item.product}
@@ -239,7 +242,7 @@ function Notebook() {
         </NotebookDirectory> : tab==='Appezzamenti e colture' ? <>
           {!archived && <Link className="font-medium text-teal-800 underline" href={'/app/settings?'+farmQuery}>Gestisci aziende e appezzamenti</Link>}
           {[...parcels].filter(([id])=>!parcel||parcel===id).map(([id,name])=>{
-            const ops=filtered.filter(e=>e.parcelId===id)
+            const ops=filtered.filter(e=>matchesNotebookParcel(e,id))
             return <div key={id} className="border-b py-4"><Link className="font-semibold underline" href={notebookHref({garden,year,tab:directoryTab,detail:'farm_parcels:'+id})}>{name}</Link> · {ops.length} operazioni<p className="text-sm">{[...new Set(ops.map(e=>e.crop).filter(Boolean))].join(', ') || 'Nessuna coltura registrata'}</p></div>
           })}
         </> : tab==='Operatori'||tab==='Macchinari' ? <FarmResources key={tab} garden={garden} year={year} kind={tab==='Operatori'?'farm_operators':'farm_equipment'}/> :

@@ -1,3 +1,5 @@
+import type { FarmParcel } from '@/types/farmRegistry'
+import type { FieldRow, GardenZone, PlantingBatch } from '@/types/fieldRow'
 import type { NotebookData, NotebookRow } from './campaignNotebookService'
 import type { NotebookLocation } from './workspaceNavigation'
 
@@ -74,4 +76,47 @@ export function latestRainForecasts(rows: { log_date: string; snapshots: unknown
     }
   }
   return [...forecasts.values()].sort((a, b) => b.forecastDate.localeCompare(a.forecastDate))
+}
+
+export interface PhytoUnitOption {
+  id: string
+  name: string
+  code: string
+  crops: string[]
+  varieties: string[]
+  hectares: number
+}
+
+export function phytoUnitOptions(
+  parcels: Pick<FarmParcel, 'id' | 'name' | 'pcg_reference' | 'area_ha' | 'field_row_id' | 'zone_id'>[],
+  rows: Pick<FieldRow, 'id' | 'zoneId' | 'cultivar'>[],
+  zones: Pick<GardenZone, 'id' | 'primaryCultivar'>[],
+  batches: Pick<PlantingBatch, 'fieldRowId' | 'plantName' | 'variety'>[],
+): PhytoUnitOption[] {
+  const options = parcels.map(parcel => ({
+    id: parcel.id, name: parcel.name, code: parcel.pcg_reference, hectares: parcel.area_ha,
+    crops: new Set<string>(), varieties: new Set<string>(),
+  }))
+  const byRow = new Map<string, typeof options[number]>()
+  const byZone = new Map<string, typeof options[number]>()
+  for (const [i, parcel] of parcels.entries()) {
+    if (parcel.field_row_id) byRow.set(parcel.field_row_id, options[i])
+    if (parcel.zone_id) byZone.set(parcel.zone_id, options[i])
+  }
+  for (const zone of zones) {
+    if (zone.primaryCultivar) byZone.get(zone.id)?.crops.add(zone.primaryCultivar)
+  }
+  for (const row of rows) {
+    const unit = byRow.get(row.id) ?? byZone.get(row.zoneId || '')
+    if (unit) {
+      byRow.set(row.id, unit)
+      if (row.cultivar) unit.crops.add(row.cultivar)
+    }
+  }
+  for (const batch of batches) {
+    const unit = byRow.get(batch.fieldRowId)
+    if (batch.plantName) unit?.crops.add(batch.plantName)
+    if (batch.variety) unit?.varieties.add(batch.variety)
+  }
+  return options.map(unit => ({ ...unit, crops: [...unit.crops].sort(), varieties: [...unit.varieties].sort() }))
 }

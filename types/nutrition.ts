@@ -124,6 +124,7 @@ export interface TreatmentProduct {
 }
 
 export interface NutritionTreatment {
+  productionUnitIds?: string[]
   targetPest?: string | null
   eppoCode?: string | null
   bbchStage?: number | null

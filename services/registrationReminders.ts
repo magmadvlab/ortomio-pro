@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NotebookData, NotebookRow } from './campaignNotebookService'
+import { orderedUnitIds } from './treatmentProductionUnits'
 import { detailOf } from './notebookChecks'
 import { calendarDate, recordedDelay, registrationDeadline, registrationStatus } from './qdcaCompliance'
 
@@ -12,6 +13,7 @@ export type ExecutionPlan = {
   status:string
   field_row_id?:string|null
   zone_id?:string|null
+  production_unit_ids?:string[]|null
 }
 
 export type RegistrationReminder = {
@@ -20,18 +22,25 @@ export type RegistrationReminder = {
   date:string
   deadline:string
   parcelId:string
+  parcelIds:string[]
   status:'verify'|'due_soon'|'late'|'pending'
   message:string
 }
 
 export async function loadExecutionPlans(db:SupabaseClient, garden:string) {
   const plans:ExecutionPlan[]=[]
+  const legacyColumns='id,garden_id,product_name,product_type,status,actual_application_date,field_row_id,zone_id'
+  let withUnits=true
   for (;;) {
     const {data,error,count}=await db.from('nutrition_treatments')
-      .select('id,garden_id,product_name,product_type,status,actual_application_date,field_row_id,zone_id',{count:'exact'})
+      .select<string,ExecutionPlan>(withUnits ? `${legacyColumns},production_unit_ids` : legacyColumns,{count:'exact'})
       .eq('garden_id',garden).eq('product_type','treatment')
       .in('status',['completed','in_progress']).not('actual_application_date','is',null)
       .order('id').range(plans.length,plans.length+499)
+    if(withUnits && error && ['42703', 'PGRST204'].includes(error.code) && error.message?.includes('production_unit_ids')) {
+      withUnits=false
+      continue
+    }
     if(error) throw new Error('Piani dei trattamenti non disponibili')
     if(!data?.length) break
     plans.push(...data)
@@ -59,6 +68,14 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
   const seen=new Set((data.treatment_register??[]).map(row=>row.planner_execution_id))
   const parcels=data.farm_parcels??[]
   const zones=new Map(data.field_rows?.map(row=>[row.id,row.zone_id]))
+  const parcelByRow=new Map<NotebookRow[string],string>()
+  const parcelByZone=new Map<NotebookRow[string],string>()
+  for(const parcel of parcels) {
+    if(parcel.field_row_id) parcelByRow.set(parcel.field_row_id,String(parcel.id))
+    if(parcel.zone_id) parcelByZone.set(parcel.zone_id,String(parcel.id))
+  }
+  const parcelFor = (row:NotebookRow[string], zone:NotebookRow[string]) =>
+    parcelByRow.get(row) ?? parcelByZone.get(zones.get(row) || zone)
   const today=calendarDate(now)
   const harvests=[...(data.garden_tasks??[]).filter(r=>r.task_type==='Harvest'&&!r.completed),...(data.harvest_logs??[])]
   const alerts:RegistrationReminder[]=[]
@@ -68,16 +85,17 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
     const date=calendarDate(plan.actual_application_date)
     if(!date || date>today) continue
     const {status}=registrationStatus({treatmentDate:date,now:today})
-    const harvest=harvests.filter(r=>plan.field_row_id ? r.field_row_id===plan.field_row_id :
-        !!plan.zone_id && r.zone_id===plan.zone_id)
+    const explicitUnits=orderedUnitIds(plan.production_unit_ids ?? [])
+    const legacyParcel=explicitUnits.length ? undefined : parcelFor(plan.field_row_id,plan.zone_id)
+    const parcelIds=explicitUnits.length ? explicitUnits : legacyParcel ? [legacyParcel] : []
+    const harvest=harvests.filter(r=>explicitUnits.length
+        ? explicitUnits.includes(parcelFor(r.field_row_id,r.zone_id) ?? '')
+        : plan.field_row_id ? r.field_row_id===plan.field_row_id : !!plan.zone_id && r.zone_id===plan.zone_id)
       .map(r=>calendarDate(String(r.harvest_date??r.date??''))).filter(d=>d>=date).sort()[0]
     if(status!=='due_soon' && status!=='late' && !immediate && !harvest) continue
     const deadline=registrationDeadline(date)
     if(!deadline) continue
     seen.add(plan.id)
-    const zone=zones.get(plan.field_row_id) || plan.zone_id
-    const parcel=parcels.find(p=>p.field_row_id && p.field_row_id===plan.field_row_id)
-      ?? parcels.find(p=>p.zone_id && p.zone_id===zone)
     // Avvia salva la data di inizio. Solo il completamento conferma l'esecuzione.
     const verify=plan.status==='in_progress'
     const message=verify ? 'Verifica l’esecuzione. Se il lavoro è finito, conferma il trattamento.'
@@ -85,7 +103,7 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
       : harvest && harvest<=deadline ? 'Possibile raccolta nella stessa area il '+display(harvest)+'. Verifica subito coltura e annotazione.'
       : status==='due_soon' ? 'Da registrare entro il '+display(deadline)
       : 'Controlla ora la registrazione e la data di raccolta.'
-    alerts.push({id:plan.id,product:plan.product_name,date,deadline,parcelId:String(parcel?.id??''),
+    alerts.push({id:plan.id,product:plan.product_name,date,deadline,parcelIds,parcelId:parcelIds.length === 1 ? parcelIds[0] : '',
       status:verify?'verify':status==='late'?'late':status==='due_soon'?'due_soon':'pending',message})
   }
   return alerts.sort((a,b)=>a.deadline.localeCompare(b.deadline)||a.id.localeCompare(b.id))
@@ -93,7 +111,7 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
 
 export function remindersForCampaign(alerts:RegistrationReminder[],year:number,parcelId:string) {
   return alerts.filter(a=>(a.date.startsWith(year+'-') || a.deadline.startsWith(year+'-')) &&
-    (!parcelId || a.parcelId===parcelId))
+    (!parcelId || a.parcelIds.includes(parcelId)))
 }
 
 export function recordedWarning(row:NotebookRow) {

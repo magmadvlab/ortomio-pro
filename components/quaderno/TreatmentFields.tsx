@@ -62,10 +62,10 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     <Link className="underline sm:col-span-2" target="_blank" rel="noreferrer" href={notebookHref({garden:gardenId,tab:directoryTab,year:Number(date.slice(0,4))||new Date().getFullYear()})}>Apri anagrafiche e documenti in una nuova scheda</Link>
     {error && <p role="alert" className="text-red-800 sm:col-span-2">{error}</p>}
     {product?.registrationNumber && <ProductStatus number={product.registrationNumber}/>}
-    <label>Filare<select className={control} value={form.fieldRowId ?? ''} onChange={e=>{
+    {!form.productionUnitIds?.length && <label>Filare<select className={control} value={form.fieldRowId ?? ''} onChange={e=>{
       const row=rows.find(r=>r.id===e.target.value)
       change({fieldRowId:row?.id ?? '',zoneId:row?.zoneId ?? '',eppoCode:undefined,bbchStage:undefined})
-    }}><option value="">Nessun filare</option>{rows.map(r=><option key={r.id} value={r.id}>{r.name} {r.cultivar}</option>)}</select></label>
+    }}><option value="">Nessun filare</option>{rows.map(r=><option key={r.id} value={r.id}>{r.name} {r.cultivar}</option>)}</select></label>}
     <label>Coltura EPPO<select name="eppo" className={control} value={form.eppoCode ?? ''} onChange={e=>change({eppoCode:e.target.value || null})}>
       <option value="">{eppoCandidates(crop).length>1 ? 'Più colture possibili, scegli' : 'Seleziona coltura'}</option>
       {choices.map(([code,names])=><option key={code} value={code}>{names.join(' / ')} · {code}</option>)}

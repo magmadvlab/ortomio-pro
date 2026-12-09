@@ -119,3 +119,20 @@ test('il registro conserva il metodo del planner per suolo, concia e applicazion
     assert.equal(saved[0].notes, expected ? 'Osservazione' : `Osservazione | Metodo di applicazione: ${method}`)
   }
 })
+
+test('le unità del Piano vengono trasmesse a un solo registro ed è rilevato un retry su unità diverse', async () => {
+  let registered: { production_unit_ids?: string[]; treatment_date: string } | undefined
+  let writes = 0
+  const provider = {
+    async createTreatment(record: { production_unit_ids?: string[]; treatment_date: string }) {
+      if (!registered) { registered = record; writes++ }
+      return { id: 'registro', ...registered }
+    },
+  } as unknown as IStorageProvider
+  const plan = { ...plannerTreatment, actualApplicationDate: '2020-03-11' }
+  await executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['b','a','b'] })
+  await executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['a','b'] })
+  await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['a'] }), /unità produttive/)
+  assert.deepEqual(registered?.production_unit_ids, ['a','b'])
+  assert.equal(writes, 1)
+})

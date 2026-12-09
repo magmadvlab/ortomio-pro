@@ -75,6 +75,8 @@ test('treatments export uses the original parcel label and supports records with
   const rows = [
     { id: 'one', parcel_id: 'p-100', parcel_label: 'Campo Nord - Fg. 007 part. 24' },
     { id: 'two', parcel_id: null, parcel_label: null },
+    { id: 'multi', parcel_id: 'p-100', parcel_label: 'Nome singolo', production_unit_ids: ['p-100','p-200'],
+      production_unit_labels: ['Campo storico','Serra storica'] },
   ]
   const query = {
     select(columns: string) {
@@ -93,7 +95,34 @@ test('treatments export uses the original parcel label and supports records with
   const output = await loadAuthorizedExportDataset(client as unknown as Parameters<typeof loadAuthorizedExportDataset>[0], { id: 'garden-a' }, 'treatments')
   assert.equal(output.rows[0].parcelId, 'p-100')
   assert.equal(output.rows[1].parcel, null)
+  assert.equal(output.rows.length, 3)
+  assert.equal(output.rows[2].parcelId, null)
+  assert.equal(output.rows[2].parcel, 'Campo storico [p-100], Serra storica [p-200]')
   for (const payload of [renderExportCsv(output), renderExportPdf(output)]) {
     assert.match(new TextDecoder().decode(payload), /Campo Nord - Fg\. 007 part\. 24/)
   }
+})
+
+test('l’export generico conserva i filtri sullo schema precedente e rifiuta errori di accesso', async () => {
+  const { loadAuthorizedExportDataset } = await import('@/services/regulatoryExportService.server')
+  const seen: string[] = []
+  let denied = false
+  const db = { from() {
+    let columns = ''
+    return {
+      select(value: string) { columns = value; return this },
+      eq(key: string, value: string) { assert.deepEqual([key,value],['garden_id','g']); return this },
+      order() {
+        seen.push(columns)
+        if (denied) return { error: { code:'42501', message:'denied' }, data:null }
+        if (columns.includes('production_unit_ids')) return { error:{ code:'42703',message:'column treatment_register.production_unit_ids does not exist' }, data:null }
+        return { error:null,data:[{ id:'old',parcel_id:'old-plot',parcel_label:'Campo storico' }] }
+      },
+    }
+  } } as unknown as Parameters<typeof loadAuthorizedExportDataset>[0]
+  assert.equal((await loadAuthorizedExportDataset(db,{id:'g'},'treatments')).rows[0].parcel, 'Campo storico')
+  assert.equal(seen.length,2)
+  denied = true
+  await assert.rejects(loadAuthorizedExportDataset(db,{id:'g'},'treatments'), /denied/)
+  assert.equal(seen.length,3)
 })

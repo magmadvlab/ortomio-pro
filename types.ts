@@ -1907,6 +1907,8 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  production_unit_ids?: string[]
+  production_unit_labels?: string[]
   area_identification_method?: string
   surface_type?: string
   use_type?: string

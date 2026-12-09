@@ -74,6 +74,8 @@ import type { UnifiedAgronomicMemoryEvent } from '@/types/unifiedAgronomicMemory
 
 import type { FarmProfile, FarmProfileInput, FarmParcel, FarmParcelInput } from '@/types/farmRegistry';
 
+import { checkTreatmentUnitSchema } from '../../services/treatmentProductionUnits';
+
 export class SupabaseStorageProvider implements IStorageProvider {
   readonly persistenceKind = 'cloud' as const;
   private client: SupabaseClient | null;
@@ -4815,6 +4817,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .insert({
         user_id: user.id,
         planner_execution_id: treatment.planner_execution_id,
+        production_unit_ids: treatment.production_unit_ids,
         garden_id: treatment.garden_id || null,
         task_id: treatment.task_id || null,
         bed_id: (treatment as any).bed_id || null,
@@ -4859,6 +4862,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .select()
       .single();
 
+    if (error) checkTreatmentUnitSchema(error);
     if (error?.code === '23505' && treatment.planner_execution_id && treatment.garden_id) {
       const existing = await client.from('treatment_register').select('*')
         .eq('garden_id', treatment.garden_id).eq('planner_execution_id', treatment.planner_execution_id).maybeSingle();
@@ -4927,6 +4931,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       field_row_id: db.field_row_id || undefined,
       parcel_id: db.parcel_id ?? undefined,
       parcel_label: db.parcel_label ?? undefined,
+      production_unit_ids: db.production_unit_ids ?? undefined,
+      production_unit_labels: db.production_unit_labels ?? undefined,
       crop_name: db.crop_name,
       treatment_date: db.treatment_date,
       application_time: db.application_time || undefined,

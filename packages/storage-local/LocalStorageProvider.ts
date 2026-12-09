@@ -34,6 +34,9 @@ import {
 } from '@/utils/smartDeviceScope';
 import type { FieldAlert } from '@/types/fieldAlerts';
 
+import type { FarmParcel } from '@/types/farmRegistry';
+import { orderedUnitIds, sameTreatmentUnits } from '../../services/treatmentProductionUnits';
+
 export class LocalStorageProvider implements IStorageProvider {
   readonly persistenceKind = 'local' as const;
   private readonly STORAGE_KEYS = {
@@ -1692,7 +1695,7 @@ export class LocalStorageProvider implements IStorageProvider {
   // Treatments
   async getFarmProfiles(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
   async upsertFarmProfile(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
-  async getFarmParcels(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
+  async getFarmParcels(_gardenId: string): Promise<FarmParcel[]> { throw new Error('Il registro aziendale richiede un account cloud.'); }
   async upsertFarmParcel(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
   async importFarmParcels(): Promise<never> { throw new Error('Il registro aziendale richiede un account cloud.'); }
 
@@ -1721,21 +1724,41 @@ export class LocalStorageProvider implements IStorageProvider {
 
   async createTreatment(treatment: Omit<TreatmentRecordDB, 'id' | 'user_id' | 'created_at'>): Promise<TreatmentRecordDB> {
     const key = 'ortomio_treatments';
-    const allTreatments = JSON.parse(localStorage.getItem(key) || '[]') as TreatmentRecordDB[];
-    
-    if (treatment.garden_id && treatment.planner_execution_id) {
-      const existing = allTreatments.find(row => row.garden_id === treatment.garden_id &&
-        row.planner_execution_id === treatment.planner_execution_id);
+    const readRows = (): TreatmentRecordDB[] => JSON.parse(localStorage.getItem(key) || '[]');
+    const previous = (rows: TreatmentRecordDB[]) => treatment.garden_id && treatment.planner_execution_id
+      ? rows.find(row => row.garden_id === treatment.garden_id && row.planner_execution_id === treatment.planner_execution_id)
+      : undefined;
+    let allTreatments = readRows();
+    let existing = previous(allTreatments);
+    if (existing) return existing;
+
+    const ids = orderedUnitIds(treatment.production_unit_ids ?? []);
+    let labels: string[] | undefined;
+    if (ids.length) {
+      if (!treatment.garden_id) throw new Error('Indica l’orto delle unità produttive.');
+      const parcels = await this.getFarmParcels(treatment.garden_id);
+      labels = ids.map(id => {
+        const parcel = parcels.find(p => p.id === id && p.garden_id === treatment.garden_id);
+        if (!parcel) throw new Error('Unità produttiva non disponibile in questo orto.');
+        return parcel.name;
+      });
+      allTreatments = readRows();
+      existing = previous(allTreatments);
       if (existing) return existing;
     }
 
     const newTreatment: TreatmentRecordDB = {
       ...treatment,
+      ...(ids.length ? { production_unit_ids: ids, production_unit_labels: labels } : {}),
       id: crypto.randomUUID(),
       user_id: 'local_user',
       created_at: new Date().toISOString(),
     };
     
+    if (!ids.length) {
+      delete newTreatment.production_unit_ids;
+      delete newTreatment.production_unit_labels;
+    }
     allTreatments.push(newTreatment);
     localStorage.setItem(key, JSON.stringify(allTreatments));
     return newTreatment;
@@ -1750,11 +1773,19 @@ export class LocalStorageProvider implements IStorageProvider {
       throw new Error(`Treatment with id ${id} not found`);
     }
     
+    const original = allTreatments[index];
+    if ((updates.production_unit_ids !== undefined && !sameTreatmentUnits(updates.production_unit_ids, original.production_unit_ids)) ||
+        (updates.production_unit_labels !== undefined && JSON.stringify(updates.production_unit_labels) !== JSON.stringify(original.production_unit_labels)) ||
+        (original.production_unit_ids?.length && updates.garden_id !== undefined && updates.garden_id !== original.garden_id)) {
+      throw new Error('Unità produttive del trattamento registrato immutabili.');
+    }
     const updatedTreatment: TreatmentRecordDB = {
-      ...allTreatments[index],
+      ...original,
       ...updates,
+      production_unit_ids: original.production_unit_ids,
+      production_unit_labels: original.production_unit_labels,
     };
-    
+
     allTreatments[index] = updatedTreatment;
     localStorage.setItem(key, JSON.stringify(allTreatments));
     return updatedTreatment;

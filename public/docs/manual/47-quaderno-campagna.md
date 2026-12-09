@@ -80,7 +80,7 @@ In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto 
 
 ## Dal piano al trattamento eseguito
 
-Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Scegli il tipo di trattamento e il prodotto dall’archivio, inserisci la data effettiva, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco.
+Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. Scegli il tipo di trattamento e il prodotto dall’archivio, inserisci la data effettiva, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
 
 Per un lavoro già pianificato segui questi passaggi.
 
