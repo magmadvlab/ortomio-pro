@@ -551,6 +551,10 @@ export class UnifiedOperationsService {
    */
   private async createTreatmentOperation(request: UnifiedOperationRequest): Promise<string> {
     const cropName = request.cropName?.trim() || await this.getCropNameForRow(request.fieldRowId) || 'Coltura generica';
+    const method = request.method === 'soil_drench' ? 'soil' : request.method === 'seed_treatment' ? 'seed' : request.method;
+    const registerMethod = method === 'foliar' || method === 'seed' || method === 'soil' || method === 'spray' ? method : undefined;
+    const detail = request.plannerExecutionId && method && !registerMethod ? `Metodo di applicazione: ${method}` : undefined;
+    const notes = request.sourceTaskId ? appendSourceTaskReference(request.notes, request.sourceTaskId) : request.notes;
     const treatment = await this.storageProvider.createTreatment({
       garden_id: request.gardenId,
       task_id: request.sourceTaskId || null,
@@ -567,7 +571,7 @@ export class UnifiedOperationsService {
       dosage: request.quantity,
       dosage_unit: normalizeDosageUnit(request.unit),
       area_treated: request.areaSqm,
-      method: request.method === 'foliar' || request.method === 'seed' || request.method === 'soil' ? request.method : 'spray',
+      method: registerMethod ?? (request.plannerExecutionId ? undefined : 'spray'),
       reason: request.treatmentReason
         ?? TREATMENT_REASON_BY_KIND[request.treatmentKind ?? '']
         ?? 'preventive',
@@ -576,11 +580,12 @@ export class UnifiedOperationsService {
       operator_name: request.operatorName,
       operator_id: request.operatorId,
       weather_conditions: request.weatherConditions || undefined,
-      notes: request.sourceTaskId
-        ? appendSourceTaskReference(request.notes, request.sourceTaskId)
-        : request.notes
+      notes: detail ? [notes, detail].filter(Boolean).join(' | ') : notes
     });
 
+    if (request.plannerExecutionId && treatment.treatment_date !== request.operationDate) {
+      throw new Error(`Trattamento già registrato con data effettiva ${treatment.treatment_date}. Ricarica il piano.`);
+    }
     return treatment.id;
   }
 

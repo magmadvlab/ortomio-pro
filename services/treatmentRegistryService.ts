@@ -1,4 +1,5 @@
 import type { IStorageProvider } from '@/packages/core/storage/interface'
+import { calendarDate, requireTreatmentExecutionDate } from './qdcaCompliance'
 import type { PhytoProduct } from '@/data/phytoproducts'
 import type { TreatmentRecordDB } from '@/types'
 
@@ -26,15 +27,16 @@ export interface TreatmentRecord {
 const mapRecord = (row: TreatmentRecordDB): TreatmentRecord => {
   const interval = row.pre_harvest_interval_days || 0
   const end = new Date(row.treatment_date)
-  end.setDate(end.getDate() + interval)
+  end.setUTCDate(end.getUTCDate() + interval)
   return { id: row.id, gardenId: row.garden_id || '', taskId: row.task_id || undefined, productId: row.registration_number || row.product_name, productName: row.product_name, plantName: row.crop_name, treatmentDate: new Date(row.treatment_date), dosage: `${row.dosage ?? ''} ${row.dosage_unit ?? ''}`.trim(), applicationMethod: row.method || 'spray', targetPestDisease: row.reason || '', weatherConditions: row.weather_conditions ? { temp: row.weather_conditions.temp || 0, humidity: row.weather_conditions.humidity || 0, wind: Number(row.weather_conditions.wind) || 0 } : undefined, safetyIntervalEndDate: end, notes: row.notes, createdAt: new Date(row.created_at) }
 }
 
 export async function registerTreatment(storage: TreatmentStorage, gardenId: string, input: { taskId?: string; product: PhytoProduct; plantName: string; treatmentDate: Date; dosage: string; applicationMethod: string; targetPestDisease: string; weatherConditions?: { temp: number; humidity: number; wind: number }; operatorName?: string; productLotCode?: string; notes?: string; confirmedExecution?: boolean; inventoryUsage?: { itemId: string; quantity: number } }): Promise<TreatmentRecord> {
   assertDurable(storage)
   if (input.inventoryUsage && !input.confirmedExecution) throw new Error('Inventory can only be consumed after confirmed execution')
+  const treatmentDate = requireTreatmentExecutionDate(calendarDate(input.treatmentDate?.toJSON() ?? ''))
   const [amount, unit] = input.dosage.trim().split(/\s+/, 2)
-  const saved = await storage.createTreatment({ garden_id: gardenId, task_id: input.taskId, crop_name: input.plantName, treatment_date: input.treatmentDate.toISOString().slice(0, 10), product_name: input.product.name, active_ingredient: input.product.activeIngredient, dosage: Number(amount) || undefined, dosage_unit: ['ml', 'g', 'kg', 'L'].includes(unit) ? unit as TreatmentRecordDB['dosage_unit'] : undefined, method: input.applicationMethod.toLowerCase().includes('soil') ? 'soil' : 'spray', reason: input.targetPestDisease.toLowerCase().includes('prevent') ? 'preventive' : 'curative', treatment_type: input.product.allowedInOrganic ? 'organic' : 'conventional', organic_approved: input.product.allowedInOrganic, registration_number: input.product.id, product_lot_code: input.productLotCode, pre_harvest_interval_days: input.product.safetyInterval, weather_conditions: input.weatherConditions ? { temp: input.weatherConditions.temp, humidity: input.weatherConditions.humidity, wind: String(input.weatherConditions.wind) } : undefined, operator_name: input.operatorName, notes: input.notes })
+  const saved = await storage.createTreatment({ garden_id: gardenId, task_id: input.taskId, crop_name: input.plantName, treatment_date: treatmentDate, product_name: input.product.name, active_ingredient: input.product.activeIngredient, dosage: Number(amount) || undefined, dosage_unit: ['ml', 'g', 'kg', 'L'].includes(unit) ? unit as TreatmentRecordDB['dosage_unit'] : undefined, method: input.applicationMethod.toLowerCase().includes('soil') ? 'soil' : 'spray', reason: input.targetPestDisease.toLowerCase().includes('prevent') ? 'preventive' : 'curative', treatment_type: input.product.allowedInOrganic ? 'organic' : 'conventional', organic_approved: input.product.allowedInOrganic, registration_number: input.product.id, product_lot_code: input.productLotCode, pre_harvest_interval_days: input.product.safetyInterval, weather_conditions: input.weatherConditions ? { temp: input.weatherConditions.temp, humidity: input.weatherConditions.humidity, wind: String(input.weatherConditions.wind) } : undefined, operator_name: input.operatorName, notes: input.notes })
   const persisted = await storage.getTreatment(saved.id)
   if (!persisted) throw new Error('Treatment write could not be verified after persistence')
   if (input.inventoryUsage) {
@@ -56,7 +58,7 @@ export async function recordTreatmentOutcome(storage: TreatmentStorage, id: stri
 
 export async function getTreatmentHistory(storage: TreatmentStorage, gardenId: string, plantName?: string, dateRange?: { start: Date; end: Date }): Promise<TreatmentRecord[]> {
   assertDurable(storage)
-  const rows = await storage.getTreatments(gardenId, dateRange ? { dateFrom: dateRange.start.toISOString().slice(0, 10), dateTo: dateRange.end.toISOString().slice(0, 10) } : undefined)
+  const rows = await storage.getTreatments(gardenId, dateRange ? { dateFrom: calendarDate(dateRange.start.toISOString()), dateTo: calendarDate(dateRange.end.toISOString()) } : undefined)
   return rows.map(mapRecord).filter(row => !plantName || row.plantName.toLocaleLowerCase('it-IT').includes(plantName.toLocaleLowerCase('it-IT'))).sort((a, b) => b.treatmentDate.getTime() - a.treatmentDate.getTime())
 }
 
@@ -75,6 +77,9 @@ export function treatmentRevisions(db: Pick<import('@supabase/supabase-js').Supa
   async function revise(id: string, patch: Patch, reason: string, cancel: boolean) {
     if (!reason.trim()) throw new Error('Indica il motivo della modifica.')
     if (!cancel && !Object.keys(patch).length) throw new Error('Modifica almeno un campo.')
+    if ('treatment_date' in patch) {
+      requireTreatmentExecutionDate(typeof patch.treatment_date === 'string' ? patch.treatment_date : null)
+    }
     const { data,error } = await db.rpc('revise_notebook_treatment',{
       p_id:id,p_patch:patch,p_reason:reason.trim(),p_void:cancel,p_expected_revision:revision,
     })

@@ -64,7 +64,7 @@ Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova regis
 3. **Ispezione in campo**. Apri **Nuova operazione**, scegli il giorno della visita e l’unità produttiva. Per un sopralluogo su più campi seleziona anche le altre unità visitate. Indica operatori e attrezzature dalle anagrafiche, scegli l’esito e scrivi le osservazioni. Puoi associare un rilievo già effettuato in uno dei campi visitati. Per una visita già in agenda usa **Registra esito** accanto allo scouting. In **Elenco** ritrovi il verbale e le date dei rilievi collegati.
 
 
-In **Operazioni → Trattamenti** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
+In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
 
 ## Consultare un orto archiviato
 
@@ -80,11 +80,15 @@ In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto 
 
 ## Dal piano al trattamento eseguito
 
-1. Premi **Trattamento** per aprire la scheda **Trattamenti** dell’orto scelto. Individua il lavoro previsto. Usa **Torna al Quaderno** per riprendere la selezione precedente.
-2. Quando inizi il lavoro scegli **Avvia trattamento**. A lavoro finito apri **Modifica** (matita) prima di premere la spunta.
+Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Scegli il tipo di trattamento e il prodotto dall’archivio, inserisci la data effettiva, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco.
+
+Per un lavoro già pianificato segui questi passaggi.
+
+1. Premi **Trattamento** per aprire il planner dell’orto scelto e individua il lavoro previsto.
+2. Quando inizi il lavoro scegli **Avvia trattamento** e indica la data effettiva. A lavoro finito apri **Modifica** (matita) prima di premere la spunta.
 3. Verifica data e ora, superficie, coltura e codice EPPO, **Avversità bersaglio**, stadio BBCH, prodotto, numero di autorizzazione, dose e unità. Controlla chi ha eseguito il lavoro e con quale attrezzatura. L’eventuale suggerimento BBCH deriva da un’osservazione degli ultimi 14 giorni. Verifica che sia ancora attuale.
-4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. La spunta **Completa trattamento** registra subito i dati salvati. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
-5. Nel Quaderno apri **Operazioni → Trattamenti** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
+4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. Con **Completa trattamento** verifica la data effettiva e conferma la registrazione. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
+5. Nel Quaderno apri **Operazioni → Trattamenti fitosanitari** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
 
 ## Verificare gli avvisi
 
@@ -96,7 +100,7 @@ Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, 
 
 Scegli il tipo di utilizzo nel modulo del trattamento. Per le superfici indica i metri quadrati e il metodo di identificazione. Per un ambiente chiuso indica il riferimento della struttura e il volume o la superficie. Per le sementi indica la quantità, l’unità e il lotto quando pertinente. Se mancano dati per convertire la dose, il valore calcolato resta vuoto e la riga compare in **Controlli**.
 
-In **Riepilogo**, **Controlli** e **Operazioni → Trattamenti** trovi i lavori del planner senza una registrazione collegata. Verifica l’annotazione appena esegui il lavoro e prima della raccolta. Una raccolta nella stessa area è un invito a controllare la coltura interessata. Dal 23° al 30° giorno dopo l’esecuzione, **Da registrare entro il** indica la data da controllare. Dal 31° giorno vedi che la soglia è stata superata. Il calcolo usa il calendario italiano. La soglia di 30 giorni è indicativa e va verificata con il consulente.
+In **Riepilogo**, **Controlli** e **Operazioni → Trattamenti fitosanitari** trovi i lavori del planner senza una registrazione collegata. Verifica l’annotazione appena esegui il lavoro e prima della raccolta. Una raccolta nella stessa area è un invito a controllare la coltura interessata. Dal 23° al 30° giorno dopo l’esecuzione, **Da registrare entro il** indica la data da controllare. Dal 31° giorno vedi che la soglia è stata superata. Il calcolo usa il calendario italiano. La soglia di 30 giorni è indicativa e va verificata con il consulente.
 
 Premi **Apri nel planner** per raggiungere il lavoro. Se è ancora **In corso**, conferma il completamento solo dopo aver verificato l’esecuzione e l’eventuale registrazione manuale. Un piano con la sola data prevista non attiva il promemoria. I promemoria restano separati dalle operazioni e dai file del registro.
 
@@ -116,7 +120,7 @@ Per una verifica AMS registra la comunicazione, l’organismo e la corrispondenz
 
 ## Rettificare o annullare
 
-In **Operazioni → Trattamenti** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
+In **Operazioni → Trattamenti fitosanitari** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
 

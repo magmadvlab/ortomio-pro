@@ -1,3 +1,4 @@
+import { requireTreatmentExecutionDate } from './qdcaCompliance'
 import { 
   FertilizerProduct,
   TreatmentProduct,
@@ -309,6 +310,9 @@ class AdvancedNutritionService {
   async createNutritionTreatment(treatment: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'>): Promise<NutritionTreatment> {
     try {
       validateNutritionDose(treatment.dosage, treatment.dosageUnit)
+      if (treatment.treatmentType !== 'fertilization' && ['in_progress', 'completed'].includes(treatment.status)) {
+        requireTreatmentExecutionDate(treatment.actualApplicationDate)
+      }
       const supabase = requireNutritionSupabaseClient()
       
       // Get current user ID
@@ -352,23 +356,65 @@ class AdvancedNutritionService {
       const supabase = requireNutritionSupabaseClient()
       
       // Get original treatment for inventory management
-      const { data: originalTreatment } = await supabase
+      const { data: originalTreatment, error: readError } = await supabase
         .from('nutrition_treatments')
         .select('*')
         .eq('id', id)
         .single()
 
-      const shouldComplete = updates.status === 'completed' && originalTreatment?.status !== 'completed'
+      if (readError) throw readError
+      if (!originalTreatment) throw new Error('nutrition_treatment_not_found')
+      const treatmentType = updates.treatmentType ?? originalTreatment.treatment_type
+      const status = updates.status ?? originalTreatment.status
+      const registeredPhyto = originalTreatment.treatment_type !== 'fertilization' && originalTreatment.status === 'completed'
+      if (registeredPhyto && (status !== 'completed' || treatmentType !== originalTreatment.treatment_type ||
+          (updates.actualApplicationDate !== undefined && updates.actualApplicationDate !== originalTreatment.actual_application_date))) {
+        throw new Error('Trattamento già registrato. Usa la rettifica nel Quaderno di campagna.')
+      }
+      const executionChanged = status !== originalTreatment.status || updates.actualApplicationDate !== undefined ||
+        treatmentType !== originalTreatment.treatment_type
+      if (treatmentType !== 'fertilization' && executionChanged && ['in_progress', 'completed'].includes(status)) {
+        const actualDate = updates.actualApplicationDate === undefined
+          ? originalTreatment.actual_application_date : updates.actualApplicationDate
+        requireTreatmentExecutionDate(actualDate)
+      }
+      const shouldComplete = updates.status === 'completed' && originalTreatment.status !== 'completed'
       const updatePayload = this.mapTreatmentToDatabase(updates)
       if (shouldComplete) delete updatePayload.status
-      const { data, error } = await supabase
-        .from('nutrition_treatments')
-        .update(updatePayload)
-        .eq('id', id)
-        .select()
-        .single()
-
+      if (registeredPhyto) {
+        delete updatePayload.status
+        delete updatePayload.treatment_type
+        delete updatePayload.product_type
+        delete updatePayload.actual_application_date
+        if (Object.values(updatePayload).every(value => value === undefined)) {
+          return this.mapTreatmentFromDatabase(originalTreatment)
+        }
+      }
+      let update = supabase.from('nutrition_treatments').update(updatePayload).eq('id', id)
+      if (originalTreatment.treatment_type !== 'fertilization' || treatmentType !== 'fertilization') {
+        update = update.eq('status', originalTreatment.status).eq('treatment_type', originalTreatment.treatment_type)
+        if (executionChanged) {
+          update = originalTreatment.actual_application_date == null
+            ? update.is('actual_application_date', null)
+            : update.eq('actual_application_date', originalTreatment.actual_application_date)
+        }
+      }
+      const { data, error } = await update.select().maybeSingle()
       if (error) throw error
+      if (!data) {
+        // A concurrent register insert can complete the plan before this update reaches it.
+        const confirmationOnly = updates.status === 'completed' &&
+          Object.keys(updates).every(key => key === 'status' || key === 'actualApplicationDate')
+        if (confirmationOnly) {
+          const { data: current, error: refreshError } = await supabase.from('nutrition_treatments')
+            .select('*').eq('id', id).single()
+          if (refreshError) throw refreshError
+          const confirmedDate = updates.actualApplicationDate ?? originalTreatment.actual_application_date
+          if (current?.status === 'completed' && current.treatment_type === treatmentType &&
+              current.actual_application_date === confirmedDate) return this.mapTreatmentFromDatabase(current)
+        }
+        throw new Error('Il trattamento è cambiato. Ricarica il Quaderno prima di riprovare.')
+      }
 
       if (shouldComplete) {
         await this.completeTreatmentAndConsumeStock(

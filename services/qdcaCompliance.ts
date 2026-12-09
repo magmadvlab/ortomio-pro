@@ -160,6 +160,14 @@ export function calendarDate(s: string) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return d.toISOString().startsWith(s) ? s : ''
   return italy.format(d)
 }
+export function requireTreatmentExecutionDate(value?: string | null, today = calendarDate(new Date().toISOString())) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value) || calendarDate(value) !== value) {
+    throw new Error('Scegli una data effettiva valida per il trattamento.')
+  }
+  if (value > today) throw new Error('La data effettiva del trattamento non può essere futura.')
+  return value
+}
+
 const day = (s: string) => Date.parse(calendarDate(s))
 
 export function registrationDeadline(date:string) {

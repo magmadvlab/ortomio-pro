@@ -260,11 +260,16 @@ function Notebook() {
           <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{tab==='Riepilogo'?'Ultime operazioni':section}</h2>
+            <h2 className="text-lg font-semibold">{tab==='Trattamenti'?'Trattamenti fitosanitari':tab==='Riepilogo'?'Ultime operazioni':section}</h2>
             {section==='Operazioni' ? <select aria-label="Tipo di operazione" className="min-h-11 rounded-lg border px-3 text-sm" value={tab} onChange={e=>setTab(e.target.value as NotebookTab)}>
-              <option value="Operazioni">Tutte le operazioni</option>{labels.map(t=><option key={t}>{t}</option>)}
+              <option value="Operazioni">Tutte le operazioni</option>{labels.map(t=><option key={t} value={t}>{t==='Trattamenti'?'Trattamenti fitosanitari':t}</option>)}
             </select> : <button className="min-h-11 text-sm font-semibold text-emerald-800" onClick={()=>setTab('Operazioni')}>Vedi tutte</button>}
           </div>
+          {tab==='Trattamenti' && !archived && !basic && (
+            <Link className={primary+' my-3 inline-flex items-center gap-1'} href={'/app/nutrition?tab=treatments&action=new-phyto&garden='+encodeURIComponent(garden)+'&returnTo='+returnTo}>
+              <Plus size={16} aria-hidden/>Nuova operazione
+            </Link>
+          )}
           <Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
           {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided}/></details>}
         </>}

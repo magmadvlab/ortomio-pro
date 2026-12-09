@@ -1,3 +1,4 @@
+import type { Garden } from '@/types'
 import type { HarvestLaunchRequest } from '@/components/harvest/HarvestRegistrationModal'
 import type { TreatmentPlannerLaunchRequest } from '@/components/nutrition/TreatmentPlanner'
 import type { MechanicalWorkLog } from '@/services/mechanicalWorkService'
@@ -96,6 +97,17 @@ export const buildNutritionPlannerLaunchRequest = (
       notes: buildTaskExecutionNotes(context),
       status: 'planned',
     },
+  }
+}
+
+export function buildNotebookPhytoLaunch(params: SearchParamsReader, garden: Pick<Garden, 'id' | 'archivedAt'>): Omit<TreatmentPlannerLaunchRequest, 'key'> | null {
+  if (!garden.id || garden.archivedAt || params.get('garden') !== garden.id || params.get('tab') !== 'treatments' ||
+      params.get('action') !== 'new-phyto') return null
+
+  return {
+    viewMode: 'treatments',
+    newPhyto: true,
+    initialData: { gardenId: garden.id, status: 'in_progress' },
   }
 }
 

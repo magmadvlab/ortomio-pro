@@ -1723,6 +1723,12 @@ export class LocalStorageProvider implements IStorageProvider {
     const key = 'ortomio_treatments';
     const allTreatments = JSON.parse(localStorage.getItem(key) || '[]') as TreatmentRecordDB[];
     
+    if (treatment.garden_id && treatment.planner_execution_id) {
+      const existing = allTreatments.find(row => row.garden_id === treatment.garden_id &&
+        row.planner_execution_id === treatment.planner_execution_id);
+      if (existing) return existing;
+    }
+
     const newTreatment: TreatmentRecordDB = {
       ...treatment,
       id: crypto.randomUUID(),

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
+import { LocalStorageProvider } from '@/packages/storage-local/LocalStorageProvider'
 import { SupabaseStorageProvider } from '@/packages/storage-cloud/SupabaseStorageProvider'
 import { StoragePersistenceError, StorageReadError } from '@/packages/core/storage/errors'
 
@@ -75,6 +76,18 @@ const installLocalStorage = () => {
 
 test.beforeEach(() => {
   installLocalStorage()
+})
+
+test('a local treatment retry reuses only the same garden and planner execution', async () => {
+  const local = new LocalStorageProvider()
+  const input = { garden_id: 'g1', planner_execution_id: 'p1', crop_name: 'Vite', product_name: 'A', treatment_date: '2020-05-01' }
+  const first = await local.createTreatment(input)
+  const retry = await new LocalStorageProvider().createTreatment({ ...input, treatment_date: '2020-05-02' })
+  assert.deepEqual(retry, first)
+  assert.notEqual((await local.createTreatment({ ...input, garden_id: 'g2' })).id, first.id)
+  await local.createTreatment({ ...input, planner_execution_id: undefined })
+  await local.createTreatment({ ...input, planner_execution_id: undefined })
+  assert.equal((await local.getTreatments('g1')).length, 3)
 })
 
 test('createDevice throws StoragePersistenceError and does not fallback to localStorage when cloud insert fails', async () => {

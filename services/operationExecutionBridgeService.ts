@@ -7,6 +7,7 @@ import {
   type UnifiedOperationRequest,
   type UnifiedOperationResponse
 } from './unifiedOperationsService'
+import { requireTreatmentExecutionDate } from './qdcaCompliance'
 import { appendSourceTaskReference } from './taskExecutionTraceService'
 
 type LegacyWateringExecutionInput = Omit<WateringLog, 'id' | 'createdAt'> & {
@@ -249,7 +250,9 @@ export async function executeNutritionTreatmentThroughUnifiedService(
     fieldRowId: treatment.fieldRowId,
     plantIds: treatment.plantIds,
     operationType: treatment.treatmentType === 'fertilization' ? 'fertilizing' : 'treatment',
-    operationDate: treatment.actualApplicationDate || treatment.scheduledDate,
+    operationDate: treatment.treatmentType === 'fertilization'
+      ? treatment.actualApplicationDate || treatment.scheduledDate
+      : requireTreatmentExecutionDate(treatment.actualApplicationDate),
     operationTime: treatment.applicationTime,
     treatmentKind: treatment.treatmentType,
     cropName: registerContext.cropName,

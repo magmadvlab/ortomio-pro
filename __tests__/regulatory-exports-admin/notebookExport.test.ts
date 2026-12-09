@@ -78,6 +78,8 @@ test('Rettifica e annullamento inviano motivo e versione una sola volta',async()
   const service=treatmentRevisions({rpc:async (name:string,params:unknown)=>{calls.push([name,params]);return {data:4}}} as unknown as Parameters<typeof treatmentRevisions>[0],3)
   await assert.rejects(service.voidTreatment('a','  '))
   await assert.rejects(service.amendTreatment('a',{},'Test'))
+  await assert.rejects(service.amendTreatment('a',{treatment_date:null},'Correzione'), /data effettiva/)
+  await assert.rejects(service.amendTreatment('a',{treatment_date:'2020-02-31'},'Correzione'), /data effettiva/)
   await service.amendTreatment('a',{dosage:2},' Correzione ')
   await service.voidTreatment('b','Doppio')
   assert.deepEqual(calls,[
