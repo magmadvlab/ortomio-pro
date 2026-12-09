@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { materialCategories, isMaterialCategory } from '@/services/notebookMaterials'
+import { MaterialStock } from './MaterialStock'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 import { directoryTab } from '@/services/notebookDirectory'
 import { catalogNumber, type OfficialProduct } from '@/services/ministryCatalog'
@@ -43,7 +45,9 @@ export function NotebookStock({
   const [query, setQuery] = useState('')
   const [includeEmpty, setIncludeEmpty] = useState(false)
   const section =
-    ['fertilizzanti', 'settori', 'stampa'].includes(detail) || Object.hasOwn(tabs, detail)
+    isMaterialCategory(detail) ||
+    ['fertilizzanti', 'settori', 'stampa'].includes(detail) ||
+    Object.hasOwn(tabs, detail)
       ? detail
       : 'agrofarmaci'
   const inventory = visibleLots(items, query, includeEmpty)
@@ -59,9 +63,29 @@ export function NotebookStock({
         <Link href={href('fertilizzanti')} className={section === 'fertilizzanti' ? primary : secondary}>
           Fertilizzanti
         </Link>
+        {(['corroboranti', 'sostanze-di-base'] as const).map((id) => (
+          <Link
+            key={id}
+            href={href(id)}
+            aria-current={section === id ? 'page' : undefined}
+            className={section === id ? primary : secondary}
+          >
+            {materialCategories[id]}
+          </Link>
+        ))}
         <Link href={'/app/plants?tab=seeds&' + cropQuery} className={secondary}>
           Sementi
         </Link>
+        {(['trappole', 'ausiliari'] as const).map((id) => (
+          <Link
+            key={id}
+            href={href(id)}
+            aria-current={section === id ? 'page' : undefined}
+            className={section === id ? primary : secondary}
+          >
+            {materialCategories[id]}
+          </Link>
+        ))}
         <Link href={'/app/plants?tab=seedlings&' + cropQuery} className={secondary}>
           Piantine
         </Link>
@@ -81,7 +105,9 @@ export function NotebookStock({
           Stampa situazione magazzino
         </Link>
       </nav>
-      {section === 'settori' || section === 'stampa' ? (
+      {isMaterialCategory(section) ? (
+        <MaterialStock category={section} garden={garden} today={today} />
+      ) : section === 'settori' || section === 'stampa' ? (
         <StockStatement
           garden={garden}
           gardenName={gardenName}

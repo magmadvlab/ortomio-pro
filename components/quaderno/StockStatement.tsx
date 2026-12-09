@@ -6,6 +6,8 @@ import type { PhytoInventoryItemDB } from '@/types'
 import { planPages } from '@/services/cultivationPlan'
 import { stockBySector, type FertilizerStockRow } from '@/services/notebookStock'
 import { planClient } from './PlanList'
+import { materialStockLines } from '@/services/notebookMaterials'
+import { useNotebookMaterials } from './useNotebookMaterials'
 import { primary, secondary } from './FarmProfileForm'
 import styles from './StockStatement.module.css'
 
@@ -34,6 +36,7 @@ export function StockStatement({
   today: string
   printable: boolean
 }) {
+  const materials = useNotebookMaterials(garden)
   const [fertilizers, setFertilizers] = useState<FertilizerStockRow[]>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -64,8 +67,19 @@ export function StockStatement({
         </button>
       </p>
     )
-  if (!fertilizers) return <p role="status">Caricamento delle giacenze…</p>
-  const groups = stockBySector(items, fertilizers, includeEmpty)
+  if (materials.error)
+    return (
+      <p role="alert">
+        {materials.error}{' '}
+        {materials.cloud && (
+          <button className={secondary} onClick={materials.refresh}>
+            Riprova
+          </button>
+        )}
+      </p>
+    )
+  if (!fertilizers || materials.loading) return <p role="status">Caricamento delle giacenze…</p>
+  const groups = stockBySector(items, fertilizers, includeEmpty, materialStockLines(materials.lots))
   const report = (
     <article className={styles.report}>
       <h3 className="text-lg font-semibold">
@@ -75,8 +89,14 @@ export function StockStatement({
         {gardenName} · {today.split('-').reverse().join('/')}
       </p>
       <p>
-        Agrofarmaci e fertilizzanti · {includeEmpty ? 'Giacenze a zero incluse' : 'Giacenze diverse da zero'}
+        Agrofarmaci, fertilizzanti, corroboranti, sostanze di base, trappole e ausiliari ·{' '}
+        {includeEmpty ? 'Giacenze a zero incluse' : 'Giacenze diverse da zero'}
       </p>
+      {!materials.cloud && (
+        <p>
+          Per corroboranti, sostanze di base, trappole e ausiliari sono inclusi i lotti di questo browser.
+        </p>
+      )}
       {groups.length === 0 && <p>Nessun prodotto per questa selezione.</p>}
       {groups.map(([sector, rows]) => (
         <section key={sector} className="mt-4">

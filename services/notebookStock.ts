@@ -77,7 +77,7 @@ export type FertilizerStockRow = {
   storage_location: string | null
 }
 
-type StockLine = {
+export type StockLine = {
   id: string
   product: string
   category: string
@@ -92,8 +92,10 @@ export function stockBySector(
   phyto: PhytoInventoryItemDB[],
   fertilizers: FertilizerStockRow[],
   includeEmpty: boolean,
+  materialLines: StockLine[] = [],
 ) {
   const lines: StockLine[] = [
+    ...materialLines,
     ...phyto.map((r) => ({
       id: r.id,
       product: r.product_name,
