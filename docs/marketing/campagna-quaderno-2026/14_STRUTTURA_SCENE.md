@@ -71,7 +71,8 @@ Consiglio: **girato vero**; in alternativa provare **una sola scena IA** (la 1) 
 
 **Cosa possiamo dire senza sbagliare** (fonte interna F10 e F14, mai citata nel video):
 - Vero: chi riceve la PAC e non tiene il quaderno come richiesto **può subire una riduzione dei pagamenti**.
-- Non vero e quindi vietato: «perdi i fondi», «ti tolgono i soldi», «sicuro», «evita le multe», qualsiasi cifra o percentuale, qualsiasi conto alla rovescia.
+- **Decisione CEO (9/12): il verbo «perdere» è giusto**, purché sia chiaro che si perde **una parte**, non tutto. Ammesso: «perdi una parte dei fondi PAC», «puoi perdere parte dei fondi».
+- Non vero e quindi vietato: «perdi i fondi» (senza «una parte»), «ti tolgono tutto», «sicuro», «evita le multe», qualsiasi cifra o percentuale, qualsiasi conto alla rovescia.
 - Limite: le aziende fino a 10 ettari sono esenti dai controlli di condizionalità. Per loro il gancio è debole e va evitato: **mirare solo chi riceve la PAC e ha più di 10 ettari** (targeting su Meta, o il testo «Se prendi la PAC»).
 - Non imitare AGEA, banche o il sito dei pagamenti: niente loghi, niente finte notifiche di accredito.
 
@@ -81,19 +82,20 @@ Consiglio: **girato vero**; in alternativa provare **una sola scena IA** (la 1) 
 | P1 | «Il quaderno incompleto può costarti parte dei fondi PAC.» | Mano che sfoglia il quaderno, riga vuota cerchiata | Diretto; usa «può» (vero) |
 | P2 | «I fondi PAC dipendono anche da una pagina di quaderno.» | Primo piano del titolare, poi il quaderno | Più sobrio, meno paura |
 | P3 | «Prendi la PAC? Allora il quaderno conta.» | Titolare in campo, sguardo in camera | Seleziona il pubblico giusto già nei primi 2 secondi |
+| P4 | «Una riga dimenticata, e perdi una parte dei fondi PAC.» | Riga vuota cerchiata sul quaderno | Usa «perdi» (scelta CEO); «una parte» lo rende vero. Più forte di P1, da verificare |
 
-**Consiglio del team:** **P3 come gancio** (parla solo a chi riceve la PAC, quindi nessuno si sente preso in giro), seguito da P1 nella scena 2.
+**Consiglio del team:** **P3 come gancio** (parla solo a chi riceve la PAC, quindi nessuno si sente preso in giro), seguito da **P4 nella scena 2** (qui entra il «perdi una parte»). Se il CEO vuole il colpo più duro subito: P4 come gancio.
 
 **Struttura rivista (30 s):**
 | # | Parte | Tempo | Cosa si vede | Voce |
 |---|---|---|---|---|
 | 1 | Gancio | 0–3 s | Titolare in campo, sguardo in camera; testo «Prendi la PAC? Il quaderno conta.» | «Prendi la PAC? Allora il quaderno conta.» |
-| 2 | Problema | 3–8 s | La mano sfoglia il quaderno, riga vuota cerchiata; il dubbio | «Una riga che manca e i fondi non sono più al sicuro. Hai scritto tutto?» |
+| 2 | Problema | 3–8 s | La mano sfoglia il quaderno, riga vuota cerchiata; il dubbio | «Una riga che manca, e perdi una parte dei fondi. Hai scritto tutto?» |
 | 3 | Marchio e svolta | 8–11 s | Stacco: in campo, a lavoro finito, prende il telefono; logo | «Con OrtoMio lo scrivi dal campo.» |
 | 4 | Prova | 11–21 s | Come prima: modulo, avviso sul dato mancante, il perché | «A lavoro finito, una volta sola. Se manca un dato, te lo dice. E accanto a ogni trattamento, il suo perché.» |
 | 5 | Risultato | 21–25 s | Il quaderno completo sul telefono; quello di carta riposto accanto a quello del padre | «Il quaderno sempre in ordine. Tu, tranquillo.» |
 | 6 | Invito | 25–30 s | Cartello fisso | «OrtoMio. Il quaderno in regola, senza fatica. Prenota la prova guidata.» |
-**Attenzione alla frase della scena 2:** «i fondi non sono più al sicuro» è un'esagerazione. Versione corretta: **«Una riga che manca può pesare sui fondi.»** da confermare con il verificatore.
+**Scena 2, frase corretta:** «i fondi non sono più al sicuro» era un'esagerazione. Con la scelta del CEO diventa **«perdi una parte dei fondi»**; resta da confermare con il verificatore (porta 7) che «può» non serva davanti al verbo.
 
 **Effetto sulle scelte:** la storia del padre (scena 2 del vecchio scheletro) passa al finale (scena 5) o ai video più lunghi da 45–60 secondi. Non si perde, si sposta.
 **Test:** si confrontano su Meta P3 (PAC) contro A (il dubbio sulla dose) con lo stesso corpo; vince chi porta più prenotazioni della prova guidata.
