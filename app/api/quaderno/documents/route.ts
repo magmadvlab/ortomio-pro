@@ -43,11 +43,11 @@ export async function POST(req:NextRequest){
     const bytes=new Uint8Array(await file.arrayBuffer())
     const mime=isDocumentType(bytes)
     if(!mime||file.type!==mime)return error(415)
-    const db=getSupabaseClient(), path=garden+'/'+randomUUID()
+    const db=getSupabaseClient(), id=randomUUID(), path=garden+'/'+randomUUID()
     const storage=db.storage.from(bucket)
     const upload=await storage.upload(path,bytes,{contentType:mime,upsert:false})
     if(upload.error)return error(503)
-    const {error:failed}=await db.from('notebook_documents').insert({...m,created_by:user.id,garden_id:garden,path,
+    const {error:failed}=await db.from('notebook_documents').insert({...m,id,created_by:user.id,garden_id:garden,path,
       valid_until:m.valid_until||null,supersedes:m.supersedes||null,sha256:createHash('sha256').update(bytes).digest('hex')})
     if(failed){
       // Se la risposta DB si è persa, un file già referenziato deve rimanere disponibile.
@@ -55,6 +55,6 @@ export async function POST(req:NextRequest){
       if(!probe.error&&!probe.data)await storage.remove([path])
       if(!probe.data)return error(409)
     }
-    return NextResponse.json({saved:true},{headers})
+    return NextResponse.json({saved:true,id},{headers})
   }catch(e){return accessErrorResponse(e)??error(503)}
 }

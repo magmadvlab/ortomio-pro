@@ -1,6 +1,6 @@
 import coverage from '../rules/notebook-coverage.json'
 import { authorityDeadline } from './notebookChecks'
-export const documentKinds=['Fattura','Patentino','Delega','Notifica CAA','Scheda contoterzista','Intervento controfirmato','Sottoscrizione annuale','Etichetta','Controllo funzionale','Regolazione','Piano di fertilizzazione','Comunicazione AMS','Mappa','Prova Agrifoto','Altra prova','Ricevuta'] as const
+export const documentKinds=['Fattura','Patentino','Delega','Notifica CAA','Scheda contoterzista','Intervento controfirmato','Sottoscrizione annuale','Etichetta','Controllo funzionale','Regolazione','Piano di fertilizzazione','Analisi del terreno','Comunicazione AMS','Mappa','Prova Agrifoto','Altra prova','Ricevuta'] as const
 export const isDocumentType=(b:Uint8Array)=>{
   if([37,80,68,70,45].every((v,i)=>b[i]===v))return 'application/pdf'
   if([137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v))return 'image/png'

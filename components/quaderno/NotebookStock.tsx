@@ -1,5 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+import { directoryTab } from '@/services/notebookDirectory'
+import { notebookHref } from '@/services/workspaceNavigation'
 import { useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { control, primary, registryError } from './FarmProfileForm'
@@ -10,6 +13,7 @@ export function NotebookStock({gardenId,items,refresh}:{gardenId:string;items:Ph
   const [error,setError]=useState('')
   return <section className="space-y-4">
     <h2 className="text-xl font-semibold">Magazzino fitosanitari</h2>
+    <Link className="underline" target="_blank" rel="noreferrer" href={notebookHref({garden:gardenId,tab:directoryTab,detail:'certified_suppliers'})}>Apri anagrafica fornitori</Link>
     <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Carica un nuovo lotto</summary>
       <form className="mt-4 grid gap-3 text-sm sm:grid-cols-2" onSubmit={async e=>{
         e.preventDefault()

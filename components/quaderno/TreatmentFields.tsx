@@ -1,5 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+import { directoryTab } from '@/services/notebookDirectory'
+import { notebookHref } from '@/services/workspaceNavigation'
 import { ProductStatus } from './MinistryCatalog'
 import { catalogNumber } from '@/services/ministryCatalog'
 import { useEffect, useState } from 'react'
@@ -56,6 +59,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
   const suggestions=[...new Set([...(product?.targetPests??[]),...(product?.targetDiseases??[]),...(product?.targetWeeds??[])])]
   return <fieldset disabled={disabled} className="grid min-w-0 gap-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm sm:grid-cols-2">
     <legend className="px-1 font-semibold text-green-900">Registro fitosanitario</legend>
+    <Link className="underline sm:col-span-2" target="_blank" rel="noreferrer" href={notebookHref({garden:gardenId,tab:directoryTab,year:Number(date.slice(0,4))||new Date().getFullYear()})}>Apri anagrafiche e documenti in una nuova scheda</Link>
     {error && <p role="alert" className="text-red-800 sm:col-span-2">{error}</p>}
     {product?.registrationNumber && <ProductStatus number={product.registrationNumber}/>}
     <label>Filare<select className={control} value={form.fieldRowId ?? ''} onChange={e=>{
@@ -70,8 +74,8 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
       <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist></label>
     <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
       {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>
-    <FarmResources kind="farm_operators" value={form.farmOperatorId} onChange={farmOperatorId=>change({farmOperatorId})} disabled={disabled}/>
-    <FarmResources kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
+    <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={farmOperatorId=>change({farmOperatorId})} disabled={disabled}/>
+    <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
     <label>Lotto da scaricare<select className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
       <option value="">Automatico se univoco</option>{inventory.filter(i=>product?.registrationNumber && i.registration_number ? catalogNumber(i.registration_number)===catalogNumber(product.registrationNumber) : i.product_name.toLowerCase()===product?.name.toLowerCase()).map(i=><option key={i.id} value={i.id}>{i.product_name} · {i.lot_code || i.id.slice(0,8)} · {i.quantity} {i.quantity_unit || i.unit}</option>)}
     </select></label>
