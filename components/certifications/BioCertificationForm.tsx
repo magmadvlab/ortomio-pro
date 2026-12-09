@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { certificationBodySuggestions } from '@/types/farmRegistry'
 import { Leaf, CheckCircle, AlertTriangle, FileText, Calendar } from 'lucide-react';
 
 interface BioCertificationFormProps {
@@ -286,12 +287,7 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
                   required
                 >
                   <option value="">Seleziona...</option>
-                  <option value="ICEA">ICEA</option>
-                  <option value="CCPB">CCPB</option>
-                  <option value="Bioagricert">Bioagricert</option>
-                  <option value="SUOLO E SALUTE">SUOLO E SALUTE</option>
-                  <option value="BIOS">BIOS</option>
-                  <option value="QCertificazioni">QCertificazioni</option>
+                  {certificationBodySuggestions.map(body=><option key={body} value={body}>{body}</option>)}
                   <option value="altro">Altro</option>
                 </select>
               </div>

@@ -6,6 +6,7 @@ import { getSupabaseClient } from '@/config/supabase'
 import { directoryRows, directorySections, directoryTab, isDirectorySection, recordTarget, type DirectorySection, type DirectoryRow } from '@/services/notebookDirectory'
 import { notebookHref } from '@/services/workspaceNavigation'
 import { control, secondary, registryError } from './FarmProfileForm'
+import { NotebookFarmProfile } from './NotebookFarmProfile'
 import { FarmResources } from './FarmResources'
 import { AllGardenDocuments, RecordDocuments } from './DocumentLinks'
 
@@ -83,7 +84,7 @@ function DirectoryList({garden,year,section,id,readOnly,href}:Omit<Props,'childr
     {ready&&id&&!row&&<p>Scheda non disponibile.</p>}
     {ready&&row&&<div className="space-y-2 border-t pt-3">
       <h4 className="font-semibold">{row.name}</h4>
-      {row.cuaa&&<p>CUAA · {row.cuaa}</p>}
+      {section==='farm_profiles'&&<NotebookFarmProfile key={row.id} id={row.id} readOnly={readOnly} onSaved={()=>setRevision(n=>n+1)}/>}
       {section==='farm_parcels'&&<p>Superficie · {row.area_ha} ha</p>}
       {row.estate_id&&<Link className="underline" href={href('farm_estates:'+row.estate_id)}>{related.find(r=>r.id===row.estate_id)?.name||'Apri podere'}</Link>}
       {section==='farm_estates'&&<div>Unità produttive<ul>{related.filter(r=>r.estate_id===id).map(r=><li key={r.id}><Link className="underline" href={href('farm_parcels:'+r.id)}>{r.name}</Link></li>)}</ul>

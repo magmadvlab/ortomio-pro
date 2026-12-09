@@ -4715,8 +4715,12 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async upsertFarmProfile(input: FarmProfileInput): Promise<FarmProfile> {
-    const { id, cuaa, legal_name, vat_number, address, municipality, province, istat_code } = input;
-    const values = { legal_name, vat_number, address, municipality, province, istat_code };
+    const { id, cuaa, legal_name, vat_number, address, municipality, province, istat_code,
+      organic_operator_code, certification_body, production_sectors, logo_png, company_history,
+      notes, website, facebook, twitter, youtube, google_plus } = input;
+    const values = { legal_name, vat_number, address, municipality, province, istat_code,
+      organic_operator_code, certification_body, production_sectors, logo_png, company_history,
+      notes, website, facebook, twitter, youtube, google_plus };
     const table = this.ensureClient().from('farm_profiles');
     const query = id ? table.update(values).eq('id', id).eq('cuaa', cuaa) : table.insert({ ...values, cuaa });
     const { data, error } = await query.select().single();

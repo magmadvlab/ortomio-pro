@@ -1,4 +1,5 @@
 import type { FarmProfileInput, FarmParcelInput, FarmRegistryStorage, ImportedParcel } from '../types/farmRegistry'
+import { productionSectors, farmWebFields, type FarmProfileDetails } from '../types/farmRegistry'
 import { isValidCuaa, isValidFiscalNumber, normalizeCuaa } from '../utils/cuaa'
 
 export async function saveFarmProfile(storage: Pick<FarmRegistryStorage, 'upsertFarmProfile'>, input: FarmProfileInput) {
@@ -9,8 +10,35 @@ export async function saveFarmProfile(storage: Pick<FarmRegistryStorage, 'upsert
   const province = input.province.trim().toUpperCase()
   if (province && !/^[A-Z]{2}$/.test(province)) throw new Error('Indica la sigla della provincia.')
   if (input.istat_code.trim() && !/^\d{6}$/.test(input.istat_code.trim())) throw new Error('Il codice ISTAT deve avere sei cifre.')
+  const details: FarmProfileDetails = {}
+  for (const [key,limit] of [['organic_operator_code',80],['certification_body',200],['company_history',8000],['notes',8000]] as const) {
+    if (input[key] === undefined) continue
+    const text = input[key].trim()
+    if (text.length > limit) throw new Error('Il testo supera il limite del campo.')
+    details[key] = text
+  }
+  for (const key of Object.keys(farmWebFields) as (keyof typeof farmWebFields)[]) {
+    if (input[key] === undefined) continue
+    const value = input[key].trim()
+    if (value) {
+      let url: URL
+      try { url = new URL(value) } catch { throw new Error('Verifica l’indirizzo per ' + farmWebFields[key] + '.') }
+      if (!['https:', 'http:'].includes(url.protocol) || !/^https?:\/\//i.test(value) || /\s/.test(value) || value.length > 2048)
+        throw new Error('Inserisci un indirizzo HTTP o HTTPS per ' + farmWebFields[key] + '.')
+    }
+    details[key] = value
+  }
+  if (input.production_sectors !== undefined) {
+    if (input.production_sectors.some(value => !productionSectors.some(sector => sector === value))) throw new Error('Indirizzo produttivo sconosciuto.')
+    details.production_sectors = [...new Set(input.production_sectors)]
+  }
+  if (input.logo_png !== undefined) {
+    if (input.logo_png && (input.logo_png.length > 65536 || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(input.logo_png)))
+      throw new Error('Formato del logo non valido.')
+    details.logo_png = input.logo_png
+  }
   return storage.upsertFarmProfile({
-    id: input.id, cuaa, legal_name: input.legal_name.trim(), province,
+    ...details, id: input.id, cuaa, legal_name: input.legal_name.trim(), province,
     vat_number: input.vat_number.trim(), address: input.address.trim(),
     municipality: input.municipality.trim(), istat_code: input.istat_code.trim(),
   })

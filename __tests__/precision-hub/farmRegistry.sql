@@ -23,6 +23,11 @@ insert into public.gardens select id,id from auth.users;
 insert into public.garden_zones select id,id from auth.users;
 insert into public.field_rows select id,id,id from auth.users;
 insert into public.garden_rows select id,id from auth.users;
+insert into farm_profiles(user_id,cuaa,legal_name) values ('00000000-0000-0000-0000-000000000002','00743110157','Preesistente');
+\ir ../../supabase/migrations/20261209110000_farm_profile_details.sql
+do $$ begin
+  assert exists(select from farm_profiles where legal_name='Preesistente' and logo_png='' and production_sectors='{}');
+end $$;
 set local role authenticated;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
 do $$
@@ -35,6 +40,14 @@ begin
   assert public.farm_valid_cuaa('RSSMRA85T10A562S') and public.farm_valid_cuaa('RSSMRA85T10A56NH');
   assert not public.farm_valid_cuaa('RSSMRA85T10A562A') and not public.farm_valid_cuaa('00000000000');
   insert into farm_profiles(cuaa,legal_name) values ('00743110157','Test') returning id into f;
+  update farm_profiles set production_sectors=array['Orticolo','Frutticolo'], organic_operator_code='BIO-01',
+    certification_body='Organismo prova',website='https://example.org',notes='Controllo annuale' where id=f;
+  assert exists(select from farm_profiles where id=f and notes='Controllo annuale' and cardinality(production_sectors)=2);
+  assert not exists(select from farm_profiles where legal_name='Preesistente');
+  begin
+    update farm_profiles set website='javascript:void(0)' where id=f;
+    raise exception 'Protocollo non ammesso';
+  exception when check_violation then null; end;
   insert into farm_parcels(garden_id,farm_id,name,area_ha,source,zone_id) values(a,f,'Zona',1,'manual',a);
   insert into farm_parcels(garden_id,farm_id,name,area_ha,source,field_row_id) values(a,f,'Filare',1,'manual',a) returning id into p;
   begin
@@ -65,7 +78,7 @@ begin
     if sqlerrm not like 'Il riferimento storico%' then raise; end if;
   end;
   perform set_config('request.jwt.claim.sub', b::text, true);
-  assert not exists(select from farm_profiles) and not exists(select from farm_parcels);
+  assert (select count(*)=1 and bool_and(legal_name='Preesistente') from farm_profiles) and not exists(select from farm_parcels);
   begin
     insert into farm_parcels(garden_id,farm_id,name,area_ha,source) values (b,f,'Attacco',1,'manual');
     raise exception 'Accesso azienda altrui';
