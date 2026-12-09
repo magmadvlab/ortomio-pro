@@ -236,7 +236,7 @@ function Notebook() {
             return <div key={id} className="border-b py-4"><Link className="font-semibold underline" href={notebookHref({garden,year,tab:directoryTab,detail:'farm_parcels:'+id})}>{name}</Link> · {ops.length} operazioni<p className="text-sm">{[...new Set(ops.map(e=>e.crop).filter(Boolean))].join(', ') || 'Nessuna coltura registrata'}</p></div>
           })}
         </> : tab==='Operatori'||tab==='Macchinari' ? <FarmResources key={tab} garden={garden} year={year} kind={tab==='Operatori'?'farm_operators':'farm_equipment'}/> :
-        tab==='Magazzino' ? <NotebookStock key={[garden,detail,year,parcel,revision].join(':')} location={location} items={inventory} entries={campaignView(entries,year,detail==='campo'?parcel:'')} today={today}
+        tab==='Magazzino' ? <NotebookStock gardenName={gardens.find(g=>g.id===garden)?.name || garden} key={[garden,detail,year,parcel,revision].join(':')} location={location} items={inventory} entries={campaignView(entries,year,detail==='campo'?parcel:'')} today={today}
           onSaved={(detail,date)=>{navigate({detail,year:Number(date.slice(0,4))});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}

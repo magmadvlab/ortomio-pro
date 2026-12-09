@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import type { PhytoInventoryItemDB } from '../../types'
 import type { OfficialProduct } from '../../services/ministryCatalog'
 import type { NotebookEntry } from '../../services/campaignNotebookService'
-import { stockAlerts, visibleLots, productUsage } from '../../services/notebookStock'
+import { stockAlerts, visibleLots, productUsage, stockBySector } from '../../services/notebookStock'
 
 const day = '2026-12-09'
 const lot = {
@@ -61,4 +61,34 @@ test('gli impieghi distinguono kg e litri, campi omonimi, annullamenti e quantit
   )
   assert.equal(annual.missing, 1)
   assert.equal(productUsage(rows, true).rows.length, 3)
+})
+
+test('il prospetto conserva lotti e unità, include i prodotti senza settore e filtra solo lo zero', () => {
+  const fertilizers = [
+    {
+      id: 'f',
+      fertilizer_name: 'Concime',
+      quantity: 125,
+      quantity_unit: 'g',
+      storage_location: ' A ',
+      expiry_date: null,
+    },
+  ]
+  const items = [
+    { ...lot, id: '1', storage_location: 'A', quantity: 1, quantity_unit: 'L' },
+    { ...lot, id: '2', storage_location: null, quantity: 0 },
+    { ...lot, id: '3', storage_location: ' ', quantity: -1 },
+  ]
+  const groups = stockBySector(items, fertilizers, false)
+  assert.deepEqual(
+    groups.map(([s, rows]) => [s, rows.map((r) => r.id)]),
+    [
+      ['A', ['f', '1']],
+      ['', ['3']],
+    ],
+  )
+  assert.equal(groups[0][1][0].unit, 'g')
+  assert.equal(groups[0][1][1].lot, 'F-1')
+  assert.equal(stockBySector(items, fertilizers, true)[1][1].length, 2)
+  assert.deepEqual(stockBySector([], [], true), [])
 })

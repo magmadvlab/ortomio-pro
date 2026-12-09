@@ -1,0 +1,13 @@
+.tableWrap { overflow-x: auto; }
+.report table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+.report th, .report td { padding: .5rem; border-bottom: 1px solid #dfe5dc; }
+.printSheet { display: none; }
+
+@media print {
+  :global(body):has(> .printSheet) > :not(.printSheet) { display: none !important; }
+  .printSheet { display: block; color: black; background: white; }
+  .printSheet .tableWrap { overflow: visible; }
+  .printSheet h4 { break-after: avoid; }
+  .printSheet tr { break-inside: avoid; }
+  .printSheet thead { display: table-header-group; }
+}

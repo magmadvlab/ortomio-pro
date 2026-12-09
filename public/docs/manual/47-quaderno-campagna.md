@@ -31,6 +31,8 @@ Apri **Quaderno → Magazzino** e controlla il nome dell’orto. In **Agrofarmac
 
 **Fertilizzanti** mostra prodotto, quantità, unità e scadenza dall’inventario dell’orto. **Sementi** e **Piantine** aprono i rispettivi archivi. **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
 
+In **Settori di stoccaggio** trovi gli agrofarmaci e i fertilizzanti raggruppati per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
+
 Gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
 
 ## Consultare un orto archiviato

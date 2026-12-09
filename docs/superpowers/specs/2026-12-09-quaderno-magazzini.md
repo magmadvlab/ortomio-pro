@@ -15,9 +15,9 @@ Il percorso parte dal Quaderno con l’orto selezionato. Il riferimento funziona
 | Ausiliari | Da integrare | Collegare scorte e rilasci |
 | Piantine | Collegamento al vivaio dell’orto | Riconciliare disponibilità e trapianti |
 | Derrate | Collegamento alle raccolte | Collegare lotti raccolti, settori e uscite |
-| Settori di stoccaggio | Campo libero sul lotto fitosanitario, ricercabile | Anagrafica condivisa dei settori |
+| Settori di stoccaggio | Consultazione per settore delle giacenze di agrofarmaci e fertilizzanti, inclusi i prodotti senza ubicazione | Anagrafica condivisa dei settori |
 | Etichette e SDS | Collegamento al fascicolo documenti | Associare direttamente documento, revisione e prodotto |
-| Stampa situazione magazzino | Da integrare | Definire data del saldo e copertura delle categorie |
+| Stampa situazione magazzino | Stampa o PDF delle giacenze attuali di agrofarmaci e fertilizzanti, suddivise per settore e orto | Estendere alle altre categorie e ai saldi storici |
 
 ## Dati e verifiche
 

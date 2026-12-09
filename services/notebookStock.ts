@@ -67,3 +67,64 @@ export function productUsage(entries: NotebookEntry[], byParcel: boolean) {
   }
   return { rows: [...groups.values()], missing }
 }
+
+export type FertilizerStockRow = {
+  id: string
+  fertilizer_name: string
+  quantity: number
+  quantity_unit: string
+  expiry_date: string | null
+  storage_location: string | null
+}
+
+type StockLine = {
+  id: string
+  product: string
+  category: string
+  lot?: string | null
+  quantity: number
+  unit: string
+  expiry?: string | null
+  sector?: string | null
+}
+
+export function stockBySector(
+  phyto: PhytoInventoryItemDB[],
+  fertilizers: FertilizerStockRow[],
+  includeEmpty: boolean,
+) {
+  const lines: StockLine[] = [
+    ...phyto.map((r) => ({
+      id: r.id,
+      product: r.product_name,
+      category: 'Agrofarmaco',
+      lot: r.lot_code,
+      quantity: r.quantity,
+      unit: r.quantity_unit || r.unit,
+      expiry: r.expiry_date,
+      sector: r.storage_location,
+    })),
+    ...fertilizers.map((r) => ({
+      id: r.id,
+      product: r.fertilizer_name,
+      category: 'Fertilizzante',
+      quantity: r.quantity,
+      unit: r.quantity_unit,
+      expiry: r.expiry_date,
+      sector: r.storage_location,
+    })),
+  ]
+  const sectors = new Map<string, StockLine[]>()
+  for (const line of lines) {
+    if (!includeEmpty && line.quantity === 0) continue
+    const sector = line.sector?.trim() || ''
+    const group = sectors.get(sector)
+    if (group) group.push(line)
+    else sectors.set(sector, [line])
+  }
+  for (const group of sectors.values())
+    group.sort(
+      (a, b) => a.product.localeCompare(b.product, 'it') || (a.lot || '').localeCompare(b.lot || '', 'it'),
+    )
+  return [...sectors].sort(([a], [b]) => Number(!a) - Number(!b) || a.localeCompare(b, 'it'))
+}

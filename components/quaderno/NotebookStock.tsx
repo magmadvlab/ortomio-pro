@@ -6,7 +6,7 @@ import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigat
 import { directoryTab } from '@/services/notebookDirectory'
 import { catalogNumber, type OfficialProduct } from '@/services/ministryCatalog'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
-import { planPages } from '@/services/cultivationPlan'
+import { StockStatement, readFertilizerStock } from './StockStatement'
 import { productUsage, stockAlerts, visibleLots } from '@/services/notebookStock'
 import type { PhytoInventoryItemDB } from '@/types'
 import { control, primary, secondary } from './FarmProfileForm'
@@ -25,11 +25,13 @@ const tabs = {
 
 export function NotebookStock({
   location,
+  gardenName,
   items,
   entries,
   today,
   onSaved,
 }: {
+  gardenName: string
   location: NotebookLocation
   items: PhytoInventoryItemDB[]
   entries: NotebookEntry[]
@@ -40,7 +42,10 @@ export function NotebookStock({
   const href = (detail: string) => notebookHref({ ...location, detail })
   const [query, setQuery] = useState('')
   const [includeEmpty, setIncludeEmpty] = useState(false)
-  const section = detail === 'fertilizzanti' || Object.hasOwn(tabs, detail) ? detail : 'agrofarmaci'
+  const section =
+    ['fertilizzanti', 'settori', 'stampa'].includes(detail) || Object.hasOwn(tabs, detail)
+      ? detail
+      : 'agrofarmaci'
   const inventory = visibleLots(items, query, includeEmpty)
   const usage = productUsage(entries, section === 'campo')
   const cropQuery = new URLSearchParams({ garden })
@@ -48,7 +53,7 @@ export function NotebookStock({
     <section className="space-y-5">
       <h2 className="text-xl font-semibold">Magazzino</h2>
       <nav aria-label="Archivi di magazzino" className="flex flex-wrap gap-2">
-        <Link href={href('agrofarmaci')} className={section === 'fertilizzanti' ? secondary : primary}>
+        <Link href={href('agrofarmaci')} className={Object.hasOwn(tabs, section) ? primary : secondary}>
           Agrofarmaci
         </Link>
         <Link href={href('fertilizzanti')} className={section === 'fertilizzanti' ? primary : secondary}>
@@ -69,22 +74,26 @@ export function NotebookStock({
         >
           Etichette e SDS · fascicolo
         </Link>
+        <Link href={href('settori')} className={section === 'settori' ? primary : secondary}>
+          Settori di stoccaggio
+        </Link>
+        <Link href={href('stampa')} className={section === 'stampa' ? primary : secondary}>
+          Stampa situazione magazzino
+        </Link>
       </nav>
-      {section === 'fertilizzanti' ? (
+      {section === 'settori' || section === 'stampa' ? (
+        <StockStatement
+          garden={garden}
+          gardenName={gardenName}
+          today={today}
+          items={items}
+          printable={section === 'stampa'}
+        />
+      ) : section === 'fertilizzanti' ? (
         <PlanList
           title="Giacenze fertilizzanti"
           empty="Nessun fertilizzante presente per questo orto."
-          load={() =>
-            planPages((offset) =>
-              planClient()
-                .from('fertilizer_inventory')
-                .select('id,fertilizer_name,quantity,quantity_unit,expiry_date')
-                .eq('garden_id', garden)
-                .order('fertilizer_name')
-                .order('id')
-                .range(offset, offset + 99),
-            )
-          }
+          load={() => readFertilizerStock(garden)}
         >
           {(rows) => (
             <ul className="divide-y">
