@@ -29,7 +29,11 @@ Apri **Quaderno → Magazzino** e controlla il nome dell’orto. In **Agrofarmac
 - **Revoche e scadenze**. La vista controlla i lotti con saldo positivo. Puoi distinguere la scadenza del lotto, la revoca e la scadenza dell’autorizzazione. Il confronto usa il numero ministeriale e mostra la data del catalogo consultato. Un numero mancante o sconosciuto richiede verifica.
 - **Impieghi per anno** e **Impieghi per unità produttiva**. Scegli la campagna. Nella seconda vista puoi selezionare un appezzamento. I totali derivano dalle dosi dei trattamenti registrati e mostrano separatamente kg e litri. Controlla i trattamenti con quantità non calcolabile prima di usare il riepilogo.
 
-**Fertilizzanti** mostra prodotto, quantità, unità e scadenza dall’inventario dell’orto. **Sementi** e **Piantine** aprono i rispettivi archivi. **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
+Apri **Quaderno → Magazzino → Fertilizzanti**. In **Nuovo carico** seleziona la voce esistente oppure scegli **Aggiungi nuovo prodotto** per indicare nome, tipo, unità, settore e scadenza. Inserisci data e quantità e premi **Registra carico**. In **Nuovo scarico** scegli il prodotto e la causale (impiego, reso o smaltimento), poi premi **Registra scarico**. Puoi riportare un riferimento al documento e una nota. Se l’impiego è già contabilizzato nell’inventario, un secondo scarico ridurrebbe due volte la disponibilità.
+
+**Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. In modalità locale il saldo del Quaderno somma i movimenti di questo browser alla quantità presente nell’inventario dell’orto. Le altre postazioni vedranno i movimenti dopo l’attivazione del registro condiviso e il trasferimento dal browser di origine. Quando disponibile, il pulsante **Trasferisci al database i movimenti locali** registra ciascun movimento una sola volta.
+
+**Sementi** e **Piantine** aprono i rispettivi archivi. **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
 
 Da **Quaderno → Magazzino** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
 
@@ -37,7 +41,7 @@ La dicitura sotto il titolo indica dove sono conservati i dati. In modalità bro
 
 In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti e delle quattro categorie appena descritte, raggruppate per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
 
-Gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
+Per gli agrofarmaci, gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
 
 ## Consultare un orto archiviato
 

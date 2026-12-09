@@ -1,27 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PhytoInventoryItemDB } from '@/types'
-import { planPages } from '@/services/cultivationPlan'
-import { stockBySector, type FertilizerStockRow } from '@/services/notebookStock'
-import { planClient } from './PlanList'
+import { useFertilizerStock } from './useFertilizerStock'
+import { stockBySector } from '@/services/notebookStock'
 import { materialStockLines } from '@/services/notebookMaterials'
 import { useNotebookMaterials } from './useNotebookMaterials'
 import { primary, secondary } from './FarmProfileForm'
 import styles from './StockStatement.module.css'
-
-export function readFertilizerStock(garden: string): Promise<FertilizerStockRow[]> {
-  return planPages((offset) =>
-    planClient()
-      .from('fertilizer_inventory')
-      .select('id,fertilizer_name,quantity,quantity_unit,expiry_date,storage_location')
-      .eq('garden_id', garden)
-      .order('fertilizer_name')
-      .order('id')
-      .range(offset, offset + 99),
-  )
-}
 
 export function StockStatement({
   garden,
@@ -37,32 +24,14 @@ export function StockStatement({
   printable: boolean
 }) {
   const materials = useNotebookMaterials(garden)
-  const [fertilizers, setFertilizers] = useState<FertilizerStockRow[]>()
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const fertilizers = useFertilizerStock(garden)
   const [includeEmpty, setIncludeEmpty] = useState(false)
-
-  useEffect(() => {
-    let current = true
-    setFailed(false)
-    setFertilizers(undefined)
-    readFertilizerStock(garden)
-      .then((rows) => {
-        if (current) setFertilizers(rows)
-      })
-      .catch(() => {
-        if (current) setFailed(true)
-      })
-    return () => {
-      current = false
-    }
-  }, [garden, attempt])
-
-  if (failed)
+  if (fertilizers.error || fertilizers.data?.conflicts.length)
     return (
       <p role="alert">
-        Lettura delle giacenze dei fertilizzanti non riuscita.{' '}
-        <button className={secondary} onClick={() => setAttempt((n) => n + 1)}>
+        {fertilizers.error ||
+          'Giacenze fertilizzanti da verificare: ' + fertilizers.data?.conflicts.join(', ')}{' '}
+        <button className={secondary} onClick={fertilizers.refresh}>
           Riprova
         </button>
       </p>
@@ -78,8 +47,8 @@ export function StockStatement({
         )}
       </p>
     )
-  if (!fertilizers || materials.loading) return <p role="status">Caricamento delle giacenze…</p>
-  const groups = stockBySector(items, fertilizers, includeEmpty, materialStockLines(materials.lots))
+  if (!fertilizers.data || materials.loading) return <p role="status">Caricamento delle giacenze…</p>
+  const groups = stockBySector(items, fertilizers.data.rows, includeEmpty, materialStockLines(materials.lots))
   const report = (
     <article className={styles.report}>
       <h3 className="text-lg font-semibold">
@@ -92,6 +61,9 @@ export function StockStatement({
         Agrofarmaci, fertilizzanti, corroboranti, sostanze di base, trappole e ausiliari ·{' '}
         {includeEmpty ? 'Giacenze a zero incluse' : 'Giacenze diverse da zero'}
       </p>
+      {!fertilizers.cloud && (
+        <p>Le giacenze fertilizzanti comprendono i movimenti registrati in questo browser.</p>
+      )}
       {!materials.cloud && (
         <p>
           Per corroboranti, sostanze di base, trappole e ausiliari sono inclusi i lotti di questo browser.

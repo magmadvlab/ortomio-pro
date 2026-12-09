@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { materialCategories, isMaterialCategory } from '@/services/notebookMaterials'
+import { FertilizerStock } from './FertilizerStock'
 import { MaterialStock } from './MaterialStock'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 import { directoryTab } from '@/services/notebookDirectory'
 import { catalogNumber, type OfficialProduct } from '@/services/ministryCatalog'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
-import { StockStatement, readFertilizerStock } from './StockStatement'
+import { StockStatement } from './StockStatement'
 import { productUsage, stockAlerts, visibleLots } from '@/services/notebookStock'
 import type { PhytoInventoryItemDB } from '@/types'
 import { control, primary, secondary } from './FarmProfileForm'
@@ -116,22 +117,7 @@ export function NotebookStock({
           printable={section === 'stampa'}
         />
       ) : section === 'fertilizzanti' ? (
-        <PlanList
-          title="Giacenze fertilizzanti"
-          empty="Nessun fertilizzante presente per questo orto."
-          load={() => readFertilizerStock(garden)}
-        >
-          {(rows) => (
-            <ul className="divide-y">
-              {rows.map((item) => (
-                <li className="py-2" key={item.id}>
-                  <strong>{item.fertilizer_name}</strong> · {item.quantity} {item.quantity_unit}{' '}
-                  {item.expiry_date && ' · Scadenza ' + item.expiry_date}
-                </li>
-              ))}
-            </ul>
-          )}
-        </PlanList>
+        <FertilizerStock garden={garden} today={today} year={year} />
       ) : (
         <>
           <h3 className="font-semibold">Magazzino fitosanitari</h3>

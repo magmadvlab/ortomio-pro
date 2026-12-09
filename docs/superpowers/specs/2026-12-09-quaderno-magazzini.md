@@ -7,7 +7,7 @@ Il percorso parte dal Quaderno con l’orto selezionato. Il riferimento funziona
 | Voce del riferimento | Copertura in OrtoMio | Passaggio successivo |
 | --- | --- | --- |
 | Agrofarmaci | Carico per lotto, scarico manuale con causale, operatore e macchinario aziendali, elenchi per campagna, giacenza attuale, ricerca, controllo revoche e scadenze, consumi di prodotto per anno e campo | Carico e scarico con più righe, qualifica del fornitore, giacenza storica a data, quantità per ettaro e per sostanza attiva |
-| Fertilizzanti | Lettura dell’inventario per orto con le unità originali | Collegare registrazione dei movimenti e impieghi |
+| Fertilizzanti | Carichi, scarichi manuali, giacenze e storico annuale sulla stessa voce di inventario | Riconciliare gli impieghi con le concimazioni |
 | Corroboranti | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Identificare prodotti e unità nel catalogo |
 | Sostanze di base | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Identificare prodotti e composizione nel catalogo |
 | Sementi | Collegamento all’archivio sementi dell’orto | Riconciliare i movimenti con le semine |
@@ -32,3 +32,9 @@ La modalità predefinita conserva carichi e scarichi nel browser per account e o
 Il file `supabase/migrations/20261209130000_notebook_materials.sql` predispone tabelle di lotti e scarichi, politiche di lettura per proprietario, vista paginata e funzione transazionale. Il passaggio previsto è collaudare la migrazione in un database di prova autorizzato, verificare accessi e scarichi concorrenti, quindi configurare `NEXT_PUBLIC_NOTEBOOK_MATERIAL_STORAGE=supabase` prima della build dell’ambiente interessato.
 
 L’operatore avvia il trasferimento per categoria dal browser di origine. Ogni lotto e i suoi movimenti conservano gli UUID locali. Una richiesta ripetuta verifica i dati già presenti e inserisce solo gli scarichi mancanti. Identificativi con dati discordanti causano il rollback del lotto. Le copie nel browser rimangono disponibili. Un errore del database è mostrato all’operatore.
+
+## Fertilizzanti
+
+Il Quaderno legge le quantità da `fertilizer_inventory` per orto. I movimenti di questo browser sono separati per utente e orto e identificano la riga originale. Un primo carico assegna un UUID a un prodotto nuovo. I movimenti usano la precisione della tabella, fino a due decimali, nelle unità kg, g, L e ml. Giacenze, settori e stampa usano lo stesso saldo. Il cambio di anno filtra solo lo storico.
+
+Per attivare il registro condiviso occorre prima collaudare la migrazione `20261209140000_notebook_fertilizer_movements.sql` su un database di prova e poi configurare `NEXT_PUBLIC_NOTEBOOK_FERTILIZER_STORAGE=supabase` prima della build. Il trasferimento dei movimenti dal browser aggiorna la tabella di inventario e il registro in un’unica transazione, conservando gli identificativi. Verificare su database gli accessi per orto, la ripetizione del trasferimento e due scarichi concorrenti sull’ultima disponibilità.

@@ -71,6 +71,7 @@ export function productUsage(entries: NotebookEntry[], byParcel: boolean) {
 export type FertilizerStockRow = {
   id: string
   fertilizer_name: string
+  purchase_date?: string | null
   quantity: number
   quantity_unit: string
   expiry_date: string | null
