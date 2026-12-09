@@ -27,13 +27,45 @@ type Source = keyof typeof sources
 export type NotebookData = Partial<Record<Source, NotebookRow[]>>
 export const notebookSources = Object.keys(sources) as Source[]
 
+// Queste due migrazioni sono additive. I campi di identità, storico e annullamento
+// restano obbligatori anche sui database precedenti.
+const annexColumns = ['area_identification_method','surface_type']
+const useColumns = ['use_type','structure_ref','structure_volume_m3','structure_surface_m2','seed_quantity','seed_quantity_unit','seed_lot_code']
+function earlierProjection(columns:string,error:{code:string;message:string}):string|undefined {
+  if(error.code!=='42703') return
+  const missing=/^column (?:treatment_register\.)?"?([a-z_]+)"? does not exist$/.exec(error.message)?.[1]
+  if(!missing) return
+  const omit=annexColumns.includes(missing)?[...annexColumns,...useColumns]:useColumns.includes(missing)?useColumns:[]
+  if(!omit.length||!columns.split(',').includes(missing))return
+  return columns.split(',').filter(k=>!omit.includes(k)).join(',')
+}
+class MissingNotebookSnapshot extends Error {}
+export type NotebookMode = 'extended'|'standard'|'basic'
+
 export async function notebookSnapshot(db:SupabaseClient, gardenId:string, ownerId:string|null, phyto=false):Promise<NotebookData> {
   const {data,error}=await db.rpc('notebook_snapshot',{p_garden:gardenId,p_owner:ownerId,p_phyto:phyto})
+  if(error?.code==='PGRST202') throw new MissingNotebookSnapshot('Istantanea del Quaderno non installata')
   if(error || !data || !Array.isArray(data.treatment_register)) throw new Error('Istantanea del Quaderno non disponibile')
   return data as NotebookData
 }
 
-export async function loadNotebookData(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false, sharedIds?:string[]) {
+export async function readNotebookForDisplay(db:SupabaseClient,gardenId:string):Promise<{rows:NotebookData;mode:NotebookMode}> {
+  try {
+    return {rows:await notebookSnapshot(db,gardenId,null),mode:'extended'}
+  } catch(error) {
+    if(!(error instanceof MissingNotebookSnapshot))throw error
+  }
+  let mode:NotebookMode='standard'
+  const rows=await readTables(db,gardenId,undefined,false,undefined,()=>{mode='basic'})
+  return {rows,mode}
+}
+
+// La lettura per export e condivisioni mantiene la proiezione completa.
+export async function loadNotebookData(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false, sharedIds?:string[]):Promise<NotebookData> {
+  return readTables(db,gardenId,ownerId,treatmentsOnly,sharedIds)
+}
+
+async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string, treatmentsOnly=false, sharedIds?:string[], onBasic?:()=>void):Promise<NotebookData> {
   if(sharedIds && sharedIds.length>100) {
     const rows:NotebookRow[]=[]
     for(let i=0;i<sharedIds.length;i+=100){
@@ -47,14 +79,20 @@ export async function loadNotebookData(db: SupabaseClient, gardenId: string, own
     if (sharedIds && table !== 'treatment_register') return
     if (treatmentsOnly && !['treatment_register','farm_parcels'].includes(table)) return
     const rows: NotebookRow[] = []
+    let columns=sources[table]
     for (;;) {
-      let q = db.from(table).select(sources[table], {count:'exact'}).eq('garden_id',gardenId)
+      let q = db.from(table).select(columns, {count:'exact'}).eq('garden_id',gardenId)
       if (sharedIds) q=q.in('id',sharedIds).is('voided_at',null)
       if (ownerId && table==='treatment_register') q=q.eq('user_id',ownerId)
       if (table==='garden_tasks') q=q.eq('completed',true).in('task_type',['Sowing','Transplant'])
       if (table==='watering_logs') q=q.eq('completed',true)
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
-      if (error) throw new Error('Dati non disponibili per ' + table)
+      if (error) {
+        const earlier=onBasic && table==='treatment_register' && earlierProjection(columns,error)
+        if(earlier){columns=earlier;onBasic?.();continue}
+        if(table==='treatment_register')throw new Error('Impossibile leggere il registro dei trattamenti.')
+        throw new Error('Impossibile leggere le attività del Quaderno.')
+      }
       if (!data?.length) break
       rows.push(...data as unknown as NotebookRow[])
       if (count!==null && rows.length>=count) break
@@ -73,7 +111,9 @@ export async function recentOperations(db:SupabaseClient, garden:string) {
     ['garden_tasks','actual_completed_date'],['garden_tasks','date'],
   ] as const
   const pages=await Promise.all(dates.map(async ([table,date])=>{
-    let query=db.from(table).select(sources[table]).eq('garden_id',garden).not(date,'is',null)
+    // Il riepilogo Oggi riporta titolo e data. Non richiede campi di dettaglio del registro.
+    const columns=table==='treatment_register'?'id,treatment_date,product_name,crop_name,parcel_id,parcel_label,voided_at':sources[table]
+    let query=db.from(table).select(columns).eq('garden_id',garden).not(date,'is',null)
     if(table==='treatment_register') query=query.is('voided_at',null)
     if(table==='watering_logs'||table==='garden_tasks') query=query.eq('completed',true)
     if(table==='garden_tasks') {

@@ -19,7 +19,7 @@ import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
-import { buildEntries, campaignView, harvestWarnings, kinds, loadNotebookData, notebookSnapshot, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
+import { buildEntries, campaignView, harvestWarnings, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
 
 const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,Users,Tractor,ClipboardCheck]
@@ -44,7 +44,7 @@ function showField(key:string, entry:NotebookEntry) {
   if (key === 'area_treated' || key === 'surface_type') return type === 'superfici'
   return true
 }
-function Events({entries,refresh,detail,onDetail,readOnly}:{readOnly:boolean;entries:NotebookEntry[];refresh:()=>void;detail:string;onDetail:(key:string)=>void}) {
+function Events({entries,refresh,detail,onDetail,readOnly,extended}:{extended:boolean;readOnly:boolean;entries:NotebookEntry[];refresh:()=>void;detail:string;onDetail:(key:string)=>void}) {
   if (!entries.length) return <p className="py-6 text-sm text-gray-600">Nessuna registrazione con questi filtri.</p>
   return <ul className="divide-y divide-gray-200">{entries.map(e=><li key={entryKey(e)} className="py-4">
     <details open={detail===entryKey(e)} ref={node=>{if(node?.open) node.scrollIntoView({block:'center'})}}>
@@ -58,7 +58,7 @@ function Events({entries,refresh,detail,onDetail,readOnly}:{readOnly:boolean;ent
       <div><dt className="text-gray-500">Appezzamento</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
-    {detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
+    {extended&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions readOnly={readOnly} entry={e} refresh={refresh}/>}
     </details>
   </li>)}</ul>
@@ -86,7 +86,9 @@ function Notebook() {
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
   const [loadedGarden,setLoadedGarden]=useState('')
-  const [legacy,setLegacy]=useState(false)
+  const [mode,setMode]=useState<NotebookMode>('extended')
+  const legacy=mode!=='extended'
+  const basic=mode==='basic'
   const [records,setRecords]=useState<NotebookData>()
   const data=loadedGarden===garden?records:undefined
   const today=useRegistrationDay()
@@ -118,11 +120,11 @@ function Notebook() {
       if(!list.some(g=>g.id===garden)){setError('Orto non disponibile.');return}
       const readOnly=!!list.find(g=>g.id===garden)?.archivedAt
       const [records,items,executionPlans]=await Promise.all([
-        notebookSnapshot(db,garden,null).then(rows=>({rows,legacy:false})).catch(async()=>({rows:await loadNotebookData(db,garden),legacy:true})),
+        readNotebookForDisplay(db,garden),
         readOnly ? [] : storage.getPhytoInventory(garden),
         readOnly ? [] : loadExecutionPlans(db,garden).catch(()=>null),
       ])
-      if(current){setLoadedGarden(garden);setRecords(records.rows);setLegacy(records.legacy);setInventory(items);setPlans(executionPlans)}
+      if(current){setLoadedGarden(garden);setRecords(records.rows);setMode(records.mode);setInventory(items);setPlans(executionPlans)}
     }
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
@@ -150,7 +152,7 @@ function Notebook() {
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>
       <div className="flex flex-wrap gap-2">
-        {!!data && !!gardens.length && <>{!archived && <Link href={'/app/nutrition?tab=treatments&garden='+encodeURIComponent(garden)+'&returnTo='+returnTo} className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>}
+        {!!data && !!gardens.length && !basic && <>{!archived && <Link href={'/app/nutrition?tab=treatments&garden='+encodeURIComponent(garden)+'&returnTo='+returnTo} className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>}
         <Link href={'/app/export?dataset=campaign_notebook&garden_id='+encodeURIComponent(garden)+'&year='+year+'&returnTo='+returnTo} className={secondary+' inline-flex items-center gap-1'}><Download size={16}/>Esporta</Link></>}
         <Link href="/docs/manual/47-quaderno-campagna" className={secondary+' hidden items-center gap-1 sm:inline-flex'}><BookOpen size={16} aria-hidden/>Guida</Link>
         <button className={secondary} aria-label="Aggiorna quaderno" onClick={refresh}><RefreshCw size={16}/></button>
@@ -183,7 +185,7 @@ function Notebook() {
           })}
         </nav>
         <div className="min-w-0 space-y-5">
-      {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">Vista base. Storico esteso e dati integrativi non disponibili. Verifica la connessione e la migrazione del database. <button className="underline" onClick={refresh}>Riprova</button></p>}
+      {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">{basic?'Registro trattamenti in modalità di consultazione. Puoi leggere le operazioni registrate. Per inserire o rettificare trattamenti ed esportare il Quaderno occorre aggiornare il database.':'Vista base. Lo storico esteso e i dati integrativi saranno disponibili dopo l’aggiornamento del database.'} <button className="underline" onClick={refresh}>Riprova</button></p>}
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
         Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>
       </p>}
@@ -233,7 +235,7 @@ function Notebook() {
           <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con intervallo registrato e posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
           {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni.</p>)}
-          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events readOnly={archived} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
+          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{tab==='Riepilogo'?'Ultime operazioni':section}</h2>
@@ -241,8 +243,8 @@ function Notebook() {
               <option value="Operazioni">Tutte le operazioni</option>{labels.map(t=><option key={t}>{t}</option>)}
             </select> : <button className="min-h-11 text-sm font-semibold text-emerald-800" onClick={()=>setTab('Operazioni')}>Vedi tutte</button>}
           </div>
-          <Events readOnly={archived} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
-          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events readOnly={archived} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided}/></details>}
+          <Events extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
+          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided}/></details>}
         </>}
       </section>
         </div>

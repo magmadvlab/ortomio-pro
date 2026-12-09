@@ -61,7 +61,7 @@
         {
           "id": "notebook-help",
           "title": "Problemi con il Quaderno",
-          "description": "Controlla registrazioni mancanti, scarichi di magazzino e filtri.",
+          "description": "Verifica modalità di consultazione, registrazioni mancanti, scarichi di magazzino e filtri.",
           "type": "manual",
           "link": "/docs/manual/42-troubleshooting#quaderno-di-campagna"
         }

@@ -49,6 +49,7 @@ Per NDVI assente controlla terreno, coordinate, data e disponibilità del serviz
 
 | Problema | Cosa verificare |
 | --- | --- |
+| Registro trattamenti in modalità di consultazione | Puoi consultare le operazioni esistenti. Chi gestisce il database deve verificare le migrazioni prima di abilitare i campi nuovi e le relative azioni. Dopo l’aggiornamento premi **Riprova**. |
 | Manca una registrazione | Verifica account cloud, orto e campagna. Togli il filtro appezzamento e premi **Aggiorna quaderno**. Controlla che il trattamento sia stato completato prima di riprovare. |
 | Non trovo **Completa trattamento** | Verifica lo stato del lavoro. Il comando compare dopo **Avvia trattamento**. |
 | Il catalogo non permette di compilare la scheda | Controlla stato e data del prodotto. Le voci sospese, revocate, scadute o incomplete restano solo consultabili. |

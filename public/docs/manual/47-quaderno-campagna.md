@@ -46,7 +46,7 @@ Nella vista base la soglia è calcolata dalla data di inserimento. Per i registr
 
 ### Integrare le operazioni
 
-Per il trattamento indica la superficie della coltura, la porzione e il riferimento effettivo. Il totale calcolato distingue il prodotto dalla miscela. Per un concime verifica il titolo e la base dichiarata (P o P₂O₅). Per la fertirrigazione usa l’ID della concimazione collegata. Salva con una motivazione. Se vedi **Vista base**, attendi il ripristino della connessione o l’aggiornamento del database prima di controllare questi dati.
+Per il trattamento indica la superficie della coltura, la porzione e il riferimento effettivo. Il totale calcolato distingue il prodotto dalla miscela. Per un concime verifica il titolo e la base dichiarata (P o P₂O₅). Per la fertirrigazione usa l’ID della concimazione collegata. Salva con una motivazione. Se vedi **Vista base**, il database deve essere aggiornato per mostrare lo storico esteso e i dati integrativi. Se compare **Registro trattamenti in modalità di consultazione**, puoi scegliere la campagna e aprire i trattamenti già registrati. I comandi per inserire, rettificare ed esportare dal Quaderno saranno disponibili dopo l’aggiornamento. Puoi poi premere **Riprova**.
 
 ### Importare trattamenti e conservare documenti
 
