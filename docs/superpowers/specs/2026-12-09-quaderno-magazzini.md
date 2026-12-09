@@ -13,11 +13,11 @@ Il percorso parte dal Quaderno con l’orto selezionato. Il riferimento funziona
 | Sementi | Carichi, scarichi per semina, resi, scarti, conteggio iniziale e giacenze su seed_inventory | Collaudare e attivare il registro condiviso |
 | Trappole | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Collegare scorte e installazioni |
 | Ausiliari | Carichi per lotto, scarichi per causale, giacenze, settori e stampa | Collegare scorte e rilasci |
-| Piantine | Collegamento al vivaio dell’orto | Riconciliare disponibilità e trapianti |
+| Piantine | Carichi, scarichi per trapianto, resi, scarti e giacenze sui lotti del vivaio | Collaudare e attivare il registro condiviso |
 | Derrate | Collegamento alle raccolte | Collegare lotti raccolti, settori e uscite |
-| Settori di stoccaggio | Consultazione per settore delle giacenze di sette categorie, inclusi i prodotti senza ubicazione | Anagrafica condivisa dei settori |
+| Settori di stoccaggio | Consultazione per settore delle giacenze di otto categorie, inclusi i prodotti senza ubicazione | Anagrafica condivisa dei settori |
 | Etichette e SDS | Collegamento al fascicolo documenti | Associare direttamente documento, revisione e prodotto |
-| Stampa situazione magazzino | Stampa o PDF delle giacenze attuali di sette categorie, suddivise per settore e orto | Estendere alle altre categorie e ai saldi storici |
+| Stampa situazione magazzino | Stampa o PDF delle giacenze attuali di otto categorie, suddivise per settore e orto | Estendere alle altre categorie e ai saldi storici |
 
 ## Dati e verifiche
 
@@ -44,3 +44,9 @@ Per attivare il registro condiviso occorre prima collaudare la migrazione `20261
 Le bustine provengono da `seed_inventory`, lo stesso archivio usato da Piante → Sementi. Il saldo usa il conteggio corrente e i movimenti del browser. Un livello qualitativo richiede un conteggio iniziale, salvo una bustina esaurita che parte da zero. Le quantità sono numeri interi di semi. Il registro conserva l’UUID della bustina e, per la semina, la tabella e l’ID di origine del Quaderno. La stessa coppia semina/bustina può essere registrata una sola volta. Il collegamento di un consumo già contabilizzato conserva il saldo.
 
 La migrazione predisposta `20261209150000_notebook_seed_movements.sql` aggiorna bustine e storico in una transazione. Prima di attivare `NEXT_PUBLIC_NOTEBOOK_SEED_STORAGE=supabase` in fase di build, verificare su un database di prova l’isolamento per orto, il vincolo sul collegamento e il trasferimento ripetuto. I movimenti locali si trasferiscono dal browser di origine.
+
+## Piantine
+
+Il Quaderno usa i lotti di `seedling_batches` dell’orto selezionato. Il primo carico identifica un lotto di produzione aziendale o acquistato. Gli scarichi per trapianto conservano la tabella e l’identificativo della registrazione. Ogni coppia lotto/trapianto ammette un solo collegamento. Se il vivaio ha già scalato le piantine, si registra il collegamento con effetto zero sulla disponibilità.
+
+La modalità locale conserva i movimenti per account e orto nel browser. Settori e stampa leggono lo stesso saldo. Il file `20261209160000_notebook_seedling_movements.sql` predispone il trasferimento transazionale al database, con gli stessi identificativi. Collaudare su un database di prova accessi, concorrenza e importazione ripetuta prima di attivare `NEXT_PUBLIC_NOTEBOOK_SEEDLING_STORAGE=supabase`.

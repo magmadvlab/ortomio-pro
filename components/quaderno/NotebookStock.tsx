@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { materialCategories, isMaterialCategory } from '@/services/notebookMaterials'
+import { SeedlingStock } from './SeedlingStock'
 import { SeedStock } from './SeedStock'
 import { FertilizerStock } from './FertilizerStock'
 import { MaterialStock } from './MaterialStock'
@@ -48,11 +49,13 @@ export function NotebookStock({
   const [includeEmpty, setIncludeEmpty] = useState(false)
   const section = detail.startsWith('sementi:')
     ? 'sementi'
-    : isMaterialCategory(detail) ||
-        ['fertilizzanti', 'sementi', 'settori', 'stampa'].includes(detail) ||
-        Object.hasOwn(tabs, detail)
-      ? detail
-      : 'agrofarmaci'
+    : detail.startsWith('piantine:')
+      ? 'piantine'
+      : isMaterialCategory(detail) ||
+          ['fertilizzanti', 'sementi', 'piantine', 'settori', 'stampa'].includes(detail) ||
+          Object.hasOwn(tabs, detail)
+        ? detail
+        : 'agrofarmaci'
   const inventory = visibleLots(items, query, includeEmpty)
   const usage = productUsage(entries, section === 'campo')
   const cropQuery = new URLSearchParams({ garden })
@@ -93,20 +96,24 @@ export function NotebookStock({
             {materialCategories[id]}
           </Link>
         ))}
-        <Link href={'/app/plants?tab=seedlings&' + cropQuery} className={secondary}>
+        <Link
+          href={href('piantine')}
+          aria-current={section === 'piantine' ? 'page' : undefined}
+          className={section === 'piantine' ? primary : secondary}
+        >
           Piantine
         </Link>
         <Link href={'/app/harvest?' + cropQuery} className={secondary}>
           Derrate · raccolte
+        </Link>
+        <Link href={href('settori')} className={section === 'settori' ? primary : secondary}>
+          Settori di stoccaggio
         </Link>
         <Link
           href={notebookHref({ ...location, tab: directoryTab, detail: 'documents' })}
           className={secondary}
         >
           Etichette e SDS · fascicolo
-        </Link>
-        <Link href={href('settori')} className={section === 'settori' ? primary : secondary}>
-          Settori di stoccaggio
         </Link>
         <Link href={href('stampa')} className={section === 'stampa' ? primary : secondary}>
           Stampa situazione magazzino
@@ -122,6 +129,8 @@ export function NotebookStock({
           items={items}
           printable={section === 'stampa'}
         />
+      ) : section === 'piantine' ? (
+        <SeedlingStock location={location} entries={entries} today={today} />
       ) : section === 'sementi' ? (
         <SeedStock location={location} entries={entries} today={today} />
       ) : section === 'fertilizzanti' ? (

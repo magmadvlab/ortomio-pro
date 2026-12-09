@@ -18,8 +18,8 @@ const sources = {
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
   mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',
   harvest_logs:'id,harvest_date,field_row_id,zone_id,plant_name,quantity,unit,variety',
-  planting_batches:'id,field_row_id,plant_name,variety,sowing_date,transplanting_date,plants_count,seed_packet_id,seeds_used',
-  garden_tasks:'id,field_row_id,bed_row_id,zone_id,task_type,completed,actual_completed_date,date,plant_name,variety,seed_packet_id',
+  planting_batches:'id,field_row_id,plant_name,variety,sowing_date,transplanting_date,plants_count,seed_packet_id,seeds_used,seedling_batch_id',
+  garden_tasks:'id,field_row_id,bed_row_id,zone_id,task_type,completed,actual_completed_date,date,plant_name,variety,seed_packet_id,seedling_batch_id',
   farm_parcels:'id,farm_id,name,pcg_reference,cadastral_municipality,sheet,parcel,subparcel,area_ha,field_row_id,zone_id',
   field_rows:'id,zone_id',
 }
@@ -88,9 +88,9 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
       if (table==='watering_logs') q=q.eq('completed',true)
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
       if (error) {
-        // Older installations can lack the optional packet link or the seed count.
+        // Older installations may lack seed and nursery references or the seed count.
         if (error.code==='42703' && (table==='garden_tasks' || table==='planting_batches')) {
-          const missing=/^column (?:[a-z_]+\.)?"?(seed_packet_id|seeds_used)"? does not exist$/.exec(error.message)?.[1]
+          const missing=/^column (?:[a-z_]+\.)?"?(seed_packet_id|seeds_used|seedling_batch_id)"? does not exist$/.exec(error.message)?.[1]
           if(missing && columns.split(',').includes(missing)) {
             columns=columns.split(',').filter(k=>k!==missing).join(',')
             continue

@@ -39,13 +39,19 @@ Per registrare i semi utilizzati, apri **Scarico per semina** e seleziona una se
 
 In modalità locale i movimenti delle sementi restano nel browser per account e orto. Ritrovi le giacenze nel prospetto di magazzino e in stampa. Le bustine con disponibilità indicativa sono elencate fra le **Bustine da contare**. Dopo l’attivazione del registro condiviso, usa il pulsante di trasferimento sul browser di origine.
 
-**Piantine** apre il vivaio. **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
+In **Magazzino → Piantine** scegli **Carico**, seleziona un lotto del vivaio oppure **Nuovo lotto** e indica data e numero di piantine. Per un nuovo lotto indica specie, origine e ubicazione. Usa **Reso** o **Scarto** per un’uscita manuale.
+
+Da **Trapianti → Apri scarico piantine** ritrovi data e lotto associato. Verifica la quantità. Se il vivaio ha già aggiornato il saldo, lascia selezionata **Quantità già scalata dal vivaio**. Per un trapianto senza lotto associato, scegli il lotto e indica se il consumo è già contabilizzato. Lo storico annuale consente di riaprire il trapianto. **Apri vivaio dell’orto** porta all’archivio originale.
+
+I movimenti locali appartengono all’account e all’orto in questo browser. Le giacenze del Quaderno, i settori e la stampa comprendono questi movimenti. Il vivaio condiviso riceverà gli aggiornamenti con il futuro trasferimento al database.
+
+**Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
 
 Da **Quaderno → Magazzino** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
 
 La dicitura sotto il titolo indica dove sono conservati i dati. In modalità browser ritrovi i lotti con lo stesso account, orto e browser. Quando l’archivio aziendale Supabase sarà attivo, apri ogni categoria nello stesso browser e usa **Trasferisci al database i lotti di questo browser**. Il trasferimento conserva carichi, scarichi e identificativi. Se si interrompe, riapri la categoria e riprendi dai lotti ancora da trasferire.
 
-In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti, sementi e delle quattro categorie appena descritte, raggruppate per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
+In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti, sementi, piantine e delle quattro categorie appena descritte, raggruppate per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
 
 Per gli agrofarmaci, gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
 

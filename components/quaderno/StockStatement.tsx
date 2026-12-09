@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PhytoInventoryItemDB } from '@/types'
+import { useSeedlingStock } from './useSeedlingStock'
+import { batchName, nurseryLocations } from '@/services/notebookSeedlings'
 import { useSeedStock } from './useSeedStock'
 import { packetName } from '@/services/notebookSeeds'
 import { useFertilizerStock } from './useFertilizerStock'
@@ -25,10 +27,22 @@ export function StockStatement({
   today: string
   printable: boolean
 }) {
+  const seedlings = useSeedlingStock(garden)
   const seeds = useSeedStock(garden)
   const materials = useNotebookMaterials(garden)
   const fertilizers = useFertilizerStock(garden)
   const [includeEmpty, setIncludeEmpty] = useState(false)
+  if (seedlings.error || seedlings.data?.conflicts.size)
+    return (
+      <p role="alert">
+        {seedlings.error ||
+          'Giacenze piantine da verificare: ' +
+            Array.from(seedlings.data!.conflicts.values()).join(', ')}{' '}
+        <button className={secondary} onClick={seedlings.refresh}>
+          Riprova
+        </button>
+      </p>
+    )
   if (seeds.error || seeds.data?.conflicts.size)
     return (
       <p role="alert">
@@ -60,9 +74,18 @@ export function StockStatement({
         )}
       </p>
     )
-  if (!seeds.data || !fertilizers.data || materials.loading)
+  if (!seedlings.data || !seeds.data || !fertilizers.data || materials.loading)
     return <p role="status">Caricamento delle giacenze…</p>
   const groups = stockBySector(items, fertilizers.data.rows, includeEmpty, [
+    ...seedlings.data.batches.map((b) => ({
+      id: b.id,
+      category: 'Piantine',
+      product: batchName(b),
+      lot: b.id.slice(-8),
+      quantity: b.current_quantity,
+      unit: 'piantine',
+      sector: nurseryLocations[b.location],
+    })),
     ...materialStockLines(materials.lots),
     ...seeds.data.packets.flatMap((p) =>
       p.current_quantity === null
@@ -90,7 +113,7 @@ export function StockStatement({
         {gardenName} · {today.split('-').reverse().join('/')}
       </p>
       <p>
-        Agrofarmaci, fertilizzanti, corroboranti, sostanze di base, sementi, trappole e ausiliari ·{' '}
+        Agrofarmaci, fertilizzanti, corroboranti, sostanze di base, sementi, trappole, ausiliari e piantine ·{' '}
         {includeEmpty ? 'Giacenze a zero incluse' : 'Giacenze diverse da zero'}
       </p>
       {!fertilizers.cloud && (
@@ -101,6 +124,7 @@ export function StockStatement({
           Per corroboranti, sostanze di base, trappole e ausiliari sono inclusi i lotti di questo browser.
         </p>
       )}
+      {!seedlings.cloud && <p>Le giacenze piantine comprendono i movimenti registrati in questo browser.</p>}
       {!seeds.cloud && <p>Le giacenze sementi comprendono i movimenti registrati in questo browser.</p>}
       {!!uncounted.length && (
         <section>
