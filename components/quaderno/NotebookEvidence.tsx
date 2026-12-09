@@ -1,0 +1,87 @@
+'use client'
+
+import { useRef, useState } from 'react'
+import { getSupabaseClient } from '@/config/supabase'
+import { detailOf, totalApplied } from '@/services/notebookChecks'
+import type { NotebookEntry } from '@/services/campaignNotebookService'
+import { control, primary } from './FarmProfileForm'
+
+type Field=[string,string,('number'|'date'|string[])?]
+const actors:Field[]=[['executor','Esecutore'],['compiler','Compilatore'],['client','Committente'],['signing','Riferimento alla scheda o firma']]
+const totals:Field[]=[['declaredTotal','Totale dichiarato','number'],['totalUnit','Unità del totale',['kg','L']]]
+function fieldsFor(e:NotebookEntry):Field[]{
+  if(e.kind==='Concimazione') return [
+    ['fertilizerKind','Tipo di concime'],['phosphorus','Titolo di fosforo (%)','number'],['basis','Base dichiarata',['P','P2O5']],
+    ['nitrogen','Azoto (%)','number'],['potassium','Potassio (%)','number'],...totals,...actors]
+  if(e.kind==='Irrigazione') return [
+    ['waterArea','Superficie irrigata (m²)','number'],['waterSource','Fonte idrica'],['permit','Concessione ed ente'],
+    ['permitExpiry','Scadenza concessione','date'],['fertilizerId','ID concimazione collegata'],...actors]
+  if(e.kind!=='Trattamento') return actors
+  const fields:Field[]=[['medium','Supporto iniziale',['carta','digitale','ignoto']],['firstNote','Prima annotazione','date'],
+    ['converted','Conversione digitale','date'],['reference','Riferimento area e campagna'],['labelVersion','Etichetta e versione']]
+  if(e.details.area_identification_method==='gps') fields.push(['latitude','Latitudine','number'],['longitude','Longitudine','number'])
+  if((e.details.use_type||'superfici')==='superfici') fields.push(['cropHa','Coltura (ha)','number'],['fraction','Porzione trattata'])
+  return [...fields,...totals,...actors,['equipmentCheck','Scadenza controllo funzionale','date'],
+    ['adjusted','Regolazione macchina','date'],['sprayVolume','Volume di irrorazione (L/ha)','number']]
+}
+
+type Version={seq:number;recorded_at:string;reason:string|null;operation:string;payload:Record<string,unknown>}
+export function NotebookEvidence({entry:e,readOnly,refresh}:{entry:NotebookEntry;readOnly:boolean;refresh:()=>void}) {
+  const [versions,setVersions]=useState<Version[]>([])
+  const [message,setMessage]=useState('')
+  const [busy,setBusy]=useState(false)
+  const attempt=useRef({key:'',id:''})
+  const details=detailOf(e.details), fields=fieldsFor(e), total=totalApplied(e.details)
+  const garden=e.details.garden_id
+  if(!garden || !e.details.book_context) return null
+  const load=async()=>{
+    const db=getSupabaseClient()
+    if(!db) return
+    const {data,error}=await db.from('notebook_history').select('seq,recorded_at,operation,reason,payload')
+      .eq('garden_id',garden).eq('source_table',e.sourceTable).eq('source_id',e.sourceId)
+      .order('seq',{ascending:false}).range(versions.length,versions.length+49)
+    if(error) setMessage('Storico non disponibile.')
+    else if(!data?.length) setMessage('Fine dello storico disponibile.')
+    else setVersions(v=>[...v,...data])
+  }
+  return <div className="my-3 space-y-3 text-sm">
+    {total && <strong>Totale calcolato · {total.value} {total.unit}</strong>}
+    <details className="rounded-xl border border-emerald-100 p-3" open={!!e.details.book_recheck||undefined}>
+      <summary className="cursor-pointer font-semibold text-emerald-900">Dati integrativi e storico</summary>
+      <p className="my-2 break-all text-xs">ID operazione · {e.sourceId}</p>
+      <form onSubmit={async event=>{
+        event.preventDefault()
+        if(readOnly||busy)return
+        const form=new FormData(event.currentTarget)
+        const detail=Object.fromEntries(fields.map(([key])=>[key,String(form.get(key)??'').trim()]).filter(([,v])=>v))
+        const reason=String(form.get('reason')??'').trim()
+        if(!reason){setMessage('Indica la motivazione.');return}
+        const key=JSON.stringify([detail,reason])
+        if(attempt.current.key!==key) attempt.current={key,id:crypto.randomUUID()}
+        setBusy(true);setMessage('')
+        try {
+          const db=getSupabaseClient()
+          if(!db)throw new Error()
+          const {error}=await db.rpc('save_notebook_detail',{p_garden:garden,p_table:e.sourceTable,p_id:e.sourceId,
+            p_expected:e.details.book_version??0,p_request:attempt.current.id,p_reason:reason,p_detail:detail})
+          if(error){setMessage(error.message.includes('revision_conflict')?'La registrazione è cambiata. Ricarica prima di modificare.':'Controlla date, valori e collegamenti. Salvataggio non confermato.');return}
+          refresh()
+        }catch{setMessage('Connessione assente. Riprova con gli stessi dati.')}finally{setBusy(false)}
+      }}>
+        <fieldset disabled={readOnly||busy} className="grid gap-3 sm:grid-cols-2">
+          {fields.map(([name,label,type])=><label key={name}>{label}
+            {Array.isArray(type)?<select className={control} name={name} defaultValue={details[name]??''}>
+              <option value="">Da verificare</option>{type.map(t=><option key={t}>{t}</option>)}</select>:
+              <input className={control} type={type??'text'} step={type==='number'?'any':undefined}
+                maxLength={500} defaultValue={details[name]??''} name={name}/>}</label>)}
+          {!readOnly&&<><label>Motivo della modifica<input name="reason" required maxLength={500} className={control}/></label>
+            <button type="submit" className={primary}>Salva integrazioni</button></>}
+        </fieldset>
+      </form>
+      <button type="button" className="my-3 underline" onClick={load}>{versions.length?'Altre versioni':'Consulta storico'}</button>
+      {versions.map(v=><details key={v.seq}><summary className="cursor-pointer">{new Date(v.recorded_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'})} · {v.operation} · {v.reason}</summary>
+        <dl>{Object.entries(v.payload).filter(([,value])=>value!=null).map(([k,value])=><div key={k} className="break-words py-1"><dt className="font-medium">{fields.find(f=>f[0]===k)?.[1]??k}</dt><dd>{String(value)}</dd></div>)}</dl></details>)}
+      <p role="status">{message}</p>
+    </details>
+  </div>
+}

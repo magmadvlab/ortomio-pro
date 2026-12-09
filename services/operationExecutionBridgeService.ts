@@ -1,3 +1,4 @@
+import { missingTreatmentFields, plannerTreatmentFields } from './treatmentCompletenessService'
 import type { FertilizerApplicationLogDB, GardenTask } from '../types'
 import type { WateringLog } from '../types/microzoneTracking'
 import type { NutritionTreatment } from '../types/nutrition'
@@ -7,6 +8,7 @@ import {
   type UnifiedOperationRequest,
   type UnifiedOperationResponse
 } from './unifiedOperationsService'
+import { requireTreatmentExecutionDate } from './qdcaCompliance'
 import { appendSourceTaskReference } from './taskExecutionTraceService'
 
 type LegacyWateringExecutionInput = Omit<WateringLog, 'id' | 'createdAt'> & {
@@ -234,6 +236,14 @@ export async function executeNutritionTreatmentThroughUnifiedService(
   treatment: NutritionTreatment,
   registerContext: NutritionTreatmentRegisterContext = {}
 ) {
+  const fertilization=treatment.treatmentType==='fertilization'
+  const operationDate=fertilization ? treatment.actualApplicationDate||treatment.scheduledDate
+    : requireTreatmentExecutionDate(treatment.actualApplicationDate)
+  const targetPest=treatment.targetPest||registerContext.targetPest
+  if(!fertilization){
+    const missing=missingTreatmentFields(plannerTreatmentFields({...treatment,targetPest},registerContext.registrationNumber),true)
+    if(missing.length)throw Error('Completa i dati obbligatori del trattamento · '+missing.join(', '))
+  }
   const unifiedOperationsService = createUnifiedOperationsService(storageProvider)
 
   const level: UnifiedOperationRequest['level'] =
@@ -246,17 +256,22 @@ export async function executeNutritionTreatmentThroughUnifiedService(
   const response = await unifiedOperationsService.executeUnifiedOperation({
     level,
     gardenId: treatment.gardenId,
+    productionUnitIds: treatment.productionUnitIds,
+    waterApplicationMode: treatment.waterApplicationMode,
+    waterVolumeHlPerHa: treatment.waterVolumeHlPerHa,
+    totalWaterHl: treatment.totalWaterHl,
     fieldRowId: treatment.fieldRowId,
     plantIds: treatment.plantIds,
     operationType: treatment.treatmentType === 'fertilization' ? 'fertilizing' : 'treatment',
-    operationDate: treatment.actualApplicationDate || treatment.scheduledDate,
+    operationDate,
     operationTime: treatment.applicationTime,
     treatmentKind: treatment.treatmentType,
     cropName: registerContext.cropName,
+    eppoCode: treatment.eppoCode ?? undefined,
     registrationNumber: registerContext.registrationNumber,
-    targetPest: registerContext.targetPest,
+    targetPest,
     operatorName: treatment.operatorName,
-    operatorId: treatment.operatorId,
+    operatorId: treatment.farmOperatorId ?? treatment.operatorId,
     quantity: treatment.dosage,
     unit: treatment.dosageUnit,
     productName: treatment.productName,

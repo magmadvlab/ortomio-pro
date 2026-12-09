@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { NotImplementedSianGateway, SianUnavailableError, type SianGateway } from '../../services/sian/sianGateway'
+import { sectionInventory } from '../../services/sian/notebookReadiness'
+import { buildEntries } from '../../services/campaignNotebookService'
 import { MockSianGateway } from './fixtures/MockSianGateway'
 
 const campaign = { cuaa:'00743110157', year:2027, entries:[] }
@@ -35,4 +37,12 @@ test('La ricevuta di test è marcata come simulazione e isolata per istanza',asy
   const rejected=new MockSianGateway(new Map(),'rejected')
   const result=await rejected.submitNotebook(campaign)
   assert.equal((await rejected.getReceipt(result.id))?.status,'rejected')
+})
+
+test('Le dieci sezioni preparatorie escludono gli annullati e distinguono le informazioni assenti',()=>{
+  const entry={id:'a',treatment_date:'2027-01-01',use_type:'sementi'}
+  const result=sectionInventory(buildEntries({treatment_register:[entry,{...entry,id:'b',voided_at:'2027-01-03'}]},true))
+  assert.equal(result.length,10)
+  assert.equal(result[3][1],1)
+  assert.equal(result[7][1],null)
 })

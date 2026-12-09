@@ -1,13 +1,18 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { notebookHref } from '@/services/workspaceNavigation'
+import { directoryRows, directoryTab } from '@/services/notebookDirectory'
+import { RecordDocuments } from './DocumentLinks'
 import { getSupabaseClient } from '@/config/supabase'
 import { control, primary, secondary, registryError } from './FarmProfileForm'
 
 type Resource = { id: string; name: string; license_number?: string; license_expiry?: string; type?: string; plate_or_serial?: string; last_calibration_date?: string; calibration_months?: number }
 type Kind = 'farm_operators' | 'farm_equipment'
-export function FarmResources({ kind, value, onChange, disabled }: {
-  kind: Kind; value?: string | null; onChange?: (id: string | null) => void; disabled?: boolean
+export function FarmResources({ kind, value, onChange, disabled, recordId, createOnly, garden, year, onSaved }: {
+  onSaved?:(id:string)=>void; recordId?:string; createOnly?:boolean; garden?:string; year?:number
+  kind: Kind; value?: string | null; onChange?: (id: string | null, name?: string) => void; disabled?: boolean
 }) {
   const [records, setRecords] = useState<Resource[]>([])
   const [edit, setEdit] = useState<Partial<Resource> | null>(null)
@@ -18,22 +23,31 @@ export function FarmResources({ kind, value, onChange, disabled }: {
   const load = useCallback(async () => {
     const db = getSupabaseClient()
     if (!db) return
-    const { data, error } = await db.from(kind).select('*').order('name')
-    if (error) setError(registryError(error))
-    else setRecords(data ?? [])
+    try {
+      setRecords(await directoryRows(db,'',kind))
+      setError('')
+    } catch(error) { setError(registryError(error)) }
   }, [kind])
   useEffect(() => { void load() }, [load])
+  const selected=records.find(r=>r.id===(onChange?value:recordId))
   return <div className="min-w-0 space-y-2 text-sm">
     {onChange ? <label className="block font-medium">{title}
-      <select className={control} disabled={disabled} value={value ?? ''} onChange={e => onChange(e.target.value || null)}>
+      <select className={control} disabled={disabled} value={value ?? ''} onChange={e => onChange(e.target.value || null,records.find(row=>row.id===e.target.value)?.name)}>
         <option value="">{operator ? 'Profilo personale' : 'Nessun macchinario'}</option>
         {records.map(r => <option key={r.id} value={r.id}>{r.name} {r.plate_or_serial}</option>)}
       </select>
-    </label> : <ul>{records.map(r => <li className="flex flex-wrap items-center justify-between gap-2 border-b py-3" key={r.id}>
-      <span>{r.name} · {operator ? 'Scadenza patentino ' + (r.license_expiry || 'da inserire') : (r.plate_or_serial || r.type) + ' · Taratura ' + (r.last_calibration_date || 'da inserire')}</span>
-      <button className={secondary} onClick={() => setEdit(r)}>Modifica</button>
+    </label> : !createOnly && <ul>{records.filter(r=>!recordId||recordId===r.id).map(r => <li className="flex flex-wrap items-center justify-between gap-2 border-b py-3" key={r.id}>
+      <span>{garden&&!recordId?<Link className="underline" href={notebookHref({garden,year,tab:directoryTab,detail:kind+':'+r.id})}>{r.name}</Link>:r.name} · {operator ? 'Scadenza patentino ' + (r.license_expiry || 'da inserire') : (r.plate_or_serial || r.type) + ' · Taratura ' + (r.last_calibration_date || 'da inserire')}</span>
+      {!disabled&&<button type="button" className={secondary} onClick={() => setEdit(r)}>Modifica</button>}
     </li>)}</ul>}
-    {!disabled && !edit && <button type="button" className="font-medium text-green-800 underline" onClick={() => setEdit({})}>Aggiungi {title.toLowerCase()}</button>}
+    {selected&&<div className="space-y-2">
+      {operator?<p>Patentino · {selected.license_number||'Da inserire'} · Scadenza {selected.license_expiry||'da inserire'}</p>:
+        <p>Matricola · {selected.plate_or_serial||'Da inserire'} · Ultima taratura {selected.last_calibration_date||'da inserire'}</p>}
+      {garden&&year&&<RecordDocuments key={selected.id} garden={garden} year={year} readOnly={!!disabled}
+        target={{target_table:kind,target_id:selected.id,event_kind:'',label:selected.name}}/>}
+      {onChange&&!disabled&&!edit&&<button type="button" className={secondary} onClick={()=>setEdit(selected)}>Modifica scheda</button>}
+    </div>}
+    {!disabled && !recordId && !edit && <button type="button" className="font-medium text-green-800 underline" onClick={() => setEdit({})}>Aggiungi {title.toLowerCase()}</button>}
     {error && <p role="alert" className="text-red-700">{error}</p>}
     {edit && <div className="space-y-2 rounded-lg border bg-white p-3">
       <label className="block">Nome<input className={control} value={edit.name ?? ''} onChange={e => setEdit({...edit,name:e.target.value})}/></label>
@@ -58,7 +72,8 @@ export function FarmResources({ kind, value, onChange, disabled }: {
           const {data,error} = await query.select().single()
           if(error) throw error
           await load()
-          onChange?.(data.id)
+          onChange?.(data.id,data.name??row.name??undefined)
+          onSaved?.(data.id)
           setEdit(null)
         } catch(e) {setError(registryError(e))} finally {setBusy(false)}
       }}>Salva</button><button type="button" className={secondary} onClick={()=>setEdit(null)}>Annulla</button></div>

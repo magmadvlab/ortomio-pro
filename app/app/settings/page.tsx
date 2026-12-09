@@ -4,7 +4,8 @@ import { NotebookBack } from '@/components/quaderno/NotebookBack'
 import { Suspense as ReturnBoundary } from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Settings, User, Bell, Shield, Database, Palette, MapPin, Trash2, Plus, Edit2 } from 'lucide-react'
+import { removeGarden } from '@/lib/gardens/removeGarden'
+import { Settings, User, Bell, Shield, Database, Palette, MapPin, Trash2, Archive, Plus, Edit2 } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { Garden } from '@/types'
 import { GardenTypeWizard } from '@/components/GardenTypeWizard'
@@ -42,7 +43,7 @@ export default function SettingsPage() {
     loadGardens()
   }, [activeSection, storageProvider])
 
-  const handleGardenCreated = async (garden: Garden) => {
+  const handleGardenCreated = async () => {
     setShowGardenWizard(false)
     // Reload gardens list
     const loadedGardens = await storageProvider.getGardens()
@@ -237,20 +238,18 @@ export default function SettingsPage() {
                                 </button>
                                 <button
                                   onClick={async () => {
-                                    if (confirm(`Sei sicuro di voler eliminare "${garden.name}"?\n\nQuesta azione eliminerà anche tutti i dati associati (piante, task, raccolti, ecc.)`)) {
-                                      try {
-                                        await storageProvider.deleteGarden(garden.id)
-                                        setGardens(gardens.filter(g => g.id !== garden.id))
-                                      } catch (error) {
-                                        console.error('Error deleting garden:', error)
-                                        alert('Errore durante l\'eliminazione dell\'orto')
+                                    try {
+                                      if (await removeGarden(storageProvider, garden)) {
+                                        setGardens(list => list.filter(g => g.id !== garden.id))
                                       }
+                                    } catch {
+                                      alert(storageProvider.archiveGarden ? 'Archiviazione non riuscita.' : 'Eliminazione non riuscita.')
                                     }
                                   }}
                                   className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                  title="Elimina orto"
+                                  title={storageProvider.archiveGarden ? 'Archivia orto' : 'Elimina orto'}
                                 >
-                                  <Trash2 size={18} />
+                                  {storageProvider.archiveGarden ? <><Archive size={18} className="inline"/> Archivia</> : <Trash2 size={18} />}
                                 </button>
                               </div>
                             </div>

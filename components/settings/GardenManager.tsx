@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
-import { Trash2, Edit, MapPin, Calendar, Plus, Home, Layers } from 'lucide-react'
+import { removeGarden } from '@/lib/gardens/removeGarden'
+import { Trash2, Archive, Edit, MapPin, Calendar, Plus, Home, Layers } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { useGarden } from '@/packages/core/hooks/useGarden'
 import { Garden } from '@/types'
@@ -25,57 +26,15 @@ export function GardenManager() {
   }
 
   const handleDelete = async (gardenId: string, gardenName: string) => {
-    const confirmed = confirm(
-      `Sei sicuro di voler eliminare "${gardenName}"?\n\n` +
-      `Questa azione eliminerà anche:\n` +
-      `- Tutte le piante\n` +
-      `- Tutti i task\n` +
-      `- Tutte le raccolte\n` +
-      `- Tutte le aiuole e file\n\n` +
-      `Questa azione è IRREVERSIBILE!`
-    )
-
-    if (!confirmed) return
-
-    // Double confirmation for extra safety
-    const doubleConfirm = confirm(
-      `⚠️ ULTIMA CONFERMA ⚠️\n\n` +
-      `Stai per eliminare definitivamente "${gardenName}" e tutti i suoi dati.\n\n` +
-      `Confermi?`
-    )
-
-    if (!doubleConfirm) return
-
     try {
       setDeleting(gardenId)
-      await storageProvider.deleteGarden(gardenId)
-
-      // Se l'orto eliminato era quello attivo, switcha al primo disponibile
+      if (!await removeGarden(storageProvider, { id: gardenId, name: gardenName })) return
       if (activeGarden?.id === gardenId) {
-        const remainingGardens = (gardens || []).filter(g => g.id !== gardenId)
-        if (remainingGardens.length > 0) {
-          setActiveGarden(remainingGardens[0])
-        } else {
-          setActiveGarden(null)
-
-          // Se non ci sono più orti, resetta SOLO i dati specifici dell'orto
-          // NON rimuovere ortomio_user_onboarding_completed per evitare di rifare tutto l'onboarding
-          // L'utente ha già completato l'onboarding iniziale, deve solo creare un nuovo orto
-          localStorage.removeItem('ortomio_pending_garden_name')
-
-          // Ricarica la pagina per mostrare il wizard di creazione orto (non l'onboarding completo)
-          alert(`✅ "${gardenName}" eliminato con successo.\n\nSarai reindirizzato alla creazione di un nuovo orto.`)
-          window.location.href = '/app'
-          return // Esce subito dopo il redirect
-        }
+        setActiveGarden(gardens?.find(g => g.id !== gardenId) ?? null)
       }
-
-      // Ricarica lista
       await loadGardens()
-      alert(`✅ "${gardenName}" eliminato con successo`)
-    } catch (error) {
-      console.error('Error deleting garden:', error)
-      alert('❌ Errore durante l\'eliminazione dell\'orto')
+    } catch {
+      alert(storageProvider.archiveGarden ? 'Archiviazione non riuscita.' : 'Eliminazione non riuscita.')
     } finally {
       setDeleting(null)
     }
@@ -288,17 +247,16 @@ export function GardenManager() {
                     onClick={() => handleDelete(garden.id, garden.name)}
                     disabled={isDeleting}
                     className="px-4 py-3 text-base border border-red-600 text-red-600 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50 flex items-center gap-3"
-                    title="Elimina orto"
+                    title={storageProvider.archiveGarden ? 'Archivia orto' : 'Elimina orto'}
                   >
                     {isDeleting ? (
                       <>
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
-                        Eliminazione...
+                        {storageProvider.archiveGarden ? 'Archiviazione…' : 'Eliminazione…'}
                       </>
                     ) : (
                       <>
-                        <Trash2 size={16} />
-                        Elimina
+                        {storageProvider.archiveGarden ? <><Archive size={16} />Archivia</> : <><Trash2 size={16} />Elimina</>}
                       </>
                     )}
                   </button>
@@ -309,16 +267,9 @@ export function GardenManager() {
         })}
       </div>
 
-      <div className="mt-6 p-4 bg-yellow-50 border border-yellow-full max-w-sm rounded-xl">
-        <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-3">
-          ⚠️ Attenzione
-        </h4>
-        <ul className="text-sm text-gray-700 space-y-1">
-          <li>• L'eliminazione di un orto è <strong>irreversibile</strong></li>
-          <li>• Tutti i dati associati verranno eliminati permanentemente</li>
-          <li>• Prima di eliminare, considera di fare un backup se necessario</li>
-        </ul>
-      </div>
+      {storageProvider.archiveGarden
+        ? <Link className="mt-6 block text-emerald-800 underline" href="/app/quaderno">Consulta gli orti archiviati nel Quaderno</Link>
+        : <p className="mt-6 text-red-800">L’eliminazione di un orto e di tutti i dati associati è irreversibile.</p>}
 
       {/* Add Structure Modal */}
       {addingStructuresFor && (

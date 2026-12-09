@@ -1,5 +1,6 @@
 'use client'
 
+import { RecordDocuments } from './DocumentLinks'
 import { useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import type { IStorageProvider } from '@/packages/core/storage/interface'
@@ -167,6 +168,8 @@ export function ParcelList({ storage, gardenId, farm }: {
                   <p className="text-sm text-gray-600">{[p.pcg_reference, p.cadastral_municipality, p.belfiore_code, p.census_section && 'Sez. '+p.census_section, p.sheet && 'Fg. ' + p.sheet, p.parcel && 'Part. ' + p.parcel, p.subparcel && 'Sub. ' + p.subparcel].filter(Boolean).join(' · ')}</p>
                   <p className="mt-1 flex items-center gap-1 text-sm text-gray-700"><MapPin size={14} />{targets.find(t => t.value === targetOf(p))?.label ?? 'Da collegare'}</p>
                 </div>
+                <RecordDocuments garden={gardenId} year={new Date().getFullYear()} readOnly={false}
+                  target={{target_table:'farm_parcels',target_id:p.id,event_kind:'',label:p.name}}/>
                 <button className={secondary} disabled={busy} aria-label={'Modifica ' + p.name} onClick={() => { reset(); setEditing(p) }}>Modifica</button>
               </li>
             ))}

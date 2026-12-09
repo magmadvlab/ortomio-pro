@@ -12,6 +12,10 @@ Aggiorna queste informazioni al primo utilizzo, dopo una nuova disposizione del 
 
 Per il [Quaderno di campagna](./47-quaderno-campagna.md) puoi associare a un orto più appezzamenti aziendali. Dopo aver creato zone e filari, configura [CUAA e riferimenti catastali](./41-settings-organization.md#aziende-e-appezzamenti).
 
+## Archiviare un orto cloud
+
+In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. Per rivedere lo storico e scaricare i dati scegli **Quaderno → Orto → Orti archiviati**. L’archiviazione revoca le condivisioni e conserva i riferimenti alle registrazioni.
+
 ## Creare un appezzamento
 
 1. Apri **I Miei Orti → Nuovo Orto**.

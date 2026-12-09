@@ -6,6 +6,7 @@ import { useStorage } from '@/packages/core/hooks/useStorage'
 import type { Garden } from '@/types'
 import type { FarmProfile } from '@/types/farmRegistry'
 import { control, FarmProfileForm, registryError, secondary } from './FarmProfileForm'
+import { RecordDocuments } from './DocumentLinks'
 import { ParcelList } from './ParcelList'
 
 export default function FarmRegistryPanel() {
@@ -82,6 +83,8 @@ export default function FarmRegistryPanel() {
             <button className={secondary} disabled={!profile} onClick={() => { setNotice(''); setMode('edit') }}>Modifica azienda</button>
             <button className={secondary} onClick={() => { setNotice(''); setMode('new') }}>Nuova azienda</button>
           </div>
+          {gardenId&&profile&&<RecordDocuments key={gardenId+profile.id} garden={gardenId} year={new Date().getFullYear()} readOnly={false}
+            target={{target_table:'farm_profiles',target_id:profile.id,event_kind:'',label:profile.legal_name}}/>}
           {!gardens.length && <p>Crea prima un orto nella sezione I Miei Orti.</p>}
           {gardenId && profile && <ParcelList key={gardenId + ':' + farmId} gardenId={gardenId} farm={profile} storage={storage} />}
         </>

@@ -6,7 +6,89 @@ Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti e
 
 Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
 
-Su computer le sette sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
+Le nove sezioni del Quaderno sono **Azienda**, **Piano di coltivazione**, **Magazzini**, **Monitoraggi**, **Operazioni**, **Rintracciabilità**, **Controlli**, **Stampe** ed **Elaborazioni**. **Riepilogo campagna** dà accesso ai totali dell’anno. In **Azienda** scegli la scheda da consultare o aggiornare, per esempio Operatori o Fornitori.
+
+Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
+
+## Piano di coltivazione
+
+Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campagna. Lascia **Appezzamento** su **Tutti** per vedere anche i dati dell’intero orto. Seleziona un campo per seguirne i lavori.
+
+1. **Unità produttive**. Controlla superficie e colture registrate. Seleziona il nome del campo per aprire la scheda. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
+2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Le semine e i trapianti completati compaiono con la data effettiva, se registrata. Il filtro del campo utilizza il filare o la zona associata. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
+3. **Catasto**. Verifica comune catastale, foglio, particella e subalterno. Apri la scheda del campo per controllare i riferimenti. Un trattino indica un dato mancante.
+4. **Piani di fertilizzazione**. Controlla le programmazioni e gli apporti previsti per data e prodotto. Usa **Apri il planner di fertilizzazione** per gestire un lavoro e torna al Quaderno per confrontarlo con gli interventi eseguiti.
+5. **Piani di irrigazione**. Con **Tutti** puoi consultare i programmi delle zone irrigue. Per un programma indica zona, data di inizio, frequenza, ora e durata. Se vuoi attivarlo, spunta **Attiva il programma alla data di inizio**. Puoi anche pianificare un singolo intervento.
+6. **Piogge**. Confronta il meteo giornaliero e le previsioni archiviate con le letture del pluviometro. Inserisci data e millimetri. Per attribuire la misura a una zona, seleziona un appezzamento collegato a quella zona. Una lettura di zero millimetri indica che hai effettuato la misura.
+7. **Fotografie**. Scegli il campo, indica data dello scatto e titolo, seleziona un JPEG o PNG fino a 4 MB e premi **Archivia foto**. Riapri la fotografia dal fascicolo per controllare l’allegato.
+
+## Magazzino
+
+Apri **Quaderno → Magazzini** e controlla il nome dell’orto. In **Agrofarmaci → Giacenze agrofarmaci** cerca un lotto per nome, codice, sostanza attiva o settore. Spunta **Includi giacenze a zero** per ritrovare i lotti esauriti.
+
+- **Carichi**. Apri **Carica un nuovo lotto**. Indica data, prodotto, lotto, quantità e unità. Puoi scegliere un fornitore dall’anagrafica o scriverne il nome e riportare DDT, fattura, settore e note. Premi **Registra lotto**. Dopo il salvataggio si apre l’elenco della campagna del movimento.
+- **Scarichi manuali**. Per un reso o uno smaltimento scegli il lotto, indica la quantità nella sua unità, la data e la causale. Se pertinenti, seleziona operatore e macchinario dalle anagrafiche aziendali. Premi **Registra scarico**. Prima di registrare un consumo per un trattamento, controlla lo scarico già presente nel registro del trattamento.
+- **Revoche e scadenze**. La vista controlla i lotti con saldo positivo. Puoi distinguere la scadenza del lotto, la revoca e la scadenza dell’autorizzazione. Il confronto usa il numero ministeriale e mostra la data del catalogo consultato. Un numero mancante o sconosciuto richiede verifica.
+- **Impieghi per anno** e **Impieghi per unità produttiva**. Scegli la campagna. Nella seconda vista puoi selezionare un appezzamento. I totali derivano dalle dosi dei trattamenti registrati e mostrano separatamente kg e litri. Controlla i trattamenti con quantità non calcolabile prima di usare il riepilogo.
+
+Apri **Quaderno → Magazzini → Fertilizzanti**. In **Nuovo carico** seleziona la voce esistente oppure scegli **Aggiungi nuovo prodotto** per indicare nome, tipo, unità, settore e scadenza. Inserisci data e quantità e premi **Registra carico**. In **Nuovo scarico** scegli il prodotto e la causale (impiego, reso o smaltimento), poi premi **Registra scarico**. Puoi riportare un riferimento al documento e una nota. Se l’impiego è già contabilizzato nell’inventario, un secondo scarico ridurrebbe due volte la disponibilità.
+
+**Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. In modalità locale il saldo del Quaderno somma i movimenti di questo browser alla quantità presente nell’inventario dell’orto. Le altre postazioni vedranno i movimenti dopo l’attivazione del registro condiviso e il trasferimento dal browser di origine. Quando disponibile, il pulsante **Trasferisci al database i movimenti locali** registra ciascun movimento una sola volta.
+
+In **Magazzino → Sementi**, scegli **Carico**, seleziona la bustina esistente o **Nuova bustina**, indica il numero di semi e registra il movimento. Se l’archivio riporta solo una disponibilità indicativa, conta i semi rimasti e usa **Conteggio iniziale** prima del primo movimento quantitativo. Per un reso o uno scarto scegli la causale corrispondente.
+
+Per registrare i semi utilizzati, apri **Scarico per semina** e seleziona una semina della campagna. Puoi arrivarci anche da **Semine**, aprendo la registrazione e scegliendo **Apri scarico sementi**. Il movimento riprende la data della semina e, se presente, la sua bustina. Controlla il numero effettivo di semi. Se il consumo è già stato scalato altrove, spunta **Consumo già scalato dall’archivio** per documentare il collegamento. In **Movimenti sementi** puoi riaprire la semina. **Giacenze sementi** indica il saldo attuale anche quando consulti una campagna passata.
+
+In modalità locale i movimenti delle sementi restano nel browser per account e orto. Ritrovi le giacenze nel prospetto di magazzino e in stampa. Le bustine con disponibilità indicativa sono elencate fra le **Bustine da contare**. Dopo l’attivazione del registro condiviso, usa il pulsante di trasferimento sul browser di origine.
+
+In **Magazzino → Piantine** scegli **Carico**, seleziona un lotto del vivaio oppure **Nuovo lotto** e indica data e numero di piantine. Per un nuovo lotto indica specie, origine e ubicazione. Usa **Reso** o **Scarto** per un’uscita manuale.
+
+Da **Trapianti → Apri scarico piantine** ritrovi data e lotto associato. Verifica la quantità. Se il vivaio ha già aggiornato il saldo, lascia selezionata **Quantità già scalata dal vivaio**. Per un trapianto senza lotto associato, scegli il lotto e indica se il consumo è già contabilizzato. Lo storico annuale consente di riaprire il trapianto. **Apri vivaio dell’orto** porta all’archivio originale.
+
+I movimenti locali appartengono all’account e all’orto in questo browser. Le giacenze del Quaderno, i settori e la stampa comprendono questi movimenti. Il vivaio condiviso riceverà gli aggiornamenti con il futuro trasferimento al database.
+
+**Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
+
+Da **Quaderno → Magazzini** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
+
+La dicitura sotto il titolo indica dove sono conservati i dati. In modalità browser ritrovi i lotti con lo stesso account, orto e browser. Quando l’archivio aziendale Supabase sarà attivo, apri ogni categoria nello stesso browser e usa **Trasferisci al database i lotti di questo browser**. Il trasferimento conserva carichi, scarichi e identificativi. Se si interrompe, riapri la categoria e riprendi dai lotti ancora da trasferire.
+
+In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti, sementi, piantine e delle quattro categorie appena descritte, raggruppate per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
+
+Per gli agrofarmaci, gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
+
+## Monitoraggi
+
+Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova registrazione scegli la data. Per la soglia indica il primo giorno di validità, per le catture e i rilievi visivi il giorno del controllo, per l’ispezione il giorno della visita effettiva. Se parti da uno scouting, puoi consultare la data programmata mentre compili il verbale. Le nuove registrazioni sono disponibili nello stesso browser con lo stesso account.
+
+1. **Gestione soglie di intervento**. Apri **Nuova area omogenea**, indica la decorrenza, scegli le unità con la stessa coltura e avversità e assegna un nome all’area. In **Gestione soglie** scegli il giorno di decorrenza e l’area, indica misura, valore e fonte. Puoi anche definire una soglia specifica del campo o generale dell’orto. Per il confronto ha precedenza il campo, seguito dall’area e infine dall’orto. **Elenco** mostra aree e versioni delle soglie.
+2. **Trappole e rilievi visivi**. In **Gestione trappole e rilievi visivi** scegli **Installazione**, indica data, unità, codice, coltura e avversità. Puoi aggiungere varietà, tipo e periodo di coltivazione e collegare il lotto del Magazzino. Nel modulo **Nuovo rilievo** scegli il giorno del controllo e il campo. Per le catture seleziona la trappola installata o indica il codice per una trappola già in uso. Per un rilievo visivo scegli **Piante colpite (%)**. Per sostituire l’erogatore di feromone o rimuovere la trappola scegli l’operazione, indica la data e seleziona la trappola. In **Elenco** filtra per unità o codice, coltura, varietà e stato nella campagna selezionata. Se hai spuntato **Da confermare**, la conferma richiede una propria data. Le catture dell’Oliveto sono consultabili selezionando l’intero orto.
+3. **Ispezione in campo**. Apri **Nuova operazione**, scegli il giorno della visita e l’unità produttiva. Per un sopralluogo su più campi seleziona anche le altre unità visitate. Indica operatori e attrezzature dalle anagrafiche, scegli l’esito e scrivi le osservazioni. Puoi associare un rilievo già effettuato in uno dei campi visitati. Per una visita già in agenda usa **Registra esito** accanto allo scouting. In **Elenco** ritrovi il verbale e le date dei rilievi collegati.
+
+
+In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
+
+## Partite di produzione
+
+Apri **Quaderno → Rintracciabilità → Partite di produzione**. In **Produzioni aziendali** trovi le raccolte dell’orto, con la quantità caricata e quella ancora disponibile per un’uscita.
+
+1. Scegli **Nuova partita di produzione** e indica la data. Il numero DDT mostrato è una proposta. Usa **Ricalcola numero DDT** per aggiornare la proposta.
+2. Indica il destinatario e la qualifica. Puoi riportare un altro documento fiscale e aggiungere una nota. L’opzione **Indica la nota come condivisibile** registra una preferenza nella scheda.
+3. Seleziona le raccolte di origine e indica, per ciascuna, la quantità da far uscire. Aggiungi i colli e l’impiego se disponibili. Se l’elenco è vuoto, apri **Raccolte** e verifica che ci sia una produzione con disponibilità alla data scelta.
+4. Premi **Salva partita**. Il sistema assegna il DDT definitivo in ordine progressivo per orto e anno. Se nel frattempo è stata salvata un’altra uscita, il numero definitivo può differire dalla proposta. La somma delle uscite da una raccolta non può superarne la quantità disponibile.
+5. In **Produzioni in uscita**, filtra per DDT, produzione agricola, unità produttiva o anno. Apri la riga per rileggere quantità, colli e destinazione, quindi usa **Raccolta di origine** per consultare la registrazione collegata.
+
+Le partite e le quantità residue sono consultabili anche da una nuova sessione dello stesso account. La vista delle produzioni in ingresso sarà disponibile in una fase successiva.
+
+## Stampe
+
+Apri **Quaderno → Stampe** per il registro fitosanitario, il Quaderno e il prospetto del magazzino. **Misura 10 – Produzione integrata (Basilicata)** e **SRA01 – Produzione integrata (Basilicata)** scaricano ciascuna il proprio prospetto PDF dell’orto e della campagna selezionati. [Controllare le sezioni del PDF](./23-export-system.md#misura-1011--produzione-integrata-basilicata)
+
+In **Numeri utili e Centri Antiveleni** trovi i pulsanti per aprire il telefono del dispositivo con il 112 o il numero del Centro Antiveleni Niguarda. La stessa scheda rimanda all’elenco dei centri dell’Istituto Superiore di Sanità.
+
+## Consultare un orto archiviato
+
+In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto cloud scompare dagli orti attivi e i link dei committenti vengono revocati. Apri **Quaderno → Orto → Orti archiviati** e scegli la campagna. Puoi consultare ed esportare semine, trapianti, trattamenti, concimazioni, irrigazioni, lavorazioni e raccolte. Le rettifiche e gli annullamenti restano visibili. L’archivio è in sola lettura anche se hai archiviato l’ultimo orto.
 
 ## Preparare la prima registrazione
 
@@ -18,26 +100,68 @@ Su computer le sette sezioni sono a sinistra. Su telefono usa il selettore **Sez
 
 ## Dal piano al trattamento eseguito
 
-1. Premi **Trattamento** per aprire la scheda **Trattamenti** dell’orto scelto. Individua il lavoro previsto. Usa **Torna al Quaderno** per riprendere la selezione precedente.
-2. Quando inizi il lavoro scegli **Avvia trattamento**. A lavoro finito apri **Modifica** (matita) prima di premere la spunta.
+Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. Scegli il tipo di trattamento e il prodotto dall’archivio, inserisci la data effettiva, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
+
+Nel **Registro fitosanitario**, scegli la modalità di irrorazione in **Volume d’acqua impiegato**. Il volume per ettaro si esprime in hL/ha e il totale dell’acqua in hL. Inserisci il totale effettivo se differisce da quello ricavato dalla superficie trattata. Il **Volume effettivo miscela (L)** si riferisce alla miscela distribuita. Dopo la registrazione ritrovi i valori dichiarati nel dettaglio del trattamento.
+
+
+Per un lavoro già pianificato segui questi passaggi.
+
+1. Premi **Trattamento** per aprire il planner dell’orto scelto e individua il lavoro previsto.
+2. Quando inizi il lavoro scegli **Avvia trattamento** e indica la data effettiva. A lavoro finito apri **Modifica** (matita) prima di premere la spunta.
 3. Verifica data e ora, superficie, coltura e codice EPPO, **Avversità bersaglio**, stadio BBCH, prodotto, numero di autorizzazione, dose e unità. Controlla chi ha eseguito il lavoro e con quale attrezzatura. L’eventuale suggerimento BBCH deriva da un’osservazione degli ultimi 14 giorni. Verifica che sia ancora attuale.
-4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. La spunta **Completa trattamento** registra subito i dati salvati. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
-5. Nel Quaderno apri **Operazioni → Trattamenti** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
+4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. Con **Completa trattamento** verifica la data effettiva e conferma la registrazione. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
+5. Nel Quaderno apri **Operazioni → Trattamenti fitosanitari** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
 
 ## Verificare gli avvisi
 
-In **Controlli** esamina i dati mancanti e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
+Prima di registrare un trattamento fitosanitario, compila coltura EPPO, numero di autorizzazione, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. In **Controlli** esamina i dati mancanti nelle registrazioni precedenti o importate e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
 
 Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
 
+## Controllare le quantità e la data di registrazione
+
+Scegli il tipo di utilizzo nel modulo del trattamento. Per le superfici indica i metri quadrati e il metodo di identificazione. Per un ambiente chiuso indica il riferimento della struttura e il volume o la superficie. Per le sementi indica la quantità, l’unità e il lotto quando pertinente. Se mancano dati per convertire la dose, il valore calcolato resta vuoto e la riga compare in **Controlli**.
+
+In **Riepilogo**, **Controlli** e **Operazioni → Trattamenti fitosanitari** trovi i lavori del planner senza una registrazione collegata. Verifica l’annotazione appena esegui il lavoro e prima della raccolta. Una raccolta nella stessa area è un invito a controllare la coltura interessata. Dal 23° al 30° giorno dopo l’esecuzione, **Da registrare entro il** indica la data da controllare. Dal 31° giorno vedi che la soglia è stata superata. Il calcolo usa il calendario italiano. La soglia di 30 giorni è indicativa e va verificata con il consulente.
+
+Premi **Apri nel planner** per raggiungere il lavoro. Se è ancora **In corso**, conferma il completamento solo dopo aver verificato l’esecuzione e l’eventuale registrazione manuale. Un piano con la sola data prevista non attiva il promemoria. I promemoria restano separati dalle operazioni e dai file del registro.
+
+Nella vista base la soglia è calcolata dalla data di inserimento. Per i registri pregressi verifica sempre il documento originale. Con il database aggiornato apri la riga e scegli **Dati integrativi e storico** per distinguere prima annotazione, supporto e conversione. I valori dichiarati non cambiano la data di inserimento sul server. Dopo una rettifica ricontrolla le integrazioni. Le versioni precedenti rimangono nello storico.
+
+### Integrare le operazioni
+
+Per il trattamento indica la superficie della coltura, la porzione e il riferimento effettivo. Il totale calcolato distingue il prodotto dalla miscela. Per un concime verifica il titolo e la base dichiarata (P o P₂O₅). Per la fertirrigazione usa l’ID della concimazione collegata. Salva con una motivazione. Se vedi **Vista base**, il database deve essere aggiornato per mostrare lo storico esteso e i dati integrativi. Se compare **Registro trattamenti in modalità di consultazione**, puoi scegliere la campagna e aprire i trattamenti già registrati. I comandi per inserire, rettificare ed esportare dal Quaderno saranno disponibili dopo l’aggiornamento. Puoi poi premere **Riprova**.
+
+### Importare trattamenti e conservare documenti
+
+In **Controlli → Importa trattamenti su superfici agricole** scarica il modello. Usa un ID univoco e stabile per ogni intervento dell’orto. Inserisci date come testo gg/mm/aaaa e scegli kg, g, L, ml, kg/ha, L/ha o g/m². Il supporto può essere carta, digitale o ignoto. Usa CSV UTF-8 o il primo foglio XLSX con valori senza formule. Verifica le righe in anteprima e conferma quelle valide. Controlla gli scarti. Un ID già importato con dati diversi richiede una rettifica della registrazione originale. Importare lo storico lascia invariate le scorte.
+
+In **Controlli → Documenti privati e pratiche PAC** allega PDF, PNG o JPEG fino a 4 MB per l’orto e la campagna selezionati. Indica il riferimento dell’intervento o della pratica. Per sostituire un file seleziona la versione precedente e motiva il cambio. Gli originali restano consultabili. Il caricamento non appone firme.
+
+Per una verifica AMS registra la comunicazione, l’organismo e la corrispondenza tra appezzamenti. Verifica sempre le istruzioni della campagna e usa Agrifoto Monitoraggio quando previsto. Il quadro delle prove è indicativo. Nessuna pratica viene inviata. Per una richiesta elettronica anticipata inserisci le date e le festività verificate prima di usare la stima del termine.
+
 ## Rettificare o annullare
 
-In **Operazioni → Trattamenti** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
+In **Operazioni → Trattamenti fitosanitari** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
+
+## Consultare ed esportare le statistiche
+
+Apri **Quaderno → Elaborazioni → Statistiche**. Scegli **Unità produttive**, **Interventi**, **Agrofarmaci** o **Esportazioni per la sostenibilità**. Il periodo iniziale coincide con la campagna selezionata. Puoi cambiarlo e aggiungere i filtri della scheda. Premi **Visualizza** per controllare i risultati, poi **Esporta Excel** per scaricare le stesse righe e colonne in formato XLSX. Dopo aver cambiato un filtro, premi di nuovo **Visualizza**.
+
+Per le unità produttive puoi filtrare anche per provincia aziendale, sede di conferimento, coltura precedente sullo stesso appezzamento, superficie e intervalli di fioritura o prima raccolta. La scheda per la sostenibilità riepiloga i dati registrati di irrigazioni, concimazioni e raccolte.
 
 ## Preparare i file per il CAA
 
 Premi **Esporta** e controlla orto e periodo. **Il file comprende tutti gli appezzamenti dell’orto**, anche se nella pagina ne stavi guardando uno solo. Scegli **Quaderno di campagna** per tutte le operazioni oppure **Registro fitosanitario** per i soli trattamenti. Puoi scaricare CSV, PDF o JSON.
 
 Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Verifica con il CAA quale formato accetta. Il download non invia dati al SIAN o ad AGEA e non certifica la conformità del registro. Per lo schema JSON, gli annullamenti e la conservazione leggi [Export](./23-export-system.md#quaderno-e-registro-fitosanitario).
+
+
+## Registrare una fertilizzazione
+
+Apri **Quaderno → Operazioni → Fertilizzazioni → Nuova operazione**. Seleziona le unità produttive e inserisci la data effettiva. Scegli uno o più fertilizzanti dal magazzino e indica la quantità di ciascuno nell’unità esposta accanto al prodotto. Per dichiarare l’acqua inserisci separatamente il volume impiegato e il totale utilizzato, ciascuno con la propria unità. Puoi registrare la modalità di applicazione, le attrezzature, gli operatori e una nota.
+
+Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Il magazzino registra uno scarico per ciascun fertilizzante. In modalità locale la scheda e gli scarichi sono conservati nel browser per l’utente e l’orto selezionati. Per riaprirli usa lo stesso profilo del browser.

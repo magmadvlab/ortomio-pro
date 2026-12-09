@@ -199,6 +199,52 @@
               "null"
             ]
           },
+          "waterApplicationMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "low_ultralow",
+                  "none",
+                  "fertigation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fertilizerProducts": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declaredWaterVolume": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declaredTotalWater": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waterVolumeHlPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalWaterHl": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "areaSqm": {
             "type": [
               "number",
@@ -315,6 +361,120 @@
               "string",
               "null"
             ]
+          },
+          "areaIdentificationMethod": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "surfaceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hectares": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHaUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationDelayDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "registrationStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationDeadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "useType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureVolumeM3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "structureSurfaceM2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnitUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedQuantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seedQuantityUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedLotCode": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -360,7 +520,25 @@
           "warnings",
           "revision",
           "voidedAt",
-          "voidReason"
+          "voidReason",
+          "areaIdentificationMethod",
+          "surfaceType",
+          "hectares",
+          "quantityPerHa",
+          "quantityPerHaUnit",
+          "registeredAt",
+          "registrationDelayDays",
+          "registrationStatus",
+          "registrationDeadline",
+          "useType",
+          "structureRef",
+          "structureVolumeM3",
+          "structureSurfaceM2",
+          "quantityPerUnit",
+          "quantityPerUnitUnit",
+          "seedQuantity",
+          "seedQuantityUnit",
+          "seedLotCode"
         ],
         "additionalProperties": false
       }

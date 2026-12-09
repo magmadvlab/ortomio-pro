@@ -73,13 +73,16 @@ test('P7 migration makes regulatory evidence append-only and excludes demo evide
 test('treatments export uses the original parcel label and supports records without a parcel', async () => {
   const { loadAuthorizedExportDataset } = await import('@/services/regulatoryExportService.server')
   const rows = [
-    { id: 'one', parcel_id: 'p-100', parcel_label: 'Campo Nord - Fg. 007 part. 24' },
+    { id: 'one', parcel_id: 'p-100', parcel_label: 'Campo Nord - Fg. 007 part. 24', water_application_mode:'fertigation', water_volume_hl_per_ha:2.5, total_water_hl:7.25 },
     { id: 'two', parcel_id: null, parcel_label: null },
+    { id: 'multi', parcel_id: 'p-100', parcel_label: 'Nome singolo', production_unit_ids: ['p-100','p-200'],
+      production_unit_labels: ['Campo storico','Serra storica'] },
   ]
   const query = {
     select(columns: string) {
       assert.ok(columns.split(',').includes('parcel_id'))
       assert.ok(columns.split(',').includes('parcel_label'))
+      assert.ok(columns.includes('water_application_mode,water_volume_hl_per_ha,total_water_hl'))
       return this
     },
     eq(column: string, value: string) {
@@ -92,8 +95,48 @@ test('treatments export uses the original parcel label and supports records with
   const client = { from(table: string) { assert.equal(table, 'treatment_register'); return query } }
   const output = await loadAuthorizedExportDataset(client as unknown as Parameters<typeof loadAuthorizedExportDataset>[0], { id: 'garden-a' }, 'treatments')
   assert.equal(output.rows[0].parcelId, 'p-100')
+  assert.equal(output.rows[0].waterApplicationMode,'fertigation')
+  assert.match(new TextDecoder().decode(renderExportPdf(output)),/Fertirrigazione/)
+  assert.deepEqual([output.rows[0].waterVolumeHlPerHa,output.rows[0].totalWaterHl],[2.5,7.25])
+  assert.ok(!Object.hasOwn(output.rows[1],'totalWaterHl'))
   assert.equal(output.rows[1].parcel, null)
+  assert.equal(output.rows.length, 3)
+  assert.equal(output.rows[2].parcelId, null)
+  assert.equal(output.rows[2].parcel, 'Campo storico [p-100], Serra storica [p-200]')
   for (const payload of [renderExportCsv(output), renderExportPdf(output)]) {
     assert.match(new TextDecoder().decode(payload), /Campo Nord - Fg\. 007 part\. 24/)
   }
+})
+
+test('l’export generico conserva i filtri sullo schema precedente e rifiuta errori di accesso', async () => {
+  const { loadAuthorizedExportDataset } = await import('@/services/regulatoryExportService.server')
+  const seen: string[] = []
+  let denied = false
+  let waterMissing = true
+  const db = { from() {
+    let columns = ''
+    return {
+      select(value: string) { columns = value; return this },
+      eq(key: string, value: string) { assert.deepEqual([key,value],['garden_id','g']); return this },
+      order() {
+        seen.push(columns)
+        if (denied) return { error: { code:'42501', message:'denied' }, data:null }
+        if (waterMissing && columns.includes('total_water_hl')) return { error:{ code:'42703',message:'column treatment_register.total_water_hl does not exist' }, data:null }
+        if (!waterMissing && columns.includes('production_unit_ids')) return { error:{ code:'42703',message:'column treatment_register.production_unit_ids does not exist' }, data:null }
+        return { error:null,data:[{ id:'old',parcel_id:'old-plot',parcel_label:'Campo storico', ...(waterMissing ? {production_unit_ids:['a','b'],production_unit_labels:['Nord','Sud']} : {total_water_hl:6.25}) }] }
+      },
+    }
+  } } as unknown as Parameters<typeof loadAuthorizedExportDataset>[0]
+  const previous = (await loadAuthorizedExportDataset(db,{id:'g'},'treatments')).rows[0]
+  assert.equal(previous.parcel,'Nord [a], Sud [b]')
+  assert.ok(!Object.hasOwn(previous,'totalWaterHl'))
+  assert.equal(seen.length,2)
+  waterMissing = false
+  const waterOnly = (await loadAuthorizedExportDataset(db,{id:'g'},'treatments')).rows[0]
+  assert.equal(waterOnly.parcel,'Campo storico')
+  assert.equal(waterOnly.totalWaterHl,6.25)
+  assert.equal(seen.length,4)
+  denied = true
+  await assert.rejects(loadAuthorizedExportDataset(db,{id:'g'},'treatments'), /denied/)
+  assert.equal(seen.length,5)
 })

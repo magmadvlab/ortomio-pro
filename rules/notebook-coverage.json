@@ -1,0 +1,8 @@
+{
+  "version": "2026-12-08.1",
+  "controlSources": [
+    {"marker":"prato","agency":"AGEA","year":2026,"page":51,"agrifoto":"required","source":"IO 121/2026, allegato 3"},
+    {"marker":"BCAA6","agency":"AGEA","year":2026,"page":58,"agrifoto":"recommended","source":"IO 121/2026, allegato 3"}
+  ],
+  "regionalDecisions": []
+}

@@ -1,3 +1,5 @@
+import { calendarDate } from './qdcaCompliance'
+
 type Observation = { observedAt: string; bbchCode?: string; fieldRowId?: string; plantId?: string }
 export function latestBbch(observations: Observation[], date: string, row?: string, plants: string[] = []) {
   const end = Date.parse(date.slice(0, 10))
@@ -13,10 +15,30 @@ const checks = {
   eppo_code: 'Coltura EPPO', registration_number: 'N. autorizzazione', dosage: 'Dose', dosage_unit: 'Unità',
   operator_name: 'Operatore', treatment_date: 'Data', application_time: 'Ora', area_treated: 'Superficie', target_pest: 'Avversità',
 }
-export function missingTreatmentFields(row: Partial<Record<keyof typeof checks, unknown>>) {
+export type TreatmentRequiredField = keyof typeof checks
+type TreatmentCompletenessRow = Partial<Record<TreatmentRequiredField | 'use_type',unknown>>
+
+export function missingTreatmentKeys(row: TreatmentCompletenessRow, strict = false) {
   return (Object.keys(checks) as (keyof typeof checks)[]).filter(key => {
+    if (!strict && key === 'application_time' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
+    if (!strict && key === 'area_treated' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
     const value = row[key]
     if (key === 'dosage' || key === 'area_treated') return !Number.isFinite(Number(value)) || Number(value) <= 0
+    if(strict&&key==='treatment_date')return typeof value!=='string'||!value||calendarDate(value)!==value
+    if(strict&&key==='application_time')return !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$/.test(String(value??'').trim())
     return !String(value ?? '').trim()
-  }).map(key => checks[key])
+  })
+}
+
+export function missingTreatmentFields(row:TreatmentCompletenessRow, strict=false) {
+  return missingTreatmentKeys(row,strict).map(key=>checks[key])
+}
+
+export function plannerTreatmentFields(treatment:Partial<import('../types/nutrition').NutritionTreatment>,registrationNumber?:string) {
+  return {
+    eppo_code:treatment.eppoCode, registration_number:registrationNumber,
+    dosage:treatment.dosage, dosage_unit:treatment.dosageUnit, area_treated:treatment.actualCoverage,
+    operator_name:treatment.operatorName, treatment_date:treatment.actualApplicationDate,
+    application_time:treatment.applicationTime, target_pest:treatment.targetPest,
+  }
 }

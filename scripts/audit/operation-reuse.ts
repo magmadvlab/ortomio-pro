@@ -77,7 +77,7 @@ try {
   const { executeNutritionTreatmentThroughUnifiedService } = await import('../../services/operationExecutionBridgeService')
   const plan = {
     id: randomUUID(), gardenId: garden.id, productId: 'test', productName: 'Planner',
-    scheduledDate: date, treatmentType: 'pest_control', dosage: 3, dosageUnit: 'L',
+    scheduledDate: date, actualApplicationDate: date, treatmentType: 'pest_control', dosage: 3, dosageUnit: 'L',
     applicationMethod: 'spray', actualCoverage: 50, calibrationCheck: false,
     followUpRequired: false, organicCompliant: false, status: 'completed', createdAt: date, updatedAt: date,
   } as const

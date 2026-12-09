@@ -1,8 +1,8 @@
 import 'server-only'
-import { notebookRows, notebookVersion, notebookPdf } from './notebookExport.server'
+import { notebookRows, notebookVersion, notebookV2, notebookPdf, exportUnitLabel, treatmentWaterColumns, exportPdfValue } from './notebookExport.server'
 export { renderExportJson } from './notebookExport.server'
 import { createHash } from 'node:crypto'
-import type { SupabaseClient, PostgrestError } from '@supabase/supabase-js'
+import type { SupabaseClient, PostgrestError, QueryData } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
 
 export const EXPORT_SCHEMA_VERSION = 'ortomio-export-v2'
@@ -68,7 +68,7 @@ export async function loadAuthorizedExportDataset(
   supabase: SupabaseClient,
   garden: ExportGardenRow,
   dataset: ExportDataset,
-  period: { from?: string | null; to?: string | null; includeVoided?: boolean } = {},
+  period: { from?: string | null; to?: string | null; includeVoided?: boolean; sharedIds?: string[]; v2?: boolean; snapshot?: import("./campaignNotebookService").NotebookData } = {},
 ): Promise<ExportEnvelope> {
   let rows: ExportEnvelope['rows'] = []
   let sourceTables: string[] = []
@@ -111,20 +111,40 @@ export async function loadAuthorizedExportDataset(
     }))
   } else if (dataset === 'treatments') {
     sourceTables = ['treatment_register']
-    const response = await applyPeriod(
-      supabase.from('treatment_register').select('id,voided_at,treatment_date,application_time,crop_name,parcel_id,parcel_label,field_row_id,bed_row_id,product_name,active_ingredient,target_pest,dosage,dosage_unit,area_treated,method,reason,operator_name,operator_id,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes').eq('garden_id', garden.id),
+    const legacyColumns = 'id,voided_at,treatment_date,application_time,crop_name,parcel_id,parcel_label,field_row_id,bed_row_id,product_name,active_ingredient,target_pest,dosage,dosage_unit,area_treated,method,reason,operator_name,operator_id,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes'
+    const register = supabase.from('treatment_register')
+    type BaseRow = QueryData<ReturnType<typeof register.select<typeof legacyColumns>>>[number]
+    type TreatmentRow = BaseRow & {production_unit_ids?:string[];production_unit_labels?:string[]}
+    const optionalColumns = ['production_unit_ids','production_unit_labels','water_application_mode','water_volume_hl_per_ha','total_water_hl']
+    let selected = optionalColumns
+    const read = () => applyPeriod(
+      register.select<string,TreatmentRow>([legacyColumns,...selected].join(',')).eq('garden_id', garden.id),
       'treatment_date', period.from, period.to,
     ).order('treatment_date', { ascending: true })
-    rows = ensureRows(response.data, response.error, 'treatment_register').filter(row=>!row.voided_at).map(row => ({
-      id: row.id, date: row.treatment_date, time: row.application_time, crop: row.crop_name,
-      parcelId: row.parcel_id, parcel: row.parcel_label,
-      fieldRowId: row.field_row_id, bedRowId: row.bed_row_id, product: row.product_name,
-      activeIngredient: row.active_ingredient, targetPest: row.target_pest, dose: row.dosage, unit: row.dosage_unit,
-      areaSqm: row.area_treated, method: row.method, reason: row.reason, operator: row.operator_name, operatorId: row.operator_id,
-      registrationNumber: row.registration_number, productLot: row.product_lot_code,
-      preHarvestIntervalDays: row.pre_harvest_interval_days, organicApproved: row.organic_approved,
-      certificationCompliance: asText(row.certification_compliance), notes: row.notes,
-    }))
+    let response = await read()
+    while (response.error?.code === '42703') {
+      const missing = /^column (?:treatment_register\.)?"?([a-z_]+)"? does not exist$/.exec(response.error.message)?.[1]
+      if (!missing || !selected.includes(missing)) break
+      selected = selected.filter(column => missing.startsWith('production_unit_') ? !column.startsWith('production_unit_') : column !== missing)
+      response = await read()
+    }
+    rows = ensureRows(response.data, response.error, 'treatment_register').filter(row=>!row.voided_at).map(row => {
+      const ids = 'production_unit_ids' in row && Array.isArray(row.production_unit_ids) ? row.production_unit_ids : []
+      const labels = 'production_unit_labels' in row && Array.isArray(row.production_unit_labels) ? row.production_unit_labels : []
+      const units = ids.map((id: string, index: number) => ({ id, name: String(labels[index] || id) }))
+      return {
+        id: row.id, date: row.treatment_date, time: row.application_time, crop: row.crop_name,
+        parcelId: units.length ? (units.length === 1 ? units[0].id : null) : row.parcel_id,
+        parcel: units.length ? exportUnitLabel(units) : row.parcel_label,
+        fieldRowId: row.field_row_id, bedRowId: row.bed_row_id, product: row.product_name,
+        activeIngredient: row.active_ingredient, targetPest: row.target_pest, dose: row.dosage, unit: row.dosage_unit,
+        ...treatmentWaterColumns(row),
+        areaSqm: row.area_treated, method: row.method, reason: row.reason, operator: row.operator_name, operatorId: row.operator_id,
+        registrationNumber: row.registration_number, productLot: row.product_lot_code,
+        preHarvestIntervalDays: row.pre_harvest_interval_days, organicApproved: row.organic_approved,
+        certificationCompliance: asText(row.certification_compliance), notes: row.notes,
+      }
+    })
   } else {
     sourceTables = ['certifications', 'bio_certifications', 'certification_documents', 'certification_evidence_events']
     const [certs, bio, documents, events] = await Promise.all([
@@ -157,7 +177,7 @@ export async function loadAuthorizedExportDataset(
   }
 
   return {
-    schemaVersion: notebook ? notebookVersion : EXPORT_SCHEMA_VERSION,
+    schemaVersion: notebook ? (period.v2 ? notebookV2 : notebookVersion) : EXPORT_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
     timezone: EXPORT_TIMEZONE,
     gardenId: garden.id,
@@ -183,7 +203,7 @@ export function renderExportCsv(envelope: ExportEnvelope): Uint8Array {
 }
 
 export function renderExportPdf(envelope: ExportEnvelope): Uint8Array {
-  if (envelope.schemaVersion === notebookVersion) return notebookPdf(envelope)
+  if (envelope.schemaVersion === notebookVersion || envelope.schemaVersion === notebookV2) return notebookPdf(envelope)
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
   const margin = 14
   const pageBottom = 282
@@ -205,7 +225,7 @@ export function renderExportPdf(envelope: ExportEnvelope): Uint8Array {
   y += 3
   if (envelope.rows.length === 0) addLine('Nessun record disponibile per i filtri selezionati.', 10)
   envelope.rows.forEach((row, index) => {
-    addLine(`${index + 1}. ${Object.entries(row).map(([key, value]) => `${key}: ${asText(value)}`).join(' | ')}`)
+    addLine(`${index + 1}. ${Object.entries(row).map(([key, value]) => `${key}: ${asText(exportPdfValue(key,value))}`).join(' | ')}`)
     y += 1
   })
   return new Uint8Array(pdf.output('arraybuffer'))

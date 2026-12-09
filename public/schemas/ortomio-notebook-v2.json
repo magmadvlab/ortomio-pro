@@ -1,0 +1,783 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "ortomio-notebook-v2"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "timezone": {
+      "type": "string",
+      "const": "Europe/Rome"
+    },
+    "gardenId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gardenName": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string",
+      "enum": [
+        "campaign_notebook",
+        "phyto_register_eu"
+      ]
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "sourceTables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "Semina",
+              "Trapianto",
+              "Trattamento",
+              "Concimazione",
+              "Irrigazione",
+              "Lavorazione",
+              "Raccolta"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "sourceTable": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "parcelId": {
+            "type": "string"
+          },
+          "parcel": {
+            "type": "string"
+          },
+          "crop": {
+            "type": "string"
+          },
+          "cuaa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "farm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fieldRowId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bedRowId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zoneId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eppo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bbch": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "product": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "activeIngredient": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lot": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetPest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dose": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "doseUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waterApplicationMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "low_ultralow",
+                  "none",
+                  "fertigation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fertilizerProducts": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declaredWaterVolume": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declaredTotalWater": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waterVolumeHlPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalWaterHl": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "areaSqm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mixtureLiters": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "intervalDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "licenseExpiry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "equipment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serial": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationMinutes": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "variety": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plants": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "voidedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "areaIdentificationMethod": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "surfaceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hectares": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerHaUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationDelayDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "registrationStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationDeadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "useType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "structureVolumeM3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "structureSurfaceM2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quantityPerUnitUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedQuantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seedQuantityUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seedLotCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceVersion": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "historyOrigin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "totalProduct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalProductUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "firstNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "medium": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "converted": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cropHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fraction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labelVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fertilizerKind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phosphorus": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nitrogen": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "potassium": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "waterSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permitExpiry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waterArea": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fertilizerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "client": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compiler": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "executor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "equipmentCheck": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adjusted": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sprayVolume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "declaredTotal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "title",
+          "sourceTable",
+          "sourceId",
+          "parcelId",
+          "parcel",
+          "crop",
+          "cuaa",
+          "farm",
+          "fieldRowId",
+          "bedRowId",
+          "zoneId",
+          "time",
+          "eppo",
+          "bbch",
+          "product",
+          "registrationNumber",
+          "activeIngredient",
+          "lot",
+          "targetPest",
+          "dose",
+          "doseUnit",
+          "areaSqm",
+          "mixtureLiters",
+          "method",
+          "intervalDays",
+          "operator",
+          "license",
+          "licenseExpiry",
+          "equipment",
+          "serial",
+          "quantity",
+          "unit",
+          "durationMinutes",
+          "variety",
+          "plants",
+          "reason",
+          "notes",
+          "warnings",
+          "revision",
+          "voidedAt",
+          "voidReason",
+          "areaIdentificationMethod",
+          "surfaceType",
+          "hectares",
+          "quantityPerHa",
+          "quantityPerHaUnit",
+          "registeredAt",
+          "registrationDelayDays",
+          "registrationStatus",
+          "registrationDeadline",
+          "useType",
+          "structureRef",
+          "structureVolumeM3",
+          "structureSurfaceM2",
+          "quantityPerUnit",
+          "quantityPerUnitUnit",
+          "seedQuantity",
+          "seedQuantityUnit",
+          "seedLotCode",
+          "sourceVersion",
+          "historyOrigin",
+          "totalProduct",
+          "totalProductUnit",
+          "firstNote",
+          "medium",
+          "converted",
+          "cropHa",
+          "fraction",
+          "latitude",
+          "longitude",
+          "reference",
+          "labelVersion",
+          "fertilizerKind",
+          "phosphorus",
+          "basis",
+          "nitrogen",
+          "potassium",
+          "waterSource",
+          "permit",
+          "permitExpiry",
+          "waterArea",
+          "fertilizerId",
+          "client",
+          "compiler",
+          "executor",
+          "signing",
+          "equipmentCheck",
+          "adjusted",
+          "sprayVolume",
+          "declaredTotal",
+          "totalUnit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "timezone",
+    "gardenId",
+    "gardenName",
+    "dataset",
+    "period",
+    "sourceTables",
+    "rows"
+  ],
+  "additionalProperties": false
+}

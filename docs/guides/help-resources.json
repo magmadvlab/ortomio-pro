@@ -40,9 +40,23 @@
         {
           "id": "quaderno",
           "title": "Quaderno di campagna digitale",
-          "description": "Dal primo trattamento ai controlli su lotti, giacenze e rettifiche.",
+          "description": "Apri una riga per integrare i dati. In Controlli trovi importazione e fascicolo privato con il database aggiornato. Nel selettore Orto trovi anche gli orti archiviati.",
           "type": "manual",
           "link": "/docs/manual/47-quaderno-campagna"
+        },
+        {
+          "id": "piano-coltivazione",
+          "title": "Usare le sette voci del Piano di coltivazione",
+          "description": "Scegli il campo, pianifica le colture e gli interventi, registra piogge e fotografie.",
+          "type": "manual",
+          "link": "/docs/manual/47-quaderno-campagna#piano-di-coltivazione"
+        },
+        {
+          "id": "magazzino-quaderno",
+          "title": "Magazzino dal Quaderno",
+          "description": "Consulta le giacenze e ritrova sementi, piantine e raccolte dell’orto selezionato.",
+          "type": "manual",
+          "link": "/docs/manual/47-quaderno-campagna#magazzino"
         },
         {
           "id": "farm-parcels",
@@ -54,14 +68,14 @@
         {
           "id": "notebook-export",
           "title": "Esportare il Quaderno e il registro fitosanitario",
-          "description": "Scegli periodo e formato CSV, PDF o JSON per il tuo CAA.",
+          "description": "Per i totali e i dati storici seleziona la versione 2. Conserva lo ZIP privato. Per il committente seleziona trattamenti, periodo e scadenza.",
           "type": "manual",
           "link": "/docs/manual/23-export-system#quaderno-e-registro-fitosanitario"
         },
         {
           "id": "notebook-help",
           "title": "Problemi con il Quaderno",
-          "description": "Controlla registrazioni mancanti, scarichi di magazzino e filtri.",
+          "description": "Verifica modalità di consultazione, registrazioni mancanti, scarichi di magazzino e filtri.",
           "type": "manual",
           "link": "/docs/manual/42-troubleshooting#quaderno-di-campagna"
         }

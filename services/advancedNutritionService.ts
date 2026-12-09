@@ -1,3 +1,6 @@
+import { validateTreatmentWater, sameWaterValue, checkTreatmentWaterSchema } from './treatmentWater'
+import { orderedUnitIds, sameTreatmentUnits, checkTreatmentUnitSchema } from './treatmentProductionUnits'
+import { requireTreatmentExecutionDate } from './qdcaCompliance'
 import { 
   FertilizerProduct,
   TreatmentProduct,
@@ -309,6 +312,10 @@ class AdvancedNutritionService {
   async createNutritionTreatment(treatment: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'>): Promise<NutritionTreatment> {
     try {
       validateNutritionDose(treatment.dosage, treatment.dosageUnit)
+      validateTreatmentWater(treatment.waterVolumeHlPerHa, treatment.totalWaterHl, treatment.waterApplicationMode)
+      if (treatment.treatmentType !== 'fertilization' && ['in_progress', 'completed'].includes(treatment.status)) {
+        requireTreatmentExecutionDate(treatment.actualApplicationDate)
+      }
       const supabase = requireNutritionSupabaseClient()
       
       // Get current user ID
@@ -327,7 +334,17 @@ class AdvancedNutritionService {
         .select()
         .single()
 
-      if (error) throw error
+      if (error) {
+        checkTreatmentWaterSchema(error)
+        checkTreatmentUnitSchema(error)
+        throw error
+      }
+      if (!sameWaterValue(treatment.waterApplicationMode, data.water_application_mode) || !sameWaterValue(treatment.waterVolumeHlPerHa, data.water_volume_hl_per_ha) || !sameWaterValue(treatment.totalWaterHl, data.total_water_hl)) {
+        throw new Error('Impossibile verificare i dati sull’acqua del trattamento salvato.')
+      }
+      if (!sameTreatmentUnits(treatment.productionUnitIds, data.production_unit_ids)) {
+        throw new Error('Impossibile verificare le unità produttive del trattamento salvato.')
+      }
 
       if (shouldComplete) {
         await this.completeTreatmentAndConsumeStock(data.id, treatment.dosage, treatment.dosageUnit)
@@ -343,6 +360,7 @@ class AdvancedNutritionService {
 
   async updateNutritionTreatment(id: string, updates: Partial<NutritionTreatment>): Promise<NutritionTreatment> {
     try {
+      validateTreatmentWater(updates.waterVolumeHlPerHa, updates.totalWaterHl, updates.waterApplicationMode)
       if (updates.dosage !== undefined || updates.dosageUnit !== undefined) {
         if (updates.dosage === undefined || updates.dosageUnit === undefined) {
           throw new Error('nutrition_dosage_and_unit_must_change_together')
@@ -352,24 +370,102 @@ class AdvancedNutritionService {
       const supabase = requireNutritionSupabaseClient()
       
       // Get original treatment for inventory management
-      const { data: originalTreatment } = await supabase
+      const { data: originalTreatment, error: readError } = await supabase
         .from('nutrition_treatments')
         .select('*')
         .eq('id', id)
         .single()
 
-      const shouldComplete = updates.status === 'completed' && originalTreatment?.status !== 'completed'
+      if (readError) throw readError
+      if (!originalTreatment) throw new Error('nutrition_treatment_not_found')
+      const treatmentType = updates.treatmentType ?? originalTreatment.treatment_type
+      const status = updates.status ?? originalTreatment.status
+      const registeredPhyto = originalTreatment.treatment_type !== 'fertilization' && originalTreatment.status === 'completed'
+      const waterChanged = (updates.waterApplicationMode !== undefined && !sameWaterValue(updates.waterApplicationMode, originalTreatment.water_application_mode)) ||
+          (updates.waterVolumeHlPerHa !== undefined && !sameWaterValue(updates.waterVolumeHlPerHa, originalTreatment.water_volume_hl_per_ha)) ||
+        (updates.totalWaterHl !== undefined && !sameWaterValue(updates.totalWaterHl, originalTreatment.total_water_hl))
+      if (registeredPhyto && (waterChanged || status !== 'completed' || treatmentType !== originalTreatment.treatment_type ||
+          (updates.actualApplicationDate !== undefined && updates.actualApplicationDate !== originalTreatment.actual_application_date) ||
+          (updates.productionUnitIds !== undefined && !sameTreatmentUnits(updates.productionUnitIds, originalTreatment.production_unit_ids)))) {
+        throw new Error('Trattamento già registrato. Usa la rettifica nel Quaderno di campagna.')
+      }
+      const executionChanged = status !== originalTreatment.status || updates.actualApplicationDate !== undefined ||
+        treatmentType !== originalTreatment.treatment_type
+      if (treatmentType !== 'fertilization' && executionChanged && ['in_progress', 'completed'].includes(status)) {
+        const actualDate = updates.actualApplicationDate === undefined
+          ? originalTreatment.actual_application_date : updates.actualApplicationDate
+        requireTreatmentExecutionDate(actualDate)
+      }
+      const shouldComplete = updates.status === 'completed' && originalTreatment.status !== 'completed'
       const updatePayload = this.mapTreatmentToDatabase(updates)
+      if (updates.waterApplicationMode === null && 'water_application_mode' in originalTreatment) updatePayload.water_application_mode = null
+      if (updates.waterVolumeHlPerHa === null && 'water_volume_hl_per_ha' in originalTreatment) updatePayload.water_volume_hl_per_ha = null
+      if (updates.totalWaterHl === null && 'total_water_hl' in originalTreatment) updatePayload.total_water_hl = null
       if (shouldComplete) delete updatePayload.status
-      const { data, error } = await supabase
-        .from('nutrition_treatments')
-        .update(updatePayload)
-        .eq('id', id)
-        .select()
-        .single()
+      if (registeredPhyto) {
+        delete updatePayload.status
+        delete updatePayload.treatment_type
+        delete updatePayload.product_type
+        delete updatePayload.water_application_mode
+        delete updatePayload.water_volume_hl_per_ha
+        delete updatePayload.total_water_hl
+        delete updatePayload.production_unit_ids
+        delete updatePayload.actual_application_date
+        if (Object.values(updatePayload).every(value => value === undefined)) {
+          return this.mapTreatmentFromDatabase(originalTreatment)
+        }
+      }
+      let update = supabase.from('nutrition_treatments').update(updatePayload).eq('id', id)
+      if (originalTreatment.treatment_type !== 'fertilization' || treatmentType !== 'fertilization') {
+        update = update.eq('status', originalTreatment.status).eq('treatment_type', originalTreatment.treatment_type)
+        for (const column of ['water_application_mode', 'water_volume_hl_per_ha', 'total_water_hl'] as const) {
+          if (column in originalTreatment && (executionChanged || updatePayload[column] !== undefined)) {
+            update = originalTreatment[column] == null ? update.is(column, null) : update.eq(column, originalTreatment[column])
+          }
+        }
+        if ('production_unit_ids' in originalTreatment && (executionChanged || updates.productionUnitIds !== undefined)) {
+          update = originalTreatment.production_unit_ids == null
+            ? update.is('production_unit_ids', null)
+            : update.eq('production_unit_ids', `{${originalTreatment.production_unit_ids.join(',')}}`)
+        }
+        if (executionChanged) {
+          update = originalTreatment.actual_application_date == null
+            ? update.is('actual_application_date', null)
+            : update.eq('actual_application_date', originalTreatment.actual_application_date)
+        }
+      }
+      const { data, error } = await update.select().maybeSingle()
+      if (error) {
+        checkTreatmentWaterSchema(error)
+        checkTreatmentUnitSchema(error)
+        throw error
+      }
+      if (!data) {
+        // A concurrent register insert can complete the plan before this update reaches it.
+        const confirmationOnly = updates.status === 'completed' &&
+          Object.keys(updates).every(key => key === 'status' || key === 'actualApplicationDate')
+        if (confirmationOnly) {
+          const { data: current, error: refreshError } = await supabase.from('nutrition_treatments')
+            .select('*').eq('id', id).single()
+          if (refreshError) throw refreshError
+          const confirmedDate = updates.actualApplicationDate ?? originalTreatment.actual_application_date
+          if (current?.status === 'completed' && current.treatment_type === treatmentType &&
+              current.actual_application_date === confirmedDate &&
+              sameWaterValue(current.water_application_mode, originalTreatment.water_application_mode) &&
+              sameWaterValue(current.water_volume_hl_per_ha, originalTreatment.water_volume_hl_per_ha) &&
+              sameWaterValue(current.total_water_hl, originalTreatment.total_water_hl) && sameTreatmentUnits(current.production_unit_ids, originalTreatment.production_unit_ids)) return this.mapTreatmentFromDatabase(current)
+        }
+        throw new Error('Il trattamento è cambiato. Ricarica il Quaderno prima di riprovare.')
+      }
 
-      if (error) throw error
-
+      if ((updates.waterApplicationMode !== undefined && !sameWaterValue(updates.waterApplicationMode, data.water_application_mode)) ||
+          (updates.waterVolumeHlPerHa !== undefined && !sameWaterValue(updates.waterVolumeHlPerHa, data.water_volume_hl_per_ha)) ||
+          (updates.totalWaterHl !== undefined && !sameWaterValue(updates.totalWaterHl, data.total_water_hl))) {
+        throw new Error('Impossibile verificare i dati sull’acqua del trattamento aggiornato.')
+      }
+      if (updates.productionUnitIds !== undefined && !sameTreatmentUnits(updates.productionUnitIds, data.production_unit_ids)) {
+        throw new Error('Impossibile verificare le unità produttive del trattamento aggiornato.')
+      }
       if (shouldComplete) {
         await this.completeTreatmentAndConsumeStock(
           id,
@@ -1485,6 +1581,10 @@ class AdvancedNutritionService {
 
   private mapTreatmentFromDatabase(data: DatabaseRow<NutritionTreatment>): NutritionTreatment {
     return {
+      waterApplicationMode: data.water_application_mode ?? undefined,
+      waterVolumeHlPerHa: data.water_volume_hl_per_ha ?? undefined,
+      totalWaterHl: data.total_water_hl ?? undefined,
+      productionUnitIds: data.production_unit_ids ?? undefined,
       id: data.id,
       gardenId: data.garden_id,
       zoneId: data.zone_id,
@@ -1498,6 +1598,15 @@ class AdvancedNutritionService {
       equipmentId: data.equipment_id,
       inventoryId: data.inventory_id,
       mixtureLiters: data.mixture_liters,
+      areaIdentificationMethod: data.area_identification_method,
+      surfaceType: data.surface_type,
+      useType: data.use_type,
+      structureRef: data.structure_ref,
+      structureVolumeM3: data.structure_volume_m3,
+      structureSurfaceM2: data.structure_surface_m2,
+      seedQuantity: data.seed_quantity,
+      seedQuantityUnit: data.seed_quantity_unit,
+      seedLotCode: data.seed_lot_code,
       treatmentType: data.treatment_type,
       productId: data.product_id,
       productName: data.product_name,
@@ -1539,6 +1648,10 @@ class AdvancedNutritionService {
 
   private mapTreatmentToDatabase(treatment: Partial<NutritionTreatment>): Record<string, unknown> {
     return {
+      water_application_mode: treatment.waterApplicationMode ?? undefined,
+      water_volume_hl_per_ha: treatment.waterVolumeHlPerHa ?? undefined,
+      total_water_hl: treatment.totalWaterHl ?? undefined,
+      production_unit_ids: treatment.productionUnitIds === undefined ? undefined : orderedUnitIds(treatment.productionUnitIds),
       garden_id: treatment.gardenId,
       zone_id: treatment.zoneId === '' ? null : treatment.zoneId,
       field_row_id: treatment.fieldRowId === '' ? null : treatment.fieldRowId,
@@ -1551,6 +1664,15 @@ class AdvancedNutritionService {
       equipment_id: treatment.equipmentId,
       inventory_id: treatment.inventoryId,
       mixture_liters: treatment.mixtureLiters,
+      area_identification_method: treatment.areaIdentificationMethod,
+      surface_type: treatment.surfaceType,
+      use_type: treatment.useType,
+      structure_ref: treatment.structureRef,
+      structure_volume_m3: treatment.structureVolumeM3,
+      structure_surface_m2: treatment.structureSurfaceM2,
+      seed_quantity: treatment.seedQuantity,
+      seed_quantity_unit: treatment.seedQuantityUnit,
+      seed_lot_code: treatment.seedLotCode,
       treatment_type: treatment.treatmentType,
       product_id: treatment.productId,
       product_name: treatment.productName,

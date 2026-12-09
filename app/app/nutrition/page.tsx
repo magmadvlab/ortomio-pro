@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { notebookHref } from '@/services/workspaceNavigation'
 import { NotebookBack } from '@/components/quaderno/NotebookBack'
 import { Suspense as ReturnBoundary } from 'react'
 import { NutritionStatsWidget } from '@/components/nutrition/NutritionStatsWidget'
@@ -10,7 +12,7 @@ import TreatmentPlanner from '@/components/nutrition/TreatmentPlanner'
 import NutritionAnalytics from '@/components/nutrition/NutritionAnalytics'
 import InventoryManager from '@/components/nutrition/InventoryManager'
 import type { TreatmentPlannerLaunchRequest } from '@/components/nutrition/TreatmentPlanner'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { FlaskConical, Droplets, Leaf, Calendar, Plus, BarChart3, Settings } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -20,6 +22,7 @@ import type { TaskExecutionContext } from '@/services/taskExecutionLaunchService
 import { resolveGardenContext } from '@/services/gardenContextResolverService'
 import {
   buildNutritionExecutionBootstrapState,
+  buildNotebookPhytoLaunch,
   parseTaskExecutionContext,
 } from '@/services/taskExecutionOrchestratorService'
 
@@ -41,6 +44,8 @@ export default function NutritionPage() {
   const { storageProvider } = useStorage()
   const searchParams = useSearchParams()
   const treatmentEntry = searchParams.get('tab')==='treatments' ? searchParams.get('garden') : null
+  const directPhyto = searchParams.get('tab') === 'treatments' && searchParams.get('action') === 'new-phyto'
+  const [gardensLoading, setGardensLoading] = useState(true)
   const [gardens, setGardens] = useState<Garden[]>([])
   const [activeGarden, setActiveGarden] = useState<Garden | null>(null)
   const [activeTab, setActiveTab] = useState<NutritionTab>('dashboard')
@@ -49,6 +54,7 @@ export default function NutritionPage() {
   const [nutritionStatsLoading, setNutritionStatsLoading] = useState(false)
   const [plannerLaunchRequest, setPlannerLaunchRequest] = useState<TreatmentPlannerLaunchRequest | null>(null)
   const [consumedLaunchSignature, setConsumedLaunchSignature] = useState<string | null>(null)
+  const consumedPhytoLink = useRef<string | null>(null)
   const [taskExecutionContext, setTaskExecutionContext] = useState<TaskExecutionContext | null>(null)
 
   const selectGarden = useCallback(async (garden: Garden) => {
@@ -59,13 +65,19 @@ export default function NutritionPage() {
   useEffect(() => {
     let current=true
     setActiveGarden(null)
+    setGardensLoading(true)
     const loadGardens = async () => {
       try {
-        const loadedGardens = await storageProvider.getGardens()
+        const loadedGardens = await storageProvider.getGardens(directPhyto ? { includeArchived: true } : undefined)
         if (!current) return
         setGardens(loadedGardens)
+        if (directPhyto && !treatmentEntry) return
         const garden = treatmentEntry ? loadedGardens.find(g=>g.id===treatmentEntry) : loadedGardens[0]
         if (!garden) return
+        if (directPhyto && garden.archivedAt) {
+          setActiveGarden(garden)
+          return
+        }
         const resolved = await resolveGardenContext(storageProvider, garden.id).catch(()=>null)
         if (current) {
           if (treatmentEntry) setActiveTab('treatments')
@@ -73,11 +85,13 @@ export default function NutritionPage() {
         }
       } catch (error) {
         console.error('Error loading gardens:', error)
+      } finally {
+        if (current) setGardensLoading(false)
       }
     }
     loadGardens()
     return ()=>{current=false}
-  }, [storageProvider, treatmentEntry])
+  }, [storageProvider, treatmentEntry, directPhyto])
 
   const resumeTaskAwarePlanner = useCallback((context: TaskExecutionContext) => {
     if (!activeGarden) {
@@ -94,6 +108,19 @@ export default function NutritionPage() {
       return
     }
 
+    const phytoLaunch = buildNotebookPhytoLaunch(searchParams, activeGarden)
+    if (phytoLaunch) {
+      const signature = searchParams.toString()
+      if (consumedPhytoLink.current !== signature) {
+        consumedPhytoLink.current = signature
+        setActiveTab('treatments')
+        setTaskExecutionContext(null)
+        setPlannerLaunchRequest({ ...phytoLaunch, key: Date.now() })
+      }
+      return
+    }
+    consumedPhytoLink.current = null
+    if (directPhyto) return
     const context = parseTaskExecutionContext(searchParams, 'nutrition', 'Treatment')
     if (!context || consumedLaunchSignature === context.sourceTaskId) {
       return
@@ -102,7 +129,7 @@ export default function NutritionPage() {
     setTaskExecutionContext(context)
     resumeTaskAwarePlanner(context)
     setConsumedLaunchSignature(context.sourceTaskId)
-  }, [activeGarden, searchParams, consumedLaunchSignature, resumeTaskAwarePlanner])
+  }, [activeGarden, searchParams, consumedLaunchSignature, resumeTaskAwarePlanner, directPhyto])
 
   useEffect(() => {
     if (!activeGarden) {
@@ -169,6 +196,17 @@ export default function NutritionPage() {
     setActiveTab('inventory')
   }
 
+  if (directPhyto && (!activeGarden || activeGarden.id !== treatmentEntry || activeGarden.archivedAt)) {
+    const archived = gardens.find(garden => garden.id === treatmentEntry)?.archivedAt
+    let message = gardensLoading ? 'Caricamento orto…' : 'Orto non disponibile.'
+    if (archived) message = 'Orto archiviato. Il registro è disponibile in sola lettura.'
+    return <div className="space-y-3 p-6">
+      <NotebookBack />
+      <p role="status">{message}</p>
+      {archived && treatmentEntry && <Link className="underline" href={notebookHref({ garden: treatmentEntry, tab: 'Trattamenti' })}>Consulta i trattamenti</Link>}
+    </div>
+  }
+
   return (
     <div className="p-6">
       <div className="mb-6">
@@ -181,7 +219,7 @@ export default function NutritionPage() {
       </div>
 
       {treatmentEntry && gardens.length>0 && !gardens.some(g=>g.id===treatmentEntry) && <p role="alert">Orto non disponibile.</p>}
-      {gardens.length > 1 && (
+      {!directPhyto && gardens.length > 1 && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Seleziona Giardino
@@ -364,6 +402,8 @@ export default function NutritionPage() {
       )}
       {activeTab === 'treatments' && activeGarden && (
         <TreatmentPlanner
+          key={activeGarden.id}
+          focusPlan={treatmentEntry===activeGarden.id ? searchParams.get('plan') : null}
           garden={activeGarden}
           launchRequest={plannerLaunchRequest}
           onLaunchHandled={() => setPlannerLaunchRequest(null)}

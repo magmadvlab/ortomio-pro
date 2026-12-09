@@ -33,9 +33,19 @@ import {
 import { advancedNutritionService } from '@/services/advancedNutritionService'
 import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeedbackService'
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
+import type { PhytoUnitOption } from '@/services/cultivationPlan'
+import { PhytoProductionUnits } from './PhytoProductionUnits'
+import { catalogNumber } from '@/services/ministryCatalog'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
-import { missingTreatmentFields } from '@/services/treatmentCompletenessService'
+import { getSupabaseClient } from '@/config/supabase'
+import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
+import { loadPlannerLinks, recordedWarning, registrationReminders } from '@/services/registrationReminders'
+import type { NotebookRow } from '@/services/campaignNotebookService'
+import { missingQdcaFields, requireTreatmentExecutionDate } from '@/services/qdcaCompliance'
+import { missingTreatmentFields, missingTreatmentKeys, plannerTreatmentFields, type TreatmentRequiredField } from '@/services/treatmentCompletenessService'
 import { eppoCrops } from '@/data/eppoCrops'
+import { useAuth } from '@/packages/core/hooks/useAuth'
+import { verifyCycleCoverage } from '@/services/productionCycleStorage'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { executeNutritionTreatmentThroughUnifiedService } from '@/services/operationExecutionBridgeService'
 import { finalizeTaskExecutionPostAction } from '@/services/taskExecutionPostActionService'
@@ -48,6 +58,7 @@ import TaskExecutionQuickNotes from '@/components/shared/TaskExecutionQuickNotes
 import { mergeTaskExecutionQuickPayloadNotes } from '@/services/taskExecutionQuickPayloadService'
 
 interface TreatmentPlannerProps {
+  focusPlan?: string | null
   garden: Garden
   launchRequest?: TreatmentPlannerLaunchRequest | null
   onLaunchHandled?: () => void
@@ -67,6 +78,7 @@ type TreatmentFormData = Partial<NutritionTreatment> & Partial<NutritionSchedule
 
 export interface TreatmentPlannerLaunchRequest {
   key: number
+  newPhyto?: boolean
   viewMode: ViewMode
   initialData?: Partial<NutritionTreatment> | Partial<NutritionSchedule>
   sourceTaskId?: string
@@ -90,17 +102,21 @@ const buildTreatmentScopeLabel = (treatment: Partial<NutritionTreatment>): strin
 
 export default function TreatmentPlanner({
   garden,
+  focusPlan,
   launchRequest,
   onLaunchHandled
 }: TreatmentPlannerProps) {
   const { storageProvider } = useStorage()
   const [viewMode, setViewMode] = useState<ViewMode>('treatments')
   const [treatments, setTreatments] = useState<NutritionTreatment[]>([])
+  const [links,setLinks] = useState<NotebookRow[] | null>()
+  const today = useRegistrationDay()
   const [schedules, setSchedules] = useState<NutritionSchedule[]>([])
   const [products, setProducts] = useState<(FertilizerProduct | TreatmentProduct)[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState<TreatmentStatus>('all')
+  const [newPhyto, setNewPhyto] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create')
   const [selectedItem, setSelectedItem] = useState<NutritionTreatment | NutritionSchedule | null>(null)
@@ -114,6 +130,7 @@ export default function TreatmentPlanner({
       
       if (viewMode === 'treatments') {
         const treatmentData = await advancedNutritionService.getNutritionTreatments(garden.id)
+        setLinks(undefined)
         setTreatments(treatmentData)
       } else {
         const scheduleData = await advancedNutritionService.getNutritionSchedules(garden.id)
@@ -143,6 +160,7 @@ export default function TreatmentPlanner({
       return
     }
 
+    setNewPhyto(Boolean(launchRequest.newPhyto))
     setViewMode(launchRequest.viewMode)
     setSelectedItem(null)
     setInitialModalData(
@@ -159,6 +177,7 @@ export default function TreatmentPlanner({
   }, [launchRequest, onLaunchHandled])
 
   const handleCreateTreatment = () => {
+    setNewPhyto(false)
     setSelectedItem(null)
     setInitialModalData(null)
     setModalMode('create')
@@ -194,28 +213,32 @@ export default function TreatmentPlanner({
     }
   }
 
-  const handleExecuteTreatment = async (treatmentId: string) => {
+  const handleExecuteTreatment = async (treatment: NutritionTreatment, date: string) => {
     try {
-      await advancedNutritionService.updateNutritionTreatment(treatmentId, {
+      setExecutionError(null)
+      setConfirmation('')
+      await advancedNutritionService.updateNutritionTreatment(treatment.id, {
         status: 'in_progress',
-        actualApplicationDate: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date())
+        actualApplicationDate: treatment.treatmentType === 'fertilization' ? today : requireTreatmentExecutionDate(date, today)
       })
       await loadData()
     } catch (error) {
+      setExecutionError(error instanceof Error ? error.message : 'Impossibile avviare il trattamento.')
       console.error('Error executing treatment:', error)
     }
   }
 
   const [confirmation,setConfirmation] = useState('')
   const [executionError, setExecutionError] = useState<string | null>(null)
-  const handleCompleteTreatment = async (treatment: NutritionTreatment) => {
+  const handleCompleteTreatment = async (treatment: NutritionTreatment, date: string) => {
     try {
       setExecutionError(null)
       setConfirmation('')
-      const executionDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date())
       const treatmentForExecution: NutritionTreatment = {
         ...treatment,
-        actualApplicationDate: treatment.actualApplicationDate || executionDate,
+        actualApplicationDate: treatment.treatmentType === 'fertilization'
+          ? treatment.actualApplicationDate || today
+          : requireTreatmentExecutionDate(date, today),
         status: 'completed'
       }
 
@@ -232,7 +255,7 @@ export default function TreatmentPlanner({
       if (treatment.treatmentType !== 'fertilization' && result.rowOperationIds[0]) {
         const saved = await storageProvider.getTreatment(result.rowOperationIds[0])
         if (saved) {
-          const missing = missingTreatmentFields(saved)
+          const missing = [...missingTreatmentFields(saved), ...missingQdcaFields(saved)]
           setConfirmation(['Trattamento registrato nel quaderno.', ...(saved.register_warnings ?? []),
             missing.length ? 'Dati mancanti · ' + missing.join(', ') : ''].filter(Boolean).join(' '))
         }
@@ -248,6 +271,7 @@ export default function TreatmentPlanner({
     } catch (error) {
       setExecutionError(error instanceof Error ? error.message : 'Impossibile registrare il trattamento.')
       console.error('Error completing treatment:', error)
+      await loadData()
     }
   }
 
@@ -280,6 +304,42 @@ export default function TreatmentPlanner({
     return format(date, 'dd MMM yyyy', { locale: it })
   }
 
+  useEffect(() => {
+    const db = getSupabaseClient()
+    if (!db || storageProvider.persistenceKind !== 'cloud' || viewMode !== 'treatments') return
+    let current = true
+    const ids = treatments.filter(t=>t.gardenId===garden.id && t.treatmentType!=='fertilization' &&
+      (t.status==='in_progress' || t.status==='completed')).map(t=>t.id)
+    loadPlannerLinks(db,garden.id,ids).then(rows=>{if(current)setLinks(rows)})
+      .catch(()=>{if(current)setLinks(null)})
+    return ()=>{current=false}
+  },[treatments,garden.id,storageProvider.persistenceKind,viewMode])
+
+  const notices = React.useMemo(()=>{
+    const messages = new Map<string,string>()
+    if (!links) return messages
+    const plans = treatments.map(t=>({
+      id:t.id,garden_id:t.gardenId,product_name:t.productName,status:t.status,
+      product_type:t.treatmentType==='fertilization'?'fertilizer':'treatment',
+      actual_application_date:t.actualApplicationDate, production_unit_ids:t.productionUnitIds,
+    }))
+    for(const alert of registrationReminders(plans,{treatment_register:links},garden.id,today,true)) {
+      messages.set(alert.id,alert.message)
+    }
+    for(const row of links) {
+      if (row.voided_at || !row.planner_execution_id) continue
+      const warning=recordedWarning(row)
+      if(warning) messages.set(String(row.planner_execution_id),warning)
+    }
+    return messages
+  },[links,treatments,garden.id,today])
+
+  useEffect(()=>{
+    if (focusPlan && !loading && viewMode==='treatments') {
+      document.getElementById('plan-'+focusPlan)?.focus()
+    }
+  },[focusPlan,loading,viewMode])
+
   const filteredTreatments = treatments.filter(treatment => {
     const matchesSearch = treatment.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (treatment.notes && treatment.notes.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -297,20 +357,20 @@ export default function TreatmentPlanner({
       {confirmation && <p role="status" className="mb-3 rounded-lg bg-green-50 p-3 text-green-900">{confirmation}</p>}
       {executionError && <p role="alert" className="text-red-700">{executionError}</p>}
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="w-12 h-12 shrink-0 bg-blue-600 rounded-xl flex items-center justify-center">
               <Calendar className="text-white" size={24} />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Pianificazione Trattamenti</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Pianificazione Trattamenti</h1>
               <p className="text-gray-600">Gestisci trattamenti e programmazioni automatiche</p>
             </div>
           </div>
           <button
             onClick={handleCreateTreatment}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             <Plus size={16} />
             Nuovo {viewMode === 'treatments' ? 'Trattamento' : 'Programmazione'}
@@ -324,7 +384,7 @@ export default function TreatmentPlanner({
           <nav className="-mb-px flex">
             <button
               onClick={() => setViewMode('treatments')}
-              className={`flex items-center gap-2 py-4 px-6 border-b-2 font-medium text-sm ${
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1 py-4 px-1 border-b-2 font-medium text-xs sm:flex-none sm:px-6 sm:text-sm ${
                 viewMode === 'treatments'
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -335,7 +395,7 @@ export default function TreatmentPlanner({
             </button>
             <button
               onClick={() => setViewMode('schedules')}
-              className={`flex items-center gap-2 py-4 px-6 border-b-2 font-medium text-sm ${
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1 py-4 px-1 border-b-2 font-medium text-xs sm:flex-none sm:px-6 sm:text-sm ${
                 viewMode === 'schedules'
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -349,12 +409,13 @@ export default function TreatmentPlanner({
 
         {/* Filters */}
         <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="flex-1 relative">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="relative min-w-0 basis-full sm:flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"
                 placeholder={`Cerca ${viewMode === 'treatments' ? 'trattamenti' : 'programmazioni'}...`}
+                aria-label={viewMode==='treatments'?'Cerca trattamenti':'Cerca programmazioni'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -363,6 +424,7 @@ export default function TreatmentPlanner({
             
             {viewMode === 'treatments' && (
               <select
+                aria-label="Stato del trattamento"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as TreatmentStatus)}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -382,6 +444,9 @@ export default function TreatmentPlanner({
           </div>
         </div>
 
+        {viewMode==='treatments' && links===null && <p role="alert" className="px-6 pt-4 text-sm text-amber-900">
+          Promemoria di registrazione non disponibili. <button className="underline" onClick={loadData}>Riprova</button>
+        </p>}
         {/* Content */}
         <div className="p-6">
           {loading ? (
@@ -411,13 +476,15 @@ export default function TreatmentPlanner({
               <div className="space-y-4">
                 {filteredTreatments.map((treatment) => (
                   <TreatmentCard
-                    key={treatment.id}
+                    key={`${treatment.id}:${treatment.status}:${treatment.actualApplicationDate || ''}`}
                     treatment={treatment}
+                    today={today}
+                    notice={notices.get(treatment.id)}
                     onEdit={() => handleEditItem(treatment)}
                     onView={() => handleViewItem(treatment)}
                     onDelete={() => handleDeleteItem(treatment.id)}
-                    onExecute={() => handleExecuteTreatment(treatment.id)}
-                    onComplete={() => handleCompleteTreatment(treatment)}
+                    onExecute={date => handleExecuteTreatment(treatment, date)}
+                    onComplete={date => handleCompleteTreatment(treatment, date)}
                     getStatusColor={getStatusColor}
                     getTreatmentTypeIcon={getTreatmentTypeIcon}
                     formatDate={formatDate}
@@ -462,15 +529,17 @@ export default function TreatmentPlanner({
       {showModal && (
         <TreatmentModal
           mode={modalMode}
+          newPhyto={modalMode === 'create' && newPhyto}
           viewMode={viewMode}
           item={selectedItem}
           initialData={modalMode === 'create' ? initialModalData : null}
           garden={garden}
           products={products}
           onClose={() => setShowModal(false)}
-          onSave={() => {
+          onSave={created => {
             setShowModal(false)
-            loadData()
+            if (created) void handleCompleteTreatment(created, created.actualApplicationDate || '')
+            else void loadData()
           }}
         />
       )}
@@ -480,12 +549,14 @@ export default function TreatmentPlanner({
 
 // Treatment Card Component
 interface TreatmentCardProps {
+  notice?: string
   treatment: NutritionTreatment
   onEdit: () => void
   onView: () => void
   onDelete: () => void
-  onExecute: () => void
-  onComplete: () => void
+  today: string
+  onExecute: (date: string) => Promise<void>
+  onComplete: (date: string) => Promise<void>
   getStatusColor: (status: string) => string
   getTreatmentTypeIcon: (type: string) => React.ReactNode
   formatDate: (date: string) => string
@@ -493,6 +564,8 @@ interface TreatmentCardProps {
 
 function TreatmentCard({
   treatment,
+  today,
+  notice,
   onEdit,
   onView,
   onDelete,
@@ -502,14 +575,26 @@ function TreatmentCard({
   getTreatmentTypeIcon,
   formatDate
 }: TreatmentCardProps) {
+  const actionPending = React.useRef(false)
+  const [selectedDate, setSelectedDate] = useState(treatment.actualApplicationDate || '')
+  const [saving, setSaving] = useState(false)
+  const isPhyto = treatment.treatmentType !== 'fertilization'
+  const canExecute = treatment.status === 'planned' || treatment.status === 'in_progress'
+  const hasExecutionDate = !isPhyto || Boolean(selectedDate && selectedDate <= today)
+  const run = async (action: (date: string) => Promise<void>) => {
+    if (actionPending.current) return
+    actionPending.current = true
+    setSaving(true)
+    try { await action(selectedDate) } finally { actionPending.current = false; setSaving(false) }
+  }
   const isOverdue = treatment.status === 'planned' && isPast(parseISO(treatment.scheduledDate))
   
   return (
-    <div className={`border rounded-lg p-4 hover:shadow-md transition-shadow ${
+    <div id={'plan-'+treatment.id} tabIndex={-1} className={`scroll-mt-40 border rounded-lg p-4 hover:shadow-md focus:outline-2 focus:outline-emerald-700 transition-shadow ${
       isOverdue ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'
     }`}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 flex-1">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 flex-1">
           <div className="flex-shrink-0">
             {getTreatmentTypeIcon(treatment.treatmentType)}
           </div>
@@ -520,15 +605,16 @@ function TreatmentCard({
               {isOverdue && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                   <AlertTriangle size={12} className="mr-1" />
-                  In ritardo
+                  Piano scaduto
                 </span>
               )}
             </div>
             
-            <div className="flex items-center gap-4 text-sm text-gray-600">
+            <div className="flex flex-wrap items-center gap-2 break-all text-sm text-gray-600">
               <span className="flex items-center gap-1">
                 <Calendar size={12} />
-                {formatDate(treatment.actualApplicationDate || treatment.scheduledDate)}
+                {isPhyto ? `Prevista ${formatDate(treatment.scheduledDate)}` : formatDate(treatment.actualApplicationDate || treatment.scheduledDate)}
+                {isPhyto && treatment.actualApplicationDate && ` · Effettiva ${formatDate(treatment.actualApplicationDate)}`}
               </span>
               
               <span className="flex items-center gap-1">
@@ -566,10 +652,17 @@ function TreatmentCard({
           </div>
         </div>
         
-        <div className="flex items-center gap-2 ml-4">
+        <div className="flex flex-wrap items-center gap-2 lg:ml-4">
+          {isPhyto && canExecute && (
+            <label className="flex flex-col text-sm text-gray-700">
+              Data effettiva del trattamento
+              <input type="date" required max={today} value={selectedDate} disabled={saving}
+                onChange={event => setSelectedDate(event.target.value)} className="rounded border border-gray-300 p-2" />
+            </label>
+          )}
           {treatment.status === 'planned' && (
             <button
-              onClick={onExecute}
+              onClick={() => void run(onExecute)} disabled={saving || !hasExecutionDate}
               className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
               title="Avvia trattamento"
             >
@@ -577,11 +670,11 @@ function TreatmentCard({
             </button>
           )}
           
-          {treatment.status === 'in_progress' && (
+          {(treatment.status === 'in_progress' || (isPhyto && treatment.status === 'planned')) && (
             <button
-              onClick={onComplete}
+              onClick={() => void run(onComplete)} disabled={saving || !hasExecutionDate}
               className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-              title="Completa trattamento"
+              title={treatment.status === 'planned' ? 'Registra trattamento eseguito' : 'Completa trattamento'}
             >
               <CheckCircle size={16} />
             </button>
@@ -612,6 +705,7 @@ function TreatmentCard({
           </button>
         </div>
       </div>
+      {notice && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-950">{notice}</p>}
     </div>
   )
 }
@@ -704,6 +798,7 @@ function ScheduleCard({ schedule, onEdit, onView, onDelete, formatDate }: Schedu
 
 // Treatment Modal Component (simplified for now)
 interface TreatmentModalProps {
+  newPhyto: boolean
   mode: 'create' | 'edit' | 'view'
   viewMode: ViewMode
   item: NutritionTreatment | NutritionSchedule | null
@@ -711,10 +806,11 @@ interface TreatmentModalProps {
   garden: Garden
   products: (FertilizerProduct | TreatmentProduct)[]
   onClose: () => void
-  onSave: () => void
+  onSave: (created?: NutritionTreatment) => void
 }
 
 function TreatmentModal({
+  newPhyto,
   mode,
   viewMode,
   item,
@@ -725,18 +821,39 @@ function TreatmentModal({
   onSave
 }: TreatmentModalProps) {
   const { storageProvider } = useStorage()
+  const today = useRegistrationDay()
+  const [selectedUnits, setSelectedUnits] = useState<PhytoUnitOption[]>([])
+  const [choosingUnits, setChoosingUnits] = useState(newPhyto)
+  const [productSearch, setProductSearch] = useState('')
   const [formData, setFormData] = useState<TreatmentFormData>({})
   const [saving, setSaving] = useState(false)
+  const savePending = React.useRef(false)
   const [saveError,setSaveError] = useState('')
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
   const treatmentProducts = products.filter((product): product is TreatmentProduct => 'treatmentType' in product)
   const fertilizerProducts = products.filter((product): product is FertilizerProduct => 'fertilizerType' in product)
-  const selectedProduct = products.find((product) => product.id === formData.productId)
+  const searchTerm = productSearch.trim().toLocaleLowerCase('it')
+  const matchingProducts = newPhyto && searchTerm ? treatmentProducts.filter(product =>
+    [product.name, product.activeIngredient, product.registrationNumber].some(value =>
+      value?.toLocaleLowerCase('it').includes(searchTerm)) ||
+    (!!product.registrationNumber && catalogNumber(product.registrationNumber) === catalogNumber(searchTerm))
+  ) : treatmentProducts
+  const selectedProduct = (newPhyto ? treatmentProducts : products).find((product) => product.id === formData.productId)
+  const requiresCompleteRegister=viewMode==='treatments' && formData.treatmentType!=='fertilization' &&
+    (newPhyto||formData.status==='completed'||formData.status==='in_progress')
+  const registerFields=plannerTreatmentFields(formData,selectedProduct&&'registrationNumber' in selectedProduct?selectedProduct.registrationNumber:undefined)
+  const missingRegister=requiresCompleteRegister?missingTreatmentKeys(registerFields,true):[]
+  const fieldError=(key:TreatmentRequiredField)=>missingRegister.includes(key)
+    ? <span className="block text-sm text-red-700">{key==='dosage'||key==='area_treated'?'Indica un valore maggiore di zero.':key==='treatment_date'?'Indica una data effettiva valida.':key==='application_time'?'Indica un orario valido.':'Campo obbligatorio per il registro.'}</span>:null
+
   const selectedScheduleProduct = products.find((product) => product.id === formData.scheduleProductId)
 
   useEffect(() => {
+    setSelectedUnits([])
+    setChoosingUnits(newPhyto)
+    setProductSearch('')
     if (item) {
       if (viewMode === 'treatments') {
         setFormData(item)
@@ -760,12 +877,12 @@ function TreatmentModal({
       if (viewMode === 'treatments') {
         setFormData({
           gardenId: garden.id,
-          treatmentType: 'fertilization',
+          treatmentType: newPhyto ? undefined : 'fertilization',
           productId: '',
           productName: '',
-          dosage: 0,
-          dosageUnit: 'ml_per_liter',
-          applicationMethod: 'spray',
+          dosage: newPhyto ? undefined : 0,
+          dosageUnit: newPhyto ? '' : 'ml_per_liter',
+          applicationMethod: newPhyto ? '' : 'spray',
           scheduledDate: new Date().toISOString().split('T')[0],
           status: 'planned',
           organicCompliant: false,
@@ -798,17 +915,60 @@ function TreatmentModal({
         })
       }
     }
-  }, [item, viewMode, garden.id, initialData])
+  }, [item, viewMode, garden.id, initialData, newPhyto])
+
+  const {user}=useAuth()
 
   const handleSave = async () => {
+    if (savePending.current) return
+    savePending.current = true
     try {
       setSaving(true)
       setSaveError('')
       
       if (viewMode === 'treatments') {
+        if (newPhyto && (choosingUnits || !selectedUnits.length)) {
+          setSaveError('Seleziona almeno una unità produttiva.')
+          return
+        }
+        if(missingRegister.length){
+          setSaveError('Completa i dati obbligatori del trattamento · '+missingTreatmentFields(registerFields,true).join(', '))
+          return
+        }
+        if (newPhyto && (!formData.treatmentType || formData.treatmentType === 'fertilization')) {
+          setSaveError('Seleziona il tipo di trattamento fitosanitario.')
+          return
+        }
+        let scheduledDate = formData.scheduledDate || today
+        let executionDate = formData.actualApplicationDate
+        if (newPhyto || (formData.treatmentType !== 'fertilization' && (formData.status === 'in_progress' || formData.status === 'completed'))) {
+          try {
+            executionDate = requireTreatmentExecutionDate(executionDate, today)
+            // Direct entries have no preceding plan but the planner requires a scheduled date.
+            const parcelIds = newPhyto ? selectedUnits.map(unit=>unit.id) : formData.productionUnitIds??[]
+            await verifyCycleCoverage(user?.id,garden.id,parcelIds,executionDate)
+            if (newPhyto) scheduledDate = executionDate
+          } catch (error) {
+            setSaveError((error as Error).message)
+            return
+          }
+        }
+        if (newPhyto && !treatmentProducts.some(product => product.id === formData.productId)) {
+          setSaveError('Seleziona un prodotto dall’archivio dei trattamenti fitosanitari.')
+          return
+        }
+        if (newPhyto && (!formData.dosageUnit || !Number.isFinite(formData.dosage) || Number(formData.dosage) <= 0)) {
+          setSaveError('Inserisci la dose e la relativa unità.')
+          return
+        }
+        if (newPhyto && !formData.applicationMethod) {
+          setSaveError('Seleziona il metodo di applicazione.')
+          return
+        }
         const treatmentPayload: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'> = {
           gardenId: formData.gardenId || garden.id,
           sourceTaskId: formData.sourceTaskId,
+          productionUnitIds: newPhyto ? selectedUnits.map(unit => unit.id) : formData.productionUnitIds,
           zoneId: formData.zoneId,
           fieldRowId: formData.fieldRowId,
           targetPest: formData.targetPest?.trim() || null,
@@ -818,6 +978,18 @@ function TreatmentModal({
           equipmentId: formData.equipmentId,
           inventoryId: formData.inventoryId,
           mixtureLiters: formData.mixtureLiters,
+          waterApplicationMode: mode === 'create' ? formData.waterApplicationMode ?? undefined : formData.waterApplicationMode,
+          waterVolumeHlPerHa: mode === 'create' ? formData.waterVolumeHlPerHa ?? undefined : formData.waterVolumeHlPerHa,
+          totalWaterHl: mode === 'create' ? formData.totalWaterHl ?? undefined : formData.totalWaterHl,
+          areaIdentificationMethod: formData.areaIdentificationMethod ?? null,
+          surfaceType: formData.surfaceType ?? null,
+          useType: formData.useType ?? null,
+          structureRef: formData.structureRef?.trim() || null,
+          structureVolumeM3: formData.structureVolumeM3 ?? null,
+          structureSurfaceM2: formData.structureSurfaceM2 ?? null,
+          seedQuantity: formData.seedQuantity ?? null,
+          seedQuantityUnit: formData.seedQuantityUnit ?? null,
+          seedLotCode: formData.seedLotCode?.trim() || null,
 
           sectionId: formData.sectionId,
           plantIds: formData.plantIds || [],
@@ -828,8 +1000,8 @@ function TreatmentModal({
           dosageUnit: formData.dosageUnit || 'ml_per_liter',
           applicationMethod: formData.applicationMethod || 'spray',
           mixingInstructions: formData.mixingInstructions,
-          scheduledDate: formData.scheduledDate || new Date().toISOString().split('T')[0],
-          actualApplicationDate: formData.actualApplicationDate,
+          scheduledDate,
+          actualApplicationDate: executionDate,
           applicationTime: formData.applicationTime,
           weatherConditions: formData.weatherConditions,
           soilConditions: formData.soilConditions,
@@ -861,7 +1033,11 @@ function TreatmentModal({
         }
 
         if (mode === 'create') {
-          await advancedNutritionService.createNutritionTreatment(treatmentPayload)
+          const created = await advancedNutritionService.createNutritionTreatment(treatmentPayload)
+          if (newPhyto) {
+            onSave(created)
+            return
+          }
         } else {
           if (!formData.id) throw new Error('Trattamento da aggiornare non identificato')
           await advancedNutritionService.updateNutritionTreatment(formData.id, treatmentPayload)
@@ -912,9 +1088,11 @@ function TreatmentModal({
       
       onSave()
     } catch (error) {
-      setSaveError('Salvataggio non riuscito. Controlla prodotto, dose, data e campi del registro.')
+      setSaveError(newPhyto && error instanceof Error ? error.message :
+        'Salvataggio non riuscito. Controlla prodotto, dose, data e campi del registro.')
       console.error('Error saving:', error)
     } finally {
+      savePending.current = false
       setSaving(false)
     }
   }
@@ -929,7 +1107,7 @@ function TreatmentModal({
           <div>
             <h2 className="text-xl font-bold text-gray-800">
               {mode === 'create' ? 'Nuovo' : mode === 'edit' ? 'Modifica' : 'Dettagli'} {' '}
-              {viewMode === 'treatments' ? 'Trattamento' : 'Programmazione'}
+              {newPhyto ? 'trattamento fitosanitario' : viewMode === 'treatments' ? 'Trattamento' : 'Programmazione'}
             </h2>
             <p className="text-sm text-gray-600">
               {mode === 'create' ? 'Crea un nuovo elemento' : 
@@ -947,8 +1125,20 @@ function TreatmentModal({
 
         {/* Form Content */}
         <div className="p-6">
-          {viewMode === 'treatments' ? (
+          {newPhyto && choosingUnits ? (
+            <PhytoProductionUnits gardenId={garden.id} selected={selectedUnits} onProceed={units => {
+              setSelectedUnits(units)
+              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id) }))
+              setChoosingUnits(false)
+              setSaveError('')
+            }}/>
+          ) : viewMode === 'treatments' ? (
             <div className="space-y-4">
+              {newPhyto && <div>
+                <h3 className="font-semibold">Unità produttive selezionate</h3>
+                <ul>{selectedUnits.map(unit => <li key={unit.id}>{unit.name}{unit.code && ` · ${unit.code}`}{unit.crops.length > 0 && ` · ${unit.crops.join(', ')}`}</li>)}</ul>
+                <button type="button" className="text-sm underline" onClick={() => setChoosingUnits(true)}>Modifica selezione</button>
+              </div>}
               <TaskExecutionFormContextSummary sourceTaskId={formData.sourceTaskId} storageProvider={storageProvider} />
               <TaskExecutionEvidenceContract sourceTaskId={formData.sourceTaskId} storageProvider={storageProvider} />
               <TaskExecutionQuickFeedback
@@ -1024,11 +1214,13 @@ function TreatmentModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
+                    <label htmlFor="treatment-actual-coverage" className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
                     <input
                       type="number"
                       min="0"
-                      step="0.1"
+                      step="any"
+                      id="treatment-actual-coverage"
+                      name="actualCoverage"
                       value={formData.actualCoverage ?? ''}
                       onChange={(e) =>
                         setFormData((prev) => ({
@@ -1040,6 +1232,7 @@ function TreatmentModal({
                       placeholder="es. 0.8"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                     />
+                    {fieldError('area_treated')}
                   </div>
                 </div>
               </div>
@@ -1048,16 +1241,23 @@ function TreatmentModal({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Tipo trattamento</label>
                   <select
-                    value={formData.treatmentType || 'fertilization'}
-                    onChange={(e) => setFormData((prev) => ({
-                      ...prev,
-                      productId: '', productName: '', inventoryId: null, targetPest: null,
-                      treatmentType: e.target.value as NutritionTreatment['treatmentType']
-                    }))}
+                    aria-label="Tipo trattamento" required={newPhyto}
+                    value={formData.treatmentType || (newPhyto ? '' : 'fertilization')}
+                    onChange={(e) => {
+                      setProductSearch('')
+                      const treatmentType = e.target.value as NutritionTreatment['treatmentType']
+                      setFormData((prev) => ({
+                        ...prev,
+                        productId: '', productName: '', inventoryId: null, targetPest: null,
+                        ...(newPhyto ? { dosage: undefined, dosageUnit: '', applicationMethod: '' } : {}),
+                        treatmentType
+                      }))
+                    }}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
-                    <option value="fertilization">Fertilizzazione</option>
+                    {newPhyto ? <option value="" disabled>Seleziona tipo di trattamento</option> :
+                      <option value="fertilization">Fertilizzazione</option>}
                     <option value="pest_control">Controllo parassiti</option>
                     <option value="disease_control">Controllo malattie</option>
                     <option value="weed_control">Controllo infestanti</option>
@@ -1065,19 +1265,25 @@ function TreatmentModal({
                   </select>
                 </div>
                 <div>
+                  {newPhyto && <label className="mb-3 block text-sm font-medium text-gray-700">
+                    Cerca per nome commerciale, principio attivo o numero di registrazione
+                    <input type="search" name="phytoProductSearch" value={productSearch}
+                      onChange={event => setProductSearch(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+                  </label>}
                   <label className="block text-sm font-medium text-gray-700 mb-2">Prodotto</label>
                   <select
-                    value={formData.productId || ''}
+                    aria-label="Prodotto" value={formData.productId || ''}
                     onChange={(e) => {
-                      const product = products.find((item) => item.id === e.target.value)
+                      const product = (newPhyto ? treatmentProducts : products).find((item) => item.id === e.target.value)
                       setFormData((prev) => ({
                         ...prev,
                         inventoryId: null, targetPest: null,
                         productId: e.target.value,
                         productName: product?.name || '',
-                        dosage: prev.dosage || product?.recommendedDosage || 0,
-                        dosageUnit: prev.dosageUnit || product?.dosageUnit || 'ml_per_liter',
-                        applicationMethod: prev.applicationMethod || product?.applicationMethod || 'spray',
+                        dosage: newPhyto ? product?.recommendedDosage : prev.dosage || product?.recommendedDosage || 0,
+                        dosageUnit: newPhyto ? product?.dosageUnit || '' : prev.dosageUnit || product?.dosageUnit || 'ml_per_liter',
+                        applicationMethod: newPhyto ? product?.applicationMethod || '' : prev.applicationMethod || product?.applicationMethod || 'spray',
                         organicCompliant: product ? ('organicApproved' in product ? product.organicApproved : prev.organicCompliant) : prev.organicCompliant
                       }))
                     }}
@@ -1094,16 +1300,21 @@ function TreatmentModal({
                         ))}
                       </optgroup>
                     )}
-                    {formData.treatmentType !== 'fertilization' && treatmentProducts.length > 0 && (
+                    {newPhyto && selectedProduct && !matchingProducts.some(product => product.id === selectedProduct.id) &&
+                      <optgroup label="Prodotto selezionato"><option value={selectedProduct.id}>{selectedProduct.name}</option></optgroup>}
+                    {formData.treatmentType !== 'fertilization' && matchingProducts.length > 0 && (
                       <optgroup label="Trattamenti">
-                        {treatmentProducts.map((product) => (
+                        {matchingProducts.map((product) => (
                           <option key={product.id} value={product.id}>
-                            {product.name}
+                            {newPhyto ? [product.name, product.activeIngredient, product.registrationNumber && `Reg. ${product.registrationNumber}`].filter(Boolean).join(' · ') : product.name}
                           </option>
                         ))}
                       </optgroup>
                     )}
                   </select>
+                  {missingRegister.includes('registration_number') && <p className="text-sm text-red-700">Seleziona un prodotto con numero di autorizzazione.</p>}
+                  {newPhyto && searchTerm && matchingProducts.length === 0 &&
+                    <p role="status" className="mt-1 text-sm text-gray-600">Nessun agrofarmaco corrisponde alla ricerca.</p>}
                 </div>
               </div>
 
@@ -1114,36 +1325,43 @@ function TreatmentModal({
                     type="number"
                     min="0"
                     step="0.1"
-                    value={formData.dosage ?? 0}
+                    aria-label="Dose" value={formData.dosage ?? (newPhyto ? '' : 0)}
                     onChange={(e) => setFormData((prev) => ({ ...prev, dosage: Number(e.target.value) || 0 }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
+                    {fieldError('dosage')}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Unità dose</label>
                   <select
-                    value={formData.dosageUnit || 'ml_per_liter'}
+                    aria-label="Unità dose" value={formData.dosageUnit || (requiresCompleteRegister ? '' : 'ml_per_liter')}
                     onChange={(e) => setFormData((prev) => ({ ...prev, dosageUnit: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
+                    {requiresCompleteRegister && <option value="" disabled>Seleziona unità</option>}
                     <option value="ml_per_liter">ml/L</option>
                     <option value="g_per_liter">g/L</option>
                     <option value="g_per_sqm">g/m²</option>
                     <option value="kg_per_ha">kg/ha</option>
                     <option value="l_per_ha">L/ha</option>
                   </select>
+                    {fieldError('dosage_unit')}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Metodo</label>
                   <select
-                    value={formData.applicationMethod || 'spray'}
+                    aria-label="Metodo" value={formData.applicationMethod || (newPhyto ? '' : 'spray')}
                     onChange={(e) => setFormData((prev) => ({ ...prev, applicationMethod: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
+                    {newPhyto && <option value="" disabled>Seleziona metodo</option>}
                     <option value="spray">Irrorazione</option>
+                    <option value="seed_treatment">Concia del seme</option>
+                    <option value="trunk_injection">Iniezione al tronco</option>
+                    <option value="fumigation">Fumigazione</option>
                     <option value="soil">Terreno</option>
                     <option value="foliar">Fogliare</option>
                     <option value="fertigation">Fertirrigazione</option>
@@ -1154,7 +1372,7 @@ function TreatmentModal({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
+                {!newPhyto && <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Data prevista</label>
                   <input
                     type="date"
@@ -1163,7 +1381,16 @@ function TreatmentModal({
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
-                </div>
+                </div>}
+                {(newPhyto || (formData.treatmentType && formData.treatmentType !== 'fertilization')) && (formData.status === 'in_progress' || formData.status === 'completed') && (
+                  <label className="block text-sm font-medium text-gray-700">
+                    Data effettiva del trattamento
+                    <input type="date" required max={today} value={formData.actualApplicationDate || ''}
+                      disabled={isReadOnly} className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2"
+                      onChange={e => setFormData(prev => ({ ...prev, actualApplicationDate: e.target.value, bbchStage: undefined }))} />
+                    {fieldError('treatment_date')}
+                  </label>
+                )}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Ora</label>
                   <input
@@ -1173,8 +1400,9 @@ function TreatmentModal({
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
+                  {fieldError('application_time')}
                 </div>
-                <div>
+                {!newPhyto && <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Stato</label>
                   <select
                     value={formData.status || 'planned'}
@@ -1191,11 +1419,12 @@ function TreatmentModal({
                     <option value="cancelled">Annullato</option>
                     <option value="postponed">Posticipato</option>
                   </select>
-                </div>
+                </div>}
               </div>
 
               {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
                 <TreatmentFields gardenId={garden.id} form={formData} disabled={isReadOnly}
+                  fieldError={fieldError}
                   product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
                   change={patch=>setFormData(prev=>({...prev,...patch}))} />
               )}
@@ -1427,10 +1656,10 @@ function TreatmentModal({
             {isReadOnly ? 'Chiudi' : 'Annulla'}
           </button>
           
-          {!isReadOnly && (
+          {!isReadOnly && !(newPhyto && choosingUnits) && (
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving||missingRegister.length>0}
               className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               {saving ? (
@@ -1441,7 +1670,7 @@ function TreatmentModal({
               ) : (
                 <>
                   <Save size={16} />
-                  Salva
+                  {newPhyto ? 'Registra trattamento' : 'Salva'}
                 </>
               )}
             </button>

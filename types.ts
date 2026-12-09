@@ -1,3 +1,4 @@
+import type { TreatmentWaterMode } from './services/treatmentWater'
 
 // Zone e File per organizzazione orto
 export interface GardenZone {
@@ -346,6 +347,7 @@ export interface StructureConfig {
 }
 
 export interface Garden {
+  archivedAt?: string;
   id: string;
   name: string;
   location?: string;
@@ -1906,6 +1908,20 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  water_application_mode?: TreatmentWaterMode | null
+  water_volume_hl_per_ha?: number | null
+  total_water_hl?: number | null
+  production_unit_ids?: string[]
+  production_unit_labels?: string[]
+  area_identification_method?: string
+  surface_type?: string
+  use_type?: string
+  structure_ref?: string
+  structure_volume_m3?: number
+  structure_surface_m2?: number
+  seed_quantity?: number
+  seed_quantity_unit?: string
+  seed_lot_code?: string
   eppo_code?: string
   bbch_stage?: number
   equipment_id?: string
@@ -1981,6 +1997,8 @@ export interface FertilizerInventoryItemDB {
 }
 
 export interface PhytoInventoryItemDB {
+  storage_location?: string | null
+  purchase_date?: string | null
   quantity_unit?: string
   registration_number?: string
   id: string

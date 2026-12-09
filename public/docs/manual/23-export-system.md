@@ -38,6 +38,33 @@ Dal [Quaderno di campagna](./47-quaderno-campagna.md) scegli **Esporta** per rip
 
 Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export identifica la versione `ortomio-notebook-v1`. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
 
+### Misura 10.1.1 – Produzione integrata (Basilicata)
+
+Apri **Quaderno → Stampe → Misura 10 – Produzione integrata (Basilicata)**. Il PDF usa l’orto e la campagna selezionati. Controlla anagrafica, superfici e cicli colturali, operazioni, trattamenti, fertilizzazioni, irrigazioni, raccolte, magazzini e macchine. I movimenti di magazzino sono riferiti alla campagna. Le giacenze sono quelle consultate al momento della stampa.
+
+Il PDF indica quali sezioni sono senza dati oppure non disponibili. È un prospetto OrtoMio per consultare le registrazioni aziendali. Verifica con il tuo CAA la documentazione applicabile all’impegno. [Avviso regionale Misura 10.1.1](https://europa.regione.basilicata.it/feasr/bando-misura-10-1-1-annualita-2022/)
+
+### SRA01 – Produzione integrata (Basilicata)
+
+Apri **Quaderno → Stampe → SRA01 – Produzione integrata (Basilicata)**. Il prospetto usa l’orto e la campagna selezionati e riporta i riferimenti del bando regionale 2026. La sezione SQNPI elenca i documenti del fascicolo identificati dal titolo o dalla categoria e pertinenti all’annualità. Controlla anche avvicendamento, protocolli registrati, irrigazioni, difesa, fertilizzazioni e movimenti. Il PDF serve a consultare le registrazioni aziendali. L’adesione SQNPI e la domanda di pagamento seguono le procedure del bando. [Bando SRA01 Basilicata 2026](https://basilicatacsr.it/bando-csr/sra01-produzione-integrata-annualita-2026/)
+
+### Dati integrativi e copia privata
+
+Con il database aggiornato seleziona **Versione 2** nel modulo di esportazione e scegli il periodo. Lo schema `ortomio-notebook-v2` aggiunge totali calcolati, dati dichiarati e riferimenti storici. Le righe precedenti all’attivazione possono avere riferimenti mancanti. Verificale sugli originali. La versione 1 resta disponibile per compatibilità e non comprende le integrazioni.
+
+**Scarica ZIP privato** usa tutte le campagne dell’orto, indipendentemente dal periodo selezionato. Comprende CSV, PDF, JSON, revisioni disponibili, importazioni, pratiche e indice con impronte SHA-256. Contiene dati personali. Conservalo in un luogo protetto e scarica a parte i documenti originali da **Quaderno → Controlli**. Se superi il limite di 4 MB dello ZIP, esporta i singoli periodi. I file per periodo contengono le operazioni, senza lo storico completo dello ZIP.
+
+### Per un controllo
+
+Con **PDF per controllo** o **JSON leggibile da macchina** scarichi il registro fitosanitario degli ultimi dodici mesi fino a oggi, inclusi i trattamenti annullati. Questi pulsanti usano un periodo proprio, indipendente dalle date del modulo.
+
+### Per un committente
+
+1. Scegli un orto attivo e vai in **Accesso per il committente**. Imposta le date e spunta i trattamenti dell’incarico. Se ci sono più di 1.000 risultati, restringi il periodo.
+2. Scegli una scadenza da 1 a 365 giorni. Il nome è un promemoria per te. Chi possiede il link può usarlo senza account.
+3. Premi **Crea link**, copialo subito e invialo solo al destinatario. Il link consente di scaricare PDF, CSV e JSON delle righe selezionate ancora valide nel periodo. Sono esclusi annullati, CUAA, dati dell’operatore, patentino e note. Ogni download è tracciato.
+4. Usa **Revoca** per interrompere l’accesso. Anche l’archiviazione dell’orto revoca i link. I file già scaricati restano al destinatario.
+
 ## Conservazione
 
 Il Quaderno non prevede cancellazione automatica dei trattamenti e delle revisioni. Le registrazioni protette impediscono anche la cancellazione a cascata dell’orto o dell’account associato. Per una richiesta di cancellazione occorre valutare gli obblighi di conservazione applicabili.

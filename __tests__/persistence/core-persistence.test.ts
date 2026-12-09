@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { OperationalDiaryService } from '@/services/operationalDiaryService'
 import { createBulkOperation, updatePlantsHealthAfterTreatment } from '@/services/plantOperationsService'
-import { registerTreatment, checkSafetyInterval } from '@/services/treatmentRegistryService'
+import { registerTreatment, checkSafetyInterval, getTreatmentHistory } from '@/services/treatmentRegistryService'
 import { addPhytoProduct, getPhytoInventory } from '@/services/phytoInventoryService'
 import { bioFungicides } from '@/data/phytoproducts'
 import type { DiaryEvent } from '@/types/diary'
@@ -58,6 +58,29 @@ test('treatment register derives and preserves the safety interval', async () =>
   const record = await registerTreatment(storage, 'garden-1', { product: bioFungicides[0], plantName: 'Pomodoro', treatmentDate: new Date('2026-07-17T00:00:00Z'), dosage: '20 g', applicationMethod: 'foliar', targetPestDisease: 'peronospora' })
   assert.equal(record.safetyIntervalEndDate.toISOString().slice(0, 10), '2026-07-24')
   assert.equal(checkSafetyInterval(record, new Date('2026-07-20T00:00:00Z')), true)
+})
+
+test('registry stores and filters by the Italian calendar date of the execution', async () => {
+  let saved: any
+  let range: unknown
+  const storage = {
+    async createTreatment(input: any) { saved = { ...input, id: 't-1' }; return saved },
+    async getTreatment() { return saved },
+    async getTreatments(_garden: string, filter: unknown) { range = filter; return [saved] },
+    async updateTreatment() { throw new Error('unused') },
+  }
+  const midnight = new Date('2020-03-29T00:15:00+01:00')
+  const input = {
+    product: bioFungicides[0], plantName: 'Pomodoro', treatmentDate: midnight,
+    dosage: '20 g', applicationMethod: 'foliar', targetPestDisease: 'peronospora',
+  }
+  await assert.rejects(registerTreatment(storage, 'garden-1', { ...input, treatmentDate: new Date(NaN) }), /data effettiva/)
+  assert.equal(saved, undefined)
+  await registerTreatment(storage, 'garden-1', input)
+  assert.equal(saved.treatment_date, '2020-03-29')
+  const [record] = await getTreatmentHistory(storage, 'garden-1', undefined, { start: midnight, end: midnight })
+  assert.deepEqual(range, { dateFrom: '2020-03-29', dateTo: '2020-03-29' })
+  assert.equal(record.safetyIntervalEndDate.toISOString().slice(0, 10), '2020-04-05')
 })
 
 test('treatment inventory changes only after confirmed execution', async () => {

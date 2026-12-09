@@ -530,12 +530,17 @@ class CropRotationService {
     if (error && !isMissingRelationError(error, 'field_row_crop_history')) throw error
 
     const db = this.getClient()
-    let recorded = db.from('crop_rotation_history').select('*').lte('planted_date',new Date().toISOString().slice(0,10))
-    let tasks = db.from('garden_tasks').select('id,garden_id,field_row_id,bed_row_id,plant_name,date,created_at,updated_at')
-      .in('task_type',['Sowing','Transplant']).eq('completed',true)
-      .lte('date',new Date().toISOString().slice(0,10)).or('operational_status.is.null,operational_status.neq.cancelled')
+    const tomorrow = new Date()
+    tomorrow.setUTCHours(24, 0, 0, 0)
+    const nextDay = tomorrow.toISOString().slice(0, 10)
+    let recorded = db.from('crop_rotation_history').select('*').lt('planted_date', nextDay)
+    let tasks = db.from('garden_tasks')
+      .select('id,garden_id,field_row_id,bed_row_id,zone_id,plant_name,date,actual_completed_date,created_at,updated_at')
+      .in('task_type', ['Sowing', 'Transplant']).eq('completed', true)
+      .or(`actual_completed_date.lt.${nextDay}T00:00:00Z,and(actual_completed_date.is.null,date.lt.${nextDay})`)
+      .or('operational_status.is.null,operational_status.neq.cancelled')
     let plants = db.from('garden_plants').select('id,garden_id,field_row_id,plant_name,planting_date,created_at,updated_at')
-      .not('field_row_id','is',null).not('planting_date','is',null).lte('planting_date',new Date().toISOString().slice(0,10))
+      .not('field_row_id','is',null).not('planting_date','is',null).lt('planting_date', nextDay)
     if (gardenId) {
       recorded = recorded.eq('garden_id',gardenId); tasks = tasks.eq('garden_id',gardenId); plants = plants.eq('garden_id',gardenId)
     }
@@ -546,15 +551,28 @@ class CropRotationService {
     if (ledger.error && !isMissingRelationError(ledger.error, 'crop_rotation_history')) throw ledger.error
     for (const result of [sowings,planted]) if (result.error) throw result.error
     const history = [...(ledger.data ?? []).map(this.mapHistoryFromDb), ...(data ?? []).map(this.mapHistoryFromFieldRowDb)]
-    for (const row of [...(sowings.data ?? []).map(t => ({...t, planting_date:t.date})), ...(planted.data ?? [])]) {
+    const completedCrops = (sowings.data ?? []).map(task => ({
+      ...task,
+      field_row_id: task.field_row_id ?? task.bed_row_id,
+      planting_date: (task.actual_completed_date || task.date).slice(0, 10),
+    }))
+    const fieldPlants = (planted.data ?? []).map(plant => ({ ...plant, zone_id: undefined }))
+    for (const row of [...completedCrops, ...fieldPlants]) {
       if (!row.plant_name?.trim()) continue
-      history.push({id:row.id,gardenId:row.garden_id,fieldRowId:row.field_row_id ?? ('bed_row_id' in row ? row.bed_row_id : undefined),plantName:row.plant_name,
-        plantFamily:this.getPlantFamily(row.plant_name) || 'Altro',plantedDate:row.planting_date,
-        season:getSeasonFromDate(row.planting_date),year:Number(row.planting_date.slice(0,4)),createdAt:row.created_at,updatedAt:row.updated_at})
+      history.push({
+        id: row.id, gardenId: row.garden_id, fieldRowId: row.field_row_id ?? undefined,
+        zoneId: row.zone_id ?? undefined, plantName: row.plant_name,
+        plantFamily: this.getPlantFamily(row.plant_name) || 'Altro', plantedDate: row.planting_date,
+        season: getSeasonFromDate(row.planting_date), year: Number(row.planting_date.slice(0, 4)),
+        createdAt: row.created_at, updatedAt: row.updated_at,
+      })
     }
     const unique = new Map<string,CropRotationHistory>()
     for (const entry of history) {
-      const key = JSON.stringify([entry.fieldRowId,entry.plantName.trim().toLowerCase(),entry.plantedDate.slice(0,10)])
+      const key = JSON.stringify([
+        entry.fieldRowId, entry.fieldRowId ? null : entry.zoneId,
+        entry.plantName.trim().toLowerCase(), entry.plantedDate.slice(0, 10),
+      ])
       if (!unique.has(key)) unique.set(key,{...entry,plantFamily:this.getPlantFamily(entry.plantName) ?? entry.plantFamily})
     }
     return [...unique.values()].sort((a,b) => b.plantedDate.localeCompare(a.plantedDate))

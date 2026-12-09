@@ -1,3 +1,4 @@
+import type { TreatmentWaterMode } from './treatmentWater'
 /**
  * Unified Operations Service
  * Manages operations across multiple levels: Garden → Row → Plant
@@ -18,7 +19,14 @@ import type {
 } from '../types/controlledEnvironment';
 import type { IStorageProvider } from '@/packages/core/storage/interface';
 
+import { validateTreatmentWater, sameWaterValue } from './treatmentWater';
+import { orderedUnitIds, sameTreatmentUnits } from './treatmentProductionUnits';
+
 export interface UnifiedOperationRequest {
+  productionUnitIds?: string[];
+  waterApplicationMode?: TreatmentWaterMode | null
+  waterVolumeHlPerHa?: number | null;
+  totalWaterHl?: number | null;
   // Target level
   level: 'garden' | 'row' | 'plant';
   executionMode?: ControlledEnvironmentExecutionMode;
@@ -51,6 +59,7 @@ export interface UnifiedOperationRequest {
 
   // Treatment register (Reg. UE 2023/564)
   cropName?: string;
+  eppoCode?: string;
   treatmentKind?: string;
   treatmentReason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient';
   operatorName?: string;
@@ -550,7 +559,12 @@ export class UnifiedOperationsService {
    * Create treatment operation
    */
   private async createTreatmentOperation(request: UnifiedOperationRequest): Promise<string> {
+    validateTreatmentWater(request.waterVolumeHlPerHa, request.totalWaterHl, request.waterApplicationMode);
     const cropName = request.cropName?.trim() || await this.getCropNameForRow(request.fieldRowId) || 'Coltura generica';
+    const method = request.method === 'soil_drench' ? 'soil' : request.method === 'seed_treatment' ? 'seed' : request.method;
+    const registerMethod = method === 'foliar' || method === 'seed' || method === 'soil' || method === 'spray' ? method : undefined;
+    const detail = request.plannerExecutionId && method && !registerMethod ? `Metodo di applicazione: ${method}` : undefined;
+    const notes = request.sourceTaskId ? appendSourceTaskReference(request.notes, request.sourceTaskId) : request.notes;
     const treatment = await this.storageProvider.createTreatment({
       garden_id: request.gardenId,
       task_id: request.sourceTaskId || null,
@@ -559,15 +573,19 @@ export class UnifiedOperationsService {
       field_row_id: request.fieldRowId,
       zone_id: request.targetZoneId,
       planner_execution_id: request.plannerExecutionId,
+      water_application_mode: request.waterApplicationMode ?? undefined,
+      water_volume_hl_per_ha: request.waterVolumeHlPerHa ?? undefined,
+      total_water_hl: request.totalWaterHl ?? undefined,
+      production_unit_ids: request.productionUnitIds?.length ? orderedUnitIds(request.productionUnitIds) : undefined,
       crop_name: cropName,
-      eppo_code: resolveEppo(cropName),
+      eppo_code: request.eppoCode || resolveEppo(cropName),
       treatment_date: request.operationDate,
       application_time: request.operationTime,
       product_name: request.productName || 'Prodotto generico',
       dosage: request.quantity,
       dosage_unit: normalizeDosageUnit(request.unit),
       area_treated: request.areaSqm,
-      method: request.method === 'foliar' || request.method === 'seed' || request.method === 'soil' ? request.method : 'spray',
+      method: registerMethod ?? (request.plannerExecutionId ? undefined : 'spray'),
       reason: request.treatmentReason
         ?? TREATMENT_REASON_BY_KIND[request.treatmentKind ?? '']
         ?? 'preventive',
@@ -576,11 +594,19 @@ export class UnifiedOperationsService {
       operator_name: request.operatorName,
       operator_id: request.operatorId,
       weather_conditions: request.weatherConditions || undefined,
-      notes: request.sourceTaskId
-        ? appendSourceTaskReference(request.notes, request.sourceTaskId)
-        : request.notes
+      notes: detail ? [notes, detail].filter(Boolean).join(' | ') : notes
     });
 
+    if (request.plannerExecutionId && treatment.treatment_date !== request.operationDate) {
+      throw new Error(`Trattamento già registrato con data effettiva ${treatment.treatment_date}. Ricarica il piano.`);
+    }
+    if (!sameWaterValue(request.waterApplicationMode, treatment.water_application_mode) || !sameWaterValue(request.waterVolumeHlPerHa, treatment.water_volume_hl_per_ha) ||
+        !sameWaterValue(request.totalWaterHl, treatment.total_water_hl)) {
+      throw new Error('I dati sull’acqua registrati sono diversi da quelli confermati. Ricarica il piano.');
+    }
+    if (!sameTreatmentUnits(request.productionUnitIds, treatment.production_unit_ids)) {
+      throw new Error('Le unità produttive registrate sono diverse da quelle selezionate. Ricarica il piano.');
+    }
     return treatment.id;
   }
 

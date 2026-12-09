@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
+import { LocalStorageProvider } from '@/packages/storage-local/LocalStorageProvider'
 import { SupabaseStorageProvider } from '@/packages/storage-cloud/SupabaseStorageProvider'
 import { StoragePersistenceError, StorageReadError } from '@/packages/core/storage/errors'
 
@@ -75,6 +76,41 @@ const installLocalStorage = () => {
 
 test.beforeEach(() => {
   installLocalStorage()
+})
+
+test('a local treatment retry reuses only the same garden and planner execution', async () => {
+  const local = new LocalStorageProvider()
+  const input = { garden_id: 'g1', planner_execution_id: 'p1', crop_name: 'Vite', product_name: 'A', treatment_date: '2020-05-01' }
+  const first = await local.createTreatment(input)
+  const retry = await new LocalStorageProvider().createTreatment({ ...input, treatment_date: '2020-05-02' })
+  assert.deepEqual(retry, first)
+  assert.notEqual((await local.createTreatment({ ...input, garden_id: 'g2' })).id, first.id)
+  await local.createTreatment({ ...input, planner_execution_id: undefined })
+  await local.createTreatment({ ...input, planner_execution_id: undefined })
+  assert.equal((await local.getTreatments('g1')).length, 3)
+})
+
+test('one treatment snapshots multiple farm parcels in its own garden and survives a planner retry', async () => {
+  const local = new LocalStorageProvider()
+  const parcels = [
+    { id: 'a', garden_id: 'g1', name: 'Campo nord' }, { id: 'b', garden_id: 'g1', name: 'Serra est' },
+    { id: 'x', garden_id: 'g2', name: 'Esterno' },
+  ]
+  local.getFarmParcels = async () => parcels as Awaited<ReturnType<typeof local.getFarmParcels>>
+  const input = {
+    garden_id: 'g1', planner_execution_id: 'p1', crop_name: 'Vite', product_name: 'A', treatment_date: '2020-05-01',
+    production_unit_ids: ['b','a','a'], production_unit_labels: ['Etichetta fornita dal client'],
+  }
+  await assert.rejects(local.createTreatment({ ...input, production_unit_ids: ['a','x'] }), /questo orto/)
+  assert.equal((await local.getTreatments('g1')).length, 0)
+  const [first, retry] = await Promise.all([local.createTreatment(input), local.createTreatment(input)])
+  assert.equal(first.id, retry.id)
+  assert.deepEqual(first.production_unit_ids, ['a','b'])
+  assert.deepEqual(first.production_unit_labels, ['Campo nord','Serra est'])
+  parcels[0].name = 'Nuovo nome'
+  assert.deepEqual((await new LocalStorageProvider().getTreatment(first.id))?.production_unit_labels, ['Campo nord','Serra est'])
+  await assert.rejects(local.updateTreatment(first.id, { production_unit_ids: ['b'] }), /immutabili/)
+  assert.equal((await local.getTreatments('g1')).length, 1)
 })
 
 test('createDevice throws StoragePersistenceError and does not fallback to localStorage when cloud insert fails', async () => {
@@ -242,4 +278,17 @@ test('deleteDevice throws StoragePersistenceError and does not fallback to local
   )
 
   assert.notEqual(globalThis.localStorage.getItem('ortoDevices'), null)
+})
+
+test('rilegge acqua e miscela come dati indipendenti e conserva lo storico', async () => {
+  const local = new LocalStorageProvider()
+  const record = await local.createTreatment({ crop_name: 'Vite', product_name: 'A', treatment_date: '2020-05-01',
+    water_application_mode: 'normal', water_volume_hl_per_ha: 3.2, total_water_hl: 0, mixture_liters: 44 })
+  const reloaded = await new LocalStorageProvider().getTreatment(record.id)
+  assert.equal(reloaded?.water_application_mode, 'normal')
+  assert.equal(reloaded?.water_volume_hl_per_ha, 3.2)
+  assert.equal(reloaded?.total_water_hl, 0)
+  assert.equal(reloaded?.mixture_liters, 44)
+  await assert.rejects(local.updateTreatment(record.id, { total_water_hl: null }), /immutabili/)
+  await assert.rejects(local.updateTreatment(record.id, { water_application_mode: 'none' }), /immutabili/)
 })

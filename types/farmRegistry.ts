@@ -1,4 +1,27 @@
-export interface FarmProfileInput {
+import type { FarmIdentity } from '../services/farmIdentity'
+
+export const productionSectors = ['Frutticolo', 'Orticolo', 'Cerealicolo', 'Viticolo', 'Floricolo', 'Zootecnico'] as const
+export const certificationBodySuggestions = ['ICEA','CCPB','Bioagricert','SUOLO E SALUTE','BIOS','QCertificazioni'] as const
+
+export const farmWebFields = {
+  website: 'Sito web', facebook: 'Facebook', twitter: 'X / Twitter', youtube: 'YouTube', google_plus: 'Google+ (archivio)',
+} as const
+
+export interface FarmProfileDetails {
+  notebook_identity?: FarmIdentity
+  organic_operator_code?: string
+  certification_body?: string
+  production_sectors?: string[]
+  logo_png?: string
+  company_history?: string
+  notes?: string
+  website?: string
+  facebook?: string
+  twitter?: string
+  youtube?: string
+  google_plus?: string
+}
+export interface FarmProfileInput extends FarmProfileDetails {
   id?: string
   cuaa: string
   legal_name: string

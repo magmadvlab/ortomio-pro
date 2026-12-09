@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { NotebookBack } from '@/components/quaderno/NotebookBack'
 import { useSearchParams } from 'next/navigation'
 import { Droplets, MapPin, Settings, BarChart3, Plus, AlertTriangle } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -240,6 +241,7 @@ export default function IrrigationPage() {
 
   return (
     <div className="p-6">
+      <NotebookBack/>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <Droplets className="text-blue-500" size={28} />

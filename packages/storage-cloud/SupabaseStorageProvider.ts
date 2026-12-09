@@ -3,6 +3,7 @@
  * Implements IStorageProvider for cloud storage via Supabase
  */
 
+import { missingTreatmentFields } from '../../services/treatmentCompletenessService';
 import { IStorageProvider } from '../core/storage/interface';
 import { Garden, GardenTask, SmartDevice, SmartDeviceAutomationLog, SeedPacket, HarvestLogData, PlantPhotoLog, MechanicalWorkRecord, TreatmentRecordDB, FertilizerInventoryItemDB, PhytoInventoryItemDB, CompostLogDB, FertilizerApplicationLogDB, GardenRow, GardenZone, FieldRow, PlantingBatch, PhenologyObservation, QualityResult } from '@/types';
 import { CustomCrop, CropLearningEvent } from '@/types/customCrop';
@@ -73,6 +74,9 @@ import type { DiaryEvent, DiaryEventCreate } from '@/types/diary';
 import type { UnifiedAgronomicMemoryEvent } from '@/types/unifiedAgronomicMemory';
 
 import type { FarmProfile, FarmProfileInput, FarmParcel, FarmParcelInput } from '@/types/farmRegistry';
+
+import { validateTreatmentWater, checkTreatmentWaterSchema } from '../../services/treatmentWater';
+import { checkTreatmentUnitSchema } from '../../services/treatmentProductionUnits';
 
 export class SupabaseStorageProvider implements IStorageProvider {
   readonly persistenceKind = 'cloud' as const;
@@ -730,7 +734,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   // Gardens
-  async getGardens(): Promise<Garden[]> {
+  async getGardens(options?: { includeArchived?: boolean }): Promise<Garden[]> {
     const client = this.ensureClient();
     const { data, error } = await client
       .from('gardens')
@@ -738,7 +742,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return this.mapGardensFromDB(data || []);
+    return this.mapGardensFromDB(data || []).filter(g => options?.includeArchived || !g.archivedAt);
   }
 
   async getGarden(id: string): Promise<Garden | null> {
@@ -753,7 +757,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       if (error.code === 'PGRST116') return null; // Not found
       throw error;
     }
-    return this.mapGardenFromDB(data);
+    return data.archived_at ? null : this.mapGardenFromDB(data);
   }
 
   async createGarden(garden: Omit<Garden, 'id' | 'createdAt'>): Promise<Garden> {
@@ -980,14 +984,13 @@ export class SupabaseStorageProvider implements IStorageProvider {
     return (await this.getGarden(id)) ?? this.mapGardenFromDB(data);
   }
 
-  async deleteGarden(id: string): Promise<void> {
-    const client = this.ensureClient();
-    const { error } = await client
-      .from('gardens')
-      .delete()
-      .eq('id', id);
-
+  async archiveGarden(id: string): Promise<void> {
+    const { error } = await this.ensureClient().rpc('archive_garden', { p_garden_id: id });
     if (error) throw error;
+  }
+
+  async deleteGarden(id: string): Promise<void> {
+    await this.archiveGarden(id);
   }
 
   // Tasks
@@ -2898,6 +2901,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
   private mapGardenFromDB(db: any): Garden {
     return {
       id: db.id,
+      archivedAt: db.archived_at ?? undefined,
       name: db.name,
       coordinates:
         this.normalizeCoordinates(db.coordinates) ??
@@ -4505,13 +4509,17 @@ export class SupabaseStorageProvider implements IStorageProvider {
   // Phyto Inventory
   async getPhytoInventory(gardenId: string): Promise<PhytoInventoryItemDB[]> {
     const client = this.ensureClient();
-    const { data, error } = await client
-      .from('phyto_inventory')
-      .select('*')
-      .eq('garden_id', gardenId)
-      .order('updated_at', { ascending: false });
-    if (error) throw error;
-    return (data || []) as any;
+    const rows: PhytoInventoryItemDB[] = [];
+    // Le pagine ordinate per identificativo restano stabili se cambia il saldo di un lotto.
+    const pageSize = 100;
+    for (;;) {
+      const { data, error } = await client.from('phyto_inventory').select('*')
+        .eq('garden_id', gardenId).order('id').range(rows.length, rows.length + pageSize - 1);
+      if (error) throw error;
+      rows.push(...(data ?? []) as PhytoInventoryItemDB[]);
+      if ((data?.length ?? 0) < pageSize) break;
+    }
+    return rows.sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''));
   }
 
   async getPhytoInventoryItem(id: string): Promise<PhytoInventoryItemDB | null> {
@@ -4715,8 +4723,13 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async upsertFarmProfile(input: FarmProfileInput): Promise<FarmProfile> {
-    const { id, cuaa, legal_name, vat_number, address, municipality, province, istat_code } = input;
-    const values = { legal_name, vat_number, address, municipality, province, istat_code };
+    const { id, cuaa, legal_name, vat_number, address, municipality, province, istat_code,
+      organic_operator_code, certification_body, production_sectors, logo_png, company_history,
+      notes, website, facebook, twitter, youtube, google_plus } = input;
+    const values = { legal_name, vat_number, address, municipality, province, istat_code,
+      organic_operator_code, certification_body, production_sectors, logo_png, company_history,
+      notes, website, facebook, twitter, youtube, google_plus,
+      ...(input.notebook_identity === undefined ? {} : { notebook_identity: input.notebook_identity }) };
     const table = this.ensureClient().from('farm_profiles');
     const query = id ? table.update(values).eq('id', id).eq('cuaa', cuaa) : table.insert({ ...values, cuaa });
     const { data, error } = await query.select().single();
@@ -4798,6 +4811,12 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async createTreatment(treatment: Omit<TreatmentRecordDB, 'id' | 'user_id' | 'created_at'>): Promise<TreatmentRecordDB> {
+    if (treatment.planner_execution_id) {
+      const missing = missingTreatmentFields(treatment, true);
+      if (missing.length) throw new Error('Completa i dati obbligatori del trattamento · ' + missing.join(', '));
+    }
+
+    validateTreatmentWater(treatment.water_volume_hl_per_ha, treatment.total_water_hl, treatment.water_application_mode);
     const client = this.ensureClient();
     const { data: { user } } = await client.auth.getUser();
     if (!user) throw new Error('User not authenticated');
@@ -4807,6 +4826,10 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .insert({
         user_id: user.id,
         planner_execution_id: treatment.planner_execution_id,
+        production_unit_ids: treatment.production_unit_ids,
+        water_application_mode: treatment.water_application_mode ?? undefined,
+        water_volume_hl_per_ha: treatment.water_volume_hl_per_ha ?? undefined,
+        total_water_hl: treatment.total_water_hl ?? undefined,
         garden_id: treatment.garden_id || null,
         task_id: treatment.task_id || null,
         bed_id: (treatment as any).bed_id || null,
@@ -4823,6 +4846,15 @@ export class SupabaseStorageProvider implements IStorageProvider {
         operator_id: treatment.operator_id || null,
         dosage: treatment.dosage || null,
         dosage_unit: treatment.dosage_unit || null,
+        area_identification_method: treatment.area_identification_method ?? null,
+        surface_type: treatment.surface_type ?? null,
+        use_type: treatment.use_type ?? null,
+        structure_ref: treatment.structure_ref ?? null,
+        structure_volume_m3: treatment.structure_volume_m3 ?? null,
+        structure_surface_m2: treatment.structure_surface_m2 ?? null,
+        seed_quantity: treatment.seed_quantity ?? null,
+        seed_quantity_unit: treatment.seed_quantity_unit ?? null,
+        seed_lot_code: treatment.seed_lot_code ?? null,
         area_treated: treatment.area_treated || null,
         method: treatment.method || null,
         reason: treatment.reason || null,
@@ -4842,6 +4874,10 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .select()
       .single();
 
+    if (error) {
+      checkTreatmentWaterSchema(error);
+      checkTreatmentUnitSchema(error);
+    }
     if (error?.code === '23505' && treatment.planner_execution_id && treatment.garden_id) {
       const existing = await client.from('treatment_register').select('*')
         .eq('garden_id', treatment.garden_id).eq('planner_execution_id', treatment.planner_execution_id).maybeSingle();
@@ -4852,9 +4888,13 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async updateTreatment(id: string, updates: Partial<TreatmentRecordDB>): Promise<TreatmentRecordDB> {
+    validateTreatmentWater(updates.water_volume_hl_per_ha, updates.total_water_hl, updates.water_application_mode);
     const client = this.ensureClient();
     const dbData: any = {};
 
+    if (updates.water_application_mode !== undefined) dbData.water_application_mode = updates.water_application_mode;
+    if (updates.water_volume_hl_per_ha !== undefined) dbData.water_volume_hl_per_ha = updates.water_volume_hl_per_ha;
+    if (updates.total_water_hl !== undefined) dbData.total_water_hl = updates.total_water_hl;
     if (updates.garden_id !== undefined) dbData.garden_id = updates.garden_id || null;
     if (updates.task_id !== undefined) dbData.task_id = updates.task_id || null;
     if ((updates as any).bed_id !== undefined) dbData.bed_id = (updates as any).bed_id || null;
@@ -4890,7 +4930,10 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      checkTreatmentWaterSchema(error);
+      throw error;
+    }
     return this.mapTreatmentFromDB(data);
   }
 
@@ -4910,6 +4953,11 @@ export class SupabaseStorageProvider implements IStorageProvider {
       field_row_id: db.field_row_id || undefined,
       parcel_id: db.parcel_id ?? undefined,
       parcel_label: db.parcel_label ?? undefined,
+      water_application_mode: db.water_application_mode ?? undefined,
+      water_volume_hl_per_ha: db.water_volume_hl_per_ha ?? undefined,
+      total_water_hl: db.total_water_hl ?? undefined,
+      production_unit_ids: db.production_unit_ids ?? undefined,
+      production_unit_labels: db.production_unit_labels ?? undefined,
       crop_name: db.crop_name,
       treatment_date: db.treatment_date,
       application_time: db.application_time || undefined,
@@ -4930,6 +4978,15 @@ export class SupabaseStorageProvider implements IStorageProvider {
       active_ingredient: db.active_ingredient,
       dosage: db.dosage ? parseFloat(db.dosage) : undefined,
       dosage_unit: db.dosage_unit,
+      area_identification_method: db.area_identification_method ?? undefined,
+      surface_type: db.surface_type ?? undefined,
+      use_type: db.use_type ?? undefined,
+      structure_ref: db.structure_ref ?? undefined,
+      structure_volume_m3: db.structure_volume_m3 ?? undefined,
+      structure_surface_m2: db.structure_surface_m2 ?? undefined,
+      seed_quantity: db.seed_quantity ?? undefined,
+      seed_quantity_unit: db.seed_quantity_unit ?? undefined,
+      seed_lot_code: db.seed_lot_code ?? undefined,
       area_treated: db.area_treated ? parseFloat(db.area_treated) : undefined,
       method: db.method,
       reason: db.reason,

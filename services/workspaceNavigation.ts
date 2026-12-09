@@ -1,10 +1,50 @@
-export const notebookSections = ['Riepilogo','Operazioni','Appezzamenti e colture','Magazzino','Operatori','Macchinari','Controlli'] as const
+export const notebookMacroSections = [
+  { tab: 'Azienda', label: 'Azienda' },
+  { tab: 'Piano di coltivazione', label: 'Piano di coltivazione' },
+  { tab: 'Magazzino', label: 'Magazzini' },
+  { tab: 'Monitoraggi', label: 'Monitoraggi' },
+  { tab: 'Operazioni', label: 'Operazioni' },
+  { tab: 'Rintracciabilità', label: 'Rintracciabilità' },
+  { tab: 'Controlli', label: 'Controlli' },
+  { tab: 'Stampe', label: 'Stampe' },
+  { tab: 'Elaborazioni', label: 'Elaborazioni' },
+] as const
+const secondarySections = ['Riepilogo','Appezzamenti e colture','Operatori','Macchinari','Anagrafiche e documenti'] as const
+export const notebookSections = [...secondarySections, ...notebookMacroSections.map(item=>item.tab)] as const
 export const operationLabels = ['Semine','Trapianti','Trattamenti','Concimazioni','Irrigazioni','Lavorazioni','Raccolte'] as const
-export type NotebookTab = typeof notebookSections[number] | typeof operationLabels[number]
+export const operationMenu = [
+  { label: 'Trattamenti fitosanitari', tab: 'Trattamenti' },
+  { label: 'Fertilizzazioni', tab: 'Concimazioni' },
+  { label: 'Trattamenti corroboranti', tab: 'Trattamenti corroboranti' },
+  { label: 'Distribuzione sostanze di base', tab: 'Distribuzione sostanze di base' },
+  { label: 'Confusione sessuale / Disorientamento', tab: 'Confusione sessuale / Disorientamento' },
+  { label: 'Concia sementi', tab: 'Concia sementi' },
+  { label: 'Disinfestazione magazzini derrate', tab: 'Disinfestazione magazzini derrate' },
+  { label: 'Trattamenti su Derrata', tab: 'Trattamenti su Derrata' },
+  { label: 'Lancio ausiliari', tab: 'Lancio ausiliari' },
+  { label: 'Semine', tab: 'Semine' },
+  { label: 'Trapianti', tab: 'Trapianti' },
+  { label: 'Sovesci / consociazioni / trasemine', tab: 'Sovesci / consociazioni / trasemine' },
+  { label: 'Irrigazioni', tab: 'Irrigazioni' },
+  { label: 'Altre operazioni colturali', tab: 'Lavorazioni' },
+  { label: 'Raccolte', tab: 'Raccolte' },
+  { label: 'Smaltimento rifiuti', tab: 'Smaltimento rifiuti' },
+  { label: 'Calcola botte', tab: 'Calcola botte' },
+] as const
+
+export type NotebookTab = typeof notebookSections[number] | typeof operationMenu[number]['tab']
 export type NotebookLocation = { garden:string; year:number; parcel:string; tab:NotebookTab; detail:string }
 
+export function notebookSectionFor(tab: NotebookTab) {
+  if (operationMenu.some(item => item.tab === tab)) return 'Operazioni'
+  if (tab === 'Appezzamenti e colture') return 'Piano di coltivazione'
+  if (tab === 'Anagrafiche e documenti' || tab === 'Operatori' || tab === 'Macchinari') return 'Azienda'
+  return tab
+}
+
 export function readNotebook(params: Pick<URLSearchParams,'get'>, currentYear:number): NotebookLocation {
-  const tab = [...notebookSections,...operationLabels].find(label=>label===params.get('tab')) ?? 'Riepilogo'
+  const requested = params.get('tab')
+  const tab = [...notebookSections,...operationMenu.map(item => item.tab)].find(label=>label===(requested === 'Magazzini' ? 'Magazzino' : requested)) ?? 'Riepilogo'
   const year = params.get('year') ?? ''
   return {garden:params.get('garden') ?? '', year:/^[12]\d{3}$/.test(year)?Number(year):currentYear,
     parcel:params.get('parcel') ?? '', tab, detail:params.get('detail') ?? ''}

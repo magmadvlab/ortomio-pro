@@ -1,3 +1,6 @@
+import { basilicataPrintProfiles, isBasilicataPrintProfile } from '@/services/basilicataPrintProfiles'
+import { loadBasilicataPrintSections } from '@/services/basilicataMeasure10.server'
+import { notebookPdf } from '@/services/notebookExport.server'
 import { NextRequest, NextResponse } from 'next/server'
 import { accessErrorResponse, getSupabaseClient, requireGardenAccess } from '@/lib/auth.server'
 import {
@@ -15,31 +18,41 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
   try {
     const gardenId = request.nextUrl.searchParams.get('garden_id') || ''
     const dataset = (request.nextUrl.searchParams.get('dataset') || 'tasks') as ExportDataset
+    const profile = request.nextUrl.searchParams.get('profile')
     const from = request.nextUrl.searchParams.get('from')
     const to = request.nextUrl.searchParams.get('to')
     const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
     const includeVoided = request.nextUrl.searchParams.get('includeVoided') === 'true'
+    if (profile !== null && (!isBasilicataPrintProfile(profile) || format !== 'pdf' || dataset !== 'campaign_notebook' || !from || !to)) {
+      return NextResponse.json({error:'invalid_export_profile'},{status:400})
+    }
     if ((!notebook && (format==='json'||includeVoided)) || !DATASETS.has(dataset) || !validDate(from) || !validDate(to) || (from && to && from > to)) {
       return NextResponse.json({ error: 'invalid_export_request' }, { status: 400 })
     }
 
     const { user, garden } = await requireGardenAccess(request, gardenId)
     const supabase = getSupabaseClient()
-    const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided })
+    const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided, v2: notebook && request.nextUrl.searchParams.get('schema')==='v2' })
     const render = {csv:renderExportCsv,pdf:renderExportPdf,json:renderExportJson}
     const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
-    const content = render[format](envelope)
+    const report = isBasilicataPrintProfile(profile) ? {
+      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile),
+      title:basilicataPrintProfiles[profile].title,
+      irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
+    } : null
+    if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
+    const content = report ? notebookPdf(envelope,report) : render[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await supabase.from('export_audit_log').insert({
       user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,
-      period_from: from, period_to: to, row_count: envelope.rows.length, content_sha256: checksum,
+      period_from: from, period_to: to, row_count: envelope.rows.length + (report?.sections.slice(1).reduce((sum,section)=>sum+section.rows.length,0)??0), content_sha256: checksum,
       timezone: EXPORT_TIMEZONE, source_tables: envelope.sourceTables,
     })
     if (auditError) throw new Error(`export_audit_failed:${auditError.message}`)
 
     return new NextResponse(content.buffer as ArrayBuffer, { headers: {
       'Content-Type': mime[format],
-      'Content-Disposition': `attachment; filename="ortomio-${dataset}-${new Date().toISOString().slice(0, 10)}.${format}"`,
+      'Content-Disposition': `attachment; filename="ortomio-${profile??dataset}-${new Date().toISOString().slice(0, 10)}.${format}"`,
       'Cache-Control': 'private, no-store', 'X-OrtoMio-Schema-Version': envelope.schemaVersion, 'X-Content-SHA256': checksum,
     } })
   } catch (error) {

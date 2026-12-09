@@ -97,14 +97,7 @@ function ScopedRows(){
             setLinkedId(existingRow.zoneId ?? undefined)
             // Load existing configuration preserving irrigation state
             const existingIrrigationConfig = existingRow.irrigationLine as Partial<LegacyIrrigationConfig> | undefined
-            
-            // DEBUG: Log per identificare problema persistenza irrigazione
-            console.log('🔍 IRRIGATION DEBUG - Existing row:', existingRow)
-            console.log('🔍 IRRIGATION DEBUG - Existing config:', existingIrrigationConfig)
-            console.log('🔍 IRRIGATION DEBUG - Enabled value:', existingIrrigationConfig?.enabled)
-            console.log('🔍 IRRIGATION DEBUG - Type of enabled:', typeof existingIrrigationConfig?.enabled)
-            console.log('🔍 IRRIGATION DEBUG - Boolean conversion:', Boolean(existingIrrigationConfig?.enabled))
-            
+
             const irrigationConfig = existingIrrigationConfig ? {
               // CRITICO: Preserva esattamente lo stato enabled esistente
               // Gestisce sia boolean che stringhe ("true"/"false") da localStorage
@@ -143,9 +136,9 @@ function ScopedRows(){
               name: existingRow.name || '',
               rowNumber: existingRow.row_number || existingRow.rowNumber || 1,
               lengthMeters: existingRow.length_meters || existingRow.lengthMeters || 10,
-              distanceFromPreviousRow: existingRow.distance_from_previous_row || existingRow.distanceFromPreviousRow || 100,
+              distanceFromPreviousRow: existingRow.distance_from_previous_row ?? existingRow.distanceFromPreviousRow ?? 0,
               cultivar: existingRow.cultivar || '',
-              plantSpacing: existingRow.plant_spacing || existingRow.plantSpacing || 50,
+              plantSpacing: existingRow.plant_spacing ?? existingRow.plantSpacing ?? 0,
               plantedDate: existingRow.planted_date || existingRow.plantedDate || '',
               orientation: (existingRow.orientation || '') as '' | 'N-S' | 'E-W' | 'NE-SW' | 'NW-SE',
               irrigationConfig
@@ -242,15 +235,6 @@ function ScopedRows(){
         return
       }
 
-      // DEBUG: Verifica metodi storageProvider
-      console.log('💾 SAVE DEBUG - StorageProvider inspection:')
-      console.log('- storageProvider object:', storageProvider)
-      console.log('- storageProvider type:', typeof storageProvider)
-      console.log('- storageProvider constructor:', storageProvider?.constructor?.name)
-      console.log('- createFieldRow exists:', typeof storageProvider.createFieldRow === 'function')
-      console.log('- updateFieldRow exists:', typeof storageProvider.updateFieldRow === 'function')
-      console.log('- getFieldRows exists:', typeof storageProvider.getFieldRows === 'function')
-      
       // Check if storageProvider is properly initialized
       if (!storageProvider) {
         throw new Error('Storage provider is null or undefined')
@@ -293,55 +277,29 @@ function ScopedRows(){
         plantedDate: fieldRowForm.plantedDate || undefined,
         orientation: fieldRowForm.orientation || undefined,
         irrigationLine,
-        zoneId: linkedId,
-        isActive: true
+        ...(isEditing ? {} : { zoneId: linkedId, isActive: true })
       }
 
-      // DEBUG: Log per verificare salvataggio irrigazione
-      console.log('💾 SAVE DEBUG - Form irrigation config:', fieldRowForm.irrigationConfig)
-      console.log('💾 SAVE DEBUG - Enabled value:', fieldRowForm.irrigationConfig.enabled)
-      console.log('💾 SAVE DEBUG - Final data to save:', fieldRowData)
-      console.log('💾 SAVE DEBUG - Is editing:', isEditing)
-      console.log('💾 SAVE DEBUG - Field row ID:', fieldRowId)
-      console.log('💾 SAVE DEBUG - Garden ID:', garden.id)
-
       if (isEditing && fieldRowId) {
-        console.log('💾 SAVE DEBUG - Calling updateFieldRow...')
-        try {
-          const result = await storageProvider.updateFieldRow(fieldRowId, fieldRowData)
-          console.log('💾 SAVE DEBUG - updateFieldRow result:', result)
-          console.log('💾 SAVE DEBUG - updateFieldRow completed successfully')
-          setSuccess('✅ Filare aggiornato con successo')
-        } catch (updateError) {
-          console.error('💾 SAVE DEBUG - updateFieldRow failed:', updateError)
-          throw updateError
-        }
+        await storageProvider.updateFieldRow(fieldRowId, fieldRowData)
+        setSuccess('✅ Filare aggiornato con successo')
       } else {
-        console.log('💾 SAVE DEBUG - Calling createFieldRow...')
-        try {
-          const createData: Omit<FieldRow, 'id' | 'createdAt' | 'updatedAt'> = {
-            gardenId: garden.id,
-            name: fieldRowData.name || '',
-            rowNumber: fieldRowData.rowNumber || 1,
-            lengthMeters: fieldRowData.lengthMeters || 0,
-            distanceFromPreviousRow: fieldRowData.distanceFromPreviousRow,
-            cultivar: fieldRowData.cultivar,
-            plantSpacing: fieldRowData.plantSpacing,
-            plantedDate: fieldRowData.plantedDate,
-            orientation: fieldRowData.orientation,
-            irrigationLine: fieldRowData.irrigationLine,
-            zoneId: fieldRowData.zoneId,
-            isActive: true,
-          }
-          console.log('💾 SAVE DEBUG - createFieldRow data:', createData)
-          const result = await storageProvider.createFieldRow(createData)
-          console.log('💾 SAVE DEBUG - createFieldRow result:', result)
-          console.log('💾 SAVE DEBUG - createFieldRow completed successfully')
-          setSuccess('✅ Filare creato con successo')
-        } catch (createError) {
-          console.error('💾 SAVE DEBUG - createFieldRow failed:', createError)
-          throw createError
+        const createData: Omit<FieldRow, 'id' | 'createdAt' | 'updatedAt'> = {
+          gardenId: garden.id,
+          name: fieldRowData.name || '',
+          rowNumber: fieldRowData.rowNumber || 1,
+          lengthMeters: fieldRowData.lengthMeters || 0,
+          distanceFromPreviousRow: fieldRowData.distanceFromPreviousRow,
+          cultivar: fieldRowData.cultivar,
+          plantSpacing: fieldRowData.plantSpacing,
+          plantedDate: fieldRowData.plantedDate,
+          orientation: fieldRowData.orientation,
+          irrigationLine: fieldRowData.irrigationLine,
+          zoneId: fieldRowData.zoneId,
+          isActive: true,
         }
+        await storageProvider.createFieldRow(createData)
+        setSuccess('✅ Filare creato con successo')
       }
 
       // Redirect after success
@@ -516,7 +474,7 @@ function ScopedRows(){
                 <input
                   type="number"
                   min={0}
-                  value={fieldRowForm.distanceFromPreviousRow}
+                  value={fieldRowForm.distanceFromPreviousRow || ''}
                   onChange={(e) => setFieldRowForm({ ...fieldRowForm, distanceFromPreviousRow: parseInt(e.target.value) || 0 })}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   placeholder="Es. 100"
@@ -546,7 +504,7 @@ function ScopedRows(){
                   <input
                     type="number"
                     min={0}
-                    value={fieldRowForm.plantSpacing}
+                    value={fieldRowForm.plantSpacing || ''}
                     onChange={(e) => {
                       const newForm = { ...fieldRowForm, plantSpacing: parseInt(e.target.value) || 0 }
                       setFieldRowForm(updateIrrigationCalculations(newForm))

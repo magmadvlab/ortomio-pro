@@ -66,7 +66,7 @@ class GuidesService {
       'health': ['ndvi-satellite', 'drone-operations'],
       'certifications': ['certifications'],
       'irrigation': ['irrigation-system'],
-      'quaderno': ['quaderno', 'farm-parcels', 'nutrition-treatments', 'notebook-export', 'notebook-help'],
+      'quaderno': ['quaderno', 'piano-coltivazione', 'magazzino-quaderno', 'farm-parcels', 'nutrition-treatments', 'notebook-export', 'notebook-help'],
       'nutrition': ['nutrition-treatments', 'quaderno', 'notebook-help'],
       'settings': ['farm-parcels', 'quaderno'],
       'export': ['notebook-export', 'quaderno'],

@@ -6,6 +6,8 @@ Il menu indica le aree di lavoro. Le schede dentro una pagina cambiano la vista;
 
 Su computer e telefono trovi **Oggi**, **Quaderno** e **Terreni** in alto. Con **Menu** puoi cercare le altre sezioni disponibili per il tuo account. **Guida** apre il manuale completo. Il punto interrogativo vicino all’account apre la guida della sezione corrente.
 
+Nel **Quaderno** scegli **Piano di coltivazione** per aprire i dati del campo, oppure **Magazzino** per consultare i lotti. Su telefono trovi entrambe le voci nel selettore **Sezione**. [Guida al Piano di coltivazione](./47-quaderno-campagna.md#piano-di-coltivazione) · [Guida al Magazzino](./47-quaderno-campagna.md#magazzino)
+
 In **Oggi in campo** scegli l’orto accanto alla data. **Registra attività** apre le scorciatoie di inserimento. In **Ultime registrazioni** scegli una riga per aprire il dettaglio nel Quaderno. Il panorama è nella scheda meteo. Sotto le schede puoi espandere **Briefing, salute e progressi**.
 
 Puoi leggere il manuale anche dall’[indice pubblico](./README.md). È utile quando l’archivio dati non è disponibile o non riesci ad accedere all’app.

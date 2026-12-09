@@ -2,9 +2,13 @@ import 'server-only'
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { jsPDF } from 'jspdf'
-import { buildEntries, kinds, loadNotebookData } from './campaignNotebookService'
+import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campaignNotebookService'
 import type { ExportEnvelope } from './regulatoryExportService.server'
+import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
+import { treatmentWaterModes } from './treatmentWater'
+import { contextOf, detailOf, totalApplied } from './notebookChecks'
+export const notebookV2='ortomio-notebook-v2'
 export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
 const amount = z.number().finite().nullable()
@@ -14,11 +18,19 @@ const rowSchema = z.strictObject({
   fieldRowId:nullableText, bedRowId:nullableText, zoneId:nullableText,
   time:nullableText, eppo:nullableText, bbch:amount, product:nullableText, registrationNumber:nullableText,
   activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
+  waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
+  fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
+  waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
   quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
   reason:nullableText, notes:nullableText, warnings:z.string(), revision:amount,
   voidedAt:nullableText, voidReason:nullableText,
+  areaIdentificationMethod:nullableText, surfaceType:nullableText, hectares:amount,
+  quantityPerHa:amount, quantityPerHaUnit:nullableText, registeredAt:nullableText,
+  registrationDelayDays:amount, registrationStatus:nullableText, registrationDeadline:z.iso.date().nullable(),
+  useType:nullableText, structureRef:nullableText, structureVolumeM3:amount, structureSurfaceM2:amount,
+  quantityPerUnit:amount, quantityPerUnitUnit:nullableText, seedQuantity:amount, seedQuantityUnit:nullableText, seedLotCode:nullableText,
 })
 export const notebookSchema = z.strictObject({
   schemaVersion:z.literal(notebookVersion), generatedAt:z.iso.datetime(), timezone:z.literal('Europe/Rome'),
@@ -26,60 +38,191 @@ export const notebookSchema = z.strictObject({
   period:z.strictObject({from:z.iso.date().nullable(), to:z.iso.date().nullable()}),
   sourceTables:z.array(z.string()), rows:z.array(rowSchema),
 })
+const extraSchema = {
+  sourceVersion:amount, historyOrigin:nullableText, totalProduct:amount, totalProductUnit:nullableText,
+  firstNote:nullableText, medium:nullableText, converted:nullableText, cropHa:amount, fraction:nullableText,
+  latitude:amount,longitude:amount,reference:nullableText,labelVersion:nullableText,
+  fertilizerKind:nullableText,phosphorus:amount,basis:nullableText,nitrogen:amount,potassium:amount,
+  waterSource:nullableText,permit:nullableText,permitExpiry:nullableText,waterArea:amount,fertilizerId:nullableText,
+  client:nullableText,compiler:nullableText,executor:nullableText,signing:nullableText,equipmentCheck:nullableText,
+  adjusted:nullableText,sprayVolume:amount,declaredTotal:amount,totalUnit:nullableText,
+}
+const rowV2=rowSchema.extend(extraSchema)
+export const notebookSchemaV2=notebookSchema.extend({schemaVersion:z.literal(notebookV2),rows:z.array(rowV2)})
 export function renderExportJson(envelope:ExportEnvelope) {
-  return new TextEncoder().encode(JSON.stringify(notebookSchema.parse(envelope),null,2))
+  return new TextEncoder().encode(JSON.stringify((envelope.schemaVersion===notebookV2?notebookSchemaV2:notebookSchema).parse(envelope),null,2))
+}
+
+const pending={areaIdentificationMethod:null,surfaceType:null,hectares:null,quantityPerHa:null,quantityPerHaUnit:null,
+  registeredAt:null,registrationDelayDays:null,registrationStatus:null,registrationDeadline:null,
+  useType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,quantityPerUnit:null,quantityPerUnitUnit:null,
+  seedQuantity:null,seedQuantityUnit:null,seedLotCode:null}
+type Details=Record<string,unknown>
+// Campi derivati dell'allegato Reg. UE 2023/564, solo per le righe del registro fitosanitario.
+function qdcaColumns(sourceTable:string,date:string,d:Details) {
+  if(sourceTable!=='treatment_register') return pending
+  const useType=Object.hasOwn(USE_TYPES,String(d.use_type||'superfici'))?String(d.use_type||'superfici'):null
+  // Ettari e quantità/ha valgono solo per il trattamento di superfici.
+  const {hectares,quantityPerHa}=useType==='superfici'?computeTreatmentAmounts(d):{hectares:null,quantityPerHa:null}
+  const structure=useType==='ambiente_chiuso'?computeStructureAmounts(d):null
+  const seeds=useType==='sementi'?computeSeedAmounts(d):null
+  const perUnit=structure?.quantity?{value:structure.quantity.value,unit:`${structure.quantity.unit}/${structure.basis==='m3'?'m3':'m2'}`}
+    :seeds?.quantity?{value:seeds.quantity.value,unit:`${seeds.quantity.unit}/${seeds.per}`}:null
+  const num=(v:unknown)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v)
+  const registeredAt=typeof d.created_at==='string'?d.created_at:null
+  const reg=recordedDelay(date,registeredAt)
+  return {
+    areaIdentificationMethod:(d.area_identification_method as string|null)??null,surfaceType:useType==='superfici'?(d.surface_type as string|null)??null:null,
+    hectares,quantityPerHa:quantityPerHa?.value??null,quantityPerHaUnit:quantityPerHa?.unit??null,
+    registeredAt,registrationDelayDays:reg?.days??null,registrationStatus:reg?.status??null,registrationDeadline:registrationDeadline(date),
+    useType,structureRef:useType==='ambiente_chiuso'?(d.structure_ref as string|null)??null:null,
+    structureVolumeM3:useType==='ambiente_chiuso'?num(d.structure_volume_m3):null,
+    structureSurfaceM2:useType==='ambiente_chiuso'?num(d.structure_surface_m2):null,quantityPerUnit:perUnit?.value??null,quantityPerUnitUnit:perUnit?.unit??null,
+    seedQuantity:useType==='sementi'?num(d.seed_quantity):null,
+    seedQuantityUnit:useType==='sementi'?(d.seed_quantity_unit as string|null)??null:null,
+    seedLotCode:useType==='sementi'?(d.seed_lot_code as string|null)??null:null,
+  }
+}
+
+// Omit unrecorded quantities so historical exports retain their original fields.
+export function treatmentWaterColumns(row: Record<string, unknown>): Record<string, string | number> {
+  const values: Record<string, string | number> = {}
+  if (typeof row.water_application_mode === 'string' && Object.hasOwn(treatmentWaterModes, row.water_application_mode)) {
+    values.waterApplicationMode = row.water_application_mode
+  }
+  if (typeof row.water_volume_hl_per_ha === 'number') values.waterVolumeHlPerHa = row.water_volume_hl_per_ha
+  if (typeof row.total_water_hl === 'number') values.totalWaterHl = row.total_water_hl
+  return values
+}
+
+export function exportPdfValue(field: string, value: unknown): unknown {
+  if (field === 'waterApplicationMode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
+    return treatmentWaterModes[value as keyof typeof treatmentWaterModes]
+  }
+  return value
+}
+
+// The versioned formats expose one scalar parcelId. Preserve every identity in
+// the printable location when a single operation covers multiple parcels.
+export function exportUnitLabel(units: {id:string;name:string}[]):string {
+  return units.map(unit => units.length > 1 && unit.name !== unit.id ? `${unit.name} [${unit.id}]` : unit.name).join(', ')
 }
 
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
-  period:{from?:string|null;to?:string|null;includeVoided?:boolean}) {
+  period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[];v2?:boolean;snapshot?:import("./campaignNotebookService").NotebookData}) {
   if(!garden.user_id) throw new Error('export_owner_required')
-  const data=await loadNotebookData(db,garden.id,garden.user_id,phyto)
+  if(period.v2 && period.sharedIds) throw new Error('private_export_only')
+  // Anche la copia v1 del proprietario usa i dati storici quando l'RPC è installata.
+  // Le copie pubbliche continuano a leggere solo gli ID autorizzati.
+  let data=period.v2 ? period.snapshot??await notebookSnapshot(db,garden.id,garden.user_id,phyto) : undefined
+  if(!period.v2 && !period.sharedIds && typeof db.rpc==='function'){
+    const result=await db.rpc('notebook_snapshot',{p_garden:garden.id,p_owner:garden.user_id,p_phyto:phyto})
+    if(result.error && result.error.code!=='PGRST202') throw new Error('export_snapshot_unavailable')
+    if(!result.error&&Array.isArray(result.data?.treatment_register)) data=result.data
+  }
+  data??=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
   const parcels=new Map(data.farm_parcels?.map(p=>[p.id,p]))
   const ids=[...new Set((data.farm_parcels??[]).map(p=>String(p.farm_id)))]
   const farms=new Map<string,{cuaa:string;legal_name:string}>()
-  for(let i=0;i<ids.length;i+=100) {
+  for(let i=0;!period.v2 && i<ids.length;i+=100) {
     const result=await db.from('farm_profiles').select('id,cuaa,legal_name').eq('user_id',garden.user_id).in('id',ids.slice(i,i+100))
     if(result.error) throw new Error('export_source_unavailable:farm_profiles')
     for(const f of result.data??[]) farms.set(f.id,f)
   }
   const rows=buildEntries(data,period.includeVoided).filter(e=>
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
-  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,details:d,warnings})=>{
-    const farm=farms.get(String(parcels.get(parcelId)?.farm_id))
-    return rowSchema.parse({
-      date,kind,title,sourceTable,sourceId,parcelId,parcel,crop,cuaa:farm?.cuaa??null,farm:farm?.legal_name??null,
+  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,productionUnits,fertilization,crop,details:d,warnings})=>{
+    const ctx=contextOf(d), detail=detailOf(d)
+    const parcelFarms = (productionUnits?.map(unit => unit.id) ?? [parcelId]).map(id => parcels.get(id)?.farm_id)
+    const farmId = parcelFarms[0]
+    const commonFarmId = typeof farmId === 'string' && parcelFarms.every(id => id === farmId) ? farmId : undefined
+    const farm = commonFarmId ? farms.get(commonFarmId) : undefined
+    let farmName = farm?.legal_name ?? null
+    let cuaa = farm?.cuaa ?? null
+    if (productionUnits && Object.hasOwn(d, 'production_unit_farm_id')) {
+      // Mixed-farm treatments carry a deliberate null snapshot.
+      farmName = d.production_unit_farm_id && typeof d.production_unit_farm_name === 'string' ? d.production_unit_farm_name : null
+      cuaa = d.production_unit_farm_id && typeof d.production_unit_cuaa === 'string' ? d.production_unit_cuaa : null
+    } else if (period.v2 || ctx.origin === 'recorded') {
+      const useContext = !productionUnits || (commonFarmId !== undefined && commonFarmId === ctx.farm_id)
+      farmName = useContext ? ctx.farm ?? null : farmName
+      cuaa = useContext ? ctx.cuaa ?? null : cuaa
+    }
+    const total=kind==='Trattamento'||kind==='Concimazione'?totalApplied(d):null
+    const fertilizerExport = fertilization ? {
+      fertilizerProducts:fertilization.products.map(p => `${p.name} · ${p.quantity} ${p.unit}`).join('; '),
+      operator:fertilization.operators.map(p => p.name).join(', ') || null,
+      equipment:fertilization.equipment.map(p => p.name).join(', ') || null,
+      declaredWaterVolume:fertilization.waterVolume, declaredTotalWater:fertilization.totalWater,
+    } : undefined
+    const base=rowSchema.parse({
+      date,kind,title,sourceTable,sourceId,parcelId,parcel:productionUnits ? exportUnitLabel(productionUnits) : parcel,crop,cuaa,farm:farmName,
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
       time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
       registrationNumber:d.registration_number??null,activeIngredient:d.active_ingredient??null,lot:d.product_lot_code??null,
-      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.area_treated??d.area_applied??d.area_m2??null,
+      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.use_type==='sementi'||d.use_type==='ambiente_chiuso'?null:d.area_treated??d.area_applied??d.area_m2??null,
       mixtureLiters:d.mixture_liters??null,method:d.method??d.application_method??null,intervalDays:d.pre_harvest_interval_days??null,
       operator:d.operator_name??null,license:d.license_number??null,licenseExpiry:d.license_expiry??null,
       equipment:d.equipment_name??d.equipment_type??null,serial:d.equipment_serial??null,quantity:d.quantity??d.liters_applied??null,
       unit:d.unit??(d.liters_applied!=null?'L':null),durationMinutes:d.duration_minutes??null,variety:d.variety??null,plants:d.plants_count??null,
       reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
+      ...qdcaColumns(sourceTable,date,d),
+      ...fertilizerExport,
+      ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
     })
+    if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){
+      base.registrationDelayDays=null
+      base.registrationStatus=null
+      base.registrationDeadline=null
+    }
+    if(!period.v2) return base
+    const extra=Object.fromEntries(Object.entries(extraSchema).map(([k,schema])=>[
+      k,detail[k]==null?null:schema===amount?Number(detail[k]):detail[k]
+    ]))
+    return rowV2.parse({...base,...extra,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
+      reference:detail.reference??(productionUnits && productionUnits.length > 1 ? null : d.area_identification_method==='catastale'?
+        [ctx.municipality,ctx.sheet,ctx.parcel].filter(Boolean).join(' / ')||null:ctx.pcg??null),
+      fertilizerKind:detail.fertilizerKind??d.fertilizer_type??null,
+      totalProduct:total?.value??null,totalProductUnit:total?.unit??null})
+
   })
-  return {rows,sourceTables:[...Object.keys(data),...(ids.length?['farm_profiles']:[])]}
+  return {rows,sourceTables:[...Object.keys(data),...(period.v2?['notebook_history']:ids.length?['farm_profiles']:[])]}
 }
 
 const columns:Record<string,string>={
+  historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',
+  firstNote:'Prima annotazione',medium:'Supporto',converted:'Conversione',cropHa:'Coltura (ha)',fraction:'Porzione',
+  latitude:'Lat.',longitude:'Lon.',reference:'Riferimento',labelVersion:'Etichetta',fertilizerKind:'Tipo concime',
+  phosphorus:'Titolo (%)',basis:'Base',nitrogen:'N (%)',potassium:'K (%)',waterSource:'Fonte',permit:'Concessione',
+  permitExpiry:'Scadenza concessione',waterArea:'Area irrigata (m²)',fertilizerId:'Apporto collegato',
+  client:'Committente',compiler:'Compilatore',executor:'Esecutore',signing:'Firma',equipmentCheck:'Scadenza controllo',
+  adjusted:'Regolazione',sprayVolume:'Volume (L/ha)',declaredTotal:'Totale dichiarato',totalUnit:'Unità dichiarata',
+  quantity:'Quantità',unit:'Unità',registeredAt:'Inserimento',
   farm:'Azienda',cuaa:'CUAA',fieldRowId:'Filare',bedRowId:'Aiuola',time:'Ora',
   eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
   lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',
+  waterApplicationMode:'Volume d’acqua impiegato',waterVolumeHlPerHa:'Volume acqua (hL/ha)',totalWaterHl:'Totale acqua (hL)',
+  fertilizerProducts:'Fertilizzanti e quantità',declaredWaterVolume:'Volume acqua dichiarato',declaredTotalWater:'Totale acqua dichiarato',
   method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
+  areaIdentificationMethod:'Identificazione area',surfaceType:'Superficie',hectares:'Ettari',quantityPerHa:'Quantità/ha',quantityPerHaUnit:'Unità/ha',
+  registrationStatus:'Registrazione',registrationDelayDays:'Giorni trascorsi',registrationDeadline:'Soglia indicativa',
+  useType:'Tipo utilizzo',structureRef:'N. deposito/serra',structureVolumeM3:'Volume (m³)',structureSurfaceM2:'Superficie struttura (m²)',
+  quantityPerUnit:'Quantità/unità',quantityPerUnitUnit:'Unità',seedQuantity:'Sementi trattate',seedQuantityUnit:'Unità sementi',seedLotCode:'Lotto sementi',
   revision:'Rev.',voidedAt:'ANNULLATO',voidReason:'Motivo annullamento',warnings:'Verifiche',sourceId:'ID',
 }
 
-export function notebookPdf(envelope:ExportEnvelope) {
+export type NotebookPdfSection = { title: string; rows: string[][] }
+
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string}) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
   function header(section:string) {
     if(y) pdf.addPage()
     pdf.setTextColor(17,77,69).setFontSize(15)
-    pdf.text(envelope.dataset==='phyto_register_eu'?'Registro fitosanitario':'Quaderno di campagna',12,13)
+    pdf.text(profile?.title ?? (envelope.dataset==='phyto_register_eu'?'Registro fitosanitario':'Quaderno di campagna'),12,13)
     pdf.setFontSize(9).text('Pag. '+pdf.getNumberOfPages(),265,13)
     const heading=pdf.splitTextToSize([envelope.gardenName,envelope.period.from||'inizio',envelope.period.to||'fine',envelope.generatedAt,envelope.schemaVersion].join('  /  '),270)
     pdf.text(heading,12,20)
@@ -93,15 +236,10 @@ export function notebookPdf(envelope:ExportEnvelope) {
     y+=13
     pdf.setTextColor(25,35,34)
   }
-  if(!envelope.rows.length) header('Nessuna registrazione nel periodo')
-  for(const kind of kinds) {
-    const rows=envelope.rows.filter(r=>r.kind===kind)
-    if(!rows.length) continue
-    const section=kind+' ('+rows.length+')'
+  function sectionRows(section:string, rows:string[][]) {
     header(section)
-    for(const r of rows) {
-      const details=Object.entries(columns).filter(([k])=>r[k]!=null && r[k]!=='').map(([k,label])=>label+' '+r[k]).join('  |  ')
-      const cells=[r.date,[r.parcel,r.crop].filter(Boolean).join(' / '),r.title,details]
+    for (const row of rows.length ? rows : [['','','Nessun dato registrato','']]) {
+      const cells=row
         .map((value,i)=>pdf.splitTextToSize(String(value||'-'),widths[i]-4) as string[])
       const lines=Math.max(...cells.map(c=>c.length))
       if(y+Math.min(lines,30)*4>197) header(section)
@@ -114,6 +252,21 @@ export function notebookPdf(envelope:ExportEnvelope) {
       pdf.setDrawColor(206,221,218).line(12,y-1,285,y-1)
       y+=4
     }
+  }
+  for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
+  if (!profile && !envelope.rows.length) header('Nessuna registrazione nel periodo')
+  const measureSections: Record<string,string> = {
+    Semina:'Semine',Trapianto:'Trapianti',Trattamento:'Difesa fitosanitaria',
+    Concimazione:'Fertilizzazioni',Irrigazione:profile?.irrigationSection??'Irrigazioni',Lavorazione:'Lavorazioni del suolo',Raccolta:'Raccolte',
+  }
+  for(const kind of kinds) {
+    const rows=envelope.rows.filter(row=>row.kind===kind)
+    if(!profile&&!rows.length)continue
+    sectionRows((profile?measureSections[kind]:kind)+' ('+rows.length+')',rows.map(row=>[
+      String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
+      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='')
+        .map(([key,label])=>label+' '+exportPdfValue(key,row[key])).join('  |  '),
+    ]))
   }
   return new Uint8Array(pdf.output('arraybuffer'))
 }

@@ -3,6 +3,7 @@
 // (Bactrocera oleae) against the canonical tables created by
 // supabase/migrations/20260119020000_create_olive_advanced_features.sql
 
+import { planPages } from './cultivationPlan'
 import { getSupabaseClient } from '../config/supabase'
 import type { OliveMaturityData, OliveFlyTrap, OliveFlyMonitoring } from '../types/olive'
 
@@ -232,13 +233,19 @@ function fromFlyMonitoringRow(row: FlyMonitoringRow): OliveFlyMonitoring {
 
 export type NewFlyMonitoringReading = Omit<OliveFlyMonitoring, 'id' | 'oliveGroveId' | 'createdAt' | 'updatedAt'>
 
-export async function getFlyMonitoringReadings(oliveGroveId: string): Promise<OliveFlyMonitoring[]> {
-  const { data, error } = await getSupabase()
+export async function getFlyMonitoringReadings(oliveGroveId: string, year?: number): Promise<OliveFlyMonitoring[]> {
+  const query = getSupabase()
     .from('olive_fly_monitoring')
     .select('*')
     .eq('olive_grove_id', oliveGroveId)
     .order('inspection_date', { ascending: true })
 
+  if (year !== undefined) {
+    const campaign = query.gte('inspection_date', year+'-01-01').lt('inspection_date', (year+1)+'-01-01').order('id')
+    const rows = await planPages(offset => campaign.range(offset, offset+99).returns<FlyMonitoringRow[]>())
+    return rows.map(fromFlyMonitoringRow)
+  }
+  const { data, error } = await query
   if (error) throw error
   return (data as FlyMonitoringRow[]).map(fromFlyMonitoringRow)
 }

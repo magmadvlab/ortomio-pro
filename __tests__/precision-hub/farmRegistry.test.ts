@@ -45,3 +45,14 @@ test('Belfiore e sezione censuaria distinguono particelle e rispettano il CSV pr
   assert.deepEqual(result.errors.map(e=>e.line),[4,5,6,7])
   assert.equal(parseParcelCsv('foglio;particella;superficie\n01;02;1','Roma').rows[0].belfiore_code,'')
 })
+
+test('aggiornare la vecchia anagrafica conserva i dettagli ed è possibile svuotare un campo esplicitamente', async () => {
+  const store = { upsertFarmProfile: async (p: import('../../types/farmRegistry').FarmProfileInput) => ({...p,id:'azienda'}) }
+  const base = { legal_name:'Azienda', cuaa:'00743110157', vat_number:'', address:'', municipality:'', province:'', istat_code:'' }
+  assert.ok(!('notes' in await saveFarmProfile(store, base)))
+  const saved = await saveFarmProfile(store, {...base, notes:'', certification_body:' Ente ', production_sectors:['Orticolo','Viticolo']})
+  assert.equal(saved.notes,'')
+  assert.equal(saved.certification_body,'Ente')
+  assert.deepEqual(saved.production_sectors,['Orticolo','Viticolo'])
+  await assert.rejects(saveFarmProfile(store,{...base,website:'javascript:alert(1)'}),/HTTP/)
+})

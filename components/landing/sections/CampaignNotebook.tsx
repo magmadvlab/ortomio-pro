@@ -12,13 +12,13 @@ const steps = [
   {
     label: 'Controlla',
     title: 'Prima di chiudere il registro',
-    text: 'Controlla i dati mancanti e le giacenze dei lotti. Se correggi un trattamento, nello storico restano il dato precedente e il motivo della rettifica.',
+    text: 'Controlla le quantità, le giacenze dei lotti e i dati mancanti prima della raccolta. Se correggi un trattamento, nello storico restano il dato precedente e il motivo della rettifica.',
     rows: [['Posizione', 'Filare 3'], ['Lotto utilizzato', 'L-024'], ['Superficie trattata', 'Da verificare']],
   },
   {
     label: 'Esporta',
     title: 'Un file da condividere',
-    text: 'Scegli il Quaderno completo o il solo registro fitosanitario. Il file comprende tutti gli appezzamenti dell’orto nel periodo scelto.',
+    text: 'Scegli il Quaderno completo o il solo registro fitosanitario. Per un committente puoi selezionare i trattamenti e creare un link a scadenza.',
     rows: [['Periodo', 'Gennaio – dicembre'], ['Appezzamenti', 'Tutti'], ['Formati', 'CSV, PDF, JSON']],
   },
 ] as const

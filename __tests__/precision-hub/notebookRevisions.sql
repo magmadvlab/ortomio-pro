@@ -64,17 +64,50 @@ begin
   update public.treatment_register set product_name='Cambio' where id=reg;
   raise exception 'bypass';
 exception when raise_exception then if sqlerrm<>'Motivazione obbligatoria' then raise; end if; end;
-perform public.revise_notebook_treatment(reg,'{"dosage":2,"bbch_stage":21}','Errore di battitura',false,0);
+begin
+  update public.treatment_register set total_water_hl=1 where id=reg;
+  raise exception 'direct water update accepted';
+exception when raise_exception then
+  if sqlerrm<>'Rettificare i dati acqua con una motivazione nel Quaderno' then raise; end if;
+end;
+begin
+  perform public.revise_notebook_treatment(reg,'{"water_volume_hl_per_ha":-1}','Controllo misura',false,0);
+  raise exception 'negative water accepted';
+exception when check_violation then null; end;
+begin
+  perform public.revise_notebook_treatment(reg,'{"total_water_hl":"12"}','Controllo valore',false,0);
+  raise exception 'invalid water type accepted';
+exception when raise_exception then if sqlerrm<>'Verifica i valori modificati' then raise; end if; end;
+begin
+  perform public.revise_notebook_treatment(reg,'{"water_application_mode":"altro"}','Controllo modalità',false,0);
+  raise exception 'unknown water mode accepted';
+exception when check_violation then null; end;
+perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+begin
+  perform public.revise_notebook_treatment(reg,'{"total_water_hl":2}','Verifica proprietario',false,0);
+  raise exception 'non-owner correction accepted';
+exception when raise_exception then if sqlerrm not like 'Versione non disponibile%' then raise; end if; end;
+perform set_config('request.jwt.claim.sub',u::text,true);
+perform public.revise_notebook_treatment(reg,'{"dosage":2,"bbch_stage":21,"water_application_mode":"normal","total_water_hl":0}','Errore di battitura',false,0);
 if not exists(select from public.treatment_register_revisions where treatment_id=reg and revision=1
   and (before->>'dosage')::numeric=1 and (after->>'dosage')::numeric=2 and changed_by=u and reason='Errore di battitura') then raise exception 'missing history'; end if;
 begin
   perform public.revise_notebook_treatment(reg,'{}','Riprova',true,0);
   raise exception 'stale version';
 exception when raise_exception then if sqlerrm not like 'Versione non disponibile%' then raise; end if; end;
+begin
+  perform public.revise_notebook_treatment(reg,'{"total_water_hl":null}','Misura da rimuovere',false,0);
+  raise exception 'stale water correction accepted';
+exception when raise_exception then if sqlerrm not like 'Versione non disponibile%' then raise; end if; end;
+perform public.revise_notebook_treatment(reg,'{"total_water_hl":null}','Misura da rimuovere',false,1);
+if not exists(select from public.treatment_register_revisions where treatment_id=reg and revision=2
+  and before->'total_water_hl'='0'::jsonb and after->'total_water_hl'='null'::jsonb
+  and after->>'water_application_mode'='normal' and (after->>'dosage')::numeric=2)
+  then raise exception 'water clear lost previous or unrelated values'; end if;
 update public.treatment_register set outcome_notes='Verificato' where id=reg;
-perform public.revise_notebook_treatment(reg,'{}','Duplicato',true,2);
-if not exists(select from public.treatment_register where id=reg and voided_at is not null and revision_no=3 and void_reason='Duplicato') then raise exception 'void'; end if;
-if (select count(*) from public.treatment_register_revisions where treatment_id=reg)<>3 then raise exception 'revision count'; end if;
+perform public.revise_notebook_treatment(reg,'{}','Duplicato',true,3);
+if not exists(select from public.treatment_register where id=reg and voided_at is not null and revision_no=4 and void_reason='Duplicato') then raise exception 'void'; end if;
+if (select count(*) from public.treatment_register_revisions where treatment_id=reg)<>4 then raise exception 'revision count'; end if;
 begin
   delete from public.treatment_register where id=reg;
   raise exception 'deleted';
@@ -87,7 +120,7 @@ insert into public.export_audit_log(user_id,garden_id,dataset,format,schema_vers
   values(u,g,'campaign_notebook','json','ortomio-notebook-v1',1,repeat('0',64),'Europe/Rome',array['treatment_register']);
 begin
   insert into public.treatment_register_revisions(treatment_id,revision,changed_by,reason,before,after)
-  values(reg,4,u,'falso','{}','{}');
+  values(reg,5,u,'falso','{}','{}');
   raise exception 'forged revision';
 exception when insufficient_privilege then null; end;
 perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
