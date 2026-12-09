@@ -132,3 +132,10 @@ Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate
 Premi **Esporta** e controlla orto e periodo. **Il file comprende tutti gli appezzamenti dell’orto**, anche se nella pagina ne stavi guardando uno solo. Scegli **Quaderno di campagna** per tutte le operazioni oppure **Registro fitosanitario** per i soli trattamenti. Puoi scaricare CSV, PDF o JSON.
 
 Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Verifica con il CAA quale formato accetta. Il download non invia dati al SIAN o ad AGEA e non certifica la conformità del registro. Per lo schema JSON, gli annullamenti e la conservazione leggi [Export](./23-export-system.md#quaderno-e-registro-fitosanitario).
+
+
+## Registrare una fertilizzazione
+
+Apri **Quaderno → Operazioni → Fertilizzazioni → Nuova operazione**. Seleziona le unità produttive e inserisci la data effettiva. Scegli uno o più fertilizzanti dal magazzino e indica la quantità di ciascuno nell’unità esposta accanto al prodotto. Per dichiarare l’acqua inserisci separatamente il volume impiegato e il totale utilizzato, ciascuno con la propria unità. Puoi registrare la modalità di applicazione, le attrezzature, gli operatori e una nota.
+
+Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Il magazzino registra uno scarico per ciascun fertilizzante. In modalità locale la scheda e gli scarichi sono conservati nel browser per l’utente e l’orto selezionati. Per riaprirli usa lo stesso profilo del browser.

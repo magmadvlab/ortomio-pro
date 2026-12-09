@@ -19,6 +19,7 @@ const rowSchema = z.strictObject({
   time:nullableText, eppo:nullableText, bbch:amount, product:nullableText, registrationNumber:nullableText,
   activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
   waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
+  fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
@@ -130,7 +131,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
   }
   const rows=buildEntries(data,period.includeVoided).filter(e=>
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
-  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,productionUnits,crop,details:d,warnings})=>{
+  ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,productionUnits,fertilization,crop,details:d,warnings})=>{
     const ctx=contextOf(d), detail=detailOf(d)
     const parcelFarms = (productionUnits?.map(unit => unit.id) ?? [parcelId]).map(id => parcels.get(id)?.farm_id)
     const farmId = parcelFarms[0]
@@ -148,6 +149,12 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       cuaa = useContext ? ctx.cuaa ?? null : cuaa
     }
     const total=kind==='Trattamento'||kind==='Concimazione'?totalApplied(d):null
+    const fertilizerExport = fertilization ? {
+      fertilizerProducts:fertilization.products.map(p => `${p.name} · ${p.quantity} ${p.unit}`).join('; '),
+      operator:fertilization.operators.map(p => p.name).join(', ') || null,
+      equipment:fertilization.equipment.map(p => p.name).join(', ') || null,
+      declaredWaterVolume:fertilization.waterVolume, declaredTotalWater:fertilization.totalWater,
+    } : undefined
     const base=rowSchema.parse({
       date,kind,title,sourceTable,sourceId,parcelId,parcel:productionUnits ? exportUnitLabel(productionUnits) : parcel,crop,cuaa,farm:farmName,
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
@@ -161,6 +168,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...qdcaColumns(sourceTable,date,d),
+      ...fertilizerExport,
       ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
     })
     if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){
@@ -195,6 +203,7 @@ const columns:Record<string,string>={
   eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
   lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',
   waterApplicationMode:'Volume d’acqua impiegato',waterVolumeHlPerHa:'Volume acqua (hL/ha)',totalWaterHl:'Totale acqua (hL)',
+  fertilizerProducts:'Fertilizzanti e quantità',declaredWaterVolume:'Volume acqua dichiarato',declaredTotalWater:'Totale acqua dichiarato',
   method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
   areaIdentificationMethod:'Identificazione area',surfaceType:'Superficie',hectares:'Ettari',quantityPerHa:'Quantità/ha',quantityPerHaUnit:'Unità/ha',

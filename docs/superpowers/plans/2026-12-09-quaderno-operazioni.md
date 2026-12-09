@@ -2,7 +2,7 @@
 
 ## Ordine di lavoro
 
-La schermata del menu Operazioni del 9 dicembre 2026, ore 14.04.14, stabilisce nomi e ordine. Una sola voce è aperta. Per ogni voce si prepara un piano con riferimento, comportamento osservato, codice da riusare, modifiche, prove di accettazione ed esito della revisione. I link ricevuti in anticipo si raccolgono qui. Si apre la voce successiva quando quella precedente ha un verbale di chiusura con esito delle prove e rilievi risolti.
+La schermata del menu Operazioni del 9 dicembre 2026, ore 14.04.14, stabilisce nomi e ordine. Si lavora su una voce alla volta. Su richiesta dell’utente la voce 02 ha la precedenza mentre la 01 resta sospesa. Per ogni voce si prepara un piano con riferimento, comportamento osservato, codice da riusare, modifiche, prove di accettazione ed esito della revisione. I link ricevuti in anticipo si raccolgono qui. Si apre la voce successiva quando quella precedente ha un verbale di chiusura con esito delle prove e rilievi risolti.
 
 ## Cosa deve poter registrare l’utente
 
@@ -14,8 +14,8 @@ Le schermate del 9 dicembre, ore 14.35.44 e 14.35.52, documentano rispettivament
 
 | N. | Voce | Stato | Registrazione da salvare e riaprire nel Quaderno |
 | --- | --- | --- | --- |
-| 01 | Trattamenti fitosanitari | Aperta | Trattamento eseguito, con data effettiva, prodotto e dose. Verificare il collegamento al lotto di agrofarmaco e lo scarico quando previsto. [Piano 01](2026-12-09-quaderno-operazioni-01-trattamenti.md) |
-| 02 | Fertilizzazioni | In coda, schermata acquisita | Fertilizzazione datata sulle unità produttive interessate, con i nove dati documentati e il collegamento al fertilizzante in inventario. [Scheda 02](2026-12-09-quaderno-operazioni-02-fertilizzazioni.md) |
+| 01 | Trattamenti fitosanitari | Sospesa per priorità alla 02 | Trattamento eseguito, con data effettiva, prodotto e dose. Verificare il collegamento al lotto di agrofarmaco e lo scarico quando previsto. [Piano 01](2026-12-09-quaderno-operazioni-01-trattamenti.md) |
+| 02 | Fertilizzazioni | Registrabile in locale, collaudo database finale | Fertilizzazione datata sulle unità produttive interessate, con i nove dati documentati e il collegamento al fertilizzante in inventario. [Scheda 02](2026-12-09-quaderno-operazioni-02-fertilizzazioni.md) |
 | 03 | Trattamenti corroboranti | In coda, link ricevuto | Trattamento datato con il corroborante impiegato. Riconciliare la registrazione con il movimento del magazzino corroboranti. [Riferimento QdC](https://quadernodicampagna.imagelinenetwork.com/default.cfm?fun=interventiCorroboranti). |
 | 04 | Distribuzione sostanze di base | In coda, schermata elenco acquisita | Distribuzione datata con la sostanza impiegata. Riconciliare la quantità con il relativo magazzino. [Scheda 04](2026-12-09-quaderno-operazioni-04-sostanze-di-base.md) |
 | 05 | Confusione sessuale / Disorientamento | In coda | Intervento datato con la tecnica eseguita e il materiale impiegato. Verificare sul modulo il collegamento a magazzino e monitoraggi. |
@@ -35,6 +35,12 @@ Le schermate del 9 dicembre, ore 14.35.44 e 14.35.52, documentano rispettivament
 ## Quando applicare le migrazioni
 
 La decisione del 9 dicembre 2026 è di preparare i file SQL durante il lavoro e applicarli alla fine. Per ogni voce si registrano le prove locali di inserimento, rilettura e gestione degli errori. Le verifiche che richiedono il database aggiornato rimangono elencate nella scheda della voce per il collaudo finale. La chiusura del piano complessivo richiede l’esito di quel collaudo.
+
+## Strategia concordata
+
+Il risultato atteso è un Quaderno in cui l’utente registra ogni voce dal suo menu, con la data effettiva e i dati specifici della scheda, e la ritrova nello storico della campagna. Le voci che consumano materiali collegano la registrazione agli scarichi e alle giacenze degli archivi esistenti.
+
+Per ogni voce si usa Blueprint o Ruflo per organizzare il lavoro. Prima si confrontano la schermata QdC e il codice esistente. Poi si integrano modulo, registro e archivi. Un secondo agente rivede dati e migrazione, mentre una prova dal menu verifica inserimento, ricaricamento e dettaglio. Il piano riporta separatamente ciò che è verificato in locale, ciò che richiede il confronto con un’altra schermata e ciò che verrà provato sul database alla fine. Una variazione di priorità lascia visibili le verifiche ancora aperte sulla voce sospesa.
 
 ## Archivi da riusare
 

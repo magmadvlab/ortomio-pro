@@ -1,0 +1,182 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { PhytoProductionUnits } from '@/components/nutrition/PhytoProductionUnits'
+import { getSupabaseClient } from '@/config/supabase'
+import type { PhytoUnitOption } from '@/services/cultivationPlan'
+import { directoryRows, type DirectoryRow } from '@/services/notebookDirectory'
+import { fertilizerApplicationMethods, type NotebookFertilizationInput } from '@/services/notebookFertilizationService'
+import { fertilizerUnits } from '@/services/notebookFertilizers'
+import { notebookHref } from '@/services/workspaceNavigation'
+import { control, primary, registryError, secondary } from './FarmProfileForm'
+import { useFertilizerStock } from './useFertilizerStock'
+
+export const fertilizerMethods: Record<typeof fertilizerApplicationMethods[number], string> = {
+  broadcast: 'A spaglio', band: 'Localizzata in banda', manual: 'Manuale',
+  surface: 'Copertura', incorporated: 'Incorporato', fertigation: 'Fertirrigazione', foliar: 'Fogliare',
+}
+
+type Named = {id: string; name: string}
+type ProductLine = {inventoryId: string; movementId: string; quantity: string}
+
+function ResourceChoices({ title, rows, selected, onChange }: {
+  title: string; rows: DirectoryRow[]; selected: string[]; onChange: (ids: string[]) => void
+}) {
+  return <fieldset className="space-y-2"><legend className="font-semibold">{title}</legend>
+    {!rows.length && <p className="text-sm text-gray-600">Nessuna voce in anagrafica.</p>}
+    {rows.map(row => <label key={row.id} className="flex items-center gap-2">
+      <input type="checkbox" checked={selected.includes(row.id)} onChange={event => onChange(
+        event.target.checked ? [...selected, row.id] : selected.filter(id => id !== row.id)
+      )} />
+      {row.name}{row.plate_or_serial && ` · ${row.plate_or_serial}`}
+    </label>)}
+  </fieldset>
+}
+
+function WaterAmount({ label, name }: {label: string; name: string}) {
+  return <fieldset><legend className="font-semibold">{label}</legend>
+    <div className="grid gap-2 sm:grid-cols-2">
+      <label>Valore<input className={control} name={name} type="number" min="0" step="any" /></label>
+      <label>Unità di misura<input className={control} name={name + 'Unit'} maxLength={32} /></label>
+    </div>
+  </fieldset>
+}
+
+function readWater(form: FormData, name: string, label: string) {
+  const value = String(form.get(name) ?? '').trim()
+  const unit = String(form.get(name + 'Unit') ?? '').trim()
+  if (!value && !unit) return null
+  if (!value || !unit || !Number.isFinite(Number(value)) || Number(value) < 0) {
+    throw Error(`Per «${label}» inserisci un valore non negativo e la relativa unità di misura.`)
+  }
+  return value + ' ' + unit
+}
+
+export function FertilizationForm({ garden, today, onSaved, onCancel }: {
+  garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
+}) {
+  const store = useFertilizerStock(garden)
+  const [choosingUnits, setChoosingUnits] = useState(true)
+  const [units, setUnits] = useState<PhytoUnitOption[]>([])
+  const [products, setProducts] = useState<ProductLine[]>([])
+  const [operatorIds, setOperatorIds] = useState<string[]>([])
+  const [equipmentIds, setEquipmentIds] = useState<string[]>([])
+  const [resources, setResources] = useState<{operators: DirectoryRow[]; equipment: DirectoryRow[]}>()
+  const [resourceError, setResourceError] = useState('')
+  const [reload, setReload] = useState(0)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const pending = useRef(false)
+  const operationId = useRef('')
+  useEffect(() => {
+    let current = true
+    const db = getSupabaseClient()
+    if (!db) { setResourceError('Anagrafiche non disponibili.'); return }
+    setResourceError('')
+    Promise.all([directoryRows(db, garden, 'farm_operators'), directoryRows(db, garden, 'farm_equipment')])
+      .then(([operators, equipment]) => { if (current) setResources({operators, equipment}) })
+      .catch(cause => { if (current) setResourceError(registryError(cause)) })
+    return () => { current = false }
+  }, [garden, reload])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending.current) return
+    const values = new FormData(event.currentTarget)
+    pending.current = true
+    setBusy(true)
+    setError('')
+    try {
+      if (!store.data || !resources || !units.length || !products.length) {
+        throw Error('Seleziona almeno una unità produttiva e un fertilizzante.')
+      }
+      operationId.current ||= crypto.randomUUID()
+      const named = (ids: string[], rows: Named[]) => ids.map(id => {
+        const row = rows.find(row => row.id === id)
+        if (!row) throw Error('Una voce selezionata non è più disponibile. Verifica le anagrafiche.')
+        return {id, name: row.name}
+      })
+      const input: NotebookFertilizationInput = {
+        operationId: operationId.current, gardenId: garden, date: String(values.get('date') ?? ''),
+        productionUnitIds: units.map(u => u.id), operatorIds, equipmentIds,
+        products: products.map((line, index) => {
+          const row = store.data!.rows.find(r => r.id === line.inventoryId)
+          const unit = fertilizerUnits.find(value => value === row?.quantity_unit)
+          if (!unit || store.data!.blocked.has(line.inventoryId)) throw Error('Verifica la voce di magazzino selezionata.')
+          return {inventoryId: line.inventoryId, movementId: index === 0 ? operationId.current : line.movementId,
+            quantity: Number(line.quantity), unit}
+        }),
+        applicationMethod: String(values.get('method') ?? '') || null,
+        waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
+        totalWater: readWater(values, 'totalWater', 'Totale acqua utilizzata'),
+        notes: String(values.get('notes') ?? '').trim() || null,
+      }
+      await store.registerApplication(input, {
+        productionUnits: units.map(({id, name}) => ({id, name})),
+        operators: named(operatorIds, resources.operators), equipment: named(equipmentIds, resources.equipment),
+      }, today)
+      onSaved(input.date, input.operationId)
+    } catch (cause) {
+      setError(registryError(cause))
+    } finally { pending.current = false; setBusy(false) }
+  }
+
+  return <section className="mt-4 space-y-4">
+    <h3 className="text-lg font-semibold">Nuova fertilizzazione</h3>
+    {choosingUnits && <PhytoProductionUnits gardenId={garden} selected={units}
+      onProceed={selection => {setUnits(selection); setChoosingUnits(false)}} />}
+    <form hidden={choosingUnits} onSubmit={submit}>
+      <fieldset disabled={busy || choosingUnits} className="space-y-5">
+        <label className="block font-semibold">Data dell’operazione
+          <input name="date" className={control} type="date" max={today} required />
+        </label>
+        <div><h4 className="font-semibold">Unità produttive</h4>
+          <ul>{units.map(unit => <li key={unit.id}>{unit.name}{unit.code && ` · ${unit.code}`}</li>)}</ul>
+          <button type="button" className="underline" onClick={() => setChoosingUnits(true)}>Modifica selezione</button>
+        </div>
+        <fieldset><legend className="font-semibold">Fertilizzanti</legend>
+          {store.error ? <p role="alert">{store.error} <button type="button" onClick={store.refresh}>Riprova</button></p> : !store.data ?
+            <p role="status">Caricamento delle giacenze…</p> : <>
+              {!store.data.rows.some(row => row.quantity > 0) && <p>Nessun fertilizzante in giacenza.</p>}
+              {store.data.rows.filter(row => row.quantity > 0 || products.some(p => p.inventoryId === row.id)).map(row => {
+                const line = products.find(p => p.inventoryId === row.id)
+                const unavailable = store.data!.blocked.has(row.id) || !fertilizerUnits.some(unit => unit === row.quantity_unit)
+                return <div key={row.id} className="space-y-2 border-b py-2">
+                  <label className="flex items-center gap-2"><input type="checkbox" disabled={!line && unavailable} checked={!!line}
+                    onChange={event => {
+                      if (event.target.checked) {
+                        const next = {inventoryId: row.id, movementId: crypto.randomUUID(), quantity: ''}
+                        setProducts(previous => [...previous, next])
+                      } else setProducts(previous => previous.filter(p => p.inventoryId !== row.id))
+                    }} />{row.fertilizer_name} · {row.quantity.toLocaleString('it-IT', {maximumFractionDigits: 2})} {row.quantity_unit}{unavailable && ' · Da verificare'}</label>
+                  {line && <label className="block">Quantità impiegata di {row.fertilizer_name} ({row.quantity_unit})
+                    <input className={control} type="number" name={'quantity-' + row.id} min="0.01" step="0.01" required
+                      value={line.quantity} onChange={event => {
+                        const quantity = event.target.value
+                        setProducts(previous => previous.map(p => p.inventoryId === row.id ? {...p, quantity} : p))
+                      }} />
+                  </label>}
+                </div>
+              })}
+              <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
+            </>}
+        </fieldset>
+        <WaterAmount name="waterVolume" label="Volume d’acqua impiegato" />
+        <WaterAmount name="totalWater" label="Totale acqua utilizzata" />
+        <label className="block">Modalità di applicazione<select name="method" className={control}>
+          <option value="">Non indicata</option>{Object.entries(fertilizerMethods).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        </select></label>
+        {resourceError ? <p role="alert">{resourceError} <button type="button" onClick={() => setReload(n => n + 1)}>Riprova</button></p> :
+          resources ? <>
+            <ResourceChoices title="Attrezzature" rows={resources.equipment} selected={equipmentIds} onChange={setEquipmentIds} />
+            <ResourceChoices title="Operatori" rows={resources.operators} selected={operatorIds} onChange={setOperatorIds} />
+          </> : <p role="status">Caricamento di attrezzature e operatori…</p>}
+        <label className="block">Nota<textarea name="notes" className={control} rows={3} /></label>
+        {error && <p role="alert" className="text-red-700">{error}</p>}
+        <button type="submit" className={primary} disabled={!products.length || !resources || !store.data}>Registra operazione</button>
+      </fieldset>
+    </form>
+    <button type="button" className={secondary} disabled={busy} onClick={onCancel}>Torna all’elenco</button>
+  </section>
+}

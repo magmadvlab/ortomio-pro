@@ -25,6 +25,8 @@ import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
+import { useLocalFertilizationRows } from '@/components/quaderno/useFertilizerStock'
+import { FertilizationForm, fertilizerMethods } from '@/components/quaderno/FertilizationForm'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, matchesNotebookParcel, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
@@ -68,14 +70,25 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
       {(!!e.warnings.length) && <span className="ml-2 text-amber-800">Da verificare</span>}
     </summary>
     <dl className="my-3 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
-      {Object.entries(fieldNames).map(([key,title])=>showField(key,e) && e.details[key]!=null && e.details[key]!=='' && <div key={key} className="break-words"><dt className="text-gray-500">{title}</dt><dd>{displayField(key, e.details[key])}</dd></div>)}
+      {e.fertilization ? <>
+        <div><dt className="text-gray-500">Data</dt><dd>{dateIt(e.date)}</dd></div>
+        <div><dt className="text-gray-500">Fertilizzanti</dt><dd><ul>{e.fertilization.products.map(product =>
+          <li key={product.inventoryId}>{product.name} · {product.quantity.toLocaleString('it-IT')} {product.unit}</li>)}</ul></dd></div>
+        <div><dt className="text-gray-500">Volume d’acqua impiegato</dt><dd>{e.fertilization.waterVolume ?? '—'}</dd></div>
+        <div><dt className="text-gray-500">Totale acqua utilizzata</dt><dd>{e.fertilization.totalWater ?? '—'}</dd></div>
+        <div><dt className="text-gray-500">Modalità di applicazione</dt><dd>{fertilizerMethods[String(e.details.application_method) as keyof typeof fertilizerMethods] ?? String(e.details.application_method || '—')}</dd></div>
+        <div><dt className="text-gray-500">Attrezzature</dt><dd>{e.fertilization.equipment.map(item => item.name).join(', ') || '—'}</dd></div>
+        <div><dt className="text-gray-500">Operatori</dt><dd>{e.fertilization.operators.map(item => item.name).join(', ') || '—'}</dd></div>
+        <div><dt className="text-gray-500">Nota</dt><dd className="whitespace-pre-wrap">{String(e.details.notes || '—')}</dd></div>
+      </> : Object.entries(fieldNames).map(([key,title])=>showField(key,e) && e.details[key]!=null && e.details[key]!=='' && <div key={key} className="break-words"><dt className="text-gray-500">{title}</dt><dd>{displayField(key, e.details[key])}</dd></div>)}
       <div><dt className="text-gray-500">{e.productionUnits?.length ? 'Unità produttive' : 'Appezzamento'}</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
     {!readOnly && e.kind==='Semina' && <Link className="underline" href={notebookHref({garden,year:Number(e.date.slice(0,4)),tab:'Magazzino',detail:'sementi:'+entryKey(e)})}>Apri scarico sementi</Link>}
     {!readOnly && e.kind==='Trapianto' && <Link className="underline" href={notebookHref({garden,year:Number(e.date.slice(0,4)),tab:'Magazzino',detail:'piantine:'+entryKey(e)})}>Apri scarico piantine</Link>}
-    {extended&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
-    {extended&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
+    {e.fertilization && e.details.browser_only === true && <p className="text-sm text-gray-600">Fertilizzazione registrata in questo browser.</p>}
+    {extended&&!e.details.browser_only&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
+    {extended&&!e.details.browser_only&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
     {e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentMonitoring key={garden+entryKey(e)} garden={garden} entry={e} readOnly={readOnly||!!e.details.voided_at}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions readOnly={readOnly} entry={e} refresh={refresh}/>}
     </details>
@@ -109,7 +122,15 @@ function Notebook() {
   const legacy=mode!=='extended'
   const basic=mode==='basic'
   const [records,setRecords]=useState<NotebookData>()
-  const data=loadedGarden===garden?records:undefined
+  const storedData=loadedGarden===garden?records:undefined
+  const localFertilizations=useLocalFertilizationRows(garden)
+  const data=useMemo(()=>{
+    if (!storedData || !localFertilizations.rows.length) return storedData
+    const logged=storedData.fertilizer_application_logs??[]
+    const existing=new Set(logged.map(row=>row.id))
+    const localRows = localFertilizations.rows.filter(row => !existing.has(row.id)).map(row => ({...row, browser_only: true}))
+    return {...storedData,fertilizer_application_logs:[...logged,...localRows]}
+  },[storedData,localFertilizations])
   const today=useRegistrationDay()
   const [plans,setPlans]=useState<ExecutionPlan[] | null>([])
   const [inventory,setInventory]=useState<PhytoInventoryItemDB[]>([])
@@ -169,6 +190,7 @@ function Notebook() {
   if(typeof selectedFarm==='string')farmQuery.set('farm',selectedFarm)
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
   const selectedOperation=operationMenu.find(item=>item.tab===tab)
+  const creatingFertilization = tab === 'Concimazioni' && detail === 'nuova' && !archived
   const section=selectedOperation?'Operazioni':tab
   const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && detail!=='piantine' && !detail.startsWith('piantine:') && detail!=='sementi' && !detail.startsWith('sementi:') && !['carichi','scarichi','anno','campo'].includes(detail))
   return <div className="workspace space-y-5">
@@ -220,6 +242,7 @@ function Notebook() {
           })}
         </nav>
         <div className="min-w-0 space-y-5">
+      {localFertilizations.error&&<p role="alert">{localFertilizations.error}</p>}
       {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">{basic?'Registro trattamenti in modalità di consultazione. Puoi leggere le operazioni registrate. Per inserire o rettificare trattamenti ed esportare il Quaderno occorre aggiornare il database.':'Vista base. Lo storico esteso e i dati integrativi saranno disponibili dopo l’aggiornamento del database.'} <button className="underline" onClick={refresh}>Riprova</button></p>}
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
         Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>
@@ -289,7 +312,16 @@ function Notebook() {
               <Plus size={16} aria-hidden/>Nuova operazione
             </Link>
           )}
-          {selectedOperation && !activeKind ? <p className="py-4 text-sm">La registrazione di questa operazione sarà disponibile al completamento della scheda.</p> : <Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>}
+          {tab === 'Concimazioni' && !creatingFertilization && !archived &&
+            <Link href={notebookHref({...location, detail: 'nuova'})} className={primary+' my-3 inline-flex items-center gap-1'}>
+              <Plus size={16} aria-hidden/>Nuova operazione
+            </Link>}
+          {creatingFertilization ? <FertilizationForm key={garden} garden={garden} today={today}
+            onCancel={() => navigate({detail: ''})}
+            onSaved={(date, id) => {
+              navigate({year: Number(date.slice(0, 4)), parcel: '', detail: entryKey({sourceTable: 'fertilizer_application_logs', sourceId: id, kind: 'Concimazione'})}, true)
+              refresh()
+            }}/> : selectedOperation && !activeKind ? <p className="py-4 text-sm">La registrazione di questa operazione sarà disponibile al completamento della scheda.</p> : <Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>}
           {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided}/></details>}
         </>}
       </section>

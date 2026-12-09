@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
 import { contextOf, evidenceChecks } from './notebookChecks'
 import { recordedWarning } from './registrationReminders'
+import { isNotebookFertilizationDetails, type NotebookFertilizationDetails } from './notebookFertilizationService'
 import { missingTreatmentFields } from './treatmentCompletenessService'
 
 export const kinds = ['Semina','Trapianto','Trattamento','Concimazione','Irrigazione','Lavorazione','Raccolta'] as const
@@ -11,11 +12,12 @@ export type NotebookEntry = {
   kind: NotebookKind; date: string; parcel: string; parcelId: string; crop: string; title: string
   details: NotebookRow; sourceTable: string; sourceId: string; warnings: string[]
   productionUnits?: { id: string; name: string }[]
+  fertilization?: NotebookFertilizationDetails
 }
 
 const sources = {
   treatment_register: 'id,planner_execution_id,production_unit_ids,production_unit_labels,production_unit_farm_id,production_unit_farm_name,production_unit_cuaa,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,water_application_mode,water_volume_hl_per_ha,total_water_hl,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
-  fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,dosage,dosage_unit,area_applied,application_method',
+  fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,fertilizer_type,nitrogen_n,phosphorus_p,potassium_k,dosage,dosage_unit,area_applied,application_method,operator_name,notes,notebook_operation_id,notebook_details',
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
   mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',
   harvest_logs:'id,harvest_date,field_row_id,zone_id,plant_name,quantity,unit,variety',
@@ -25,7 +27,15 @@ const sources = {
   field_rows:'id,zone_id',
 }
 type Source = keyof typeof sources
-export type NotebookData = Partial<Record<Source, NotebookRow[]>>
+// The JSON snapshot is specific to fertilizer logs. Other tables contain scalar
+// display fields and must not expose the snapshot type on unrelated properties.
+type FertilizationSourceRow = NotebookRow | {
+  id:string; notebook_operation_id:string; notebook_details:NotebookFertilizationDetails
+  application_date:string; fertilizer_name:string; dosage:number; dosage_unit:string
+}
+export type NotebookData = Partial<Record<Exclude<Source,'fertilizer_application_logs'>, NotebookRow[]>> & {
+  fertilizer_application_logs?:FertilizationSourceRow[]
+}
 export const notebookSources = Object.keys(sources) as Source[]
 
 // Queste due migrazioni sono additive. I campi di identità, storico e annullamento
@@ -90,7 +100,7 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
       if (error) {
         // A missing optional column should not hide the rest of the parcel or operation.
-        const optional=table==='treatment_register' ? ['production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa','water_application_mode','water_volume_hl_per_ha','total_water_hl'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
+        const optional=table==='treatment_register' ? ['production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa','water_application_mode','water_volume_hl_per_ha','total_water_hl'] : table==='fertilizer_application_logs' ? ['notebook_operation_id','notebook_details'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
           table==='garden_tasks' || table==='planting_batches' ? ['seed_packet_id','seeds_used','seedling_batch_id'] : []
         if (error.code==='42703' && optional.length) {
           const missing=/^column (?:[a-z_]+\.)?"?([a-z_]+)"? does not exist$/.exec(error.message)?.[1]
@@ -113,6 +123,36 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
   return result
 }
 
+// A fertilizer operation may span several inventory movements. The first page may
+// therefore contain fewer than three distinct operations.
+async function recentFertilizations(db:SupabaseClient, garden:string) {
+  const historical = 'id,application_date,fertilizer_name,crop_name'
+  let columns = historical + ',notebook_operation_id,notebook_details'
+  const heads = new Map<string,NotebookRow>()
+  let offset = 0
+  while (heads.size < 3) {
+    const query = db.from('fertilizer_application_logs').select(columns).eq('garden_id',garden)
+      .not('application_date','is',null).order('application_date',{ascending:false}).order('id',{ascending:false})
+    const {data,error} = await (offset ? query.range(offset,offset+2) : query.limit(3))
+    if (error) {
+      if (columns !== historical && error.code === '42703' &&
+          /^column (?:fertilizer_application_logs\.)?"?notebook_(?:operation_id|details)"? does not exist$/.test(error.message)) {
+        columns = historical
+        continue
+      }
+      throw error
+    }
+    const rows = (data ?? []) as unknown as NotebookRow[]
+    for (const row of rows) {
+      const key = String(row.notebook_operation_id || row.id)
+      if (!heads.has(key) || key === row.id) heads.set(key,row)
+    }
+    if (rows.length < 3) break
+    offset += rows.length
+  }
+  return [...heads.values()]
+}
+
 // Fetch both dates for batches and completed tasks. Their effective date depends on the event.
 export async function recentOperations(db:SupabaseClient, garden:string) {
   const dates = [
@@ -122,8 +162,10 @@ export async function recentOperations(db:SupabaseClient, garden:string) {
     ['garden_tasks','actual_completed_date'],['garden_tasks','date'],
   ] as const
   const pages=await Promise.all(dates.map(async ([table,date])=>{
+    if (table==='fertilizer_application_logs') return {table,rows:await recentFertilizations(db,garden)}
     // Il riepilogo Oggi riporta titolo e data. Non richiede campi di dettaglio del registro.
-    const columns=table==='treatment_register'?'id,treatment_date,product_name,crop_name,parcel_id,parcel_label,voided_at':sources[table]
+    const columns=table==='treatment_register'?'id,treatment_date,product_name,crop_name,parcel_id,parcel_label,voided_at'
+      :sources[table]
     let query=db.from(table).select(columns).eq('garden_id',garden).not(date,'is',null)
     if(table==='treatment_register') query=query.is('voided_at',null)
     if(table==='watering_logs'||table==='garden_tasks') query=query.eq('completed',true)
@@ -148,7 +190,7 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
   const parcels=data.farm_parcels??[]
   const parcelNames = new Map(parcels.map(p => [p.id, p.name]))
   const zones=new Map(data.field_rows?.map(row=>[row.id,row.zone_id]))
-  const add=(sourceTable:Source, r:NotebookRow, kind:NotebookKind, day:unknown, title:unknown)=>{
+  const add=(sourceTable:Source, r:NotebookRow, kind:NotebookKind, day:unknown, title:unknown, fertilization?:NotebookFertilizationDetails)=>{
     if (!day || (!includeVoided && r.voided_at)) return
     const date=String(day).slice(0,10)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return
@@ -166,17 +208,33 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     }
     const unitIds = kind === 'Trattamento' && Array.isArray(r.production_unit_ids) ? r.production_unit_ids : []
     const names = Array.isArray(r.production_unit_labels) ? r.production_unit_labels : []
-    const productionUnits = unitIds.map((id, i) => ({ id, name: String(names[i] || parcelNames.get(id) || id) }))
+    const productionUnits = fertilization?.productionUnits ?? unitIds.map((id, i) => ({ id, name: String(names[i] || parcelNames.get(id) || id) }))
     const historicParcelId = String(r.parcel_id || ctx.parcel_id || parcel?.id || '')
     const historicParcelName = String(r.parcel_label || ctx.parcel_label || parcel?.name || '')
-    rows.push({sourceTable,sourceId:String(r.id),kind,date,title:String(title || kind),details:r,
+    // Dosage and NPK on the source row refer only to its own product.
+    const details = fertilization && fertilization.products.length > 1 ? {...r, dosage:null, dosage_unit:null,
+      fertilizer_name:String(title), fertilizer_type:null, nitrogen_n:null, phosphorus_p:null, potassium_k:null} : r
+    rows.push({sourceTable,sourceId:String(fertilization ? r.notebook_operation_id : r.id),kind,date,title:String(title || kind),details,
+      ...(fertilization ? {fertilization} : {}),
       crop:String(r.crop_name || r.plant_name || ''),
       parcelId:productionUnits.length ? (productionUnits.length === 1 ? productionUnits[0].id : '') : historicParcelId,
       parcel:productionUnits.length ? productionUnits.map(unit => unit.name).join(', ') : historicParcelName,
       ...(productionUnits.length ? { productionUnits } : {}), warnings})
   }
   for(const r of data.treatment_register??[]) add('treatment_register',r,'Trattamento',r.treatment_date,r.product_name)
-  for(const r of data.fertilizer_application_logs??[]) add('fertilizer_application_logs',r,'Concimazione',r.application_date,r.fertilizer_name)
+  const fertilizerHeads = new Map<string,{row:NotebookRow; details:NotebookFertilizationDetails}>()
+  for (const raw of data.fertilizer_application_logs ?? []) {
+    const {notebook_details, ...row} = raw
+    const key = row.notebook_operation_id
+    if (typeof key !== 'string' || !isNotebookFertilizationDetails(notebook_details)) {
+      add('fertilizer_application_logs',row,'Concimazione',row.application_date,row.fertilizer_name)
+      continue
+    }
+    if (row.id === key || !fertilizerHeads.has(key)) fertilizerHeads.set(key,{row,details:notebook_details})
+  }
+  for (const {row,details} of fertilizerHeads.values()) {
+    add('fertilizer_application_logs',row,'Concimazione',row.application_date,details.products.map(product=>product.name).join(', '),details)
+  }
   for(const r of data.watering_logs??[]) if(r.completed) add('watering_logs',r,'Irrigazione',r.date,r.liters_applied+' L')
   for(const r of data.mechanical_work_register??[]) add('mechanical_work_register',r,'Lavorazione',r.work_date,r.work_type)
   for(const r of data.harvest_logs??[]) add('harvest_logs',r,'Raccolta',r.harvest_date,[r.quantity,r.unit].filter(Boolean).join(' '))

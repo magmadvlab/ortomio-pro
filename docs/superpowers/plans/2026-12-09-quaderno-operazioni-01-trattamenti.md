@@ -1,6 +1,6 @@
 # 01 · Trattamenti fitosanitari
 
-**Stato: aperta.** Prima voce del [piano Operazioni](2026-12-09-quaderno-operazioni.md).
+**Stato: sospesa per dare precedenza a Fertilizzazioni.** Prima voce del [piano Operazioni](2026-12-09-quaderno-operazioni.md).
 
 ## Riferimento e ambito
 
