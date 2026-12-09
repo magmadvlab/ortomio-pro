@@ -16,7 +16,7 @@ Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campag
 
 1. **Unità produttive**. Controlla superficie e colture registrate. Seleziona il nome del campo per aprire la scheda. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
 2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Le semine e i trapianti completati compaiono con la data effettiva, se registrata. Il filtro del campo utilizza il filare o la zona associata. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
-3. **Catasto**. Verifica comune catastale, foglio, particella e subalterno. Apri la scheda del campo per controllare i riferimenti. Un trattino indica un dato mancante.
+3. **Catasto**. Apri la particella per verificare comune, foglio, numero e subalterno. Indica separatamente superficie catastale e superficie assegnata a ciascun ciclo. Le particelle salvate sono consultabili dopo un nuovo accesso. Se avevi già salvato particelle in un browser, apri il Catasto da quel browser e scegli **Trasferisci le particelle salvate in questo browser**.
 4. **Piani di fertilizzazione**. Controlla le programmazioni e gli apporti previsti per data e prodotto. Usa **Apri il planner di fertilizzazione** per gestire un lavoro e torna al Quaderno per confrontarlo con gli interventi eseguiti.
 5. **Piani di irrigazione**. Con **Tutti** puoi consultare i programmi delle zone irrigue. Per un programma indica zona, data di inizio, frequenza, ora e durata. Se vuoi attivarlo, spunta **Attiva il programma alla data di inizio**. Puoi anche pianificare un singolo intervento.
 6. **Piogge**. Confronta il meteo giornaliero e le previsioni archiviate con le letture del pluviometro. Inserisci data e millimetri. Per attribuire la misura a una zona, seleziona un appezzamento collegato a quella zona. Una lettura di zero millimetri indica che hai effettuato la misura.
@@ -153,7 +153,7 @@ Apri **Quaderno → Rintracciabilità → Partite di produzione → Produzioni i
 
 ## Stampare prospetti aziendali
 
-In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale legge gli appezzamenti e i cicli salvati sul server. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
+In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale include le particelle e le superfici assegnate salvate sul server, gli appezzamenti e le successioni ricavate dai cicli. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
 
 ## Elaborare il piano colturale
 

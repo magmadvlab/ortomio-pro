@@ -133,7 +133,7 @@ La verita del prodotto non e in una sola pagina. E distribuita nei servizi. Per 
 
 ### 2.3 Quaderno di campagna e stampe
 
-- **Piano di coltivazione** salva cicli delle unità produttive e sedi di conferimento su Supabase. Catasto, rotazioni salvate e aree omogenee di fertilizzazione conservano ancora parte dei dati nel browser.
+- **Piano di coltivazione** salva cicli delle unità produttive e sedi di conferimento su Supabase. Il Catasto salva particelle e superfici assegnate su Supabase. Le particelle già salvate nel browser possono essere trasferite. Rotazioni salvate e aree omogenee di fertilizzazione conservano ancora parte dei dati nel browser.
 - **Monitoraggi** salva aree, soglie, trappole, rilievi e ispezioni nel registro condiviso. I rilievi conservano il riferimento alla soglia usata alla data di registrazione.
 - **Operazioni** dispone di 17 voci collaudate tra due sessioni locali. Trattamenti e Fertilizzazioni usano i registri dedicati. Le altre schede salvano i dati dichiarati nel registro delle operazioni, compresi i parametri e i risultati di Calcola botte.
 - **Rintracciabilità → Partite di produzione** collega le raccolte aziendali alle uscite, assegna il DDT per orto e anno e calcola la quantità residua. Il flusso di carico in ingresso resta da implementare.

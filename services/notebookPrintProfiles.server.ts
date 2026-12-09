@@ -1,5 +1,6 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { readCadastre } from './notebookCadastre'
 import { groupCadastralRotations } from './cadastralRotations'
 import { planPages } from './cultivationPlan'
 import { notebookOperationForms } from './notebookOperationForms'
@@ -90,16 +91,41 @@ export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: Exp
         id: row.id, parcel: row.parcel_id, year: row.campaign, area: Number(row.cultivated_ha), fields: row.fields, flags: row.flags,
       }))
       const active = cycles.filter(cycle => (!period.from || cycle.fields.end >= period.from) && (!period.to || cycle.fields.start <= period.to))
-      const { rotations, unmatched } = groupCadastralRotations(active, parcels, false)
+      const stored = await planPages(offset=>db.from('notebook_cadastral_parcels').select('parcel_data')
+        .eq('garden_id',gardenId).order('id').range(offset,offset+99))
+      sources.push('notebook_cadastral_parcels')
+      const cadastre = readCadastre(JSON.stringify(stored.map(row=>row.parcel_data)))
+      const activeById = new Map(active.map(cycle=>[cycle.id,cycle]))
+      const allocated = new Set(cadastre.flatMap(parcel=>parcel.allocations.map(link=>link.cycleId)))
+      const {rotations,unmatched} = groupCadastralRotations(active.filter(cycle=>!allocated.has(cycle.id)),parcels,false)
+      const cadastralName = (parcel: typeof cadastre[number]) => join(parcel.municipality,parcel.section,
+        'Foglio '+parcel.sheet,'Particella '+parcel.number,parcel.subparcel&&'Subalterno '+parcel.subparcel)
+      const assignedRotations = cadastre.flatMap(parcel=>parcel.allocations.flatMap(link=>{
+        const cycle=activeById.get(link.cycleId)
+        return cycle?[[cycle.fields.start,cycle.fields.name,cycle.fields.crop,
+          join(cadastralName(parcel),'Fine '+cycle.fields.end)]]:[]
+      })).sort((a,b)=>a[0].localeCompare(b[0]))
+      sections.push({
+        title:'Particelle catastali registrate e superfici assegnate',
+        rows:cadastre.flatMap(parcel=>{
+          const name=cadastralName(parcel)
+          return [['',name,'Superficie catastale',parcel.area+' ha'],
+            ...parcel.allocations.flatMap(link=>{
+              const cycle=activeById.get(link.cycleId)
+              return cycle?[[cycle.fields.start,name,cycle.fields.name,join(cycle.fields.crop,link.area+' ha assegnati','Fine '+cycle.fields.end)]]:[]
+            })]
+        }),
+      })
+
       sections.push(
         { title: 'Riferimenti catastali degli appezzamenti', rows: parcels.filter(row => row.sheet && row.parcel).map(row => [
           '', text(row.name), text(row.cadastral_municipality),
           join(row.census_section && 'Sezione ' + row.census_section, 'Foglio ' + row.sheet,
             'Particella ' + row.parcel, row.subparcel && 'Subalterno ' + row.subparcel, row.area_ha == null ? '' : row.area_ha + ' ha'),
         ]) },
-        { title: 'Successioni ricavate dai cicli registrati', rows: rotations.flatMap(rotation => rotation.phases.map(phase => [
+        { title: 'Successioni ricavate dai cicli registrati', rows: [...assignedRotations,...rotations.flatMap(rotation => rotation.phases.map(phase => [
           phase.start, phase.name, phase.crop, join(rotation.label, 'Fine ' + phase.end),
-        ])) },
+        ]))] },
         { title: 'Cicli senza riferimenti catastali', rows: unmatched.map(name => ['',name,'Riferimenti mancanti','']) },
       )
     } else {

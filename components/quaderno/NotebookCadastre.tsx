@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useProductionCycles } from './useProductionCycles'
 import { loadProductionCycles } from '@/services/productionCycleStorage'
-import { useState,useCallback,useSyncExternalStore,useRef } from 'react'
+import { loadNotebookCadastre, saveNotebookCadastre } from '@/services/notebookCadastreStorage'
+import { useState,useEffect,useRef } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import type { PlanContext } from '@/services/cultivationPlan'
 import { productionCycleKey } from '@/services/productionCycleRegister'
@@ -11,11 +12,6 @@ import { cadastralIdentity,readCadastre,validateCadastralParcel,type CadastralPa
 import { notebookHref } from '@/services/workspaceNavigation'
 import { control,primary,secondary } from './FarmProfileForm'
 
-const changed='ortomio-notebook-cadastre'
-function subscribe(listener:()=>void){
-  for(const event of [changed,'storage','ortomio-production-cycles'])window.addEventListener(event,listener)
-  return ()=>{for(const event of [changed,'storage','ortomio-production-cycles'])window.removeEventListener(event,listener)}
-}
 const labels=[
   ['municipality','Comune catastale'],['belfiore','Codice Belfiore'],['section','Sezione censuaria'],
   ['sheet','Foglio'],['number','Particella'],['subparcel','Subalterno'],
@@ -28,21 +24,32 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
   const cycleKey=user?.id&&productionCycleKey(user.id,location.garden)
   const key=cycleKey&&cycleKey+':cadastre'
   const registry=useProductionCycles(location.garden,user?.id)
-  const read=useCallback(()=>{
-    try{return key?localStorage.getItem(key):null}
-    catch{return 'invalid'}
-  },[key])
-  const raw=useSyncExternalStore(subscribe,read,()=>null)
+  const [result,setResult]=useState<{key:string;rows?:CadastralParcel[];error?:boolean}>()
+  const [revision,refresh]=useState(0)
+  const garden=location.garden
+  useEffect(()=>{
+    if(!key)return
+    let current=true
+    void loadNotebookCadastre(garden).then(
+      rows=>{if(current)setResult({key,rows})},
+      ()=>{if(current)setResult({key,error:true})},
+    )
+    return ()=>{current=false}
+  },[garden,key,revision])
   const [draft,setDraft]=useState<CadastralParcel>()
   const [filters,setFilters]=useState<Record<string,string>>({})
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
   const pending=useRef(false)
   const [busy,setBusy]=useState(false)
+  const current=result?.key===key?result:undefined
+  if(current?.error)return <p role="alert">Lettura del Catasto non riuscita. <button onClick={()=>refresh(value=>value+1)}>Riprova</button></p>
+  if(!current?.rows)return <p role="status">Caricamento del Catasto…</p>
   try {
     if(registry.error)return <p role="alert">Lettura dei cicli non riuscita. <button onClick={registry.refresh}>Riprova</button></p>
     if(!registry.cycles)return <p role="status">Caricamento dei cicli…</p>
-    const saved=readCadastre(raw)
+    const saved=current.rows
+    const hasLocal=!!key&&!readOnly&&typeof window!=='undefined'&&Boolean(localStorage.getItem(key))
     const cycles=registry.cycles
     const cycleById=new Map(cycles.map(cycle=>[cycle.id,cycle]))
     const legacy=(data.farm_parcels??[]).flatMap(plot=>{
@@ -73,6 +80,19 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
         <button type="button" className={secondary} onClick={()=>{setDraft(undefined);setError('')}}>Elenco</button>
         {!readOnly&&key&&<button type="button" className={primary} onClick={()=>{setDraft({...empty,id:crypto.randomUUID()});setError('');setNotice('')}}>Nuova particella catastale</button>}
       </nav>
+      {hasLocal&&<button type="button" className={secondary} disabled={busy} onClick={async ()=>{
+        if(!key||pending.current)return
+        pending.current=true;setBusy(true);setError('');setNotice('')
+        try {
+          const raw=localStorage.getItem(key)
+          const local=readCadastre(raw)
+          if(local.length)await saveNotebookCadastre(garden,local)
+          if(localStorage.getItem(key)===raw)localStorage.removeItem(key)
+          setNotice('Particelle trasferite su Supabase.')
+          refresh(value=>value+1)
+        } catch(cause){setError(cause instanceof Error?cause.message:'Trasferimento non riuscito.')}
+        finally{pending.current=false;setBusy(false)}
+      }}>Trasferisci le particelle salvate in questo browser</button>}
       {notice&&<p role="status">{notice}</p>}
       {error&&<p role="alert">{error}</p>}
       {draft&&!readOnly&&key&&cycleKey ? <form className="space-y-4" onSubmit={async event=>{
@@ -87,14 +107,12 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
           })}
         pending.current=true;setBusy(true);setError('')
         try {
-          if(!navigator.locks)throw Error('Apri il Quaderno su localhost o HTTPS per salvare.')
-          await navigator.locks.request(key,async()=>{
-            const current=readCadastre(localStorage.getItem(key))
-            const validated=validateCadastralParcel(candidate,current,await loadProductionCycles(location.garden))
-            localStorage.setItem(key,JSON.stringify([...current.filter(row=>row.id!==validated.id),validated]))
-          })
-          window.dispatchEvent(new Event(changed))
-          setDraft(undefined);setNotice('Particella catastale salvata in questo browser.')
+          const latest=await loadNotebookCadastre(garden)
+          const validated=validateCadastralParcel(candidate,latest,await loadProductionCycles(garden))
+          await saveNotebookCadastre(garden,[validated],saved.find(row=>row.id===candidate.id)??null)
+          const rows=await loadNotebookCadastre(garden)
+          setResult({key,rows})
+          setDraft(undefined);setNotice('Particella catastale salvata.')
         } catch(cause){setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
         finally{pending.current=false;setBusy(false)}
       }}>
@@ -151,5 +169,5 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
         </table></div>
       </>}
     </section>
-  } catch{return <p role="alert">Il Catasto locale o il registro delle unità produttive non è leggibile.</p>}
+  } catch{return <p role="alert">Impossibile visualizzare le particelle e le unità produttive.</p>}
 }

@@ -9,6 +9,7 @@ import { selectedRegionalCycles } from '../../services/notebookRegionalExport.se
 
 const tables: Record<string,object[]> = {
   certified_suppliers:[{name:'Impresa Alba',type:'Servizi',status:'Attivo'}],
+  notebook_cadastral_parcels:[{parcel_data:{id:'cad1',municipality:'Matera',belfiore:'',section:'',sheet:'18',number:'43',subparcel:'',area:2,allocations:[{cycleId:'c1',area:1}]}}],
   farm_parcels:[{id:'p1',name:'Campo Alba',cadastral_municipality:'Matera',sheet:'11',parcel:'22',area_ha:2}],
   notebook_production_cycles:[{id:'c1',parcel_id:'p1',campaign:2026,cultivated_ha:1,fields:{name:'Campo Alba',crop:'Mais',start:'2026-01-01',end:'2026-12-01'}}],
   notebook_operation_records:[{operation:'Smaltimento rifiuti',occurred_on:'2026-07-14',parcel_ids:[],details:{waste:'Imballaggi'},notes:'Formulario prova'}],
@@ -36,7 +37,7 @@ const keywords: Record<NotebookPrintProfile,string[]> = {
   'misura-214-basilicata':['Archivio storico','Misura 214'],
   contoterzisti:['Impresa Alba','Ragione sociale'],
   'tracciatura-operazioni':['Formulario prova','Raccolta di prova'],
-  'catasto-rotazioni':['Particella 22','Campo Alba','Mais'],
+  'catasto-rotazioni':['Particella 22','Particella 43','Campo Alba','Mais','1 ha assegnati'],
   'csr-basilicata':['Impegno PAC di prova'],
   sqnpi:['Prova SQNPI','Origine prova','Conferimento prova','Prodotto prova'],
   condizionalita:['Evidenza BCAA 6'],
