@@ -35,6 +35,7 @@ import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeed
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
 import type { PhytoUnitOption } from '@/services/cultivationPlan'
 import { PhytoProductionUnits } from './PhytoProductionUnits'
+import { catalogNumber } from '@/services/ministryCatalog'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
 import { getSupabaseClient } from '@/config/supabase'
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
@@ -821,6 +822,7 @@ function TreatmentModal({
   const today = useRegistrationDay()
   const [selectedUnits, setSelectedUnits] = useState<PhytoUnitOption[]>([])
   const [choosingUnits, setChoosingUnits] = useState(newPhyto)
+  const [productSearch, setProductSearch] = useState('')
   const [formData, setFormData] = useState<TreatmentFormData>({})
   const [saving, setSaving] = useState(false)
   const savePending = React.useRef(false)
@@ -830,12 +832,19 @@ function TreatmentModal({
 
   const treatmentProducts = products.filter((product): product is TreatmentProduct => 'treatmentType' in product)
   const fertilizerProducts = products.filter((product): product is FertilizerProduct => 'fertilizerType' in product)
+  const searchTerm = productSearch.trim().toLocaleLowerCase('it')
+  const matchingProducts = newPhyto && searchTerm ? treatmentProducts.filter(product =>
+    [product.name, product.activeIngredient, product.registrationNumber].some(value =>
+      value?.toLocaleLowerCase('it').includes(searchTerm)) ||
+    (!!product.registrationNumber && catalogNumber(product.registrationNumber) === catalogNumber(searchTerm))
+  ) : treatmentProducts
   const selectedProduct = (newPhyto ? treatmentProducts : products).find((product) => product.id === formData.productId)
   const selectedScheduleProduct = products.find((product) => product.id === formData.scheduleProductId)
 
   useEffect(() => {
     setSelectedUnits([])
     setChoosingUnits(newPhyto)
+    setProductSearch('')
     if (item) {
       if (viewMode === 'treatments') {
         setFormData(item)
@@ -1216,12 +1225,16 @@ function TreatmentModal({
                   <select
                     aria-label="Tipo trattamento" required={newPhyto}
                     value={formData.treatmentType || (newPhyto ? '' : 'fertilization')}
-                    onChange={(e) => setFormData((prev) => ({
-                      ...prev,
-                      productId: '', productName: '', inventoryId: null, targetPest: null,
-                      ...(newPhyto ? { dosage: undefined, dosageUnit: '', applicationMethod: '' } : {}),
-                      treatmentType: e.target.value as NutritionTreatment['treatmentType']
-                    }))}
+                    onChange={(e) => {
+                      setProductSearch('')
+                      const treatmentType = e.target.value as NutritionTreatment['treatmentType']
+                      setFormData((prev) => ({
+                        ...prev,
+                        productId: '', productName: '', inventoryId: null, targetPest: null,
+                        ...(newPhyto ? { dosage: undefined, dosageUnit: '', applicationMethod: '' } : {}),
+                        treatmentType
+                      }))
+                    }}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
@@ -1234,6 +1247,12 @@ function TreatmentModal({
                   </select>
                 </div>
                 <div>
+                  {newPhyto && <label className="mb-3 block text-sm font-medium text-gray-700">
+                    Cerca per nome commerciale, principio attivo o numero di registrazione
+                    <input type="search" name="phytoProductSearch" value={productSearch}
+                      onChange={event => setProductSearch(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+                  </label>}
                   <label className="block text-sm font-medium text-gray-700 mb-2">Prodotto</label>
                   <select
                     aria-label="Prodotto" value={formData.productId || ''}
@@ -1263,16 +1282,20 @@ function TreatmentModal({
                         ))}
                       </optgroup>
                     )}
-                    {formData.treatmentType !== 'fertilization' && treatmentProducts.length > 0 && (
+                    {newPhyto && selectedProduct && !matchingProducts.some(product => product.id === selectedProduct.id) &&
+                      <optgroup label="Prodotto selezionato"><option value={selectedProduct.id}>{selectedProduct.name}</option></optgroup>}
+                    {formData.treatmentType !== 'fertilization' && matchingProducts.length > 0 && (
                       <optgroup label="Trattamenti">
-                        {treatmentProducts.map((product) => (
+                        {matchingProducts.map((product) => (
                           <option key={product.id} value={product.id}>
-                            {product.name}
+                            {newPhyto ? [product.name, product.activeIngredient, product.registrationNumber && `Reg. ${product.registrationNumber}`].filter(Boolean).join(' · ') : product.name}
                           </option>
                         ))}
                       </optgroup>
                     )}
                   </select>
+                  {newPhyto && searchTerm && matchingProducts.length === 0 &&
+                    <p role="status" className="mt-1 text-sm text-gray-600">Nessun agrofarmaco corrisponde alla ricerca.</p>}
                 </div>
               </div>
 

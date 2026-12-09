@@ -57,6 +57,14 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     }
     return ()=>{active=false}
   },[storage,gardenId,form.fieldRowId,plants,date,scope])
+  const registration = product?.registrationNumber?.trim()
+  const productName = product?.name.trim().toLowerCase()
+  const matchingLots = inventory.filter(lot => {
+    if (!product || lot.garden_id !== gardenId) return false
+    const lotRegistration = lot.registration_number?.trim()
+    if (registration && lotRegistration) return catalogNumber(lotRegistration) === catalogNumber(registration)
+    return lot.product_name.trim().toLowerCase() === productName
+  })
   const { actualCoverage, waterVolumeHlPerHa } = form
   const calculatedWaterHl = actualCoverage != null && actualCoverage >= 0 &&
     waterVolumeHlPerHa != null && waterVolumeHlPerHa >= 0
@@ -81,9 +89,15 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
       {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={farmOperatorId=>change({farmOperatorId})} disabled={disabled}/>
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
-    <label>Lotto da scaricare<select className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
-      <option value="">Automatico se univoco</option>{inventory.filter(i=>product?.registrationNumber && i.registration_number ? catalogNumber(i.registration_number)===catalogNumber(product.registrationNumber) : i.product_name.toLowerCase()===product?.name.toLowerCase()).map(i=><option key={i.id} value={i.id}>{i.product_name} · {i.lot_code || i.id.slice(0,8)} · {i.quantity} {i.quantity_unit || i.unit}</option>)}
-    </select></label>
+    <div>
+      <label>Lotto da scaricare<select name="inventoryId" className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
+        <option value="">Automatico se univoco</option>
+        {matchingLots.map(lot => <option key={lot.id} value={lot.id}>{lot.product_name} · {lot.lot_code || lot.id.slice(0,8)} · {lot.quantity} {lot.quantity_unit || lot.unit}</option>)}
+      </select></label>
+      {!form.inventoryId && matchingLots.length > 1 && <p role="status" className="mt-1 text-amber-900">
+        Corrispondono {matchingLots.length} lotti. Seleziona un lotto per lo scarico. In automatico il trattamento verrà registrato con lo scarico sospeso.
+      </p>}
+    </div>
     <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
       {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>
