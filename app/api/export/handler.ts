@@ -1,3 +1,6 @@
+import { loadNotebookRegionalExport, selectedRegionalCycles } from '@/services/notebookRegionalExport.server'
+import { isNotebookPrintProfile, isRegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
+import { loadNotebookPrintProfile } from '@/services/notebookPrintProfiles.server'
 import { basilicataPrintProfiles, isBasilicataPrintProfile } from '@/services/basilicataPrintProfiles'
 import { loadBasilicataPrintSections } from '@/services/basilicataMeasure10.server'
 import { notebookPdf } from '@/services/notebookExport.server'
@@ -19,12 +22,20 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     const gardenId = request.nextUrl.searchParams.get('garden_id') || ''
     const dataset = (request.nextUrl.searchParams.get('dataset') || 'tasks') as ExportDataset
     const profile = request.nextUrl.searchParams.get('profile')
+    const cycles = request.nextUrl.searchParams.getAll('cycle')
+    const regional = isRegionalNotebookPrintProfile(profile)
     const from = request.nextUrl.searchParams.get('from')
     const to = request.nextUrl.searchParams.get('to')
     const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
     const includeVoided = request.nextUrl.searchParams.get('includeVoided') === 'true'
-    if (profile !== null && (!isBasilicataPrintProfile(profile) || format !== 'pdf' || dataset !== 'campaign_notebook' || !from || !to)) {
+    if (profile !== null && ((!isBasilicataPrintProfile(profile) && !isNotebookPrintProfile(profile) && !regional) || format !== 'pdf' || dataset !== 'campaign_notebook' || !from || !to)) {
       return NextResponse.json({error:'invalid_export_profile'},{status:400})
+    }
+    if (profile === 'misura-214-basilicata' && (!from?.startsWith('2012-') || !to?.startsWith('2012-'))) {
+      return NextResponse.json({error:'invalid_export_profile_period'},{status:400})
+    }
+    if ((regional && !selectedRegionalCycles(cycles)) || (!regional && cycles.length)) {
+      return NextResponse.json({error:'invalid_export_cycles'},{status:400})
     }
     if ((!notebook && (format==='json'||includeVoided)) || !DATASETS.has(dataset) || !validDate(from) || !validDate(to) || (from && to && from > to)) {
       return NextResponse.json({ error: 'invalid_export_request' }, { status: 400 })
@@ -39,13 +50,16 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
       ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile),
       title:basilicataPrintProfiles[profile].title,
       irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
-    } : null
+    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile)
+      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles) : null
+    if (regional && !report) return NextResponse.json({error:'export_cycles_not_available'},{status:422})
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
     const content = report ? notebookPdf(envelope,report) : render[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await supabase.from('export_audit_log').insert({
       user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,
-      period_from: from, period_to: to, row_count: envelope.rows.length + (report?.sections.slice(1).reduce((sum,section)=>sum+section.rows.length,0)??0), content_sha256: checksum,
+      period_from: from, period_to: to, row_count: (report && 'sectionsOnly' in report && report.sectionsOnly ? 0 : envelope.rows.length) +
+        (report?.sections.slice(isBasilicataPrintProfile(profile) ? 1 : 0).reduce((sum,section)=>sum+section.rows.length,0)??0), content_sha256: checksum,
       timezone: EXPORT_TIMEZONE, source_tables: envelope.sourceTables,
     })
     if (auditError) throw new Error(`export_audit_failed:${auditError.message}`)

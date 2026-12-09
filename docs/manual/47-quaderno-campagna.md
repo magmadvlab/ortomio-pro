@@ -147,6 +147,22 @@ In **Operazioni → Trattamenti fitosanitari** espandi la riga. Se il lavoro è 
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
 
+## Registrare produzioni in ingresso
+
+Apri **Quaderno → Rintracciabilità → Partite di produzione → Produzioni in ingresso** e scegli **Nuova partita in ingresso**. Indica data, fornitore, produzione, lotto del fornitore, quantità e unità di misura. Puoi aggiungere il DDT, la varietà, l’impiego e le note. Dopo il salvataggio, filtra per anno oppure cerca per prodotto, fornitore, lotto o DDT. Espandi la riga per consultare i riferimenti. Le partite in ingresso sono consultabili nelle altre sessioni dello stesso account.
+
+## Stampare prospetti aziendali
+
+In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale legge gli appezzamenti e i cicli salvati sul server. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
+
+## Elaborare il piano colturale
+
+In **Elaborazioni → Calcolo costi colturali** filtra le operazioni registrate per coltura. Il totale somma le stime disponibili per trattamenti, irrigazioni e lavorazioni. Le righe prive dei dati necessari restano visibili con la dicitura **Costo non stimato**.
+
+In **Elaborazioni → Importa piano colturale** scarica il modello CSV OrtoMio, seleziona gli identificativi degli appezzamenti esistenti e compila le date in formato AAAA-MM-GG. Verifica l’anteprima e conferma l’importazione. I cicli aggiunti sono visibili in **Unità produttive** come da confermare. Il registro conserva file, data e numero di cicli importati.
+
+In **Elaborazioni → Esportazioni Regione** scegli Piemonte SRA24 o Lombardia, imposta il periodo e seleziona le unità produttive. Il PDF è un prospetto di supporto alla pratica. Per gli invii usa il modello o il tracciato dell’ente. [Modelli ufficiali SRA24 Piemonte](https://www.regione.piemonte.it/web/temi/fondi-progetti-europei/sviluppo-rurale-piemonte/complemento-regionale-per-sviluppo-rurale-2023-2027-csr/sra24-aca24-pratiche-agricoltura-precisione)
+
 ## Consultare ed esportare le statistiche
 
 Apri **Quaderno → Elaborazioni → Statistiche**. Scegli **Unità produttive**, **Interventi**, **Agrofarmaci** o **Esportazioni per la sostenibilità**. Il periodo iniziale coincide con la campagna selezionata. Puoi cambiarlo e aggiungere i filtri della scheda. Premi **Visualizza** per controllare i risultati, poi **Esporta Excel** per scaricare le stesse righe e colonne in formato XLSX. Dopo aver cambiato un filtro, premi di nuovo **Visualizza**.

@@ -32,6 +32,9 @@ import { PersistentOperation } from '@/components/quaderno/PersistentOperation'
 import { notebookOperationForms } from '@/services/notebookOperationForms'
 import { NotebookCompany, companySections } from '@/components/quaderno/NotebookCompany'
 import { ProductionDispatches } from '@/components/quaderno/ProductionDispatches'
+import { NotebookRegionalExports } from '@/components/quaderno/NotebookRegionalExports'
+import { NotebookCropPlanImport } from '@/components/quaderno/NotebookCropPlanImport'
+import { NotebookCropCosts } from '@/components/quaderno/NotebookCropCosts'
 import { NotebookStatistics } from '@/components/quaderno/NotebookStatistics'
 import { NotebookReports } from '@/components/quaderno/NotebookReports'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
@@ -297,6 +300,19 @@ function Notebook() {
               id:String(row.id),name:String(row.name),field_row_id:typeof row.field_row_id==='string'?row.field_row_id:null,
               zone_id:typeof row.zone_id==='string'?row.zone_id:null,
             }))}/> :
+          tab==='Elaborazioni'&&detail==='regione' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookRegionalExports key={[garden,year,parcel].join(':')} garden={garden} year={year} parcel={parcel}/>
+          </> :
+          tab==='Elaborazioni'&&detail==='importa-piano' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookCropPlanImport key={garden} garden={garden} readOnly={archived}
+              plots={(data.farm_parcels??[]).map(row=>({id:String(row.id),name:String(row.name)}))}/>
+          </> :
+          tab==='Elaborazioni'&&detail==='costi' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookCropCosts key={[garden,year,parcel].join(':')} year={year} parcel={parcel} entries={entries} inventory={inventory}/>
+          </> :
           tab==='Elaborazioni'&&detail==='statistiche' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
             <NotebookStatistics key={[garden,year,parcel,revision].join(':')} garden={garden} year={year} parcel={parcel}

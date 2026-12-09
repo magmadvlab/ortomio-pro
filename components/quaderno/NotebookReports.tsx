@@ -1,3 +1,4 @@
+import { notebookPrintProfiles } from '@/services/notebookPrintProfiles'
 import { basilicataPrintProfiles } from '@/services/basilicataPrintProfiles'
 import Link from 'next/link'
 import { notebookHref, type NotebookLocation, type NotebookTab } from '@/services/workspaceNavigation'
@@ -41,7 +42,7 @@ export function NotebookReports({ location, basic, archived = false }: {
   switch (location.tab) {
     case 'Rintracciabilità':
       links = [
-        {label: 'Partite di produzione', href: notebook('Rintracciabilità', 'partite'), description: 'Produzioni aziendali, disponibilità e partite in uscita con DDT.'},
+        {label: 'Partite di produzione', href: notebook('Rintracciabilità', 'partite'), description: 'Produzioni aziendali, partite in ingresso e uscite con DDT.'},
         {label: 'Semine', href: notebook('Semine'), description: archived || basic ? 'Semine registrate nella campagna.' : 'Semine registrate e collegamenti agli scarichi di sementi.'},
         {label: 'Trapianti', href: notebook('Trapianti'), description: archived || basic ? 'Trapianti registrati nella campagna.' : 'Trapianti registrati e collegamenti ai lotti del vivaio.'},
         {label: 'Trattamenti fitosanitari', href: notebook('Trattamenti'), description: 'Unità produttive e lotto del prodotto, quando indicati nel trattamento.'},
@@ -62,6 +63,14 @@ export function NotebookReports({ location, basic, archived = false }: {
             from:location.year+'-01-01', to:location.year+'-12-31',
           }), description:'Scarica il prospetto delle registrazioni della campagna selezionata.',
         })),
+        ...Object.entries(notebookPrintProfiles).map(([profile,label])=>({
+          label, href: '/api/export/pdf?' + new URLSearchParams({
+            dataset:'campaign_notebook', profile, garden_id:location.garden,
+            from:(profile==='misura-214-basilicata' ? 2012 : location.year)+'-01-01',
+            to:(profile==='misura-214-basilicata' ? 2012 : location.year)+'-12-31',
+          }), description:profile==='misura-214-basilicata' ? 'Scarica il PDF delle registrazioni di archivio per il 2012.'
+            : 'Scarica il PDF per la campagna selezionata.',
+        })),
       ]
       if (!archived) links.push({
         label: 'Stampa situazione magazzino', href: notebook('Magazzino', 'stampa'),
@@ -71,7 +80,10 @@ export function NotebookReports({ location, basic, archived = false }: {
       break
     case 'Elaborazioni':
       links = [
+        {label: 'Calcolo costi colturali', href: notebook('Elaborazioni', 'costi'), description: 'Consulta le stime dei costi ricavate dalle operazioni registrate.'},
         {label: 'Statistiche', href: notebook('Elaborazioni', 'statistiche'), description: 'Filtra unità produttive e interventi, visualizza i risultati ed esportali in Excel.'},
+        {label: 'Importa piano colturale', href: notebook('Elaborazioni', 'importa-piano'), description: 'Verifica un CSV in anteprima e aggiungi i cicli alle unità produttive.'},
+        {label: 'Esportazioni Regione', href: notebook('Elaborazioni', 'regione'), description: 'Prepara un prospetto PDF filtrato per periodo e unità produttive.'},
         {label: 'Appezzamenti e colture', href: notebook('Appezzamenti e colture'), description: 'Numero di operazioni e colture registrate per appezzamento nella campagna.'},
       ]
       if (!archived) links.push(

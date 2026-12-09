@@ -1,0 +1,58 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { notebookPdf } from '../../services/notebookExport.server'
+import { loadNotebookPrintProfile } from '../../services/notebookPrintProfiles.server'
+import type { NotebookPrintProfile } from '../../services/notebookPrintProfiles'
+import type { ExportEnvelope } from '../../services/regulatoryExportService.server'
+import { selectedRegionalCycles } from '../../services/notebookRegionalExport.server'
+
+const tables: Record<string,object[]> = {
+  certified_suppliers:[{name:'Impresa Alba',type:'Servizi',status:'Attivo'}],
+  farm_parcels:[{id:'p1',name:'Campo Alba',cadastral_municipality:'Matera',sheet:'11',parcel:'22',area_ha:2}],
+  notebook_production_cycles:[{id:'c1',parcel_id:'p1',campaign:2026,cultivated_ha:1,fields:{name:'Campo Alba',crop:'Mais',start:'2026-01-01',end:'2026-12-01'}}],
+  notebook_operation_records:[{operation:'Smaltimento rifiuti',occurred_on:'2026-07-14',parcel_ids:[],details:{waste:'Imballaggi'},notes:'Formulario prova'}],
+  notebook_documents:[{title:'Evidenza BCAA 6',category:'condizionalità',campaign:2026},
+    {title:'Impegno PAC di prova',category:'CSR',campaign:2026},{title:'Prova SQNPI',category:'SQNPI',campaign:2026}],
+  notebook_production_receipts:[{received_on:'2026-01-04',supplier:'Origine prova', product:'Grano',quantity:22,unit:'kg',lot_code:'LOT-7'}],
+  notebook_production_dispatches:[{dispatched_on:'2026-01-05',ddt_number:3,ddt_year:2026,destination:'Conferimento prova'}],
+  notebook_stock_movements:[{operation_date:'2026-02-02',product_name:'Prodotto prova',quantity:2,unit:'L',reason:'carico',lot_code:'LOT-8'}],
+}
+const db = {
+  from(table: string) {
+    type Query = Record<string, (...args: unknown[]) => unknown>
+    const query: Query = {}
+    for (const method of ['select','eq','neq','order','gte','lte']) query[method] = () => query
+    query.range = () => Promise.resolve({data:tables[table],error:null})
+    return query
+  },
+} as unknown as SupabaseClient
+const envelope: ExportEnvelope = {
+  gardenId:'g1',gardenName:'Orto prova',dataset:'campaign_notebook',generatedAt:'2026-12-09',schemaVersion:'v1',
+  timezone:'Europe/Rome',period:{from:'2026-01-01',to:'2026-12-31'},sourceTables:[],
+  rows:[{kind:'Raccolta',date:'2026-01-03',title:'Raccolta di prova'}],
+}
+const keywords: Record<NotebookPrintProfile,string[]> = {
+  'misura-214-basilicata':['Archivio storico','Misura 214'],
+  contoterzisti:['Impresa Alba','Ragione sociale'],
+  'tracciatura-operazioni':['Formulario prova','Raccolta di prova'],
+  'catasto-rotazioni':['Particella 22','Campo Alba','Mais'],
+  'csr-basilicata':['Impegno PAC di prova'],
+  sqnpi:['Prova SQNPI','Origine prova','Conferimento prova','Prodotto prova'],
+  condizionalita:['Evidenza BCAA 6'],
+}
+for (const [profile, expected] of Object.entries(keywords)) {
+  test(profile + ' produce le sezioni previste nel PDF', async () => {
+    const report = await loadNotebookPrintProfile(db,envelope,profile as NotebookPrintProfile)
+    const pdf = Buffer.from(notebookPdf(envelope,report)).toString('latin1')
+    assert.ok(pdf.startsWith('%PDF-'))
+    for (const term of expected) assert.ok(pdf.includes(term), term)
+    if (report.sectionsOnly) assert.ok(!pdf.includes('Raccolta di prova'))
+  })
+}
+
+test('la selezione regionale rifiuta valori malformati e duplicati', () => {
+  const id = '00000000-0000-0000-0000-000000000001'
+  assert.equal(selectedRegionalCycles([id]),true)
+  for (const input of [[],[id,id],['appezzamento-1']]) assert.equal(selectedRegionalCycles(input),false)
+})

@@ -215,7 +215,7 @@ const columns:Record<string,string>={
 
 export type NotebookPdfSection = { title: string; rows: string[][] }
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string}) {
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -254,6 +254,7 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     }
   }
   for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
+  if (profile?.sectionsOnly) return new Uint8Array(pdf.output('arraybuffer'))
   if (!profile && !envelope.rows.length) header('Nessuna registrazione nel periodo')
   const measureSections: Record<string,string> = {
     Semina:'Semine',Trapianto:'Trapianti',Trattamento:'Difesa fitosanitaria',
