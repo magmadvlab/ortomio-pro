@@ -2,6 +2,7 @@
 
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
 import { loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
+import { TreatmentMonitoring } from '@/components/quaderno/TreatmentMonitoring'
 import { NotebookMonitoring } from '@/components/quaderno/NotebookMonitoring'
 import { CultivationPlan } from '@/components/quaderno/CultivationPlan'
 import { GardenOptions } from '@/components/quaderno/GardenOptions'
@@ -67,6 +68,7 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
     {!readOnly && e.kind==='Trapianto' && <Link className="underline" href={notebookHref({garden,year:Number(e.date.slice(0,4)),tab:'Magazzino',detail:'piantine:'+entryKey(e)})}>Apri scarico piantine</Link>}
     {extended&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
     {extended&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
+    {e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentMonitoring key={garden+entryKey(e)} garden={garden} entry={e} readOnly={readOnly||!!e.details.voided_at}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions readOnly={readOnly} entry={e} refresh={refresh}/>}
     </details>
   </li>)}</ul>

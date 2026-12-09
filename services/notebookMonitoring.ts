@@ -32,7 +32,15 @@ const inspection = base.extend({
   readingId: z.union([z.uuid(), z.literal('')]),
   scouting: z.object({ id: label, title: label }).nullable(),
 })
-const record = z.discriminatedUnion('kind', [threshold, reading, inspection])
+const motivation = base.extend({
+  kind: z.literal('motivazione'),
+  treatmentId: z.uuid(),
+  revision: z.number().int().nonnegative(),
+  crop: z.string(),
+  readingId: z.uuid(),
+})
+export type TreatmentLink = z.infer<typeof motivation>
+const record = z.discriminatedUnion('kind', [threshold, reading, inspection, motivation])
 export type MonitorRecord = z.infer<typeof record>
 export type Threshold = z.infer<typeof threshold>
 export type Reading = z.infer<typeof reading>
@@ -44,6 +52,17 @@ export function monitoringKey(user: string, garden: string) {
   return 'ortomio:qdc:monitoraggi:v1:' + JSON.stringify([user, garden])
 }
 const normalize = (s: string) => s.trim().replace(/\s+/gu, ' ').toLocaleLowerCase('it')
+export function canLinkReading(
+  r: MonitorRecord,
+  treatment: Pick<TreatmentLink, 'date' | 'parcel' | 'crop'>,
+): r is Reading {
+  return (
+    r.kind === 'rilievo' &&
+    r.date <= treatment.date &&
+    (!r.parcel || r.parcel === treatment.parcel) &&
+    (!treatment.crop || normalize(r.crop) === normalize(treatment.crop))
+  )
+}
 export function applicableThreshold(records: MonitorRecord[], r: Reading) {
   let best: Threshold | undefined
   for (const t of records) {
@@ -67,7 +86,24 @@ export function addMonitoring(records: MonitorRecord[], input: MonitorRecord, ye
   const r = result.data
   if (!r.date.startsWith(year + '-') || (r.kind !== 'soglia' && r.date > today))
     throw Error('Verifica la data e la campagna selezionata.')
-  if (r.kind !== 'ispezione' && (r.method === 'visivo' ? r.value > 100 : !Number.isSafeInteger(r.value)))
+  if (r.kind === 'motivazione') {
+    if (!records.some((e) => e.id === r.readingId && canLinkReading(e, r)))
+      throw Error('Seleziona un rilievo compatibile effettuato entro la data del trattamento.')
+    if (
+      records.some(
+        (e) =>
+          e.kind === 'motivazione' &&
+          e.treatmentId === r.treatmentId &&
+          e.revision === r.revision &&
+          e.readingId === r.readingId,
+      )
+    )
+      throw Error('Rilievo già collegato a questa versione del trattamento.')
+  }
+  if (
+    (r.kind === 'soglia' || r.kind === 'rilievo') &&
+    (r.method === 'visivo' ? r.value > 100 : !Number.isSafeInteger(r.value))
+  )
     throw Error('Inserisci una percentuale tra 0 e 100 oppure un numero intero di catture.')
   if (r.kind === 'rilievo') {
     if (r.method === 'trappola' && !r.trap) throw Error('Indica il codice della trappola controllata.')

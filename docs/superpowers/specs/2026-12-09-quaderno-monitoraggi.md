@@ -15,3 +15,9 @@ In questa fase le scritture usano un registro versionato nel browser per account
 Il file SQL 20261209170000_notebook_monitoring.sql prepara le tabelle di soglie e rilievi. Per il futuro trasferimento, importare prima i lotti e le versioni di soglia, mantenere gli UUID dei rilievi e verificare orto, campo e categoria trappole. Il verbale va associato all’intervento di tipo scouting esistente, oppure importato come nuova ispezione di quel tipo, conservando esito e riferimento al rilievo nei parametri. Il trasferimento e il suo collaudo su database sono una fase successiva.
 
 Per la verifica locale, registrare una soglia di prova, un rilievo pari alla soglia e un’ispezione collegata. Controllare isolamento tra orti, filtri di campagna e campo, consultazione su mobile e rilettura dopo il ricaricamento.
+
+## Collegamento con i trattamenti
+
+Dal dettaglio di un trattamento si possono associare più rilievi locali. Ogni associazione conserva identificativo, revisione e data del trattamento al momento della scelta. Il rilievo identifica il giorno del controllo e la versione della soglia usata. Sono selezionabili i rilievi entro la data del trattamento, anche della campagna precedente, dello stesso campo o dell’intero orto e della stessa coltura quando indicata. La stessa coppia trattamento-rilievo si può registrare una volta per revisione. Dopo una rettifica le associazioni delle revisioni precedenti restano consultabili.
+
+Il file SQL 20261209180000_notebook_treatment_readings.sql predispone il collegamento per il futuro trasferimento. In importazione verificare la revisione e la data contro il registro o il suo storico, quindi risolvere la data del rilievo dal suo UUID.

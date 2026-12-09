@@ -112,3 +112,38 @@ test('collegamenti del verbale limitati al campo, alla data e a uno scouting per
   assert.deepEqual(readMonitoring(JSON.stringify({ version: 1, records: saved })), saved)
   assert.throws(() => addMonitoring(saved, { ...inspect, id: crypto.randomUUID() }, 2026, today), /verbale/)
 })
+
+test('collega data e revisione del trattamento al rilievo e alla soglia storica', () => {
+  const rows = addMonitoring([field], observation, 2026, today)
+  const link = {
+    kind: 'motivazione' as const,
+    id: crypto.randomUUID(),
+    date: today,
+    parcel: 'campo',
+    crop: 'Lattuga',
+    treatmentId: crypto.randomUUID(),
+    readingId: observation.id,
+    revision: 0,
+  }
+  for (const patch of [
+    { date: '2026-03-19' },
+    { crop: 'Olivo' },
+    { parcel: 'altro' },
+    { readingId: field.id },
+  ])
+    assert.throws(() => addMonitoring(rows, { ...link, ...patch }, 2026, today), /rilievo compatibile/)
+  const saved = addMonitoring(rows, link, 2026, today)
+  assert.throws(
+    () => addMonitoring(saved, { ...link, id: crypto.randomUUID() }, 2026, today),
+    /già collegato/,
+  )
+  const revised = addMonitoring(
+    saved,
+    { ...link, id: crypto.randomUUID(), date: '2027-01-03', revision: 1 },
+    2027,
+    '2027-01-03',
+  )
+  assert.deepEqual(readMonitoring(JSON.stringify({ version: 1, records: revised })), revised)
+  assert.equal((revised[1] as Reading).thresholdId, field.id)
+  assert.equal(revised[2].date, today)
+})

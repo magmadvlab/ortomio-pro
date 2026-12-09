@@ -32,7 +32,9 @@ export function NotebookMonitoring(props: Props) {
   const [task, setTask] = useState<InterventionData | null>(null)
   const fieldName = (id: string) =>
     id ? (fields.find((f) => f.id === id)?.name ?? 'Appezzamento non disponibile') : 'Intero orto'
-  const campaign = (records ?? []).filter((r) => r.date.startsWith(year + '-'))
+  const campaign = (records ?? [])
+    .filter((r) => r.kind !== 'motivazione')
+    .filter((r) => r.date.startsWith(year + '-'))
   const list = campaign
     .filter(
       (r) =>
@@ -128,7 +130,9 @@ export function NotebookMonitoring(props: Props) {
                                 ' ' +
                                 units[r.method] +
                                 ' · ' +
-                                threshold.source
+                                threshold.source +
+                                ' · Valida dal ' +
+                                threshold.date.split('-').reverse().join('/')
                               : 'Nessuna soglia associata al momento del rilievo'}
                           </p>
                         </>
@@ -357,7 +361,11 @@ function MonitorForm({
           </p>
         )}
         <label>
-          {section === 'soglie' ? 'Valida dal' : 'Data'}
+          {section === 'soglie'
+            ? 'Valida dal'
+            : section === 'rilievi'
+              ? 'Data del rilievo'
+              : 'Data dell’ispezione'}
           <input
             type="date"
             name="date"
