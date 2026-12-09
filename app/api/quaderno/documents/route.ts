@@ -42,7 +42,7 @@ export async function POST(req:NextRequest){
     if(m.supersedes&&!m.reason)return error(400)
     const bytes=new Uint8Array(await file.arrayBuffer())
     const mime=isDocumentType(bytes)
-    if(!mime||file.type!==mime)return error(415)
+    if(!mime||file.type!==mime||(m.category==='Fotografia di campo'&&!mime.startsWith('image/')))return error(415)
     const db=getSupabaseClient(), id=randomUUID(), path=garden+'/'+randomUUID()
     const storage=db.storage.from(bucket)
     const upload=await storage.upload(path,bytes,{contentType:mime,upsert:false})

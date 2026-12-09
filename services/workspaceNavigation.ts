@@ -1,4 +1,4 @@
-export const notebookSections = ['Riepilogo','Operazioni','Appezzamenti e colture','Magazzino','Operatori','Macchinari','Controlli','Anagrafiche e documenti'] as const
+export const notebookSections = ['Riepilogo','Operazioni','Appezzamenti e colture','Magazzino','Operatori','Macchinari','Controlli','Anagrafiche e documenti','Piano di coltivazione'] as const
 export const operationLabels = ['Semine','Trapianti','Trattamenti','Concimazioni','Irrigazioni','Lavorazioni','Raccolte'] as const
 export type NotebookTab = typeof notebookSections[number] | typeof operationLabels[number]
 export type NotebookLocation = { garden:string; year:number; parcel:string; tab:NotebookTab; detail:string }

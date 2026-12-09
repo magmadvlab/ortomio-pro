@@ -6,7 +6,13 @@ Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti e
 
 Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
 
-Su computer le sette sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
+Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
+
+## Piano di coltivazione
+
+Apri **Quaderno → Piano di coltivazione** e scegli **Unità produttive**, **Successioni colturali**, **Catasto**, **Piani di fertilizzazione**, **Piani di irrigazione**, **Piogge** o **Fotografie**. Scegli un campo dal filtro **Appezzamento** per consultarne i dati. In **Unità produttive → Gestisci appezzamenti e dati catastali** puoi creare un campo e collegarlo a un filare o a una zona per pianificare i lavori.
+
+Dal piano irriguo puoi salvare un programma per zona indicando data, frequenza, ora e durata. Spunta **Attiva il programma alla data di inizio** quando vuoi renderlo attivo. Gli interventi irrigui e le concimazioni già registrati si aprono nel registro delle operazioni. In **Piogge** confronta i dati meteo con le letture del pluviometro. In **Fotografie** archivia un’immagine con data dello scatto e campo, oppure apri una foto già presente nel fascicolo.
 
 ## Consultare un orto archiviato
 
