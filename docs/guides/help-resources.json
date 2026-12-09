@@ -45,6 +45,20 @@
           "link": "/docs/manual/47-quaderno-campagna"
         },
         {
+          "id": "piano-coltivazione",
+          "title": "Usare le sette voci del Piano di coltivazione",
+          "description": "Scegli il campo, pianifica le colture e gli interventi, registra piogge e fotografie.",
+          "type": "manual",
+          "link": "/docs/manual/47-quaderno-campagna#piano-di-coltivazione"
+        },
+        {
+          "id": "magazzino-quaderno",
+          "title": "Magazzino dal Quaderno",
+          "description": "Consulta le giacenze e ritrova sementi, piantine e raccolte dell’orto selezionato.",
+          "type": "manual",
+          "link": "/docs/manual/47-quaderno-campagna#magazzino"
+        },
+        {
           "id": "farm-parcels",
           "title": "Aziende e appezzamenti",
           "description": "Configura il CUAA, i riferimenti catastali e le importazioni CSV.",

@@ -90,7 +90,7 @@ function Notebook() {
   const archived=!!gardens.find(g=>g.id===garden)?.archivedAt
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
-  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'?detail:''})
+  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'||tab==='Magazzino'?detail:''})
   const [loadedGarden,setLoadedGarden]=useState('')
   const [mode,setMode]=useState<NotebookMode>('extended')
   const legacy=mode!=='extended'
@@ -153,14 +153,14 @@ function Notebook() {
   if(typeof selectedFarm==='string')farmQuery.set('farm',selectedFarm)
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
   const section=activeKind?'Operazioni':tab
-  const isRegistry=['Magazzino','Operatori','Macchinari'].includes(tab)
+  const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && !['carichi','scarichi','anno','campo'].includes(detail))
   return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>
       <div className="flex flex-wrap gap-2">
         {!!data && !!gardens.length && !basic && <>{!archived && <Link href={'/app/nutrition?tab=treatments&garden='+encodeURIComponent(garden)+'&returnTo='+returnTo} className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>}
         <Link href={'/app/export?dataset=campaign_notebook&garden_id='+encodeURIComponent(garden)+'&year='+year+'&returnTo='+returnTo} className={secondary+' inline-flex items-center gap-1'}><Download size={16}/>Esporta</Link></>}
-        <Link href="/docs/manual/47-quaderno-campagna" className={secondary+' hidden items-center gap-1 sm:inline-flex'}><BookOpen size={16} aria-hidden/>Guida</Link>
+        <Link href={'/docs/manual/47-quaderno-campagna'+(tab==='Piano di coltivazione'?'#piano-di-coltivazione':tab==='Magazzino'?'#magazzino':'')} className={secondary+' inline-flex items-center gap-1'}><BookOpen size={16} aria-hidden/>Guida</Link>
         <button className={secondary} aria-label="Aggiorna quaderno" onClick={refresh}><RefreshCw size={16}/></button>
       </div>
     </header>
@@ -172,13 +172,13 @@ function Notebook() {
       {archived && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Orto archiviato · Puoi consultare lo storico ed esportare le registrazioni.</p>}
       <div className="grid grid-cols-[minmax(0,1fr)_105px] gap-3 text-sm font-medium sm:grid-cols-3">
         <label className="min-w-0">Orto<select className={control} value={garden} onChange={e=>{filter({garden:e.target.value,parcel:''})}}><GardenOptions gardens={gardens}/></select></label>
-        {!isRegistry && <><label>Campagna{tab==='Piano di coltivazione'?<input key={year} className={control} aria-label="Campagna" type="number" defaultValue={year} min="1900" max="2200"
+        {!isRegistry && <><label>Campagna{(tab==='Piano di coltivazione' || tab==='Magazzino')?<input key={year} className={control} aria-label="Campagna" type="number" defaultValue={year} min="1900" max="2200"
           onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} onBlur={e=>{
             const value=e.currentTarget.valueAsNumber
             if(Number.isInteger(value)&&value>=1900&&value<=2200&&value!==year)filter({year:value})
             else e.currentTarget.value=String(year)
           }}/> : <select className={control} value={year} onChange={e=>filter({year:Number(e.target.value)})}>{years.map(y=><option key={y}>{y}</option>)}</select>}</label>
-        {tab!==directoryTab&&<label className="col-span-full min-w-0 sm:col-span-1">Appezzamento<select className={control} value={parcel} onChange={e=>filter({parcel:e.target.value})}><option value="">Tutti</option>{parcel && !parcels.has(parcel) && <option value={parcel}>Non disponibile</option>}{[...parcels].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>}</>}
+        {tab!==directoryTab && (tab!=='Magazzino' || detail==='campo') && <label className="col-span-full min-w-0 sm:col-span-1">Appezzamento<select className={control} value={parcel} onChange={e=>filter({parcel:e.target.value})}><option value="">Tutti</option>{parcel && !parcels.has(parcel) && <option value={parcel}>Non disponibile</option>}{[...parcels].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>}</>}
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[235px_minmax(0,1fr)]">
         <label className="text-sm font-medium lg:hidden">Sezione
@@ -236,7 +236,8 @@ function Notebook() {
             return <div key={id} className="border-b py-4"><Link className="font-semibold underline" href={notebookHref({garden,year,tab:directoryTab,detail:'farm_parcels:'+id})}>{name}</Link> · {ops.length} operazioni<p className="text-sm">{[...new Set(ops.map(e=>e.crop).filter(Boolean))].join(', ') || 'Nessuna coltura registrata'}</p></div>
           })}
         </> : tab==='Operatori'||tab==='Macchinari' ? <FarmResources key={tab} garden={garden} year={year} kind={tab==='Operatori'?'farm_operators':'farm_equipment'}/> :
-        tab==='Magazzino' ? <NotebookStock gardenId={garden} items={inventory} refresh={refresh}/> :
+        tab==='Magazzino' ? <NotebookStock key={[garden,detail,year,parcel,revision].join(':')} location={location} items={inventory} entries={campaignView(entries,year,detail==='campo'?parcel:'')} today={today}
+          onSaved={(detail,date)=>{navigate({detail,year:Number(date.slice(0,4))});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}

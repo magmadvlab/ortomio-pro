@@ -1,48 +1,252 @@
 'use client'
 
 import Link from 'next/link'
-import { directoryTab } from '@/services/notebookDirectory'
-import { notebookHref } from '@/services/workspaceNavigation'
 import { useState } from 'react'
-import { getSupabaseClient } from '@/config/supabase'
-import { control, primary, registryError } from './FarmProfileForm'
+import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
+import { directoryTab } from '@/services/notebookDirectory'
+import { catalogNumber, type OfficialProduct } from '@/services/ministryCatalog'
+import type { NotebookEntry } from '@/services/campaignNotebookService'
+import { planPages } from '@/services/cultivationPlan'
+import { productUsage, stockAlerts, visibleLots } from '@/services/notebookStock'
 import type { PhytoInventoryItemDB } from '@/types'
+import { control, primary, secondary } from './FarmProfileForm'
+import { StockLedger, WithdrawStock } from './StockMovements'
+import { StockReceipt } from './StockReceipt'
+import { PlanList, planClient } from './PlanList'
 
-export function NotebookStock({gardenId,items,refresh}:{gardenId:string;items:PhytoInventoryItemDB[];refresh:()=>void}) {
-  const [busy,setBusy]=useState(false)
-  const [error,setError]=useState('')
-  return <section className="space-y-4">
-    <h2 className="text-xl font-semibold">Magazzino fitosanitari</h2>
-    <Link className="underline" target="_blank" rel="noreferrer" href={notebookHref({garden:gardenId,tab:directoryTab,detail:'certified_suppliers'})}>Apri anagrafica fornitori</Link>
-    <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Carica un nuovo lotto</summary>
-      <form className="mt-4 grid gap-3 text-sm sm:grid-cols-2" onSubmit={async e=>{
-        e.preventDefault()
-        const data=new FormData(e.currentTarget)
-        const get=(key:string)=>String(data.get(key)??'').trim()
-        setBusy(true)
-        setError('')
-        try {
-          const db=getSupabaseClient()
-          const user=(await db?.auth.getUser())?.data.user
-          if(!db || !user) throw new Error('Accedi di nuovo per continuare.')
-          if (!get('product') || !get('lot') || !(Number(get('quantity'))>0)) throw new Error('Verifica prodotto, lotto e quantità.')
-          const {error}=await db.from('phyto_inventory').insert({garden_id:gardenId,user_id:user.id,product_name:get('product'),
-            lot_code:get('lot'),registration_number:get('registration')||null,quantity:Number(get('quantity')),quantity_unit:get('unit'),expiry_date:get('expiry')||null})
-          if(error) throw error
-          refresh()
-        }catch(e){setError(registryError(e))}finally{setBusy(false)}
-      }}>
-        <label>Prodotto<input className={control} name="product" required/></label>
-        <label>Autorizzazione ministeriale<input className={control} name="registration"/></label>
-        <label>Lotto<input className={control} name="lot" required/></label>
-        <label>Scadenza<input className={control} type="date" name="expiry"/></label>
-        <label>Quantità<input className={control} name="quantity" type="number" step="any" min="0" required/></label>
-        <label>Unità<select className={control} name="unit">{['kg','g','L','ml'].map(u=><option key={u}>{u}</option>)}</select></label>
-        {error && <p role="alert">{error}</p>}
-        <button disabled={busy} className={primary}>Registra lotto</button>
-      </form>
-    </details>
-    {!items.length && <p>Nessun lotto registrato per questo orto.</p>}
-    {items.map(i=><div key={i.id} className="flex flex-wrap justify-between gap-2 border-b py-3"><span>{i.product_name} · {i.lot_code || 'Lotto non indicato'} {i.expiry_date && ' · Scadenza ' + i.expiry_date}</span><strong>{i.quantity} {i.quantity_unit || i.unit}</strong></div>)}
-  </section>
+const tabs = {
+  agrofarmaci: 'Giacenze agrofarmaci',
+  carichi: 'Carichi',
+  scarichi: 'Scarichi manuali',
+  scadenze: 'Revoche e scadenze',
+  anno: 'Impieghi per anno',
+  campo: 'Impieghi per unità produttiva',
+} as const
+
+export function NotebookStock({
+  location,
+  items,
+  entries,
+  today,
+  onSaved,
+}: {
+  location: NotebookLocation
+  items: PhytoInventoryItemDB[]
+  entries: NotebookEntry[]
+  today: string
+  onSaved: (section: 'carichi' | 'scarichi', date: string) => void
+}) {
+  const { garden, year, detail } = location
+  const href = (detail: string) => notebookHref({ ...location, detail })
+  const [query, setQuery] = useState('')
+  const [includeEmpty, setIncludeEmpty] = useState(false)
+  const section = detail === 'fertilizzanti' || Object.hasOwn(tabs, detail) ? detail : 'agrofarmaci'
+  const inventory = visibleLots(items, query, includeEmpty)
+  const usage = productUsage(entries, section === 'campo')
+  const cropQuery = new URLSearchParams({ garden })
+  return (
+    <section className="space-y-5">
+      <h2 className="text-xl font-semibold">Magazzino</h2>
+      <nav aria-label="Archivi di magazzino" className="flex flex-wrap gap-2">
+        <Link href={href('agrofarmaci')} className={section === 'fertilizzanti' ? secondary : primary}>
+          Agrofarmaci
+        </Link>
+        <Link href={href('fertilizzanti')} className={section === 'fertilizzanti' ? primary : secondary}>
+          Fertilizzanti
+        </Link>
+        <Link href={'/app/plants?tab=seeds&' + cropQuery} className={secondary}>
+          Sementi
+        </Link>
+        <Link href={'/app/plants?tab=seedlings&' + cropQuery} className={secondary}>
+          Piantine
+        </Link>
+        <Link href={'/app/harvest?' + cropQuery} className={secondary}>
+          Derrate · raccolte
+        </Link>
+        <Link
+          href={notebookHref({ ...location, tab: directoryTab, detail: 'documents' })}
+          className={secondary}
+        >
+          Etichette e SDS · fascicolo
+        </Link>
+      </nav>
+      {section === 'fertilizzanti' ? (
+        <PlanList
+          title="Giacenze fertilizzanti"
+          empty="Nessun fertilizzante presente per questo orto."
+          load={() =>
+            planPages((offset) =>
+              planClient()
+                .from('fertilizer_inventory')
+                .select('id,fertilizer_name,quantity,quantity_unit,expiry_date')
+                .eq('garden_id', garden)
+                .order('fertilizer_name')
+                .order('id')
+                .range(offset, offset + 99),
+            )
+          }
+        >
+          {(rows) => (
+            <ul className="divide-y">
+              {rows.map((item) => (
+                <li className="py-2" key={item.id}>
+                  <strong>{item.fertilizer_name}</strong> · {item.quantity} {item.quantity_unit}{' '}
+                  {item.expiry_date && ' · Scadenza ' + item.expiry_date}
+                </li>
+              ))}
+            </ul>
+          )}
+        </PlanList>
+      ) : (
+        <>
+          <h3 className="font-semibold">Magazzino fitosanitari</h3>
+          <nav aria-label="Operazioni agrofarmaci" className="flex flex-wrap gap-2">
+            {Object.entries(tabs).map(([id, title]) => (
+              <Link
+                key={id}
+                href={href(id)}
+                aria-current={section === id ? 'page' : undefined}
+                className={section === id ? primary : secondary}
+              >
+                {title}
+              </Link>
+            ))}
+          </nav>
+          {(section === 'agrofarmaci' || section === 'carichi') && (
+            <>
+              <Link
+                className="underline"
+                href={notebookHref({ ...location, tab: directoryTab, detail: 'certified_suppliers' })}
+              >
+                Apri anagrafica fornitori
+              </Link>
+              <StockReceipt gardenId={garden} onSaved={(date) => onSaved('carichi', date)} />
+            </>
+          )}
+          {section === 'agrofarmaci' && (
+            <>
+              <label className="block">
+                Cerca prodotto, lotto, sostanza attiva o settore
+                <input
+                  className={control}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <label className="flex gap-2">
+                <input
+                  type="checkbox"
+                  checked={includeEmpty}
+                  onChange={(e) => setIncludeEmpty(e.target.checked)}
+                />
+                Includi giacenze a zero
+              </label>
+              {inventory.length ? (
+                <ul className="divide-y">
+                  {inventory.map((i) => (
+                    <li key={i.id} className="py-2">
+                      <strong>{i.product_name}</strong> · {i.lot_code || 'Lotto non indicato'} · {i.quantity}{' '}
+                      {i.quantity_unit || i.unit}
+                      <p>
+                        {[
+                          i.active_ingredient,
+                          i.storage_location,
+                          i.expiry_date && 'Scadenza ' + i.expiry_date,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Nessun lotto corrisponde alla selezione.</p>
+              )}
+            </>
+          )}
+          {section === 'carichi' && <StockLedger garden={garden} year={year} receipts />}
+          {section === 'scarichi' && (
+            <>
+              <WithdrawStock
+                garden={garden}
+                items={items}
+                today={today}
+                onSaved={(date) => onSaved('scarichi', date)}
+              />
+              <StockLedger garden={garden} year={year} receipts={false} />
+              <Link
+                href={notebookHref({ ...location, tab: 'Trattamenti', detail: '' })}
+                className="underline"
+              >
+                Consulta gli scarichi associati ai trattamenti
+              </Link>
+            </>
+          )}
+          {section === 'scadenze' && (
+            <PlanList
+              title="Lotti da verificare"
+              empty="Nessuna segnalazione per i lotti in giacenza."
+              load={async () => {
+                const stock = items.filter((i) => i.quantity > 0)
+                const numbers = [
+                  ...new Set(
+                    stock
+                      .map((i) => catalogNumber(i.registration_number || ''))
+                      .filter((n) => /^\d{6}$/.test(n)),
+                  ),
+                ]
+                const catalog = new Map<string, OfficialProduct>()
+                for (let offset = 0; offset < numbers.length; offset += 80) {
+                  const { data, error } = await planClient()
+                    .from('phyto_catalog')
+                    .select('*')
+                    .in('registration_number', numbers.slice(offset, offset + 80))
+                  if (error) throw error
+                  for (const row of data ?? []) catalog.set(row.registration_number, row)
+                }
+                return stock.flatMap((lot) => {
+                  const product = catalog.get(catalogNumber(lot.registration_number || ''))
+                  const alerts = stockAlerts(lot, product, today)
+                  return alerts.length ? [{ lot, product, alerts }] : []
+                })
+              }}
+            >
+              {(rows) => (
+                <ul>
+                  {rows.map(({ lot, product, alerts }) => (
+                    <li key={lot.id} className="border-b py-2">
+                      <strong>
+                        {lot.product_name} · {lot.lot_code}
+                      </strong>{' '}
+                      · {alerts.join(' · ')}
+                      {product && ' · Catalogo del ' + product.source_date}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </PlanList>
+          )}
+          {(section === 'anno' || section === 'campo') && (
+            <>
+              <h4 className="font-semibold">
+                {section === 'anno' ? 'Impieghi per anno' : 'Impieghi per unità produttiva'} · {year}
+              </h4>
+              {!usage.rows.length && <p>Nessun quantitativo calcolabile per la selezione.</p>}
+              <ul className="divide-y">
+                {usage.rows.map((r, i) => (
+                  <li className="py-2" key={i}>
+                    <strong>{r.product}</strong> {r.parcel && ' · ' + r.parcel} ·{' '}
+                    {r.total.toLocaleString('it-IT', { maximumSignificantDigits: 12 })} {r.unit} · Interventi:{' '}
+                    {r.count}
+                  </li>
+                ))}
+              </ul>
+              {!!usage.missing && <p>Trattamenti con quantità da verificare: {usage.missing}.</p>}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  )
 }

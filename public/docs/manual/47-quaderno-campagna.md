@@ -10,9 +10,28 @@ Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**
 
 ## Piano di coltivazione
 
-Apri **Quaderno → Piano di coltivazione** e scegli **Unità produttive**, **Successioni colturali**, **Catasto**, **Piani di fertilizzazione**, **Piani di irrigazione**, **Piogge** o **Fotografie**. Scegli un campo dal filtro **Appezzamento** per consultarne i dati. In **Unità produttive → Gestisci appezzamenti e dati catastali** puoi creare un campo e collegarlo a un filare o a una zona per pianificare i lavori.
+Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campagna. Lascia **Appezzamento** su **Tutti** per vedere anche i dati dell’intero orto. Seleziona un campo per seguirne i lavori.
 
-Dal piano irriguo puoi salvare un programma per zona indicando data, frequenza, ora e durata. Spunta **Attiva il programma alla data di inizio** quando vuoi renderlo attivo. Gli interventi irrigui e le concimazioni già registrati si aprono nel registro delle operazioni. In **Piogge** confronta i dati meteo con le letture del pluviometro. In **Fotografie** archivia un’immagine con data dello scatto e campo, oppure apri una foto già presente nel fascicolo.
+1. **Unità produttive**. Controlla superficie e colture registrate. Seleziona il nome del campo per aprire la scheda. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
+2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
+3. **Catasto**. Verifica comune catastale, foglio, particella e subalterno. Apri la scheda del campo per controllare i riferimenti. Un trattino indica un dato mancante.
+4. **Piani di fertilizzazione**. Controlla le programmazioni e gli apporti previsti per data e prodotto. Usa **Apri il planner di fertilizzazione** per gestire un lavoro e torna al Quaderno per confrontarlo con gli interventi eseguiti.
+5. **Piani di irrigazione**. Con **Tutti** puoi consultare i programmi delle zone irrigue. Per un programma indica zona, data di inizio, frequenza, ora e durata. Se vuoi attivarlo, spunta **Attiva il programma alla data di inizio**. Puoi anche pianificare un singolo intervento.
+6. **Piogge**. Confronta il meteo giornaliero e le previsioni archiviate con le letture del pluviometro. Inserisci data e millimetri. Per attribuire la misura a una zona, seleziona un appezzamento collegato a quella zona. Una lettura di zero millimetri indica che hai effettuato la misura.
+7. **Fotografie**. Scegli il campo, indica data dello scatto e titolo, seleziona un JPEG o PNG fino a 4 MB e premi **Archivia foto**. Riapri la fotografia dal fascicolo per controllare l’allegato.
+
+## Magazzino
+
+Apri **Quaderno → Magazzino** e controlla il nome dell’orto. In **Agrofarmaci → Giacenze agrofarmaci** cerca un lotto per nome, codice, sostanza attiva o settore. Spunta **Includi giacenze a zero** per ritrovare i lotti esauriti.
+
+- **Carichi**. Apri **Carica un nuovo lotto**. Indica data, prodotto, lotto, quantità e unità. Puoi scegliere un fornitore dall’anagrafica o scriverne il nome e riportare DDT, fattura, settore e note. Premi **Registra lotto**. Dopo il salvataggio si apre l’elenco della campagna del movimento.
+- **Scarichi manuali**. Per un reso o uno smaltimento scegli il lotto, indica la quantità nella sua unità, la data e la causale. Se pertinenti, seleziona operatore e macchinario dalle anagrafiche aziendali. Premi **Registra scarico**. Prima di registrare un consumo per un trattamento, controlla lo scarico già presente nel registro del trattamento.
+- **Revoche e scadenze**. La vista controlla i lotti con saldo positivo. Puoi distinguere la scadenza del lotto, la revoca e la scadenza dell’autorizzazione. Il confronto usa il numero ministeriale e mostra la data del catalogo consultato. Un numero mancante o sconosciuto richiede verifica.
+- **Impieghi per anno** e **Impieghi per unità produttiva**. Scegli la campagna. Nella seconda vista puoi selezionare un appezzamento. I totali derivano dalle dosi dei trattamenti registrati e mostrano separatamente kg e litri. Controlla i trattamenti con quantità non calcolabile prima di usare il riepilogo.
+
+**Fertilizzanti** mostra prodotto, quantità, unità e scadenza dall’inventario dell’orto. **Sementi** e **Piantine** aprono i rispettivi archivi. **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
+
+Gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
 
 ## Consultare un orto archiviato
 

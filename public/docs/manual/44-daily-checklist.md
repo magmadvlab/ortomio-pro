@@ -43,7 +43,7 @@ Questa lista aiuta a organizzare il lavoro senza scambiare un suggerimento per u
 2. Confronta lavori pianificati, registrazioni e risultati. Scrivi le osservazioni mancanti nel percorso previsto.
 3. Lascia aperto ciò che non è stato fatto; non completare un’attività soltanto per svuotare la lista.
 4. Pianifica il controllo successivo quando devi verificare l’effetto di un intervento.
-5. Nel [Quaderno](./47-quaderno-campagna.md) verifica trattamenti, avvisi in **Controlli** e giacenze dei lotti utilizzati.
+5. Nel [Quaderno](./47-quaderno-campagna.md) verifica trattamenti, avvisi in **Controlli** e giacenze dei lotti utilizzati. In [Magazzino](./47-quaderno-campagna.md#magazzino) cerca il codice lotto e confronta il residuo con la quantità presente in azienda.
 6. Se devi condividere dati, usa **Export** per il terreno e il periodo corretti.
 
 ## Ogni settimana e dopo un cambiamento

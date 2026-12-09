@@ -4505,13 +4505,17 @@ export class SupabaseStorageProvider implements IStorageProvider {
   // Phyto Inventory
   async getPhytoInventory(gardenId: string): Promise<PhytoInventoryItemDB[]> {
     const client = this.ensureClient();
-    const { data, error } = await client
-      .from('phyto_inventory')
-      .select('*')
-      .eq('garden_id', gardenId)
-      .order('updated_at', { ascending: false });
-    if (error) throw error;
-    return (data || []) as any;
+    const rows: PhytoInventoryItemDB[] = [];
+    // Le pagine ordinate per identificativo restano stabili se cambia il saldo di un lotto.
+    const pageSize = 100;
+    for (;;) {
+      const { data, error } = await client.from('phyto_inventory').select('*')
+        .eq('garden_id', gardenId).order('id').range(rows.length, rows.length + pageSize - 1);
+      if (error) throw error;
+      rows.push(...(data ?? []) as PhytoInventoryItemDB[]);
+      if ((data?.length ?? 0) < pageSize) break;
+    }
+    return rows.sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''));
   }
 
   async getPhytoInventoryItem(id: string): Promise<PhytoInventoryItemDB | null> {

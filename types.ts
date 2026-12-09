@@ -1991,6 +1991,8 @@ export interface FertilizerInventoryItemDB {
 }
 
 export interface PhytoInventoryItemDB {
+  storage_location?: string | null
+  purchase_date?: string | null
   quantity_unit?: string
   registration_number?: string
   id: string
