@@ -3,6 +3,7 @@
  * Implements IStorageProvider for cloud storage via Supabase
  */
 
+import { missingTreatmentFields } from '../../services/treatmentCompletenessService';
 import { IStorageProvider } from '../core/storage/interface';
 import { Garden, GardenTask, SmartDevice, SmartDeviceAutomationLog, SeedPacket, HarvestLogData, PlantPhotoLog, MechanicalWorkRecord, TreatmentRecordDB, FertilizerInventoryItemDB, PhytoInventoryItemDB, CompostLogDB, FertilizerApplicationLogDB, GardenRow, GardenZone, FieldRow, PlantingBatch, PhenologyObservation, QualityResult } from '@/types';
 import { CustomCrop, CropLearningEvent } from '@/types/customCrop';
@@ -4727,7 +4728,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       notes, website, facebook, twitter, youtube, google_plus } = input;
     const values = { legal_name, vat_number, address, municipality, province, istat_code,
       organic_operator_code, certification_body, production_sectors, logo_png, company_history,
-      notes, website, facebook, twitter, youtube, google_plus };
+      notes, website, facebook, twitter, youtube, google_plus,
+      ...(input.notebook_identity === undefined ? {} : { notebook_identity: input.notebook_identity }) };
     const table = this.ensureClient().from('farm_profiles');
     const query = id ? table.update(values).eq('id', id).eq('cuaa', cuaa) : table.insert({ ...values, cuaa });
     const { data, error } = await query.select().single();
@@ -4809,6 +4811,11 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async createTreatment(treatment: Omit<TreatmentRecordDB, 'id' | 'user_id' | 'created_at'>): Promise<TreatmentRecordDB> {
+    if (treatment.planner_execution_id) {
+      const missing = missingTreatmentFields(treatment, true);
+      if (missing.length) throw new Error('Completa i dati obbligatori del trattamento · ' + missing.join(', '));
+    }
+
     validateTreatmentWater(treatment.water_volume_hl_per_ha, treatment.total_water_hl, treatment.water_application_mode);
     const client = this.ensureClient();
     const { data: { user } } = await client.auth.getUser();

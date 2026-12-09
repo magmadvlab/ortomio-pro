@@ -38,6 +38,16 @@ Dal [Quaderno di campagna](./47-quaderno-campagna.md) scegli **Esporta** per rip
 
 Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export identifica la versione `ortomio-notebook-v1`. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
 
+### Misura 10.1.1 – Produzione integrata (Basilicata)
+
+Apri **Quaderno → Stampe → Misura 10 – Produzione integrata (Basilicata)**. Il PDF usa l’orto e la campagna selezionati. Controlla anagrafica, superfici e cicli colturali, operazioni, trattamenti, fertilizzazioni, irrigazioni, raccolte, magazzini e macchine. I movimenti di magazzino sono riferiti alla campagna. Le giacenze sono quelle consultate al momento della stampa.
+
+Il PDF indica quali sezioni sono senza dati oppure non disponibili. È un prospetto OrtoMio per consultare le registrazioni aziendali. Verifica con il tuo CAA la documentazione applicabile all’impegno. [Avviso regionale Misura 10.1.1](https://europa.regione.basilicata.it/feasr/bando-misura-10-1-1-annualita-2022/)
+
+### SRA01 – Produzione integrata (Basilicata)
+
+Apri **Quaderno → Stampe → SRA01 – Produzione integrata (Basilicata)**. Il prospetto usa l’orto e la campagna selezionati e riporta i riferimenti del bando regionale 2026. La sezione SQNPI elenca i documenti del fascicolo identificati dal titolo o dalla categoria e pertinenti all’annualità. Controlla anche avvicendamento, protocolli registrati, irrigazioni, difesa, fertilizzazioni e movimenti. Il PDF serve a consultare le registrazioni aziendali. L’adesione SQNPI e la domanda di pagamento seguono le procedure del bando. [Bando SRA01 Basilicata 2026](https://basilicatacsr.it/bando-csr/sra01-produzione-integrata-annualita-2026/)
+
 ### Dati integrativi e copia privata
 
 Con il database aggiornato seleziona **Versione 2** nel modulo di esportazione e scegli il periodo. Lo schema `ortomio-notebook-v2` aggiunge totali calcolati, dati dichiarati e riferimenti storici. Le righe precedenti all’attivazione possono avere riferimenti mancanti. Verificale sugli originali. La versione 1 resta disponibile per compatibilità e non comprende le integrazioni.

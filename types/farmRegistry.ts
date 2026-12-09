@@ -1,3 +1,5 @@
+import type { FarmIdentity } from '../services/farmIdentity'
+
 export const productionSectors = ['Frutticolo', 'Orticolo', 'Cerealicolo', 'Viticolo', 'Floricolo', 'Zootecnico'] as const
 export const certificationBodySuggestions = ['ICEA','CCPB','Bioagricert','SUOLO E SALUTE','BIOS','QCertificazioni'] as const
 
@@ -6,6 +8,7 @@ export const farmWebFields = {
 } as const
 
 export interface FarmProfileDetails {
+  notebook_identity?: FarmIdentity
   organic_operator_code?: string
   certification_body?: string
   production_sectors?: string[]

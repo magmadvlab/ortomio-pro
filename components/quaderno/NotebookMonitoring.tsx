@@ -36,7 +36,7 @@ export function NotebookMonitoring(props: Props) {
   const { location, fields, today, readOnly } = props
   const { garden, parcel, year, detail } = location
   const section: Section = Object.hasOwn(monitoringSections, detail) ? (detail as Section) : 'soglie'
-  const { records, save, error, loading } = useNotebookMonitoring(garden)
+  const { records, save, error, loading, retry } = useNotebookMonitoring(garden, readOnly)
   const stock = useNotebookMaterials(section === 'rilievi' ? garden : '')
   const [task, setTask] = useState<InterventionData | null>(null)
   const [view, setView] = useState<'elenco' | 'gestione' | 'area'>('elenco')
@@ -72,9 +72,9 @@ export function NotebookMonitoring(props: Props) {
         ))}
       </nav>
       <h3 className="text-lg font-semibold">{monitoringSections[section]}</h3>
-      <p>Le nuove registrazioni sono salvate in questo browser per il tuo account e l’orto selezionato.</p>
+      <p>Le registrazioni sono consultabili da ogni sessione del tuo account per l’orto selezionato.</p>
       {error ? (
-        <p role="alert">{error}</p>
+        <p role="alert">{error} <button type="button" className="underline" onClick={retry}>Riprova</button></p>
       ) : loading ? (
         <p role="status">Caricamento…</p>
       ) : (

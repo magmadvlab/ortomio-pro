@@ -10,6 +10,7 @@ import { NotebookFarmProfile } from './NotebookFarmProfile'
 import { FarmResources } from './FarmResources'
 import { AllGardenDocuments, RecordDocuments } from './DocumentLinks'
 
+const estatesTitle = 'Isole aziendali / Poderi / Lotti'
 const supplierTypes:Record<string,string>={SEED:'Sementi',FERTILIZER:'Fertilizzanti',PESTICIDE:'Fitosanitari',EQUIPMENT:'Attrezzature',SERVICE:'Servizi'}
 const statuses:Record<string,string>={APPROVED:'Approvato',CONDITIONAL:'Con riserva',SUSPENDED:'Sospeso',REJECTED:'Respinto'}
 type Props={garden:string;year:number;parcel?:string;detail:string;readOnly:boolean;children:React.ReactNode;gardens:{id:string;name:string}[]}
@@ -21,7 +22,7 @@ export function NotebookDirectory({garden,year,parcel,detail,readOnly,children,g
     <h2 className="text-xl font-semibold">{directoryTab}</h2>
     <nav aria-label="Anagrafiche del Quaderno" className="flex flex-wrap gap-2">
       {Object.entries({...directorySections,documents:'Fascicolo documenti'}).map(([key,title])=>
-        <Link key={key} className={secondary} aria-current={section===key?'page':undefined} href={href(key)}>{title}</Link>)}
+        <Link key={key} className={secondary} aria-current={section===key?'page':undefined} href={href(key)}>{key==='farm_estates'?estatesTitle:title}</Link>)}
     </nav>
     {section==='documents'?<>
       {gardens.length>1&&<details className="rounded-lg border p-3" onToggle={e=>setSearchAll(e.currentTarget.open)}>
@@ -76,7 +77,7 @@ function DirectoryList({garden,year,section,id,readOnly,href}:Omit<Props,'childr
     }catch(e){setError(registryError(e))}finally{setBusy(false)}
   }
   return <section className="space-y-3">
-    <h3 className="font-semibold">{directorySections[section]}</h3>
+    <h3 className="font-semibold">{section==='farm_estates'?estatesTitle:directorySections[section]}</h3>
     {error&&<p role="alert">{error} <button type="button" className="underline" onClick={()=>setRevision(n=>n+1)}>Riprova</button></p>}
     {!ready&&!error&&<p role="status">Caricamento…</p>}
     {ready&&(!id?<><ul className="divide-y">{rows.map(item=><li key={item.id} className="py-2"><Link className="underline" href={href(section+':'+item.id)}>{item.name}</Link></li>)}</ul>

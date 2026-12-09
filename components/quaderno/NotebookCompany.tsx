@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { directoryTab, type DirectorySection } from '@/services/notebookDirectory'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 
-const sections = [
+export const companySections = [
   { title: 'Anagrafica azienda', detail: 'farm_profiles', description: 'Denominazione, CUAA e sede aziendale.' },
   { title: 'Gestione documenti', detail: 'documents', description: 'Fascicolo, allegati e documenti sostitutivi.' },
   { title: 'Isole aziendali / Poderi / Lotti', detail: 'farm_estates', description: 'Poderi e unità produttive associate. La gestione separata di isole e lotti è da completare.' },
@@ -17,7 +17,7 @@ export function NotebookCompany({ location }: { location: NotebookLocation }) {
   return <section aria-labelledby="quaderno-azienda" className="space-y-3">
     <h2 id="quaderno-azienda" className="text-xl font-semibold">Azienda</h2>
     <ul className="divide-y rounded-xl border bg-white">
-      {sections.map(item => <li key={item.detail} className="space-y-1 px-4 py-3">
+      {companySections.map(item => <li key={item.detail} className="space-y-1 px-4 py-3">
         <Link className="font-semibold text-teal-800 underline" href={href(item.detail)}>{item.title}</Link>
         <p className="text-sm text-gray-600">{item.description}</p>
         {item.detail === 'farm_estates' && <Link className="inline-block text-sm text-teal-800 underline" href={href('farm_parcels')}>

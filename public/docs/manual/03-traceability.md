@@ -14,6 +14,12 @@ Per ricostruire una produzione usa le schede di piante e lotti, i registri degli
 4. Se una provenienza manca, segnalala come mancante invece di dedurla da un nome simile.
 5. Esporta soltanto il perimetro verificato e conserva i riferimenti di origine.
 
+## Rintracciare una partita in uscita
+
+In **Quaderno → Rintracciabilità → Partite di produzione → Produzioni in uscita**, cerca il numero DDT oppure filtra per produzione, unità produttiva o anno. Apri la partita per consultare il destinatario, le quantità e i colli. Ogni riga rimanda alla raccolta di origine e conserva la coltura, la varietà e le unità produttive individuate al momento del salvataggio.
+
+Per verificare quanta produzione è ancora disponibile, torna a **Produzioni aziendali** e controlla la quantità residua della raccolta. Per registrare un’uscita, segui la procedura del Quaderno. [Partite di produzione nel manuale del Quaderno](./47-quaderno-campagna.md#partite-di-produzione)
+
 ## Quando intervenire
 
 Quando un collegamento manca, un identificativo è ambiguo o devi preparare un dossier. Verifica prima di cancellare o rinominare dati che potrebbero essere usati nello storico.

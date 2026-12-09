@@ -18,7 +18,7 @@ export function TreatmentMonitoring({
   entry: NotebookEntry
   readOnly: boolean
 }) {
-  const { records, error, loading, save } = useNotebookMonitoring(garden)
+  const { records, error, loading, save, retry } = useNotebookMonitoring(garden, readOnly)
   const today = useRegistrationDay()
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState('')
@@ -67,7 +67,7 @@ export function TreatmentMonitoring({
         Data del trattamento · <time dateTime={entry.date}>{dateIt(entry.date)}</time>
       </p>
       {error ? (
-        <p role="alert">{error}</p>
+        <p role="alert">{error} <button type="button" className="underline" onClick={retry}>Riprova</button></p>
       ) : loading ? (
         <p>Caricamento…</p>
       ) : (

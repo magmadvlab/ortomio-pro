@@ -59,6 +59,7 @@ export interface UnifiedOperationRequest {
 
   // Treatment register (Reg. UE 2023/564)
   cropName?: string;
+  eppoCode?: string;
   treatmentKind?: string;
   treatmentReason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient';
   operatorName?: string;
@@ -577,7 +578,7 @@ export class UnifiedOperationsService {
       total_water_hl: request.totalWaterHl ?? undefined,
       production_unit_ids: request.productionUnitIds?.length ? orderedUnitIds(request.productionUnitIds) : undefined,
       crop_name: cropName,
-      eppo_code: resolveEppo(cropName),
+      eppo_code: request.eppoCode || resolveEppo(cropName),
       treatment_date: request.operationDate,
       application_time: request.operationTime,
       product_name: request.productName || 'Prodotto generico',

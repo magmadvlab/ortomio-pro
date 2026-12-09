@@ -1,0 +1,149 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { directoryRows, type DirectoryRow } from '@/services/notebookDirectory'
+import { notebookOperationForms, tankCalculation } from '@/services/notebookOperationForms'
+import { planPages } from '@/services/cultivationPlan'
+import { control, primary, secondary } from './FarmProfileForm'
+import { planClient, PlanList } from './PlanList'
+
+type Choice = { id: string; name: string }
+type RecordRow = {
+  id: string; occurred_on: string; details: Record<string, string | number | boolean>
+  parcel_ids: string[]; operator_ids: string[]; equipment_ids: string[]; notes: string
+}
+
+function Choices({ name, label, rows }: { name: string; label: string; rows: Choice[] }) {
+  return <fieldset className="space-y-1">
+    <legend className="font-medium">{label}</legend>
+    {rows.length ? rows.map(row => <label key={row.id} className="block">
+      <input type="checkbox" name={name} value={row.id}/> {row.name}
+    </label>) : <p className="text-sm">Nessuna voce disponibile.</p>}
+  </fieldset>
+}
+
+export function PersistentOperation({ operation, garden, year, parcel, plots, today, readOnly }: {
+  operation: string; garden: string; year: number; parcel: string; plots: Choice[]; today: string; readOnly: boolean
+}) {
+  const definition = notebookOperationForms[operation]
+  const calculator = operation === 'Calcola botte'
+  const [creating, setCreating] = useState(false)
+  const [localized, setLocalized] = useState(false)
+  const [revision, refresh] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [resources, setResources] = useState<{operators: DirectoryRow[]; equipment: DirectoryRow[]}>()
+  const pending = useRef(false)
+  const requestId = useRef('')
+  useEffect(() => {
+    if (calculator) return
+    let active = true
+    const db = planClient()
+    void Promise.all([directoryRows(db, garden, 'farm_operators'),
+      directoryRows(db, garden, 'farm_equipment')]).then(([operators, equipment]) => {
+      if (active) setResources({operators, equipment})
+    }, () => { if (active) setError('Impossibile leggere operatori e attrezzature.') })
+    return () => { active = false }
+  }, [garden, calculator])
+  const load = useCallback(async () => {
+    const db = planClient()
+    return await planPages(offset => {
+      let query = db.from('notebook_operation_records').select('*').eq('garden_id', garden).eq('operation', operation)
+        .gte('occurred_on', year+'-01-01').lte('occurred_on', year+'-12-31')
+      if (parcel && definition.units) query = query.contains('parcel_ids', [parcel])
+      return query.order('occurred_on', {ascending:false}).order('id').range(offset, offset+99)
+    }) as RecordRow[]
+  }, [definition.units, garden, operation, parcel, year])
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending.current || readOnly) return
+    pending.current = true
+    setBusy(true)
+    setError('')
+    try {
+      const form = new FormData(event.currentTarget)
+      const date = String(form.get('date'))
+      const parcels = form.getAll('parcel').map(String)
+      if (!date.startsWith(year+'-') || date>today) throw Error('Seleziona una data valida nella campagna.')
+      if (definition.units && !parcels.length) throw Error('Seleziona almeno un’unità produttiva.')
+      const details: Record<string, string | number | boolean> = {}
+      for (const [key,label,type,optional] of definition.fields) {
+        if (type === 'boolean') { details[key] = form.has(key); continue }
+        const value = String(form.get(key) ?? '').trim()
+        if (!value && optional) continue
+        if (!value) throw Error('Compila '+label+'.')
+        const amount = Number(value)
+        if (type === 'number' && (!Number.isFinite(amount) || amount < 0)) throw Error('Verifica '+label+'.')
+        details[key] = type === 'number' ? amount : value
+      }
+      if (operation === 'Irrigazioni' && localized &&
+        (typeof details.until !== 'string' || details.until < date || !details.frequency))
+        throw Error('Indica data di fine e frequenza dell’irrigazione localizzata.')
+      if (calculator) Object.assign(details, tankCalculation(Number(details.area), Number(details.width),
+        Number(details.capacity), Number(details.nozzles), Number(details.flow), Number(details.speed)))
+      requestId.current ||= crypto.randomUUID()
+      const {error} = await planClient().from('notebook_operation_records').insert({
+        id: requestId.current, garden_id: garden, operation, occurred_on: date, parcel_ids: parcels,
+        operator_ids: form.getAll('operator').map(String), equipment_ids: form.getAll('equipment').map(String),
+        details, notes: String(form.get('notes') ?? '').trim(),
+      })
+      if (error) throw Error(error.message)
+      requestId.current = ''
+      setCreating(false)
+      setLocalized(false)
+      refresh(value => value + 1)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Salvataggio non riuscito.')
+    } finally { pending.current = false; setBusy(false) }
+  }
+
+  return <div className="space-y-4 py-3">
+    <div className="flex flex-wrap gap-2">
+      <button type="button" className={secondary} disabled={busy} onClick={() => setCreating(false)}>Elenco</button>
+      {!readOnly && <button type="button" className={primary} onClick={() => setCreating(true)}>
+        {calculator ? 'Nuovo calcolo' : 'Nuova operazione'}
+      </button>}
+    </div>
+    {error && <p role="alert">{error}</p>}
+    {creating ? <form onSubmit={save} className="space-y-4">
+      <label className="block">Data<input name="date" type="date" required min={year+'-01-01'}
+        max={year+'-12-31'<today ? year+'-12-31' : today} className={control}/></label>
+      {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {definition.fields.map(([key,label,type,optional]) => {
+          const conditional = operation === 'Irrigazioni' && (key === 'until' || key === 'frequency')
+          if (conditional && !localized) return null
+          return <label key={key} className="block">{label}
+            {type === 'boolean' ? <input className="ml-2" name={key} type="checkbox"
+              onChange={event => { if (operation === 'Irrigazioni') setLocalized(event.target.checked) }}/> :
+              <input className={control} name={key} type={type ?? 'text'} required={!optional || conditional}
+                step={type === 'number' ? (['workers','nozzles'].includes(key) ? '1' : 'any') : undefined}
+                min={type === 'number' ? 0 : undefined} maxLength={500}/>}
+          </label>
+        })}
+      </div>
+      {!calculator && resources && <Choices name="operator" label="Operatori" rows={resources.operators}/>}
+      {definition.equipment && resources && <Choices name="equipment" label="Attrezzature" rows={resources.equipment}/>}
+      {!calculator && <label className="block">Nota<textarea name="notes" className={control} maxLength={4000}/></label>}
+      <button className={primary} disabled={busy || (!calculator && !resources)}>{calculator ? 'Calcola e salva' : 'Salva'}</button>
+    </form> : <PlanList key={revision} title={calculator ? 'Calcoli salvati' : 'Registrazioni'} load={load}
+      empty={calculator ? 'Nessun calcolo salvato.' : 'Nessuna registrazione per la campagna selezionata.'}>{rows =>
+        <ul className="divide-y">{rows.map(row => <li key={row.id} className="py-2">
+          <details>
+            <summary>{row.occurred_on.split('-').reverse().join('/')} · {String(row.details.product ?? row.details.method ?? operation)}</summary>
+            <dl className="space-y-1 py-2">
+              {definition.fields.map(([key,label]) => row.details[key] === undefined ? null :
+                <div key={key}><dt className="inline font-medium">{label}</dt> <dd className="inline">{typeof row.details[key] === 'boolean' ? row.details[key] ? 'Sì' : 'No' : row.details[key]}</dd></div>)}
+              {calculator && <><div>Acqua totale · {Number(row.details.waterLitres).toLocaleString('it-IT')} L</div>
+                <div>Botti · {row.details.tanks}</div><div>Durata · {Number(row.details.minutes).toLocaleString('it-IT')} min</div></>}
+              {([[row.parcel_ids, plots, 'Unità produttive'], [row.operator_ids, resources?.operators, 'Operatori'],
+                [row.equipment_ids, resources?.equipment, 'Attrezzature']] as const).map(([ids, choices, label]) =>
+                  ids.length ? <div key={label}>{label} · {ids.map(id => choices?.find(choice => choice.id===id)?.name ?? id).join(', ')}</div> : null)}
+              {row.notes && <div>Nota · {row.notes}</div>}
+            </dl>
+          </details>
+        </li>)}</ul>}
+    </PlanList>}
+  </div>
+}

@@ -68,9 +68,11 @@ test('time, operator, authorization number, pest are persisted as fields', async
 })
 
 
+const treatmentContext = {registrationNumber:'12345'}
 const plannerTreatment = {
   id: 'planner-1', gardenId: 'garden-1', scheduledDate: '2020-03-15', treatmentType: 'pest_control',
   productName: 'Prodotto di prova', dosage: 2, dosageUnit: 'g', applicationMethod: 'spray',
+  eppoCode: 'SOLLC', operatorName: 'Ada', applicationTime: '08:00', actualCoverage: 100, targetPest: 'Peronospora',
 } as NutritionTreatment
 
 test('il planner registra il giorno effettivo scelto anche se la data prevista è diversa', async () => {
@@ -81,10 +83,10 @@ test('il planner registra il giorno effettivo scelto anche se la data prevista �
       return { id: 't1', ...record }
     },
   } as unknown as IStorageProvider
-  await executeNutritionTreatmentThroughUnifiedService(storage, { ...plannerTreatment, actualApplicationDate: '2020-03-11' })
+  await executeNutritionTreatmentThroughUnifiedService(storage, { ...plannerTreatment, actualApplicationDate: '2020-03-11' }, treatmentContext)
   assert.deepEqual(saved, ['2020-03-11'])
   for (const date of [undefined, '', '2020-02-31', '2020-03-11T00:00:00Z', '9999-12-31']) {
-    await assert.rejects(executeNutritionTreatmentThroughUnifiedService(storage, { ...plannerTreatment, actualApplicationDate: date }), /data effettiva/)
+    await assert.rejects(executeNutritionTreatmentThroughUnifiedService(storage, { ...plannerTreatment, actualApplicationDate: date }, treatmentContext), /data effettiva/)
   }
   assert.equal(saved.length, 1)
 })
@@ -95,7 +97,7 @@ test('una registrazione già esistente con data diversa impedisce di confermare 
   } as unknown as IStorageProvider
   await assert.rejects(executeNutritionTreatmentThroughUnifiedService(storage, {
     ...plannerTreatment, actualApplicationDate: '2020-03-11',
-  }), /già registrato con data effettiva 2020-03-12/)
+  }, treatmentContext), /già registrato con data effettiva 2020-03-12/)
 })
 
 test('il link Nuova operazione apre solo il modulo fitosanitario dell’orto selezionato, senza precompilare giorno o categoria', () => {
@@ -130,9 +132,9 @@ test('le unità del Piano vengono trasmesse a un solo registro ed è rilevato un
     },
   } as unknown as IStorageProvider
   const plan = { ...plannerTreatment, actualApplicationDate: '2020-03-11' }
-  await executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['b','a','b'] })
-  await executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['a','b'] })
-  await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['a'] }), /unità produttive/)
+  await executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['b','a','b'] }, treatmentContext)
+  await executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['a','b'] }, treatmentContext)
+  await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, productionUnitIds: ['a'] }, treatmentContext), /unità produttive/)
   assert.deepEqual(registered?.production_unit_ids, ['a','b'])
   assert.equal(writes, 1)
 })
@@ -147,13 +149,13 @@ test('il registro verifica modalità, volume per ha e totale acqua su ogni confe
   } as unknown as IStorageProvider
   const plan: NutritionTreatment = { ...plannerTreatment, actualApplicationDate: '2020-03-11',
     waterApplicationMode: 'low_ultralow', waterVolumeHlPerHa: 0, totalWaterHl: 3.75 }
-  await executeNutritionTreatmentThroughUnifiedService(provider, plan)
+  await executeNutritionTreatmentThroughUnifiedService(provider, plan, treatmentContext)
   assert.equal(saved?.water_application_mode, 'low_ultralow')
   assert.equal(saved?.water_volume_hl_per_ha, 0)
   assert.equal(saved?.total_water_hl, 3.75)
-  await executeNutritionTreatmentThroughUnifiedService(provider, plan)
+  await executeNutritionTreatmentThroughUnifiedService(provider, plan, treatmentContext)
   for (const change of [{ waterVolumeHlPerHa: undefined }, { totalWaterHl: 4 }, { waterApplicationMode: 'normal' as const }]) {
-    await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, ...change }), /acqua registrati/)
+    await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, ...change }, treatmentContext), /acqua registrati/)
   }
 })
 
@@ -161,11 +163,22 @@ test('valida i dati acqua prima di scrivere e consente misure parziali', async (
   const { svc, saved } = setup()
   const plan = { ...base, quantity: 1, unit: 'g' }
   for (const change of [{ totalWaterHl: NaN }, { waterVolumeHlPerHa: Infinity }, { totalWaterHl: -1 }, { waterApplicationMode: 'inesistente' }]) {
-    await assert.rejects(svc.createTreatmentOperation({ ...plan, ...change }), /acqua/)
+    await assert.rejects(svc.createTreatmentOperation({ ...plan, ...change }, treatmentContext), /acqua/)
   }
   assert.equal(saved.length, 0)
   await svc.createTreatmentOperation({ ...plan, totalWaterHl: 0 })
   assert.equal(saved[0].water_volume_hl_per_ha, undefined)
   assert.equal(saved[0].water_application_mode, undefined)
   assert.equal(saved[0].total_water_hl, 0)
+})
+
+test('un trattamento incompleto viene rifiutato prima della scrittura', async () => {
+  let writes = 0
+  const provider = {createTreatment:async()=>{writes++;throw Error('scrittura inattesa')}} as unknown as IStorageProvider
+  const treatment = {...plannerTreatment,actualApplicationDate:'2020-03-11'}
+  for(const [patch,label] of [[{targetPest:undefined},'Avversità'],[{actualCoverage:0},'Superficie'],[{applicationTime:''},'Ora']] as const){
+    await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider,{...treatment,...patch},treatmentContext),new RegExp(label))
+  }
+  await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider,treatment),/autorizzazione/)
+  assert.equal(writes,0)
 })

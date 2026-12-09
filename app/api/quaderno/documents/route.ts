@@ -39,16 +39,19 @@ export async function POST(req:NextRequest){
     const file=form.get('file')
     if(!parsed.success||!(file instanceof File)||!file.size||file.size>4_194_304)return error(400)
     const m=parsed.data
+    const company=form.get('company_document')==='true'
+    const start=z.union([z.iso.date(),z.literal('')]).safeParse(form.get('valid_from')??'')
+    if(!start.success||(start.data&&m.valid_until&&start.data>m.valid_until))return error(400)
     if(m.supersedes&&!m.reason)return error(400)
     const bytes=new Uint8Array(await file.arrayBuffer())
     const mime=isDocumentType(bytes)
-    if(!mime||file.type!==mime||(m.category==='Fotografia di campo'&&!mime.startsWith('image/')))return error(415)
+    if(!mime||(company&&mime!=='application/pdf')||file.type!==mime||(m.category==='Fotografia di campo'&&!mime.startsWith('image/')))return error(415)
     const db=getSupabaseClient(), id=randomUUID(), path=garden+'/'+randomUUID()
     const storage=db.storage.from(bucket)
     const upload=await storage.upload(path,bytes,{contentType:mime,upsert:false})
     if(upload.error)return error(503)
     const {error:failed}=await db.from('notebook_documents').insert({...m,id,created_by:user.id,garden_id:garden,path,
-      valid_until:m.valid_until||null,supersedes:m.supersedes||null,sha256:createHash('sha256').update(bytes).digest('hex')})
+      valid_until:m.valid_until||null,...(company?{company_document:true,valid_from:start.data||null}:{}),supersedes:m.supersedes||null,sha256:createHash('sha256').update(bytes).digest('hex')})
     if(failed){
       // Se la risposta DB si è persa, un file già referenziato deve rimanere disponibile.
       const probe=await db.from('notebook_documents').select('id').eq('path',path).maybeSingle()

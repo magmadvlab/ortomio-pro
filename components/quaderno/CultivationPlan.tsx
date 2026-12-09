@@ -1,9 +1,15 @@
 'use client'
 
+import { HomogeneousPlanAreas } from './HomogeneousPlanAreas'
+import { NotebookCadastre } from './NotebookCadastre'
+import { CycleReferences } from './CycleReferences'
+import { useAuth } from '@/packages/core/hooks/useAuth'
+import { verifyCycleCoverage } from '@/services/productionCycleStorage'
+import { ProductionUnitCycles } from './ProductionUnitCycles'
 import Link from 'next/link'
 import { useState } from 'react'
 import { PlanList, planClient } from './PlanList'
-import { matchesNotebookParcel, type NotebookEntry } from '@/services/campaignNotebookService'
+import { type NotebookEntry } from '@/services/campaignNotebookService'
 import { entryKey, notebookHref } from '@/services/workspaceNavigation'
 import {
   inUnit,
@@ -19,15 +25,14 @@ import { control, primary, secondary } from './FarmProfileForm'
 import { PlanIrrigationSchedule } from './PlanIrrigationSchedule'
 import { PlanRain, PlanPhotos } from './PlanObservations'
 
-type Props = PlanContext & { entries: NotebookEntry[]; readOnly: boolean; farmHref: string }
+type Props = PlanContext & { entries: NotebookEntry[]; cycleEntries?: NotebookEntry[]; readOnly: boolean; farmHref: string }
 export function CultivationPlan(props: Props) {
   const { location, data, entries, readOnly, farmHref } = props
   const { garden, year, parcel, detail } = location
-  const section = planSection(detail)
+  const section = planSection(detail.split(':')[0])
   const actual = entries.filter((e) =>
     section === 'fertilizzazione' ? e.kind === 'Concimazione' : e.kind === 'Irrigazione',
   )
-  const parcels = (data.farm_parcels ?? []).filter((p) => !parcel || p.id === parcel)
   const returnQuery = new URLSearchParams({ garden, returnTo: notebookHref(location) })
   const [revision, setRevision] = useState(0)
   const refresh = () => setRevision((n) => n + 1)
@@ -46,76 +51,24 @@ export function CultivationPlan(props: Props) {
           </Link>
         ))}
       </nav>
+      {!section && (
+        <section aria-labelledby="plan-register-heading" className="space-y-3 rounded-xl border p-4">
+          <h3 id="plan-register-heading" className="font-semibold">Dati per il registro dei trattamenti</h3>
+          <ul className="flex flex-wrap gap-2">
+            <li><Link className={secondary} href={notebookHref({...location,tab:'Anagrafiche e documenti',detail:'farm_profiles'})}>Dati anagrafici</Link></li>
+            <li><Link className={secondary} href={notebookHref({...location,detail:'unita'})}>Unità produttive</Link></li>
+            <li><Link className={secondary} href={notebookHref({...location,tab:'Trattamenti',detail:''})}>Trattamenti fitosanitari effettuati</Link></li>
+          </ul>
+        </section>
+      )}
       {section && (
         <div className="space-y-5 text-sm" key={revision}>
           <h3 className="text-lg font-semibold">{planSections[section]}</h3>
-          {(section === 'unita' || section === 'catasto') && (
-            <>
-              {section === 'unita' && <Link className="font-medium underline" href={notebookHref({...location,tab:'Appezzamenti e colture',detail:''})}>Riepilogo appezzamenti e colture</Link>}
-              {!parcels.length && <p>Nessun appezzamento per questa selezione.</p>}
-              <ul className="divide-y">
-                {parcels.map((p) => {
-                  const ops = entries.filter((e) => matchesNotebookParcel(e, String(p.id)))
-                  const fields =
-                    section === 'catasto'
-                      ? [
-                          ['Comune catastale', p.cadastral_municipality],
-                          ...('belfiore_code' in p ? [['Codice Belfiore', p.belfiore_code]] : []),
-                          ...('census_section' in p ? [['Sezione censuaria', p.census_section]] : []),
-                          ['Foglio', p.sheet],
-                          ['Particella', p.parcel],
-                          ['Subalterno', p.subparcel],
-                          ['PCG', p.pcg_reference],
-                        ]
-                      : [
-                          ['Superficie', p.area_ha == null ? null : p.area_ha + ' ha'],
-                          [
-                            'Colture della campagna',
-                            [...new Set(ops.map((e) => e.crop).filter(Boolean))].join(', ') ||
-                              'Nessuna registrata',
-                          ],
-                        ]
-                  return (
-                    <li className="space-y-2 py-3" key={String(p.id)}>
-                      <Link
-                        className="font-semibold underline"
-                        href={notebookHref({
-                          ...location,
-                          tab: 'Anagrafiche e documenti',
-                          detail: 'farm_parcels:' + p.id,
-                        })}
-                      >
-                        {p.name}
-                      </Link>
-                      <dl className="flex flex-wrap gap-x-6 gap-y-2">
-                        {fields.map(([label, value]) => (
-                          <div key={String(label)}>
-                            <dt className="text-gray-600">{label}</dt>
-                            <dd>{value == null || value === '' ? '—' : value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                      {section === 'unita' && (
-                        <Link
-                          className="underline"
-                          href={notebookHref({ ...location, detail: 'successioni', parcel: String(p.id) })}
-                        >
-                          Apri le successioni di {p.name}
-                        </Link>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              {!readOnly && (
-                <Link className={secondary} href={farmHref}>
-                  Gestisci appezzamenti e dati catastali
-                </Link>
-              )}
-            </>
-          )}
+          {section === 'unita' && <ProductionUnitCycles {...props} entries={props.cycleEntries??entries}/> }
+          {section === 'catasto' && <NotebookCadastre {...props}/>}
           {section === 'successioni' && (
             <>
+              <CycleReferences location={location} cadastralParcels={data.farm_parcels??[]} readOnly={readOnly}/>
               <PlanList
                 title="Cicli colturali"
                 load={async () => {
@@ -149,6 +102,7 @@ export function CultivationPlan(props: Props) {
             <>
               <PlanList
                 title="Programmazioni di fertilizzazione"
+                renderEmpty
                 load={async () => {
                   const programs = await planPages((offset) =>
                     planClient()
@@ -162,7 +116,6 @@ export function CultivationPlan(props: Props) {
                       .range(offset, offset + 99),
                   )
                   return programs
-                    .filter((r) => inUnit(props, r.field_row_id, r.zone_id))
                     .flatMap((r) => {
                       const applications = Array.isArray(r.treatments)
                         ? r.treatments.filter((t) => t?.treatmentType === 'fertilization')
@@ -171,16 +124,17 @@ export function CultivationPlan(props: Props) {
                     })
                 }}
               >
-                {(rows) => (
+                {(rows) => <>
+                  <HomogeneousPlanAreas location={location} plans={rows} readOnly={readOnly}/>
                   <ul>
-                    {rows.map((r) => (
+                    {rows.filter(r=>inUnit(props,r.field_row_id,r.zone_id)).map((r) => (
                       <li key={r.id}>
                         {r.name} · {r.is_active ? 'Attiva' : 'Sospesa'} ·{' '}
                         {r.applications.map((t) => [t.productName, t.dosage, t.dosageUnit].join(' ')).join(', ')}
                       </li>
                     ))}
                   </ul>
-                )}
+                </>}
               </PlanList>
               <PlanList
                 title="Apporti programmati"
@@ -221,9 +175,9 @@ export function CultivationPlan(props: Props) {
           )}
           {section === 'irrigazione' && (
             <>
-              {!parcel ? (
                 <PlanList
                   title="Programmi delle zone irrigue"
+                  renderEmpty
                   load={() =>
                     planPages((offset) =>
                       planClient()
@@ -251,22 +205,21 @@ export function CultivationPlan(props: Props) {
                     )
                   }
                 >
-                  {(rows) => (
-                    <ul>
+                  {(rows) => <>
+                    <HomogeneousPlanAreas kind="irrigation" location={location} readOnly={readOnly}
+                      plans={rows.map(row=>({id:row.id,name:[row.name,row.zone?.name].filter(Boolean).join(' · ')}))}/>
+                    {!parcel ? <ul>
                       {rows.map((r) => (
                         <li key={r.id}>
-                          {r.name} · {r.zone.name} · {r.start_date} – {r.end_date || 'senza scadenza'} ·{' '}
+                          {r.name} · {r.zone?.name} · {r.start_date} – {r.end_date || 'senza scadenza'} ·{' '}
                           {r.duration_minutes} min · {r.is_active ? 'Attivo' : 'Sospeso'}
                         </li>
                       ))}
-                    </ul>
-                  )}
+                    </ul> : <Link className="underline" href={notebookHref({...location,parcel:''})}>
+                      Vedi i programmi di tutte le zone irrigue dell’orto
+                    </Link>}
+                  </>}
                 </PlanList>
-              ) : (
-                <Link className="underline" href={notebookHref({ ...location, parcel: '' })}>
-                  Vedi i programmi di tutte le zone irrigue dell’orto
-                </Link>
-              )}
               {!readOnly && !parcel && <PlanIrrigationSchedule garden={garden} year={year} refresh={refresh} />}
               <PlannedTasks ctx={props} irrigation readOnly={readOnly} refresh={refresh} />
               {!readOnly && (
@@ -325,6 +278,7 @@ function PlannedTasks({
   refresh: () => void
 }) {
   const { garden, year, parcel } = ctx.location
+  const {user}=useAuth()
   const unit = selectedUnit(ctx)
   const mapped = !parcel || !!(unit?.field_row_id || unit?.zone_id)
   const [busy, setBusy] = useState(false)
@@ -375,6 +329,7 @@ function PlannedTasks({
               setError('')
               setBusy(true)
               try {
+                if(typeof target?.id==='string')await verifyCycleCoverage(user?.id,garden,[target.id],String(form.get('date')??''))
                 const { error } = await planClient()
                   .from('garden_tasks')
                   .insert({
@@ -389,8 +344,8 @@ function PlannedTasks({
                   })
                 if (error) throw error
                 refresh()
-              } catch {
-                setError('Salvataggio non confermato. Aggiorna il Piano per verificare.')
+              } catch (cause) {
+                setError(cause instanceof Error?cause.message:'Salvataggio non confermato. Aggiorna il Piano per verificare.')
               } finally {
                 setBusy(false)
               }

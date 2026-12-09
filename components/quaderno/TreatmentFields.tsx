@@ -17,9 +17,9 @@ import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatme
 import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
-export function TreatmentFields({ gardenId, form, product, change, disabled }: {
+export function TreatmentFields({ gardenId, form, product, change, disabled, fieldError }: {
   gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
-  change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean
+  change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean; fieldError?:(key:import('@/services/treatmentCompletenessService').TreatmentRequiredField)=>React.ReactNode
 }) {
   const { storageProvider: storage } = useStorage()
   const [rows,setRows]=useState<FieldRow[]>([])
@@ -82,12 +82,15 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     <label>Coltura EPPO<select name="eppo" className={control} value={form.eppoCode ?? ''} onChange={e=>change({eppoCode:e.target.value || null})}>
       <option value="">{eppoCandidates(crop).length>1 ? 'Più colture possibili, scegli' : 'Seleziona coltura'}</option>
       {choices.map(([code,names])=><option key={code} value={code}>{names.join(' / ')} · {code}</option>)}
-    </select></label>
+    </select>{fieldError?.('eppo_code')}</label>
     <label>Avversità bersaglio<input className={control} list="target-pests" value={form.targetPest ?? ''} onChange={e=>change({targetPest:e.target.value})}/>
-      <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist></label>
+      <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist>{fieldError?.('target_pest')}</label>
     <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
       {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>
-    <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={farmOperatorId=>change({farmOperatorId})} disabled={disabled}/>
+    <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={(farmOperatorId,operatorName)=>change({farmOperatorId,operatorName})} disabled={disabled}/>
+    <label>Nome dell’operatore<input className={control} value={form.operatorName??''}
+      readOnly={!!form.farmOperatorId&&!!form.operatorName}
+      onChange={event=>change({operatorName:event.target.value})}/>{fieldError?.('operator_name')}</label>
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
     <div>
       <label>Lotto da scaricare<select name="inventoryId" className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>

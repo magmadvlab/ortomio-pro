@@ -1,3 +1,4 @@
+import { validateFarmIdentity } from './farmIdentity'
 import type { FarmProfileInput, FarmParcelInput, FarmRegistryStorage, ImportedParcel } from '../types/farmRegistry'
 import { productionSectors, farmWebFields, type FarmProfileDetails } from '../types/farmRegistry'
 import { isValidCuaa, isValidFiscalNumber, normalizeCuaa } from '../utils/cuaa'
@@ -11,6 +12,12 @@ export async function saveFarmProfile(storage: Pick<FarmRegistryStorage, 'upsert
   if (province && !/^[A-Z]{2}$/.test(province)) throw new Error('Indica la sigla della provincia.')
   if (input.istat_code.trim() && !/^\d{6}$/.test(input.istat_code.trim())) throw new Error('Il codice ISTAT deve avere sei cifre.')
   const details: FarmProfileDetails = {}
+  if (input.notebook_identity !== undefined) {
+    if (![input.address, input.municipality, input.province].every(value => value.trim())) {
+      throw new Error('Inserisci indirizzo, comune e provincia della sede.')
+    }
+    details.notebook_identity = validateFarmIdentity(input.notebook_identity)
+  }
   for (const [key,limit] of [['organic_operator_code',80],['certification_body',200],['company_history',8000],['notes',8000]] as const) {
     if (input[key] === undefined) continue
     const text = input[key].trim()

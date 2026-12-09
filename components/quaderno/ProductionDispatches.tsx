@@ -1,0 +1,193 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { planPages } from '@/services/cultivationPlan'
+import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
+import { planClient } from './PlanList'
+import { control, primary, secondary } from './FarmProfileForm'
+
+type Harvest = {
+  id: string; harvest_date: string; plant_name: string; variety: string | null; quantity: number
+  unit: string; field_row_id: string | null; zone_id: string | null
+}
+type Plot = { id: string; name: string; field_row_id?: string | null; zone_id?: string | null }
+type Line = {
+  dispatch_id: string; harvest_id: string; product: string; variety: string | null; harvest_on: string
+  unit: string; quantity: number; packages: number | null; intended_use: string; parcel_ids: string[]; parcel_names: string[]
+}
+type Dispatch = {
+  id: string; dispatched_on: string; ddt_number: number; ddt_year: number; other_document: string
+  destination: string; qualification: string; notes: string; share_notes: boolean
+}
+
+export function ProductionDispatches({ location, today, readOnly, plots }: {
+  location: NotebookLocation; today: string; readOnly: boolean; plots: Plot[]
+}) {
+  const { garden, year } = location
+  const [view, setView] = useState<'farm' | 'out' | 'new'>('farm')
+  const [data, setData] = useState<{harvests: Harvest[]; dispatches: Dispatch[]; lines: Line[]; sites: string[]}>()
+  const [revision, refresh] = useState(0)
+  const [error, setError] = useState('')
+  const [date, setDate] = useState(today)
+  const [selected, setSelected] = useState<string[]>([])
+  const [filters, setFilters] = useState({ddt:'', product:'', plot:location.parcel, year:String(year)})
+  const [saved, setSaved] = useState('')
+  const [busy, setBusy] = useState(false)
+  const request = useRef<{id:string; key:string}>()
+  const pending = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      const db = planClient()
+      const [harvests, dispatches, lines, siteRows] = await Promise.all([
+        planPages(offset => db.from('harvest_logs').select('id,harvest_date,plant_name,variety,quantity,unit,field_row_id,zone_id')
+          .eq('garden_id',garden).order('harvest_date',{ascending:false}).order('id').range(offset,offset+99)),
+        planPages(offset => db.from('notebook_production_dispatches').select('id,dispatched_on,ddt_number,ddt_year,other_document,destination,qualification,notes,share_notes')
+          .eq('garden_id',garden).order('dispatched_on',{ascending:false}).order('ddt_number',{ascending:false}).order('id').range(offset,offset+99)),
+        planPages(offset => db.from('notebook_production_dispatch_lines').select('*')
+          .eq('garden_id',garden).order('dispatch_id').order('harvest_id').range(offset,offset+99)),
+        planPages(offset => db.from('notebook_delivery_sites').select('name').eq('garden_id',garden).order('name').range(offset,offset+99)),
+      ])
+      if (active) setData({harvests,dispatches,lines,sites:siteRows.map(row=>String(row.name))})
+    }
+    void load().catch(() => { if (active) setError('Impossibile leggere le partite di produzione.') })
+    return () => { active = false }
+  }, [garden,revision])
+
+  const harvests = data?.harvests ?? []
+  const dispatches = data?.dispatches ?? []
+  const lines = data?.lines ?? []
+  const used = new Map<string,number>()
+  const byDispatch = new Map<string,Line[]>()
+  for (const line of lines) {
+    used.set(line.harvest_id,(used.get(line.harvest_id)??0)+Number(line.quantity))
+    const group = byDispatch.get(line.dispatch_id) ?? []
+    group.push(line)
+    byDispatch.set(line.dispatch_id,group)
+  }
+  const remaining = (row: Harvest) => Math.round((Number(row.quantity)-(used.get(row.id)??0))*1e9)/1e9
+  const sources = (row: Harvest) => plots.filter(plot =>
+    row.field_row_id ? plot.field_row_id===row.field_row_id : !!row.zone_id && plot.zone_id===row.zone_id)
+  const available = harvests.filter(row => row.harvest_date<=date && remaining(row)>0)
+  const products = [...new Set([...harvests.map(row=>row.plant_name),...lines.map(row=>row.product)])].sort()
+  const years = [...new Set([String(year),...harvests.map(row=>row.harvest_date.slice(0,4)),...dispatches.map(row=>String(row.ddt_year))])].sort()
+  const predicted = Math.max(0,...dispatches.filter(row=>String(row.ddt_year)===date.slice(0,4)).map(row=>row.ddt_number))+1
+  const farmRows = harvests.filter(row=>(!filters.year||row.harvest_date.startsWith(filters.year+'-'))
+    && (!filters.product||row.plant_name===filters.product) && (!filters.plot||sources(row).some(plot=>plot.id===filters.plot)))
+  const outRows = dispatches.filter(row=>(!filters.year||String(row.ddt_year)===filters.year)
+    && (!filters.ddt||(`${row.ddt_number}/${row.ddt_year}`).includes(filters.ddt))
+    && (byDispatch.get(row.id)??[]).some(line=>(!filters.product||line.product===filters.product)
+      && (!filters.plot||line.parcel_ids.includes(filters.plot))))
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending.current || readOnly) return
+    pending.current = true
+    setBusy(true)
+    setError('')
+    try {
+      const form = new FormData(event.currentTarget)
+      const input = {
+        date, otherDocument:String(form.get('otherDocument')??'').trim(), destination:String(form.get('destination')??'').trim(),
+        qualification:String(form.get('qualification')??'').trim(), notes:String(form.get('notes')??'').trim(),
+        shareNotes:form.has('shareNotes'),
+        lines:available.filter(row=>selected.includes(row.id)).map(row=>({
+          harvestId:row.id, quantity:Number(form.get('quantity-'+row.id)),
+          packages:form.get('packages-'+row.id) || null, intendedUse:String(form.get('use-'+row.id)??'').trim(),
+        })),
+      }
+      const key = JSON.stringify(input)
+      if (request.current?.key!==key) request.current={key,id:crypto.randomUUID()}
+      const result = await planClient().rpc('save_notebook_production_dispatch',{
+        p_garden:garden,p_id:request.current.id,p_input:input,
+      })
+      if (result.error) throw Error(result.error.message)
+      setSaved(`Partita registrata · DDT ${result.data}/${date.slice(0,4)}`)
+      setSelected([])
+      request.current=undefined
+      setFilters({ddt:'',product:'',plot:'',year:date.slice(0,4)})
+      setView('out')
+      refresh(value=>value+1)
+    } catch (cause) {
+      setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')
+    } finally { pending.current=false;setBusy(false) }
+  }
+
+  return <section className="space-y-4">
+    <h2 className="text-xl font-semibold">Partite di produzione</h2>
+    <nav aria-label="Viste delle partite di produzione" className="flex flex-wrap gap-2">
+      <button type="button" className={view==='farm'?primary:secondary} disabled={busy} onClick={()=>setView('farm')}>Produzioni aziendali</button>
+      <button type="button" className={view==='out'?primary:secondary} disabled={busy} onClick={()=>setView('out')}>Produzioni in uscita</button>
+      {!readOnly && <button type="button" className={view==='new'?primary:secondary} disabled={busy} onClick={()=>{setSaved('');setView('new')}}>Nuova partita di produzione</button>}
+    </nav>
+    {saved && <p role="status">{saved}</p>}
+    {error && <p role="alert">{error} <button type="button" className="underline" onClick={()=>{setError('');refresh(value=>value+1)}}>Riprova la lettura</button></p>}
+    {!data && !error && <p role="status">Caricamento delle partite…</p>}
+    {data && view==='new' && <form className="space-y-4" onSubmit={save}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>Data<input type="date" className={control} required max={today} value={date}
+          onChange={event=>{setDate(event.target.value);setSelected([])}}/></label>
+        <div><p>Numero DDT proposto · {date ? `${predicted}/${date.slice(0,4)}` : 'Seleziona la data'}</p>
+          <button type="button" className={secondary} onClick={()=>refresh(value=>value+1)}>Ricalcola numero DDT</button>
+          <p className="text-sm">Il numero definitivo viene assegnato al salvataggio.</p></div>
+        <label>Altro documento fiscale<input className={control} name="otherDocument" maxLength={200}/></label>
+        <label>Produzione conferita a<input className={control} name="destination" list="dispatch-sites" required maxLength={200} defaultValue="Vendita diretta / altro"/>
+          <datalist id="dispatch-sites">{data.sites.map(name=><option key={name} value={name}/>)}</datalist></label>
+        <label>Qualifica<input className={control} name="qualification" required maxLength={200} defaultValue="AA - Altro"/></label>
+        <label>Descrizione / note<textarea className={control} name="notes" maxLength={4000}/></label>
+      </div>
+      <label className="block"><input type="checkbox" name="shareNotes"/> Indica la nota come condivisibile</label>
+      <fieldset className="space-y-3">
+        <legend className="font-semibold">Raccolte / Produzioni aziendali</legend>
+        {!available.length && <p>Nessuna raccolta disponibile alla data indicata. <Link className="underline" href={notebookHref({...location,tab:'Raccolte',detail:''})}>Apri Raccolte</Link></p>}
+        {available.map(row=><div key={row.id} className="rounded border p-3">
+          <label><input type="checkbox" checked={selected.includes(row.id)} onChange={event=>setSelected(
+            current=>event.target.checked?[...current,row.id]:current.filter(id=>id!==row.id))}/>
+            {' '}{row.plant_name} · {row.harvest_date} · {remaining(row)} {row.unit} disponibili</label>
+          {selected.includes(row.id) && <div className="grid gap-2 sm:grid-cols-3">
+            <label>Quantità<input className={control} name={'quantity-'+row.id} type="number" step="any" min="0.000000001" max={remaining(row)} required/></label>
+            <label>Colli<input className={control} name={'packages-'+row.id} type="number" step="1" min="1"/></label>
+            <label>Impiego<input className={control} name={'use-'+row.id} maxLength={200}/></label>
+          </div>}
+        </div>)}
+      </fieldset>
+      <button className={primary} disabled={busy||!selected.length}>Salva partita</button>
+    </form>}
+    {data && view!=='new' && <>
+      <form className="flex flex-wrap items-end gap-3" key={JSON.stringify(filters)} onSubmit={event=>{
+        event.preventDefault()
+        const form=new FormData(event.currentTarget)
+        setFilters({ddt:String(form.get('ddt')??'').trim(),product:String(form.get('product')),plot:String(form.get('plot')),year:String(form.get('year'))})
+      }}>
+        {view==='out' && <label>DDT<input className={control} name="ddt" defaultValue={filters.ddt}/></label>}
+        <label>Produzione agricola<select className={control} name="product" defaultValue={filters.product}><option value="">Qualsiasi</option>{products.map(product=><option key={product}>{product}</option>)}</select></label>
+        <label>Unità produttiva<select className={control} name="plot" defaultValue={filters.plot}><option value="">Qualsiasi</option>{plots.map(plot=><option value={plot.id} key={plot.id}>{plot.name}</option>)}</select></label>
+        <label>Anno<select className={control} name="year" defaultValue={filters.year}><option value="">Qualsiasi</option>{years.map(value=><option key={value}>{value}</option>)}</select></label>
+        <button className={secondary}>Filtra tabella</button>
+      </form>
+      {view==='farm' ? <ul className="divide-y">
+        {farmRows.map(row=><li key={row.id} className="py-2">
+          <strong>{row.plant_name}</strong> · {row.harvest_date} · Caricata {row.quantity} {row.unit} · Residua {remaining(row)} {row.unit}
+          <p>{[row.variety,...sources(row).map(plot=>plot.name)].filter(Boolean).join(' · ')}</p>
+        </li>)}
+      </ul> : <ul className="divide-y">
+        {outRows.map(row=><li key={row.id} className="py-2">
+          <details>
+            <summary>{row.dispatched_on} · DDT {row.ddt_number}/{row.ddt_year} · {row.destination}</summary>
+            <p>{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
+            <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.harvest_id}>
+              {line.product} · {line.quantity} {line.unit}{line.packages ? ` · ${line.packages} colli` : ''}
+              <p>{[line.intended_use,line.variety,...line.parcel_names].filter(Boolean).join(' · ')}</p>
+              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:Number(line.harvest_on.slice(0,4)),parcel:'',detail:'harvest_logs:'+line.harvest_id+':Raccolta'})}>
+                Raccolta di origine · {line.harvest_on}
+              </Link>
+            </li>)}</ul>
+          </details>
+        </li>)}
+      </ul>}
+      {!(view==='farm'?farmRows:outRows).length && <p>Nessuna partita trovata per i criteri impostati.</p>}
+    </>}
+  </section>
+}

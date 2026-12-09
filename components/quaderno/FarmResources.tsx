@@ -12,7 +12,7 @@ type Resource = { id: string; name: string; license_number?: string; license_exp
 type Kind = 'farm_operators' | 'farm_equipment'
 export function FarmResources({ kind, value, onChange, disabled, recordId, createOnly, garden, year, onSaved }: {
   onSaved?:(id:string)=>void; recordId?:string; createOnly?:boolean; garden?:string; year?:number
-  kind: Kind; value?: string | null; onChange?: (id: string | null) => void; disabled?: boolean
+  kind: Kind; value?: string | null; onChange?: (id: string | null, name?: string) => void; disabled?: boolean
 }) {
   const [records, setRecords] = useState<Resource[]>([])
   const [edit, setEdit] = useState<Partial<Resource> | null>(null)
@@ -32,7 +32,7 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
   const selected=records.find(r=>r.id===(onChange?value:recordId))
   return <div className="min-w-0 space-y-2 text-sm">
     {onChange ? <label className="block font-medium">{title}
-      <select className={control} disabled={disabled} value={value ?? ''} onChange={e => onChange(e.target.value || null)}>
+      <select className={control} disabled={disabled} value={value ?? ''} onChange={e => onChange(e.target.value || null,records.find(row=>row.id===e.target.value)?.name)}>
         <option value="">{operator ? 'Profilo personale' : 'Nessun macchinario'}</option>
         {records.map(r => <option key={r.id} value={r.id}>{r.name} {r.plate_or_serial}</option>)}
       </select>
@@ -72,7 +72,7 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
           const {data,error} = await query.select().single()
           if(error) throw error
           await load()
-          onChange?.(data.id)
+          onChange?.(data.id,data.name??row.name??undefined)
           onSaved?.(data.id)
           setEdit(null)
         } catch(e) {setError(registryError(e))} finally {setBusy(false)}

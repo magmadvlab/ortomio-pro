@@ -15,7 +15,7 @@ import { planClient } from './PlanList'
 import { appendLocalFertilization, fertilizerLedgerKey, localApplicationSnapshots, localFertilizationRows, pendingFertilizerMovements, readFertilizerLedger, type FertilizationLabels } from '@/services/localFertilizationLedger'
 import { registerNotebookFertilization, type NotebookFertilizationInput } from '@/services/notebookFertilizationService'
 
-const cloud = process.env.NEXT_PUBLIC_NOTEBOOK_FERTILIZER_STORAGE === 'supabase'
+const cloud = process.env.NEXT_PUBLIC_NOTEBOOK_FERTILIZER_STORAGE !== 'browser'
 const eventName = 'ortomio-fertilizer-movements'
 
 function readBase(garden: string): Promise<FertilizerStockRow[]> {

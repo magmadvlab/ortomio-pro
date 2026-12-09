@@ -213,14 +213,16 @@ const columns:Record<string,string>={
   revision:'Rev.',voidedAt:'ANNULLATO',voidReason:'Motivo annullamento',warnings:'Verifiche',sourceId:'ID',
 }
 
-export function notebookPdf(envelope:ExportEnvelope) {
+export type NotebookPdfSection = { title: string; rows: string[][] }
+
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string}) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
   function header(section:string) {
     if(y) pdf.addPage()
     pdf.setTextColor(17,77,69).setFontSize(15)
-    pdf.text(envelope.dataset==='phyto_register_eu'?'Registro fitosanitario':'Quaderno di campagna',12,13)
+    pdf.text(profile?.title ?? (envelope.dataset==='phyto_register_eu'?'Registro fitosanitario':'Quaderno di campagna'),12,13)
     pdf.setFontSize(9).text('Pag. '+pdf.getNumberOfPages(),265,13)
     const heading=pdf.splitTextToSize([envelope.gardenName,envelope.period.from||'inizio',envelope.period.to||'fine',envelope.generatedAt,envelope.schemaVersion].join('  /  '),270)
     pdf.text(heading,12,20)
@@ -234,15 +236,10 @@ export function notebookPdf(envelope:ExportEnvelope) {
     y+=13
     pdf.setTextColor(25,35,34)
   }
-  if(!envelope.rows.length) header('Nessuna registrazione nel periodo')
-  for(const kind of kinds) {
-    const rows=envelope.rows.filter(r=>r.kind===kind)
-    if(!rows.length) continue
-    const section=kind+' ('+rows.length+')'
+  function sectionRows(section:string, rows:string[][]) {
     header(section)
-    for(const r of rows) {
-      const details=Object.entries(columns).filter(([k])=>r[k]!=null && r[k]!=='').map(([k,label])=>label+' '+exportPdfValue(k,r[k])).join('  |  ')
-      const cells=[r.date,[r.parcel,r.crop].filter(Boolean).join(' / '),r.title,details]
+    for (const row of rows.length ? rows : [['','','Nessun dato registrato','']]) {
+      const cells=row
         .map((value,i)=>pdf.splitTextToSize(String(value||'-'),widths[i]-4) as string[])
       const lines=Math.max(...cells.map(c=>c.length))
       if(y+Math.min(lines,30)*4>197) header(section)
@@ -255,6 +252,21 @@ export function notebookPdf(envelope:ExportEnvelope) {
       pdf.setDrawColor(206,221,218).line(12,y-1,285,y-1)
       y+=4
     }
+  }
+  for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
+  if (!profile && !envelope.rows.length) header('Nessuna registrazione nel periodo')
+  const measureSections: Record<string,string> = {
+    Semina:'Semine',Trapianto:'Trapianti',Trattamento:'Difesa fitosanitaria',
+    Concimazione:'Fertilizzazioni',Irrigazione:profile?.irrigationSection??'Irrigazioni',Lavorazione:'Lavorazioni del suolo',Raccolta:'Raccolte',
+  }
+  for(const kind of kinds) {
+    const rows=envelope.rows.filter(row=>row.kind===kind)
+    if(!profile&&!rows.length)continue
+    sectionRows((profile?measureSections[kind]:kind)+' ('+rows.length+')',rows.map(row=>[
+      String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
+      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='')
+        .map(([key,label])=>label+' '+exportPdfValue(key,row[key])).join('  |  '),
+    ]))
   }
   return new Uint8Array(pdf.output('arraybuffer'))
 }

@@ -115,6 +115,7 @@ Le route sotto `app/app` mostrano l'ampiezza del prodotto. Esistenza della pagin
 - `/app/prescription-maps`: mappe di prescrizione;
 - `/app/ndvi`: dati satellitari/NDVI;
 - `/app/certifications`: certificazioni;
+- `/app/quaderno`: Quaderno di campagna, registri operativi, rintracciabilità e stampe;
 - `/app/reports` e `/app/export`: report ed esportazioni;
 - `/app/settings`: configurazione.
 
@@ -129,6 +130,17 @@ Il codice e organizzato in quattro livelli:
 - `packages/core/storage/`: provider di storage astratto.
 
 La verita del prodotto non e in una sola pagina. E distribuita nei servizi. Per questo il documento deve seguire il dominio, non solo le route.
+
+### 2.3 Quaderno di campagna e stampe
+
+- **Piano di coltivazione** salva cicli delle unità produttive e sedi di conferimento su Supabase. Catasto, rotazioni salvate e aree omogenee di fertilizzazione conservano ancora parte dei dati nel browser.
+- **Monitoraggi** salva aree, soglie, trappole, rilievi e ispezioni nel registro condiviso. I rilievi conservano il riferimento alla soglia usata alla data di registrazione.
+- **Operazioni** dispone di 17 voci collaudate tra due sessioni locali. Trattamenti e Fertilizzazioni usano i registri dedicati. Le altre schede salvano i dati dichiarati nel registro delle operazioni, compresi i parametri e i risultati di Calcola botte.
+- **Rintracciabilità → Partite di produzione** collega le raccolte aziendali alle uscite, assegna il DDT per orto e anno e calcola la quantità residua. Il flusso di carico in ingresso resta da implementare.
+- **Stampe** comprende gli export del Quaderno, del Registro fitosanitario, il prospetto di magazzino e i contatti telefonici per 112 e Centro Antiveleni. **Misura 10 – Produzione integrata (Basilicata)** genera il prospetto PDF della campagna da registri, anagrafiche, cicli, magazzini e tarature. La migrazione del registro agrofarmaci è applicata al Supabase collegato. Il PDF distingue i movimenti nel periodo dalle giacenze alla data di stampa. I movimenti precedenti all’attivazione del registro non sono ricostruiti. **SRA01 – Produzione integrata (Basilicata)** usa lo stesso export, con riferimenti regionali 2026 e sezioni dedicate a evidenze SQNPI, suolo e avvicendamento, acqua e irrigazione. Le altre stampe di regime restano da verificare.
+- **Elaborazioni → Statistiche** consulta unità produttive, interventi, agrofarmaci e dati di irrigazioni, concimazioni e raccolte per la sostenibilità. I filtri applicati governano sia l’anteprima sia il file XLSX.
+
+I percorsi utente sono descritti nel [manuale del Quaderno](docs/manual/47-quaderno-campagna.md), nel [manuale Export](docs/manual/23-export-system.md) e nel [manuale Rintracciabilità](docs/manual/03-traceability.md). Lo [stato delle macrovoci](docs/superpowers/plans/2026-12-09-quaderno-macrovoci.md) documenta anche le lacune di persistenza e verifica.
 
 ## 3. Il modello dati mentale
 

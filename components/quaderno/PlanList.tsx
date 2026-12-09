@@ -15,11 +15,13 @@ export function PlanList<T>({
   load,
   children,
   empty = 'Nessun dato presente.',
+  renderEmpty = false,
 }: {
   title: string
   load: () => Promise<T[]>
   children: (rows: T[]) => ReactNode
   empty?: string
+  renderEmpty?: boolean
 }) {
   const [rows, setRows] = useState<T[]>()
   const [error, setError] = useState(false)
@@ -50,7 +52,7 @@ export function PlanList<T>({
         </p>
       ) : !rows ? (
         <p role="status">Caricamento…</p>
-      ) : rows.length ? (
+      ) : rows.length || renderEmpty ? (
         children(rows)
       ) : (
         <p>{empty}</p>

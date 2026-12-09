@@ -68,6 +68,24 @@ Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova regis
 
 In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
 
+## Partite di produzione
+
+Apri **Quaderno → Rintracciabilità → Partite di produzione**. In **Produzioni aziendali** trovi le raccolte dell’orto, con la quantità caricata e quella ancora disponibile per un’uscita.
+
+1. Scegli **Nuova partita di produzione** e indica la data. Il numero DDT mostrato è una proposta. Usa **Ricalcola numero DDT** per aggiornare la proposta.
+2. Indica il destinatario e la qualifica. Puoi riportare un altro documento fiscale e aggiungere una nota. L’opzione **Indica la nota come condivisibile** registra una preferenza nella scheda.
+3. Seleziona le raccolte di origine e indica, per ciascuna, la quantità da far uscire. Aggiungi i colli e l’impiego se disponibili. Se l’elenco è vuoto, apri **Raccolte** e verifica che ci sia una produzione con disponibilità alla data scelta.
+4. Premi **Salva partita**. Il sistema assegna il DDT definitivo in ordine progressivo per orto e anno. Se nel frattempo è stata salvata un’altra uscita, il numero definitivo può differire dalla proposta. La somma delle uscite da una raccolta non può superarne la quantità disponibile.
+5. In **Produzioni in uscita**, filtra per DDT, produzione agricola, unità produttiva o anno. Apri la riga per rileggere quantità, colli e destinazione, quindi usa **Raccolta di origine** per consultare la registrazione collegata.
+
+Le partite e le quantità residue sono consultabili anche da una nuova sessione dello stesso account. La vista delle produzioni in ingresso sarà disponibile in una fase successiva.
+
+## Stampe
+
+Apri **Quaderno → Stampe** per il registro fitosanitario, il Quaderno e il prospetto del magazzino. **Misura 10 – Produzione integrata (Basilicata)** e **SRA01 – Produzione integrata (Basilicata)** scaricano ciascuna il proprio prospetto PDF dell’orto e della campagna selezionati. [Controllare le sezioni del PDF](./23-export-system.md#misura-1011--produzione-integrata-basilicata)
+
+In **Numeri utili e Centri Antiveleni** trovi i pulsanti per aprire il telefono del dispositivo con il 112 o il numero del Centro Antiveleni Niguarda. La stessa scheda rimanda all’elenco dei centri dell’Istituto Superiore di Sanità.
+
 ## Consultare un orto archiviato
 
 In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto cloud scompare dagli orti attivi e i link dei committenti vengono revocati. Apri **Quaderno → Orto → Orti archiviati** e scegli la campagna. Puoi consultare ed esportare semine, trapianti, trattamenti, concimazioni, irrigazioni, lavorazioni e raccolte. Le rettifiche e gli annullamenti restano visibili. L’archivio è in sola lettura anche se hai archiviato l’ultimo orto.
@@ -97,7 +115,7 @@ Per un lavoro già pianificato segui questi passaggi.
 
 ## Verificare gli avvisi
 
-In **Controlli** esamina i dati mancanti e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
+Prima di registrare un trattamento fitosanitario, compila coltura EPPO, numero di autorizzazione, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. In **Controlli** esamina i dati mancanti nelle registrazioni precedenti o importate e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
 
 Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
 
@@ -128,6 +146,12 @@ Per una verifica AMS registra la comunicazione, l’organismo e la corrispondenz
 In **Operazioni → Trattamenti fitosanitari** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
+
+## Consultare ed esportare le statistiche
+
+Apri **Quaderno → Elaborazioni → Statistiche**. Scegli **Unità produttive**, **Interventi**, **Agrofarmaci** o **Esportazioni per la sostenibilità**. Il periodo iniziale coincide con la campagna selezionata. Puoi cambiarlo e aggiungere i filtri della scheda. Premi **Visualizza** per controllare i risultati, poi **Esporta Excel** per scaricare le stesse righe e colonne in formato XLSX. Dopo aver cambiato un filtro, premi di nuovo **Visualizza**.
+
+Per le unità produttive puoi filtrare anche per provincia aziendale, sede di conferimento, coltura precedente sullo stesso appezzamento, superficie e intervalli di fioritura o prima raccolta. La scheda per la sostenibilità riepiloga i dati registrati di irrigazioni, concimazioni e raccolte.
 
 ## Preparare i file per il CAA
 

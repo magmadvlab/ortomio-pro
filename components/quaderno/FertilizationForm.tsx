@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { useAuth } from '@/packages/core/hooks/useAuth'
+import { verifyCycleCoverage } from '@/services/productionCycleStorage'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PhytoProductionUnits } from '@/components/nutrition/PhytoProductionUnits'
 import { getSupabaseClient } from '@/config/supabase'
@@ -80,6 +82,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
     return () => { current = false }
   }, [garden, reload])
 
+  const {user}=useAuth()
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending.current) return
@@ -112,6 +115,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
         totalWater: readWater(values, 'totalWater', 'Totale acqua utilizzata'),
         notes: String(values.get('notes') ?? '').trim() || null,
       }
+      await verifyCycleCoverage(user?.id,garden,input.productionUnitIds,input.date)
       await store.registerApplication(input, {
         productionUnits: units.map(({id, name}) => ({id, name})),
         operators: named(operatorIds, resources.operators), equipment: named(equipmentIds, resources.equipment),

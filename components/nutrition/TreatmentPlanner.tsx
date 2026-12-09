@@ -42,8 +42,10 @@ import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
 import { loadPlannerLinks, recordedWarning, registrationReminders } from '@/services/registrationReminders'
 import type { NotebookRow } from '@/services/campaignNotebookService'
 import { missingQdcaFields, requireTreatmentExecutionDate } from '@/services/qdcaCompliance'
-import { missingTreatmentFields } from '@/services/treatmentCompletenessService'
+import { missingTreatmentFields, missingTreatmentKeys, plannerTreatmentFields, type TreatmentRequiredField } from '@/services/treatmentCompletenessService'
 import { eppoCrops } from '@/data/eppoCrops'
+import { useAuth } from '@/packages/core/hooks/useAuth'
+import { verifyCycleCoverage } from '@/services/productionCycleStorage'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { executeNutritionTreatmentThroughUnifiedService } from '@/services/operationExecutionBridgeService'
 import { finalizeTaskExecutionPostAction } from '@/services/taskExecutionPostActionService'
@@ -839,6 +841,13 @@ function TreatmentModal({
     (!!product.registrationNumber && catalogNumber(product.registrationNumber) === catalogNumber(searchTerm))
   ) : treatmentProducts
   const selectedProduct = (newPhyto ? treatmentProducts : products).find((product) => product.id === formData.productId)
+  const requiresCompleteRegister=viewMode==='treatments' && formData.treatmentType!=='fertilization' &&
+    (newPhyto||formData.status==='completed'||formData.status==='in_progress')
+  const registerFields=plannerTreatmentFields(formData,selectedProduct&&'registrationNumber' in selectedProduct?selectedProduct.registrationNumber:undefined)
+  const missingRegister=requiresCompleteRegister?missingTreatmentKeys(registerFields,true):[]
+  const fieldError=(key:TreatmentRequiredField)=>missingRegister.includes(key)
+    ? <span className="block text-sm text-red-700">{key==='dosage'||key==='area_treated'?'Indica un valore maggiore di zero.':key==='treatment_date'?'Indica una data effettiva valida.':key==='application_time'?'Indica un orario valido.':'Campo obbligatorio per il registro.'}</span>:null
+
   const selectedScheduleProduct = products.find((product) => product.id === formData.scheduleProductId)
 
   useEffect(() => {
@@ -908,6 +917,8 @@ function TreatmentModal({
     }
   }, [item, viewMode, garden.id, initialData, newPhyto])
 
+  const {user}=useAuth()
+
   const handleSave = async () => {
     if (savePending.current) return
     savePending.current = true
@@ -920,6 +931,10 @@ function TreatmentModal({
           setSaveError('Seleziona almeno una unità produttiva.')
           return
         }
+        if(missingRegister.length){
+          setSaveError('Completa i dati obbligatori del trattamento · '+missingTreatmentFields(registerFields,true).join(', '))
+          return
+        }
         if (newPhyto && (!formData.treatmentType || formData.treatmentType === 'fertilization')) {
           setSaveError('Seleziona il tipo di trattamento fitosanitario.')
           return
@@ -930,6 +945,8 @@ function TreatmentModal({
           try {
             executionDate = requireTreatmentExecutionDate(executionDate, today)
             // Direct entries have no preceding plan but the planner requires a scheduled date.
+            const parcelIds = newPhyto ? selectedUnits.map(unit=>unit.id) : formData.productionUnitIds??[]
+            await verifyCycleCoverage(user?.id,garden.id,parcelIds,executionDate)
             if (newPhyto) scheduledDate = executionDate
           } catch (error) {
             setSaveError((error as Error).message)
@@ -1215,6 +1232,7 @@ function TreatmentModal({
                       placeholder="es. 0.8"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                     />
+                    {fieldError('area_treated')}
                   </div>
                 </div>
               </div>
@@ -1294,6 +1312,7 @@ function TreatmentModal({
                       </optgroup>
                     )}
                   </select>
+                  {missingRegister.includes('registration_number') && <p className="text-sm text-red-700">Seleziona un prodotto con numero di autorizzazione.</p>}
                   {newPhyto && searchTerm && matchingProducts.length === 0 &&
                     <p role="status" className="mt-1 text-sm text-gray-600">Nessun agrofarmaco corrisponde alla ricerca.</p>}
                 </div>
@@ -1311,22 +1330,24 @@ function TreatmentModal({
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
+                    {fieldError('dosage')}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Unità dose</label>
                   <select
-                    aria-label="Unità dose" value={formData.dosageUnit || (newPhyto ? '' : 'ml_per_liter')}
+                    aria-label="Unità dose" value={formData.dosageUnit || (requiresCompleteRegister ? '' : 'ml_per_liter')}
                     onChange={(e) => setFormData((prev) => ({ ...prev, dosageUnit: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
-                    {newPhyto && <option value="" disabled>Seleziona unità</option>}
+                    {requiresCompleteRegister && <option value="" disabled>Seleziona unità</option>}
                     <option value="ml_per_liter">ml/L</option>
                     <option value="g_per_liter">g/L</option>
                     <option value="g_per_sqm">g/m²</option>
                     <option value="kg_per_ha">kg/ha</option>
                     <option value="l_per_ha">L/ha</option>
                   </select>
+                    {fieldError('dosage_unit')}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Metodo</label>
@@ -1367,6 +1388,7 @@ function TreatmentModal({
                     <input type="date" required max={today} value={formData.actualApplicationDate || ''}
                       disabled={isReadOnly} className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2"
                       onChange={e => setFormData(prev => ({ ...prev, actualApplicationDate: e.target.value, bbchStage: undefined }))} />
+                    {fieldError('treatment_date')}
                   </label>
                 )}
                 <div>
@@ -1378,6 +1400,7 @@ function TreatmentModal({
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
+                  {fieldError('application_time')}
                 </div>
                 {!newPhyto && <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Stato</label>
@@ -1401,6 +1424,7 @@ function TreatmentModal({
 
               {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
                 <TreatmentFields gardenId={garden.id} form={formData} disabled={isReadOnly}
+                  fieldError={fieldError}
                   product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
                   change={patch=>setFormData(prev=>({...prev,...patch}))} />
               )}
@@ -1635,7 +1659,7 @@ function TreatmentModal({
           {!isReadOnly && !(newPhyto && choosingUnits) && (
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving||missingRegister.length>0}
               className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               {saving ? (
