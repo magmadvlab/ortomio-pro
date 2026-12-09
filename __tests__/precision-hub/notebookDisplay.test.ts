@@ -66,3 +66,25 @@ test('Oggi può leggere le ultime attività anche senza le colonne successive',a
   const {db}=setup([...annex,...useFields])
   assert.equal((await recentOperations(db,'orto'))[0]?.title,'Campione')
 })
+test('il catasto conserva i campi disponibili anche quando manca la vista snapshot', async () => {
+  for (const absent of [[], ['census_section'], ['census_section','belfiore_code']]) {
+    const {db}=setup([])
+    const from = db.from.bind(db)
+    Object.assign(db,{from(table:string){
+      if(table!=='farm_parcels')return from(table)
+      let columns:string[]=[]
+      const q={
+        select(s:string){columns=s.split(',');return q},eq(){return q},order(){return q},
+        range(){
+          const field=columns.find(k=>absent.includes(k))
+          if(field)return {data:null,count:null,error:{code:'42703',message:'column farm_parcels.'+field+' does not exist'}}
+          return {data:[Object.fromEntries(columns.map(k=>[k,k]))],error:null,count:1}
+        },
+      }
+      return q
+    }})
+    const [parcel]=(await readNotebookForDisplay(db,'orto')).rows.farm_parcels!
+    assert.equal(parcel.sheet,'sheet')
+    for(const k of ['belfiore_code','census_section'])assert.equal(k in parcel,!absent.includes(k))
+  }
+})

@@ -20,7 +20,7 @@ const sources = {
   harvest_logs:'id,harvest_date,field_row_id,zone_id,plant_name,quantity,unit,variety',
   planting_batches:'id,field_row_id,plant_name,variety,sowing_date,transplanting_date,plants_count,seed_packet_id,seeds_used,seedling_batch_id',
   garden_tasks:'id,field_row_id,bed_row_id,zone_id,task_type,completed,actual_completed_date,date,plant_name,variety,seed_packet_id,seedling_batch_id',
-  farm_parcels:'id,farm_id,name,pcg_reference,cadastral_municipality,sheet,parcel,subparcel,area_ha,field_row_id,zone_id',
+  farm_parcels:'id,farm_id,name,pcg_reference,cadastral_municipality,belfiore_code,census_section,sheet,parcel,subparcel,area_ha,field_row_id,zone_id',
   field_rows:'id,zone_id',
 }
 type Source = keyof typeof sources
@@ -88,10 +88,12 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
       if (table==='watering_logs') q=q.eq('completed',true)
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
       if (error) {
-        // Older installations may lack seed and nursery references or the seed count.
-        if (error.code==='42703' && (table==='garden_tasks' || table==='planting_batches')) {
-          const missing=/^column (?:[a-z_]+\.)?"?(seed_packet_id|seeds_used|seedling_batch_id)"? does not exist$/.exec(error.message)?.[1]
-          if(missing && columns.split(',').includes(missing)) {
+        // A missing optional column should not hide the rest of the parcel or operation.
+        const optional=table==='farm_parcels' ? ['belfiore_code','census_section'] :
+          table==='garden_tasks' || table==='planting_batches' ? ['seed_packet_id','seeds_used','seedling_batch_id'] : []
+        if (error.code==='42703' && optional.length) {
+          const missing=/^column (?:[a-z_]+\.)?"?([a-z_]+)"? does not exist$/.exec(error.message)?.[1]
+          if(missing && optional.includes(missing) && columns.split(',').includes(missing)) {
             columns=columns.split(',').filter(k=>k!==missing).join(',')
             continue
           }

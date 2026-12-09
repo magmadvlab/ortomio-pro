@@ -13,7 +13,7 @@ Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**
 Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campagna. Lascia **Appezzamento** su **Tutti** per vedere anche i dati dell’intero orto. Seleziona un campo per seguirne i lavori.
 
 1. **Unità produttive**. Controlla superficie e colture registrate. Seleziona il nome del campo per aprire la scheda. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
-2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
+2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Le semine e i trapianti completati compaiono con la data effettiva, se registrata. Il filtro del campo utilizza il filare o la zona associata. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
 3. **Catasto**. Verifica comune catastale, foglio, particella e subalterno. Apri la scheda del campo per controllare i riferimenti. Un trattino indica un dato mancante.
 4. **Piani di fertilizzazione**. Controlla le programmazioni e gli apporti previsti per data e prodotto. Usa **Apri il planner di fertilizzazione** per gestire un lavoro e torna al Quaderno per confrontarlo con gli interventi eseguiti.
 5. **Piani di irrigazione**. Con **Tutti** puoi consultare i programmi delle zone irrigue. Per un programma indica zona, data di inizio, frequenza, ora e durata. Se vuoi attivarlo, spunta **Attiva il programma alla data di inizio**. Puoi anche pianificare un singolo intervento.

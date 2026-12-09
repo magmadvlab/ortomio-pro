@@ -99,3 +99,24 @@ test('letture paginate e fallimento di una pagina successiva', async () => {
     /offline/,
   )
 })
+
+test('le successioni conservano le zone di due semine contemporanee e il giorno effettivo', async (t) => {
+  const {cropRotationService} = await import('../../services/cropRotationService')
+  const rows = ['nord','sud'].map(zone_id => ({
+    id: zone_id, garden_id: 'orto', zone_id, field_row_id: null, bed_row_id: null,
+    plant_name: 'Pisello', date: '2024-12-30', actual_completed_date: '2025-01-03T10:00:00Z',
+  }))
+  const db = { from(table: string) {
+    const query = {
+      select(){return query},order(){return query},eq(){return query},lt(){return query},
+      or(){return query},in(){return query},not(){return query},
+      then(done: (value: unknown) => void){done({data:table==='garden_tasks'?rows:[],error:null})},
+    }
+    return query
+  } }
+  t.mock.method(cropRotationService as unknown as {getClient:()=>unknown}, 'getClient', () => db)
+  const cycles = await cropRotationService.getHistory('orto')
+  assert.deepEqual(cycles.map(c => [c.zoneId,c.plantedDate,c.year]), [
+    ['nord','2025-01-03',2025], ['sud','2025-01-03',2025],
+  ])
+})
