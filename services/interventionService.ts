@@ -1,4 +1,5 @@
-import { ActionType, ActionContext } from '@/components/actions/ActionButton';
+import { planPages } from './cultivationPlan';
+import type { ActionType, ActionContext } from '@/components/actions/ActionButton';
 import { getSupabaseClient } from '@/config/supabase';
 
 export interface InterventionData {
@@ -97,6 +98,7 @@ export interface InterventionFilter {
   gardenId?: string;
   dateFrom?: Date;
   dateTo?: Date;
+  dateBefore?: Date;
 }
 
 class InterventionService {
@@ -182,6 +184,11 @@ class InterventionService {
         }
       }
 
+      if (filter?.dateBefore) {
+        const bounded = query.lt('scheduled_date', filter.dateBefore.toISOString()).order('id');
+        const rows = await planPages(offset => bounded.range(offset, offset+99).returns<InterventionRow[]>());
+        return rows.map(this.mapFromDatabase);
+      }
       const { data, error } = await query;
 
       if (error) {

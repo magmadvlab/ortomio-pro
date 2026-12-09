@@ -2,6 +2,7 @@
 
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
 import { loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
+import { NotebookMonitoring } from '@/components/quaderno/NotebookMonitoring'
 import { CultivationPlan } from '@/components/quaderno/CultivationPlan'
 import { GardenOptions } from '@/components/quaderno/GardenOptions'
 
@@ -17,7 +18,7 @@ import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { notebookSections, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
-import { LayoutDashboard, ListChecks, Map as MapIcon, Warehouse, Users, Tractor, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
+import { LayoutDashboard, ListChecks, Map as MapIcon, Warehouse, ScanEye, Users, Tractor, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
@@ -26,7 +27,7 @@ import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
 
-const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,Users,Tractor,ClipboardCheck,FolderOpen,Sprout]
+const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,ScanEye,Users,Tractor,ClipboardCheck,FolderOpen,Sprout]
 const yearNow = () => Number(new Intl.DateTimeFormat('it-IT',{year:'numeric',timeZone:'Europe/Rome'}).format(new Date()))
 const dateIt = (iso:string)=>iso.split('-').reverse().join('/')
 const fieldNames:Record<string,string> = {
@@ -92,7 +93,7 @@ function Notebook() {
   const archived=!!gardens.find(g=>g.id===garden)?.archivedAt
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
-  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'||tab==='Magazzino'?detail:''})
+  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'?detail:''})
   const [loadedGarden,setLoadedGarden]=useState('')
   const [mode,setMode]=useState<NotebookMode>('extended')
   const legacy=mode!=='extended'
@@ -162,7 +163,7 @@ function Notebook() {
       <div className="flex flex-wrap gap-2">
         {!!data && !!gardens.length && !basic && <>{!archived && <Link href={'/app/nutrition?tab=treatments&garden='+encodeURIComponent(garden)+'&returnTo='+returnTo} className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>}
         <Link href={'/app/export?dataset=campaign_notebook&garden_id='+encodeURIComponent(garden)+'&year='+year+'&returnTo='+returnTo} className={secondary+' inline-flex items-center gap-1'}><Download size={16}/>Esporta</Link></>}
-        <Link href={'/docs/manual/47-quaderno-campagna'+(tab==='Piano di coltivazione'?'#piano-di-coltivazione':tab==='Magazzino'?'#magazzino':'')} className={secondary+' inline-flex items-center gap-1'}><BookOpen size={16} aria-hidden/>Guida</Link>
+        <Link href={'/docs/manual/47-quaderno-campagna'+(tab==='Piano di coltivazione'?'#piano-di-coltivazione':tab==='Monitoraggi'?'#monitoraggi':tab==='Magazzino'?'#magazzino':'')} className={secondary+' inline-flex items-center gap-1'}><BookOpen size={16} aria-hidden/>Guida</Link>
         <button className={secondary} aria-label="Aggiorna quaderno" onClick={refresh}><RefreshCw size={16}/></button>
       </div>
     </header>
@@ -174,7 +175,7 @@ function Notebook() {
       {archived && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Orto archiviato · Puoi consultare lo storico ed esportare le registrazioni.</p>}
       <div className="grid grid-cols-[minmax(0,1fr)_105px] gap-3 text-sm font-medium sm:grid-cols-3">
         <label className="min-w-0">Orto<select className={control} value={garden} onChange={e=>{filter({garden:e.target.value,parcel:''})}}><GardenOptions gardens={gardens}/></select></label>
-        {!isRegistry && <><label>Campagna{(tab==='Piano di coltivazione' || tab==='Magazzino')?<input key={year} className={control} aria-label="Campagna" type="number" defaultValue={year} min="1900" max="2200"
+        {!isRegistry && <><label>Campagna{(tab==='Piano di coltivazione' || tab==='Magazzino' || tab==='Monitoraggi')?<input key={year} className={control} aria-label="Campagna" type="number" defaultValue={year} min="1900" max="2200"
           onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} onBlur={e=>{
             const value=e.currentTarget.valueAsNumber
             if(Number.isInteger(value)&&value>=1900&&value<=2200&&value!==year)filter({year:value})
@@ -228,7 +229,9 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Piano di coltivazione' ? <CultivationPlan key={[garden,year,parcel,detail,revision].join(':')} location={location} data={data} entries={filtered} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} year={year} readOnly={archived} detail={detail}>
+        {tab==='Monitoraggi' ? <NotebookMonitoring key={[garden,year,parcel,detail,revision].join(':')} location={location} today={today} readOnly={archived}
+          fields={(data.farm_parcels??[]).map(p=>({id:String(p.id),name:String(p.name),zone:typeof p.zone_id==='string'?p.zone_id:undefined}))}/> :
+          tab==='Piano di coltivazione' ? <CultivationPlan key={[garden,year,parcel,detail,revision].join(':')} location={location} data={data} entries={filtered} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} year={year} readOnly={archived} detail={detail}>
           {legacy?<p>Il fascicolo richiede l’aggiornamento del database.</p>:<NotebookDossier key={garden+year+detail} garden={garden} year={year} entries={all}
             parcels={parcels} readOnly={archived} allCampaigns initialDocument={detail.split(':')[1]}/>}
         </NotebookDirectory> : tab==='Appezzamenti e colture' ? <>

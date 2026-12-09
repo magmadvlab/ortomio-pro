@@ -55,6 +55,14 @@ In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti, se
 
 Per gli agrofarmaci, gli elenchi di carichi e scarichi manuali partono dall’aggiornamento del database Magazzino. I lotti preesistenti conservano la giacenza disponibile. Per i movimenti precedenti consulta i documenti originali.
 
+## Monitoraggi
+
+Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Le nuove registrazioni sono disponibili nello stesso browser con lo stesso account.
+
+1. **Gestione soglie di intervento**. Indica data di decorrenza, campo o intero orto, coltura, avversità, misura, valore e fonte. Con **Riprendi una soglia** puoi registrarne una nuova versione o scegliere **Disattiva dalla data indicata**. La versione specifica del campo prevale su quella dell’orto per la campagna selezionata.
+2. **Trappole e rilievi visivi**. Per le catture inserisci il codice della trappola. Puoi collegare il lotto del Magazzino. Per il rilievo visivo inserisci la percentuale di piante colpite. Usa la stessa coltura, avversità e misura della soglia. Dopo il salvataggio vedi la soglia applicata e l’esito. Con il filtro **Tutti** trovi anche le catture dell’Oliveto nella loro sezione.
+3. **Ispezione in campo**. Registra data, unità produttiva, esito e osservazioni. Puoi collegare un rilievo dello stesso campo effettuato entro la data dell’ispezione. Per documentare una visita già in agenda usa **Registra esito** accanto allo scouting. Il verbale resta locale e conserva il riferimento all’attività.
+
 ## Consultare un orto archiviato
 
 In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto cloud scompare dagli orti attivi e i link dei committenti vengono revocati. Apri **Quaderno → Orto → Orti archiviati** e scegli la campagna. Puoi consultare ed esportare semine, trapianti, trattamenti, concimazioni, irrigazioni, lavorazioni e raccolte. Le rettifiche e gli annullamenti restano visibili. L’archivio è in sola lettura anche se hai archiviato l’ultimo orto.
