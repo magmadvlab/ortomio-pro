@@ -147,3 +147,85 @@ test('collega data e revisione del trattamento al rilievo e alla soglia storica'
   assert.equal((revised[1] as Reading).thresholdId, field.id)
   assert.equal(revised[2].date, today)
 })
+
+test('ogni monitoraggio richiede una data di calendario esplicita nella campagna', () => {
+  for (const row of [general, observation, { ...inspect, readingId: '' }]) {
+    for (const date of ['', '2026-02-30', '2025-03-20'])
+      assert.throws(() => addMonitoring([], { ...row, date }, 2026, today))
+  }
+  assert.doesNotThrow(() => addMonitoring([], { ...general, date: '2026-04-01' }, 2026, today))
+  assert.throws(() => addMonitoring([], { ...inspect, readingId: '', date: '2026-04-01' }, 2026, today))
+})
+
+test('area con più unità, decorrenza e precedenza delle soglie', () => {
+  const area: MonitorRecord = {
+    kind: 'area',
+    id: crypto.randomUUID(),
+    date: '2026-03-05',
+    parcel: '',
+    name: 'Orti',
+    parcels: ['campo', 'sud'],
+    crop: 'Lattuga',
+    pests: ['Afidi', 'Tripidi'],
+  }
+  const rule = { ...general, areaId: area.id, date: '2026-03-06', id: crypto.randomUUID(), value: 8 }
+  assert.doesNotThrow(() => addMonitoring([area], { ...rule, pest: 'Tripidi' }, 2026, today))
+  const scoped = addMonitoring([general, area], rule, 2026, today)
+  assert.equal(applicableThreshold(scoped, { ...observation, parcel: 'sud' })?.id, rule.id)
+  assert.equal(applicableThreshold(scoped, { ...observation, parcel: 'fuori' })?.id, general.id)
+  assert.equal(applicableThreshold(scoped, { ...observation, date: '2026-03-05' })?.id, general.id)
+  assert.equal(applicableThreshold([...scoped, field], observation)?.id, field.id)
+  assert.throws(() => addMonitoring([area], { ...rule, date: '2026-03-04' }, 2026, today))
+  assert.throws(() => addMonitoring([area], { ...rule, pest: 'Altro' }, 2026, today))
+})
+test('posa, cattura, cambio erogatore, rimozione e conferma conservano le proprie date', () => {
+  const trap: MonitorRecord = {
+    kind: 'posa',
+    id: crypto.randomUUID(),
+    date: '2026-03-02',
+    parcel: 'campo',
+    code: 'T1',
+    crop: 'Lattuga',
+    pest: 'Afidi',
+    variety: 'Romana',
+    cultivation: 'Pieno campo',
+    lotId: 'L1',
+  }
+  const capture: Reading = {
+    ...observation,
+    method: 'trappola',
+    trap: 'T1',
+    pending: true,
+    date: '2026-03-03',
+  }
+  const change: MonitorRecord = {
+    id: crypto.randomUUID(),
+    kind: 'manutenzione',
+    parcel: 'campo',
+    date: '2026-03-04',
+    installationId: trap.id,
+    action: 'Sostituzione erogatore di feromone',
+  }
+  const remove = { ...change, id: crypto.randomUUID(), action: 'Rimozione' as const, date: '2026-03-05' }
+  const confirm: MonitorRecord = {
+    kind: 'conferma',
+    id: crypto.randomUUID(),
+    date: '2026-03-06',
+    readingId: capture.id,
+    parcel: 'campo',
+  }
+  let rows = addMonitoring([], trap, 2026, today)
+  assert.throws(() => addMonitoring(rows, { ...capture, date: '2026-03-01' }, 2026, today))
+  assert.throws(() => addMonitoring(rows, { ...trap, id: crypto.randomUUID() }, 2026, today))
+  for (const r of [capture, change, remove, confirm]) rows = addMonitoring(rows, r, 2026, today)
+  assert.equal((rows[1] as Reading).installationId, trap.id)
+  assert.equal((rows[1] as Reading).lotId, 'L1')
+  for (const r of [
+    { ...capture, date: today },
+    { ...change, date: today },
+    { ...remove, date: '2026-03-03' },
+    confirm,
+  ])
+    assert.throws(() => addMonitoring(rows, { ...r, id: crypto.randomUUID() }, 2026, today))
+  assert.deepEqual(readMonitoring(JSON.stringify({ version: 1, records: rows })), rows)
+})

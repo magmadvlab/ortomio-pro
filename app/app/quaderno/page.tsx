@@ -232,7 +232,7 @@ function Notebook() {
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
         {tab==='Monitoraggi' ? <NotebookMonitoring key={[garden,year,parcel,detail,revision].join(':')} location={location} today={today} readOnly={archived}
-          fields={(data.farm_parcels??[]).map(p=>({id:String(p.id),name:String(p.name),zone:typeof p.zone_id==='string'?p.zone_id:undefined}))}/> :
+          fields={(data.farm_parcels??[]).map(p=>({id:String(p.id),name:String(p.name),hectares:typeof p.area_ha==='number'?p.area_ha:undefined,zone:typeof p.zone_id==='string'?p.zone_id:undefined}))}/> :
           tab==='Piano di coltivazione' ? <CultivationPlan key={[garden,year,parcel,detail,revision].join(':')} location={location} data={data} entries={filtered} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} year={year} readOnly={archived} detail={detail}>
           {legacy?<p>Il fascicolo richiede l’aggiornamento del database.</p>:<NotebookDossier key={garden+year+detail} garden={garden} year={year} entries={all}
             parcels={parcels} readOnly={archived} allCampaigns initialDocument={detail.split(':')[1]}/>}

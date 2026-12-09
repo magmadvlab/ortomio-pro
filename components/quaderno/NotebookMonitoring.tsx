@@ -15,9 +15,18 @@ import {
 import { useNotebookMonitoring } from './useNotebookMonitoring'
 import { useNotebookMaterials } from './useNotebookMaterials'
 import { control, primary, secondary } from './FarmProfileForm'
+import {
+  AreaForm,
+  TrapManagement,
+  InspectionResources,
+  displayDay,
+  type MonitoringField,
+} from './MonitoringOperations'
+import { MonitoringTrapList } from './MonitoringTrapList'
+import { activeInstallations, appliesToParcel } from '@/services/notebookMonitoring'
 import { PlanList } from './PlanList'
 
-type Field = { id: string; name: string; zone?: string }
+type Field = MonitoringField
 type Section = keyof typeof monitoringSections
 type Props = { location: NotebookLocation; fields: Field[]; today: string; readOnly: boolean }
 const units = { trappola: 'catture/trappola', visivo: '%' }
@@ -30,16 +39,19 @@ export function NotebookMonitoring(props: Props) {
   const { records, save, error, loading } = useNotebookMonitoring(garden)
   const stock = useNotebookMaterials(section === 'rilievi' ? garden : '')
   const [task, setTask] = useState<InterventionData | null>(null)
+  const [view, setView] = useState<'elenco' | 'gestione' | 'area'>('elenco')
+  const options = { records: records ?? [], fields, year, parcel, today, save }
   const fieldName = (id: string) =>
     id ? (fields.find((f) => f.id === id)?.name ?? 'Appezzamento non disponibile') : 'Intero orto'
   const campaign = (records ?? [])
     .filter((r) => r.kind !== 'motivazione')
     .filter((r) => r.date.startsWith(year + '-'))
   const list = campaign
+    .filter((r) => r.kind === 'soglia' || r.kind === 'ispezione')
     .filter(
       (r) =>
-        (!parcel || r.parcel === parcel || (r.kind === 'soglia' && !r.parcel)) &&
-        r.kind === ({ soglie: 'soglia', rilievi: 'rilievo', ispezioni: 'ispezione' } as const)[section],
+        appliesToParcel(r, parcel, records ?? []) &&
+        (section === 'soglie' ? r.kind === 'soglia' : r.kind === 'ispezione'),
     )
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -67,82 +79,130 @@ export function NotebookMonitoring(props: Props) {
         <p role="status">Caricamento…</p>
       ) : (
         <>
-          {!readOnly && (!parcel || fields.some((f) => f.id === parcel)) && (
+          <nav aria-label="Azioni della sezione" className="flex flex-wrap gap-2">
+            <button className={view === 'elenco' ? primary : secondary} onClick={() => setView('elenco')}>
+              Elenco
+            </button>
+            {!readOnly && section === 'soglie' && (
+              <button className={view === 'area' ? primary : secondary} onClick={() => setView('area')}>
+                Nuova area omogenea
+              </button>
+            )}
+            {!readOnly && (
+              <button
+                className={view === 'gestione' ? primary : secondary}
+                onClick={() => setView('gestione')}
+              >
+                {section === 'soglie'
+                  ? 'Gestione soglie'
+                  : section === 'rilievi'
+                    ? 'Gestione trappole e rilievi visivi'
+                    : 'Nuova operazione'}
+              </button>
+            )}
+          </nav>
+          <details>
+            <summary className="cursor-pointer">Inserimento guidato</summary>
+            <p>
+              {section === 'soglie'
+                ? 'Raggruppa le unità della stessa coltura e avversità in una nuova area. In Gestione soglie scegli l’area, la decorrenza e la misura comune.'
+                : section === 'rilievi'
+                  ? 'In Gestione trappole e rilievi visivi scegli la data di posa e il campo. Per le catture scegli la trappola installata alla data del controllo. Dallo stesso pannello puoi registrare la rimozione o la sostituzione dell’erogatore.'
+                  : 'Apri Nuova operazione, scegli la data effettiva e le unità visitate. Seleziona operatori e attrezzature utilizzati, poi registra esito e osservazioni.'}
+            </p>
+          </details>
+          {!readOnly && view === 'area' && section === 'soglie' && <AreaForm {...options} />}
+          {!readOnly && view === 'gestione' && section === 'rilievi' && (
+            <TrapManagement {...options} stock={stock} />
+          )}
+          {!readOnly && view === 'gestione' && (!parcel || fields.some((f) => f.id === parcel)) && (
             <MonitorForm
               key={section + (task?.id ?? '')}
               stock={stock}
               task={task}
               clearTask={() => setTask(null)}
+              onInspectionSaved={() => {
+                setTask(null)
+                setView('elenco')
+              }}
               section={section}
               location={location}
               fields={fields}
               today={today}
               campaign={campaign}
+              records={records ?? []}
               save={save}
             />
           )}
-          <h4 className="font-semibold">
-            {section === 'soglie'
-              ? 'Versioni delle soglie'
-              : section === 'rilievi'
-                ? 'Rilievi registrati'
-                : 'Verbali di ispezione'}{' '}
-            · {year}
-          </h4>
-          {!list.length && <p>Nessuna registrazione per la selezione.</p>}
-          <ul className="divide-y">
-            {list.map((r) => {
-              const threshold = r.kind === 'rilievo' ? byId.get(r.thresholdId) : undefined
-              const reading = r.kind === 'ispezione' ? byId.get(r.readingId) : undefined
-              return (
-                <li key={r.id} className="py-2">
-                  {r.date} · {fieldName(r.parcel)} ·{' '}
-                  {r.kind === 'ispezione' ? (
-                    <>
-                      {r.finding} · {r.notes}
-                      {r.scouting && ' · Scouting: ' + r.scouting.title}
-                      {reading?.kind === 'rilievo' && (
-                        <p>
-                          Rilievo del {reading.date} · {reading.crop} · {reading.pest} · {reading.value}{' '}
-                          {units[reading.method]}
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      {r.crop} · {r.pest} · {r.value} {units[r.method]}
-                      {r.kind === 'soglia' ? (
-                        <>
-                          {' '}
-                          · {r.active ? 'Attiva dalla data indicata' : 'Disattivazione'} · {r.source}
-                        </>
-                      ) : (
-                        <>
-                          {r.trap && ' · Trappola ' + r.trap}
-                          {r.lotId && (
-                            <> · Lotto {stock.lots.find((l) => l.id === r.lotId)?.code ?? r.lotId}</>
-                          )}
-                          <p>
-                            {threshold?.kind === 'soglia'
-                              ? (r.value >= threshold.value ? 'Soglia raggiunta' : 'Sotto soglia') +
-                                ' · ' +
-                                threshold.value +
-                                ' ' +
-                                units[r.method] +
-                                ' · ' +
-                                threshold.source +
-                                ' · Valida dal ' +
-                                threshold.date.split('-').reverse().join('/')
-                              : 'Nessuna soglia associata al momento del rilievo'}
+          {view === 'elenco' &&
+            (section === 'rilievi' ? (
+              <MonitoringTrapList {...options} lots={stock.lots} readOnly={readOnly} />
+            ) : (
+              <>
+                {section === 'soglie' && (
+                  <section>
+                    <h4 className="font-semibold">Aree omogenee · {year}</h4>
+                    {!campaign.some(
+                      (r) => r.kind === 'area' && appliesToParcel(r, parcel, records ?? []),
+                    ) && <p>Nessuna area omogenea per la selezione.</p>}
+                    {campaign.map(
+                      (r) =>
+                        r.kind === 'area' &&
+                        appliesToParcel(r, parcel, records ?? []) && (
+                          <p key={r.id}>
+                            {r.name} · Dal {displayDay(r.date)} · {r.crop} · {r.pests.join(', ')} ·{' '}
+                            {r.parcels.map(fieldName).join(', ')}
                           </p>
-                        </>
-                      )}
-                    </>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+                        ),
+                    )}
+                  </section>
+                )}
+                <h4 className="font-semibold">
+                  {section === 'soglie' ? 'Versioni delle soglie' : 'Verbali di ispezione'} · {year}
+                </h4>
+                {!list.length && <p>Nessuna registrazione per la selezione.</p>}
+                <ul className="divide-y">
+                  {list.map((r) => {
+                    const area = r.kind === 'soglia' && r.areaId ? byId.get(r.areaId) : undefined
+                    const reading = r.kind === 'ispezione' ? byId.get(r.readingId) : undefined
+                    return (
+                      <li key={r.id} className="py-2">
+                        <time dateTime={r.date}>{displayDay(r.date)}</time> ·{' '}
+                        {area?.kind === 'area'
+                          ? area.name
+                          : r.kind === 'ispezione' && r.parcels?.length
+                            ? r.parcels.map(fieldName).join(', ')
+                            : fieldName(r.parcel)}{' '}
+                        ·{' '}
+                        {r.kind === 'soglia' ? (
+                          <>
+                            {r.crop} · {r.pest} · {r.value} {units[r.method]} ·{' '}
+                            {r.active ? 'Attiva' : 'Disattivata'} · {r.source}
+                          </>
+                        ) : (
+                          <>
+                            {r.finding} · {r.notes}
+                            {r.operators?.length ? (
+                              <p>Operatori · {r.operators.map((v) => v.name).join(', ')}</p>
+                            ) : null}
+                            {r.equipment?.length ? (
+                              <p>Attrezzature · {r.equipment.map((v) => v.name).join(', ')}</p>
+                            ) : null}
+                            {r.scouting && <p>Scouting: {r.scouting.title}</p>}
+                            {reading?.kind === 'rilievo' && (
+                              <p>
+                                Rilievo del {displayDay(reading.date)} · {reading.crop} · {reading.pest} ·{' '}
+                                {reading.value} {units[reading.method]}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </>
+            ))}
         </>
       )}
       {section === 'rilievi' && (
@@ -212,7 +272,13 @@ export function NotebookMonitoring(props: Props) {
                   {!readOnly &&
                     r.status !== 'cancelled' &&
                     !campaign.some((e) => e.kind === 'ispezione' && e.scouting?.id === r.id) && (
-                      <button className={secondary} onClick={() => setTask(r)}>
+                      <button
+                        className={secondary}
+                        onClick={() => {
+                          setTask(r)
+                          setView('gestione')
+                        }}
+                      >
                         Registra esito
                       </button>
                     )}
@@ -257,7 +323,9 @@ type FormProps = Omit<Props, 'readOnly'> & {
   section: Section
   stock: Stock
   task: InterventionData | null
+  onInspectionSaved: () => void
   clearTask: () => void
+  records: MonitorRecord[]
   campaign: MonitorRecord[]
   save: ReturnType<typeof useNotebookMonitoring>['save']
 }
@@ -267,15 +335,23 @@ function MonitorForm({
   fields,
   today,
   campaign,
+  records,
   save,
   stock,
   task,
   clearTask,
+  onInspectionSaved,
 }: FormProps) {
   const { year, parcel } = location
   const taskField = task?.zoneId ? fields.find((f) => f.zone === task.zoneId)?.id : undefined
   const [field, setField] = useState(parcel || taskField || '')
-  const [date, setDate] = useState(today.startsWith(year + '-') ? today : year + '-01-01')
+  const [date, setDate] = useState('')
+  const [areaId, setAreaId] = useState('')
+  const selectedArea = campaign.find((r) => r.kind === 'area' && r.id === areaId)
+  const [installationId, setInstallationId] = useState('')
+  const [extraFields, setExtraFields] = useState<string[]>([])
+  const installed = activeInstallations(records, date).filter((i) => i.parcel === field)
+  const selectedTrap = installed.find((i) => i.id === installationId)
   const [method, setMethod] = useState<keyof typeof methods>('trappola')
   const [crop, setCrop] = useState('')
   const [pest, setPest] = useState('')
@@ -284,7 +360,10 @@ function MonitorForm({
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const thresholds = campaign.filter(
-    (r): r is Threshold => r.kind === 'soglia' && (!r.parcel || r.parcel === field),
+    (r): r is Threshold =>
+      r.kind === 'soglia' &&
+      r.date <= date &&
+      (r.areaId ? !!field && appliesToParcel(r, field, records) : !r.parcel || r.parcel === field),
   )
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -303,6 +382,9 @@ function MonitorForm({
         row = {
           ...base,
           kind: 'ispezione',
+          parcels: [...new Set([field, ...extraFields].filter(Boolean))],
+          operators: data.getAll('farm_operators').map((v) => JSON.parse(String(v))),
+          equipment: data.getAll('farm_equipment').map((v) => JSON.parse(String(v))),
           finding: get('finding') as (typeof findings)[number],
           notes: get('notes'),
           readingId: get('reading'),
@@ -312,18 +394,41 @@ function MonitorForm({
         const measure = {
           ...base,
           method,
-          crop,
-          pest,
+          crop: selectedTrap?.crop ?? crop,
+          pest: selectedTrap?.pest ?? pest,
           value: get('value') === '' ? NaN : Number(get('value')),
         }
         row =
           section === 'soglie'
-            ? { ...measure, kind: 'soglia', active: get('state') === 'active', source: get('source') }
-            : { ...measure, kind: 'rilievo', trap: get('trap'), lotId: get('lot'), thresholdId: '' }
+            ? {
+                ...measure,
+                kind: 'soglia',
+                parcel: areaId ? '' : field,
+                areaId: areaId || undefined,
+                active: get('state') === 'active',
+                source: get('source'),
+              }
+            : {
+                ...measure,
+                kind: 'rilievo',
+                trap: selectedTrap?.code ?? get('trap'),
+                lotId: selectedTrap?.lotId ?? get('lot'),
+                installationId: selectedTrap?.id,
+                variety: get('variety'),
+                cultivation: get('cultivation'),
+                start: get('start') || undefined,
+                end: get('end') || undefined,
+                pending: data.has('pending'),
+                thresholdId: '',
+              }
       }
       await save(row, year, today)
       form.reset()
-      if (task) clearTask()
+      setDate('')
+      setInstallationId('')
+      setAreaId('')
+      setExtraFields([])
+      if (section === 'ispezioni') onInspectionSaved()
       setField(parcel)
       setCrop('')
       setPest('')
@@ -354,7 +459,8 @@ function MonitorForm({
         </legend>
         {task && (
           <p>
-            Scouting collegato · {task.title}{' '}
+            Scouting collegato · {task.title} · Programmato per il{' '}
+            {day(task.scheduledDate).split('-').reverse().join('/')}{' '}
             <button type="button" className="underline" onClick={clearTask}>
               Scollega
             </button>
@@ -373,7 +479,11 @@ function MonitorForm({
             value={date}
             min={year + '-01-01'}
             max={section === 'soglie' || today > year + '-12-31' ? year + '-12-31' : today}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              setDate(e.target.value)
+              setInstallationId('')
+              setAreaId('')
+            }}
             required
           />
         </label>
@@ -383,7 +493,12 @@ function MonitorForm({
             className={control}
             disabled={!!taskField}
             value={field}
-            onChange={(e) => setField(e.target.value)}
+            onChange={(e) => {
+              setField(e.target.value)
+              setInstallationId('')
+              setAreaId('')
+              setExtraFields([])
+            }}
           >
             {!parcel && <option value="">Intero orto</option>}
             {fields
@@ -395,8 +510,78 @@ function MonitorForm({
               ))}
           </select>
         </label>
+        {section === 'soglie' && (
+          <label>
+            Area omogenea
+            <select
+              className={control}
+              value={areaId}
+              onChange={(e) => {
+                setAreaId(e.target.value)
+                const area = campaign.find((r) => r.kind === 'area' && r.id === e.target.value)
+                if (area?.kind === 'area') {
+                  setCrop(area.crop)
+                  setPest(area.pests[0])
+                }
+              }}
+            >
+              <option value="">Usa l’unità selezionata o l’intero orto</option>
+              {campaign.map(
+                (a) =>
+                  a.kind === 'area' &&
+                  a.date <= date &&
+                  (!field || a.parcels.includes(field)) && (
+                    <option key={a.id} value={a.id}>
+                      {a.name} · {a.crop} · {a.pests.join(', ')}
+                    </option>
+                  ),
+              )}
+            </select>
+          </label>
+        )}
+        {section === 'rilievi' && method === 'trappola' && (
+          <label>
+            Trappola installata
+            <select
+              className={control}
+              value={installationId}
+              onChange={(e) => setInstallationId(e.target.value)}
+            >
+              <option value="">Codice indicato manualmente</option>
+              {installed.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.code} · {i.crop} · {i.pest}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {section === 'ispezioni' ? (
           <>
+            {field && (
+              <fieldset>
+                <legend>Altre unità visitate</legend>
+                {fields
+                  .filter((f) => f.id !== field)
+                  .map((f) => (
+                    <label key={f.id} className="block">
+                      <input
+                        type="checkbox"
+                        checked={extraFields.includes(f.id)}
+                        onChange={(e) =>
+                          setExtraFields(
+                            e.target.checked
+                              ? [...extraFields, f.id]
+                              : extraFields.filter((id) => id !== f.id),
+                          )
+                        }
+                      />{' '}
+                      {f.name}
+                    </label>
+                  ))}
+              </fieldset>
+            )}
+            <InspectionResources garden={location.garden} />
             <label>
               Esito
               <select name="finding" className={control} required defaultValue="">
@@ -408,10 +593,15 @@ function MonitorForm({
             </label>
             <label>
               Rilievo collegato
-              <select key={field + date} name="reading" className={control}>
+              <select key={field + date + extraFields.join(',')} name="reading" className={control}>
                 <option value="">Nessun collegamento</option>
                 {campaign
-                  .filter((r) => r.kind === 'rilievo' && r.parcel === field && r.date <= date)
+                  .filter(
+                    (r) =>
+                      r.kind === 'rilievo' &&
+                      (r.parcel === field || extraFields.includes(r.parcel)) &&
+                      r.date <= date,
+                  )
                   .map(
                     (r) =>
                       r.kind === 'rilievo' && (
@@ -429,7 +619,7 @@ function MonitorForm({
           </>
         ) : (
           <>
-            {!!thresholds.length && (
+            {!!thresholds.length && !areaId && !selectedTrap && (
               <label>
                 Riprendi una soglia
                 <select
@@ -442,6 +632,7 @@ function MonitorForm({
                       setCrop(t.crop)
                       setPest(t.pest)
                       setMethod(t.method)
+                      if (section === 'soglie') setAreaId(t.areaId ?? '')
                       if (section === 'soglie') {
                         const form = e.currentTarget.form!
                         ;(form.elements.namedItem('value') as HTMLInputElement).value = String(t.value)
@@ -464,7 +655,8 @@ function MonitorForm({
               <input
                 className={control}
                 name="crop"
-                value={crop}
+                readOnly={!!areaId || !!selectedTrap}
+                value={selectedTrap?.crop ?? crop}
                 onChange={(e) => setCrop(e.target.value)}
                 required
                 maxLength={200}
@@ -472,14 +664,28 @@ function MonitorForm({
             </label>
             <label>
               Avversità
-              <input
-                className={control}
-                name="pest"
-                value={pest}
-                onChange={(e) => setPest(e.target.value)}
-                required
-                maxLength={200}
-              />
+              {selectedArea?.kind === 'area' ? (
+                <select
+                  name="pest"
+                  className={control}
+                  value={pest}
+                  onChange={(e) => setPest(e.target.value)}
+                >
+                  {selectedArea.pests.map((p) => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  className={control}
+                  name="pest"
+                  readOnly={!!areaId || !!selectedTrap}
+                  value={selectedTrap?.pest ?? pest}
+                  onChange={(e) => setPest(e.target.value)}
+                  required
+                  maxLength={200}
+                />
+              )}
             </label>
             <label>
               Misura
@@ -487,7 +693,10 @@ function MonitorForm({
                 className={control}
                 name="method"
                 value={method}
-                onChange={(e) => setMethod(e.target.value as typeof method)}
+                onChange={(e) => {
+                  setMethod(e.target.value as typeof method)
+                  setInstallationId('')
+                }}
               >
                 {Object.entries(methods).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -523,8 +732,35 @@ function MonitorForm({
                 </label>
               </>
             ) : (
-              method === 'trappola' && <TrapFields stock={stock} date={date} />
+              method === 'trappola' && !selectedTrap && <TrapFields stock={stock} date={date} />
             )}
+          </>
+        )}
+        {section === 'rilievi' && (
+          <>
+            {!selectedTrap && (
+              <>
+                <label>
+                  Varietà
+                  <input name="variety" maxLength={200} className={control} />
+                </label>
+                <label>
+                  Tipo di coltivazione
+                  <input name="cultivation" maxLength={200} className={control} />
+                </label>
+                <label>
+                  Inizio coltivazione
+                  <input name="start" type="date" max={date || undefined} className={control} />
+                </label>
+                <label>
+                  Fine coltivazione
+                  <input name="end" type="date" min={date || undefined} className={control} />
+                </label>
+              </>
+            )}
+            <label>
+              <input type="checkbox" name="pending" /> Da confermare
+            </label>
           </>
         )}
         <button className={primary}>
