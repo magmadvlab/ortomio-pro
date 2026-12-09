@@ -4,7 +4,9 @@ Il menu indica le aree di lavoro. Le schede dentro una pagina cambiano la vista;
 
 ## Computer e telefono
 
-Sul computer il menu laterale elenca le sezioni. Sul telefono premi **Apri menu** in alto a sinistra. La barra inferiore offre le scorciatoie principali; non contiene tutte le funzioni. Il libro in alto apre **Manuale utente**.
+Su computer e telefono trovi **Oggi**, **Quaderno** e **Terreni** in alto. Con **Menu** puoi cercare le altre sezioni disponibili per il tuo account. **Guida** apre il manuale completo. Il punto interrogativo vicino all’account apre la guida della sezione corrente.
+
+In **Oggi in campo** scegli l’orto accanto alla data. **Registra attività** apre le scorciatoie di inserimento. In **Ultime registrazioni** scegli una riga per aprire il dettaglio nel Quaderno. Il panorama è nella scheda meteo. Sotto le schede puoi espandere **Briefing, salute e progressi**.
 
 Puoi leggere il manuale anche dall’[indice pubblico](./README.md). È utile quando l’archivio dati non è disponibile o non riesci ad accedere all’app.
 
@@ -12,9 +14,9 @@ Puoi leggere il manuale anche dall’[indice pubblico](./README.md). È utile qu
 
 | Voce del menu | A cosa serve | Guida |
 | --- | --- | --- |
-| Dashboard | Quadro iniziale, terreno e attività | [Primi passi](./27-quick-start.md) |
+| Oggi | Quadro iniziale, terreno e attività | [Primi passi](./27-quick-start.md) |
 | Centro operativo | Priorità, motivazioni e contesto | [Centro operativo](./34-director-orchestrator.md) |
-| Appezzamenti | Orto, filari, zone e pianificazione del terreno | [Organizzazione del terreno](./37-gardens-zones-rows.md) |
+| Terreni | Orto, filari, zone e pianificazione del terreno | [Organizzazione del terreno](./37-gardens-zones-rows.md) |
 | Planner AI | Pianificazione, calendario e lista attività | [Planner](./09-planner-ai-chat.md) |
 | Piante | Semi, piantine, piante e alberelli | [Piante](./21-individual-plants.md) |
 | Salute | Rischi, osservazioni e foto | [Salute](./39-health-monitoring.md) |

@@ -1,5 +1,7 @@
 'use client'
 
+import { NotebookBack } from '@/components/quaderno/NotebookBack'
+import { Suspense as ReturnBoundary } from 'react'
 import { NutritionStatsWidget } from '@/components/nutrition/NutritionStatsWidget'
 import NutritionAISuggestionsWidget from '@/components/nutrition/NutritionAISuggestionsWidget'
 import ProfessionalNutritionDashboard from '@/components/nutrition/ProfessionalNutritionDashboard'
@@ -38,6 +40,7 @@ const MOBILE_SECONDARY_TABS = DESKTOP_TABS.slice(3)
 export default function NutritionPage() {
   const { storageProvider } = useStorage()
   const searchParams = useSearchParams()
+  const treatmentEntry = searchParams.get('tab')==='treatments' ? searchParams.get('garden') : null
   const [gardens, setGardens] = useState<Garden[]>([])
   const [activeGarden, setActiveGarden] = useState<Garden | null>(null)
   const [activeTab, setActiveTab] = useState<NutritionTab>('dashboard')
@@ -54,19 +57,27 @@ export default function NutritionPage() {
   }, [storageProvider])
 
   useEffect(() => {
+    let current=true
+    setActiveGarden(null)
     const loadGardens = async () => {
       try {
         const loadedGardens = await storageProvider.getGardens()
+        if (!current) return
         setGardens(loadedGardens)
-        if (loadedGardens.length > 0) {
-          await selectGarden(loadedGardens[0])
+        const garden = treatmentEntry ? loadedGardens.find(g=>g.id===treatmentEntry) : loadedGardens[0]
+        if (!garden) return
+        const resolved = await resolveGardenContext(storageProvider, garden.id).catch(()=>null)
+        if (current) {
+          if (treatmentEntry) setActiveTab('treatments')
+          setActiveGarden(resolved?.garden || garden)
         }
       } catch (error) {
         console.error('Error loading gardens:', error)
       }
     }
     loadGardens()
-  }, [storageProvider, selectGarden])
+    return ()=>{current=false}
+  }, [storageProvider, treatmentEntry])
 
   const resumeTaskAwarePlanner = useCallback((context: TaskExecutionContext) => {
     if (!activeGarden) {
@@ -161,13 +172,15 @@ export default function NutritionPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+        <ReturnBoundary fallback={null}><NotebookBack/></ReturnBoundary>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <FlaskConical className="text-green-500" size={28} />
           Nutrizione & Trattamenti
         </h1>
         <p className="text-gray-600 mt-1">Gestisci fertilizzazioni e trattamenti delle tue colture</p>
       </div>
 
+      {treatmentEntry && gardens.length>0 && !gardens.some(g=>g.id===treatmentEntry) && <p role="alert">Orto non disponibile.</p>}
       {gardens.length > 1 && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
           <label className="block text-sm font-medium text-gray-700 mb-2">

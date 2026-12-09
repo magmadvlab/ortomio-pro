@@ -17,6 +17,7 @@ const getLandZoneSupabaseClient = () => {
 }
 
 export interface LandZone {
+  garden_zone_id?: string | null
   id: string
   garden_id: string
   user_id: string

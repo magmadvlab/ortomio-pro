@@ -1,5 +1,7 @@
 'use client'
 
+import { NotebookBack } from '@/components/quaderno/NotebookBack'
+import { Suspense as ReturnBoundary } from 'react'
 import { useEffect, useState } from 'react'
 import { BarChart3, Calendar, Database, Download, FileText, Leaf, Package, ShieldCheck } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -41,7 +43,8 @@ export default function ExportPage() {
     }
     storageProvider.getGardens().then(items => {
       setGardens(items)
-      setGardenId(items.find(g=>g.id===params.get('garden_id'))?.id || items[0]?.id || '')
+      const requested=params.get('garden_id')
+      setGardenId(requested ? items.find(g=>g.id===requested)?.id ?? '' : items[0]?.id ?? '')
     }).catch(error => console.error('Error loading gardens for export:', error)).finally(() => setLoading(false))
   }, [storageProvider])
 
@@ -60,7 +63,9 @@ export default function ExportPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-5xl mx-auto">
+          <ReturnBoundary fallback={null}><NotebookBack/></ReturnBoundary>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3"><Download className="text-green-600" />Export autorizzato</h1>
+          {dataset==='campaign_notebook' && <p className="mt-2 text-sm text-emerald-900">Il file comprende tutti gli appezzamenti dell’orto selezionato nel periodo indicato.</p>}
           <p className="text-gray-600 mt-1">File server-side per un singolo orto, con schema, periodo, fonti, timezone, checksum e audit.</p>
         </div>
       </header>
@@ -70,6 +75,7 @@ export default function ExportPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Orto autorizzato</label>
             <select aria-label="Orto autorizzato" value={gardenId} onChange={event => setGardenId(event.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              {!!gardens.length && !gardenId && <option value="">Seleziona un orto autorizzato</option>}
               {gardens.length === 0 && <option value="">Nessun orto disponibile</option>}
               {gardens.map(garden => <option key={garden.id} value={garden.id}>{garden.name}</option>)}
             </select>

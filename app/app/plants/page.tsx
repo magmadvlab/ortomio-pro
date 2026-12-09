@@ -1,5 +1,7 @@
 'use client'
 
+import { LandTrail } from '@/components/shared/LandTrail'
+import { landQuery } from '@/services/workspaceNavigation'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -25,7 +27,7 @@ export default function PlantsPage() {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<TabType>('plants')
   const [showGardenWizard, setShowGardenWizard] = useState(false)
-  const [showAddPlant, setShowAddPlant] = useState(false)
+  const [showAddPlant, setShowAddPlant] = useState(searchParams.get('action')==='add')
   const [plantRefresh, setPlantRefresh] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -144,12 +146,13 @@ export default function PlantsPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
+          <LandTrail garden={activeGarden.id} zone={searchParams.get('zone')} rows={!!fieldRowParam} row={fieldRowParam} current="Piante"/>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
               <Link
-                href={`/app/garden/rows?garden=${activeGarden.id}`}
+                href={fieldRowParam?'/app/garden/rows?'+landQuery(activeGarden.id,searchParams.get('zone'))+'#row-'+encodeURIComponent(fieldRowParam):'/app/garden?'+landQuery(activeGarden.id)}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Torna ai filari"
+                title={fieldRowParam?'Torna ai filari':'Torna ai terreni'}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m15 18-6-6 6-6"/>
@@ -172,7 +175,7 @@ export default function PlantsPage() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-2 text-sm">
               <button
                 onClick={() => setShowAddPlant(true)}
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"

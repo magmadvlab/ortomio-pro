@@ -17,6 +17,7 @@ export default function HarvestPage() {
   const searchParams = useSearchParams();
   const { storageProvider } = useStorage();
   const [loading, setLoading] = useState(true);
+  const requestedGarden = searchParams.get('garden');
   const [activeGarden, setActiveGarden] = useState<Garden | null>(null);
   const [taskExecutionContext, setTaskExecutionContext] = useState<TaskExecutionContext | null>(null);
   const [launchRequest, setLaunchRequest] = useState<HarvestLaunchRequest | null>(null);
@@ -25,7 +26,7 @@ export default function HarvestPage() {
   useEffect(() => {
     loadActiveGarden();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageProvider]);
+  }, [storageProvider, requestedGarden]);
 
   useEffect(() => {
     if (!activeGarden) {
@@ -47,8 +48,7 @@ export default function HarvestPage() {
       setLoading(true);
       const gardens = await storageProvider.getGardens();
       if (gardens.length > 0) {
-        // Prendi il primo giardino o quello attivo
-        setActiveGarden(gardens[0]);
+        setActiveGarden(requestedGarden ? gardens.find(g=>g.id===requestedGarden) ?? null : gardens[0]);
       }
     } catch (error) {
       console.error('Error loading garden:', error);
@@ -68,6 +68,7 @@ export default function HarvestPage() {
     );
   }
 
+  if(requestedGarden && !activeGarden) return <p className="workspace" role="alert">Orto non disponibile.</p>
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}

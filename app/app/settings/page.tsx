@@ -1,5 +1,7 @@
 'use client'
 
+import { NotebookBack } from '@/components/quaderno/NotebookBack'
+import { Suspense as ReturnBoundary } from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Settings, User, Bell, Shield, Database, Palette, MapPin, Trash2, Plus, Edit2 } from 'lucide-react'
@@ -80,7 +82,8 @@ export default function SettingsPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+        <ReturnBoundary fallback={null}><NotebookBack/></ReturnBoundary>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <Settings className="text-gray-600" size={28} />
           Impostazioni
         </h1>

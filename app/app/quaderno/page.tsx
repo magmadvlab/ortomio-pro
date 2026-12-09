@@ -2,8 +2,10 @@
 
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
-import { BookOpen, Download, Plus, RefreshCw } from 'lucide-react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { notebookSections, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
+import { LayoutDashboard, ListChecks, Map as MapIcon, Warehouse, Users, Tractor, ClipboardCheck, BookOpen, Download, Plus, RefreshCw } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
@@ -12,8 +14,7 @@ import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, kinds, loadNotebookData, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
 import type { Garden, PhytoInventoryItemDB } from '@/types'
 
-const tabs = ['Riepilogo','Appezzamenti e colture','Operazioni','Trattamenti','Concimazioni','Irrigazioni','Lavorazioni','Semine','Trapianti','Raccolte','Magazzino','Operatori','Macchinari','Controlli'] as const
-const labels = ['Semine','Trapianti','Trattamenti','Concimazioni','Irrigazioni','Lavorazioni','Raccolte'] as const
+const sectionIcons = [LayoutDashboard,ListChecks,MapIcon,Warehouse,Users,Tractor,ClipboardCheck]
 const yearNow = () => Number(new Intl.DateTimeFormat('it-IT',{year:'numeric',timeZone:'Europe/Rome'}).format(new Date()))
 const dateIt = (iso:string)=>iso.split('-').reverse().join('/')
 const fieldNames:Record<string,string> = {
@@ -22,12 +23,14 @@ const fieldNames:Record<string,string> = {
   pre_harvest_interval_days:'Carenza (giorni)',product_lot_code:'Lotto',registration_number:'Autorizzazione',
   eppo_code:'EPPO',bbch_stage:'BBCH',inventory_used:'Scarico',inventory_unit:'Unità di magazzino',
   mixture_liters:'Miscela (L)',notes:'Note',method:'Metodo',application_method:'Metodo',area_m2:'Superficie (m²)',
+  liters_applied:'Acqua (L)',quantity:'Quantità',unit:'Unità di raccolta',work_type:'Tipo di lavoro',
   duration_minutes:'Durata (minuti)',plants_count:'Piante',variety:'Varietà',area_applied:'Superficie (m²)',
 }
-function Events({entries,refresh}:{entries:NotebookEntry[];refresh:()=>void}) {
+function Events({entries,refresh,detail,onDetail}:{entries:NotebookEntry[];refresh:()=>void;detail:string;onDetail:(key:string)=>void}) {
   if (!entries.length) return <p className="py-6 text-sm text-gray-600">Nessuna registrazione con questi filtri.</p>
-  return <ul className="divide-y divide-gray-200">{entries.map(e=><li key={[e.sourceTable,e.sourceId,e.kind].join(':')} className="py-4">
-    <details><summary className="cursor-pointer break-words text-sm">
+  return <ul className="divide-y divide-gray-200">{entries.map(e=><li key={entryKey(e)} className="py-4">
+    <details open={detail===entryKey(e)} ref={node=>{if(node?.open) node.scrollIntoView({block:'center'})}}>
+    <summary onClick={event=>{event.preventDefault();onDetail(detail===entryKey(e)?'':entryKey(e))}} className="cursor-pointer break-words text-sm">
       <time dateTime={e.date} className="mr-3 tabular-nums text-gray-600">{dateIt(e.date)}</time>
       <span className="font-semibold text-teal-900">{e.kind}</span> · {[e.title!==e.kind?e.title:'',e.crop,e.parcel].filter(Boolean).join(' · ') || 'Dettagli'}
       {!!e.warnings.length && <span className="ml-2 text-amber-800">Da verificare</span>}
@@ -43,13 +46,26 @@ function Events({entries,refresh}:{entries:NotebookEntry[];refresh:()=>void}) {
 }
 
 export default function NotebookPage() {
+  return <Suspense fallback={<p>Caricamento del quaderno…</p>}><Notebook/></Suspense>
+}
+
+function Notebook() {
+  const location=readNotebook(useSearchParams(),yearNow())
+  const {garden,year,parcel,tab,detail}=location
+  const navigate=(patch:Partial<NotebookLocation>,replace=false)=>{
+    const href=notebookHref({...location,detail:'',...patch})
+    if(replace) window.history.replaceState(null,'',href)
+    else window.history.pushState(null,'',href)
+  }
+  const setTab=(tab:NotebookTab)=>navigate({tab})
+  const onDetail=(detail:string)=>navigate({detail})
+  const returnTo=encodeURIComponent(notebookHref(location))
+
   const {storageProvider:storage,isInitialized}=useStorage()
   const [gardens,setGardens]=useState<Garden[]>([])
-  const [garden,setGarden]=useState('')
-  const [year,setYear]=useState(yearNow)
-  const [parcel,setParcel]=useState('')
-  const [tab,setTab]=useState<typeof tabs[number]>('Riepilogo')
-  const [data,setData]=useState<NotebookData>()
+  const [loadedGarden,setLoadedGarden]=useState('')
+  const [records,setRecords]=useState<NotebookData>()
+  const data=loadedGarden===garden?records:undefined
   const [inventory,setInventory]=useState<PhytoInventoryItemDB[]>([])
   const [error,setError]=useState('')
   const [revision,setRevision]=useState(0)
@@ -58,17 +74,25 @@ export default function NotebookPage() {
     if(!isInitialized || storage.persistenceKind!=='cloud') return
     let current=true
     setError('')
-    setData(undefined)
+    setRecords(undefined)
     const load=async()=>{
       const db=getSupabaseClient()
       if(!db) throw new Error('Connessione non disponibile.')
       const list=await storage.getGardens()
       if(!current)return
       setGardens(list)
-      if(!list.length){setGarden('');setData({});return}
-      if(!list.some(g=>g.id===garden)){setGarden(list[0].id);setParcel('');return}
+      if(!list.length){setLoadedGarden(garden);setRecords({});return}
+      if(!garden){
+        const params=new URLSearchParams(window.location.search)
+        let preferred:string|null=null
+        try { preferred=localStorage.getItem('ortoLastUsedGardenId') } catch {}
+        params.set('garden',list.find(g=>g.id===preferred)?.id ?? list[0].id)
+        window.history.replaceState(null,'','/app/quaderno?'+params)
+        return
+      }
+      if(!list.some(g=>g.id===garden)){setError('Orto non disponibile.');return}
       const [records,items]=await Promise.all([loadNotebookData(db,garden),storage.getPhytoInventory(garden)])
-      if(current){setData(records);setInventory(items)}
+      if(current){setLoadedGarden(garden);setRecords(records);setInventory(items)}
     }
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
@@ -82,29 +106,47 @@ export default function NotebookPage() {
   const parcels=new Map((data?.farm_parcels??[]).map(p=>[String(p.id),String(p.name)]))
   for(const entry of all) if(entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId,entry.parcel)
   const years=[...new Set([yearNow(),year,yearNow()-1,yearNow()+1,...all.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
+  const selectedFarm=data?.farm_parcels?.find(item=>item.id===parcel)?.farm_id
+  const farmQuery=new URLSearchParams({section:'farm',garden,returnTo:notebookHref(location)})
+  if(typeof selectedFarm==='string')farmQuery.set('farm',selectedFarm)
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
+  const section=activeKind?'Operazioni':tab
   const isRegistry=['Magazzino','Operatori','Macchinari'].includes(tab)
-  return <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 text-gray-900 sm:px-7">
+  return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>
       <div className="flex flex-wrap gap-2">
-        <Link href="/app/nutrition" className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>
-        <Link href={'/app/export?dataset=campaign_notebook&garden_id='+garden+'&year='+year} className={secondary+' inline-flex items-center gap-1'}><Download size={16}/>Esporta</Link>
-        <Link href="/docs/manual/47-quaderno-campagna" className={secondary+' inline-flex items-center gap-1'}><BookOpen size={16} aria-hidden/>Guida</Link>
+        {!!data && !!gardens.length && <><Link href={'/app/nutrition?tab=treatments&garden='+encodeURIComponent(garden)+'&returnTo='+returnTo} className={primary+' inline-flex items-center gap-1'}><Plus size={16}/>Trattamento</Link>
+        <Link href={'/app/export?dataset=campaign_notebook&garden_id='+encodeURIComponent(garden)+'&year='+year+'&returnTo='+returnTo} className={secondary+' inline-flex items-center gap-1'}><Download size={16}/>Esporta</Link></>}
+        <Link href="/docs/manual/47-quaderno-campagna" className={secondary+' hidden items-center gap-1 sm:inline-flex'}><BookOpen size={16} aria-hidden/>Guida</Link>
         <button className={secondary} aria-label="Aggiorna quaderno" onClick={refresh}><RefreshCw size={16}/></button>
       </div>
     </header>
     {isInitialized && storage.persistenceKind!=='cloud' ? <p>Accedi al tuo account cloud per usare il quaderno.</p> :
-    error ? <p role="alert">{error} <button className={secondary} onClick={refresh}>Riprova</button></p> :
+    error ? <p role="alert">{error} <button className={secondary} onClick={refresh}>Riprova</button> <Link className="underline" href="/app/quaderno">Scegli orto</Link></p> :
     !data ? <p role="status">Caricamento del quaderno…</p> :
     !gardens.length ? <Link className="underline" href="/app/settings?section=gardens">Crea il tuo primo orto</Link> :
     <>
-      <div className="grid gap-3 text-sm font-medium sm:grid-cols-3">
-        <label className="min-w-0">Orto<select className={control} value={garden} onChange={e=>{setData(undefined);setGarden(e.target.value);setParcel('')}}>{gardens.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
-        {!isRegistry && <><label>Campagna<select className={control} value={year} onChange={e=>setYear(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
-        <label className="min-w-0">Appezzamento<select className={control} value={parcel} onChange={e=>setParcel(e.target.value)}><option value="">Tutti</option>{[...parcels].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label></>}
+      <div className="grid grid-cols-[minmax(0,1fr)_105px] gap-3 text-sm font-medium sm:grid-cols-3">
+        <label className="min-w-0">Orto<select className={control} value={garden} onChange={e=>{navigate({garden:e.target.value,parcel:''})}}>{gardens.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+        {!isRegistry && <><label>Campagna<select className={control} value={year} onChange={e=>navigate({year:Number(e.target.value)})}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
+        <label className="col-span-full min-w-0 sm:col-span-1">Appezzamento<select className={control} value={parcel} onChange={e=>navigate({parcel:e.target.value})}><option value="">Tutti</option>{parcel && !parcels.has(parcel) && <option value={parcel}>Non disponibile</option>}{[...parcels].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label></>}
       </div>
-      <nav aria-label="Sezioni del quaderno" className="flex flex-wrap gap-1 border-b pb-3">{tabs.map(t=><button key={t} aria-current={tab===t?'page':undefined} className={'rounded-md px-3 py-2 text-sm font-medium '+(tab===t?'bg-teal-900 text-white':'text-gray-700 hover:bg-gray-200')} onClick={()=>setTab(t)}>{t}{t==='Controlli' && issues.length+warnings.length>0 ? ' ('+(issues.length+warnings.length)+')':''}</button>)}</nav>
+      <div className="grid items-start gap-5 lg:grid-cols-[235px_minmax(0,1fr)]">
+        <label className="text-sm font-medium lg:hidden">Sezione
+          <select className={control} value={section} onChange={e=>setTab(e.target.value as NotebookTab)}>
+            {notebookSections.map(t=><option key={t}>{t}</option>)}
+          </select>
+        </label>
+        <nav aria-label="Sezioni del quaderno" className="hidden rounded-2xl border border-[#dfe5dc] bg-white p-2 lg:block">
+          {notebookSections.map((t,index)=>{
+            const Icon=sectionIcons[index]
+            return <button key={t} aria-current={section===t?'page':undefined}
+              className={'flex min-h-12 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold '+(section===t?'bg-emerald-50 text-emerald-900':'hover:bg-gray-50')}
+              onClick={()=>setTab(t)}><Icon size={18}/>{t}{t==='Controlli' && issues.length+warnings.length>0 ? ' ('+(issues.length+warnings.length)+')':''}</button>
+          })}
+        </nav>
+        <div className="min-w-0 space-y-5">
       {tab==='Riepilogo' && <section>
         <h2 className="mb-3 text-lg font-semibold">{filtered.length} operazioni nel {year}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kinds.map((kind,i)=><button className="rounded-xl border border-gray-200 bg-white p-3 text-left hover:border-teal-600" key={kind} onClick={()=>setTab(labels[i])}>
@@ -114,7 +156,7 @@ export default function NotebookPage() {
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
         {tab==='Appezzamenti e colture' ? <>
-          <Link className="font-medium text-teal-800 underline" href="/app/settings?section=farm">Gestisci aziende e appezzamenti</Link>
+          <Link className="font-medium text-teal-800 underline" href={'/app/settings?'+farmQuery}>Gestisci aziende e appezzamenti</Link>
           {[...parcels].filter(([id])=>!parcel||parcel===id).map(([id,name])=>{
             const ops=filtered.filter(e=>e.parcelId===id)
             return <div key={id} className="border-b py-4"><strong>{name}</strong> · {ops.length} operazioni<p className="text-sm">{[...new Set(ops.map(e=>e.crop).filter(Boolean))].join(', ') || 'Nessuna coltura registrata'}</p></div>
@@ -126,13 +168,20 @@ export default function NotebookPage() {
           <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con intervallo registrato e posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
           {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni.</p>)}
-          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events refresh={refresh} entries={issues}/>
+          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>
-          <h2 className="font-semibold">{tab==='Riepilogo'?'Ultime operazioni':tab}</h2>
-          <Events refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
-          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events refresh={refresh} entries={voided}/></details>}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{tab==='Riepilogo'?'Ultime operazioni':section}</h2>
+            {section==='Operazioni' ? <select aria-label="Tipo di operazione" className="min-h-11 rounded-lg border px-3 text-sm" value={tab} onChange={e=>setTab(e.target.value as NotebookTab)}>
+              <option value="Operazioni">Tutte le operazioni</option>{labels.map(t=><option key={t}>{t}</option>)}
+            </select> : <button className="min-h-11 text-sm font-semibold text-emerald-800" onClick={()=>setTab('Operazioni')}>Vedi tutte</button>}
+          </div>
+          <Events detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
+          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events detail={detail} onDetail={onDetail} refresh={refresh} entries={voided}/></details>}
         </>}
       </section>
+        </div>
+      </div>
     </>}
   </div>
 }

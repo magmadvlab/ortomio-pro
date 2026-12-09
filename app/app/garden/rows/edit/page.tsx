@@ -1,5 +1,8 @@
 'use client'
 
+import { fieldRowScope } from '@/services/fieldRowScope'
+import { LandTrail } from '@/components/shared/LandTrail'
+import { landQuery } from '@/services/workspaceNavigation'
 import { useState, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -10,6 +13,11 @@ import { CultivationSelector } from '@/components/settings/CultivationSelector'
 import type { FieldRow, FieldRowAxis } from '@/types/fieldRow'
 
 export default function EditFieldRowPage() {
+  const params=useSearchParams()
+  return <ScopedRows key={params.toString()}/>
+}
+
+function ScopedRows(){
   const { storageProvider } = useStorage()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -22,6 +30,7 @@ export default function EditFieldRowPage() {
 
   // URL parameters
   const gardenId = searchParams.get('garden')
+  const zone = searchParams.get('zone')
   const fieldRowId = searchParams.get('id')
   const isEditing = !!fieldRowId
 
@@ -55,6 +64,7 @@ export default function EditFieldRowPage() {
 
   type LegacyIrrigationConfig = typeof fieldRowForm.irrigationConfig
 
+  const [linkedId,setLinkedId]=useState<string>()
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -74,14 +84,17 @@ export default function EditFieldRowPage() {
           return
         }
 
-        setGarden(selectedGarden)
+        const scope=await fieldRowScope(gardenId,zone,storageProvider)
+        setLinkedId(scope.id)
 
         if (isEditing && fieldRowId) {
           // Load existing field row
           const fieldRows = await storageProvider.getFieldRows(gardenId)
           const existingRow = fieldRows?.find(r => r.id === fieldRowId)
           
-          if (existingRow) {
+          if (existingRow && (!scope.id || existingRow.zoneId===scope.id)) {
+            setGarden(selectedGarden)
+            setLinkedId(existingRow.zoneId ?? undefined)
             // Load existing configuration preserving irrigation state
             const existingIrrigationConfig = existingRow.irrigationLine as Partial<LegacyIrrigationConfig> | undefined
             
@@ -143,6 +156,7 @@ export default function EditFieldRowPage() {
         } else {
           // New field row - get next row number
         const fieldRows = await storageProvider.getFieldRows(gardenId)
+          setGarden(selectedGarden)
           const nextRowNumber = (fieldRows?.length || 0) + 1
           setFieldRowForm(prev => ({
             ...prev,
@@ -152,13 +166,13 @@ export default function EditFieldRowPage() {
         }
       } catch (error) {
         console.error('Error loading data:', error)
-        setError('Errore nel caricamento dei dati')
+        setError(error instanceof Error ? error.message : 'Errore nel caricamento dei dati')
       } finally {
         setLoading(false)
       }
     }
     loadData()
-  }, [storageProvider, gardenId, fieldRowId, isEditing])
+  }, [storageProvider, gardenId, fieldRowId, isEditing, zone])
 
   // Calculate irrigation parameters automatically
   const calculateIrrigationParameters = (
@@ -279,7 +293,7 @@ export default function EditFieldRowPage() {
         plantedDate: fieldRowForm.plantedDate || undefined,
         orientation: fieldRowForm.orientation || undefined,
         irrigationLine,
-        zoneId: undefined, // Per ora non collegato a una zona specifica
+        zoneId: linkedId,
         isActive: true
       }
 
@@ -332,7 +346,7 @@ export default function EditFieldRowPage() {
 
       // Redirect after success
       setTimeout(() => {
-        router.push(`/app/garden/rows?garden=${garden.id}`)
+        router.push('/app/garden/rows?'+landQuery(garden.id,zone)+(fieldRowId?'#row-'+encodeURIComponent(fieldRowId):''))
       }, 1500)
 
     } catch (error) {
@@ -401,9 +415,9 @@ export default function EditFieldRowPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center p-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Orto non trovato</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">{error || 'Orto non trovato'}</h2>
           <Link
-            href="/app/garden/rows"
+            href={gardenId?'/app/garden/rows?'+landQuery(gardenId,zone):'/app/garden'}
             className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
           >
             Torna ai Filari
@@ -418,28 +432,21 @@ export default function EditFieldRowPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-4xl mx-auto">
+          <LandTrail garden={garden.id} zone={zone} rows row={fieldRowId} current={isEditing?'Modifica filare':'Nuovo filare'}/>
           <div className="flex items-center gap-4">
             <Link
-              href={`/app/garden/rows?garden=${garden.id}`}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              href={'/app/garden/rows?'+landQuery(garden.id,zone)+(fieldRowId?'#row-'+encodeURIComponent(fieldRowId):'')}
+              aria-label="Torna ai filari" className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <ArrowLeft size={20} />
             </Link>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                {isEditing ? '✏️ Modifica Filare' : '➕ Nuovo Filare'}
+                {isEditing ? 'Modifica filare' : 'Nuovo filare'}
               </h1>
               <p className="text-gray-600 mt-1">
-                {garden.name} • URL: /app/garden/rows/edit?garden={garden.id}{fieldRowId && `&id=${fieldRowId}`}
+                {garden.name}
               </p>
-              {/* DEBUG INFO */}
-              <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs">
-                <p><strong>DEBUG INFO (Server: 3002):</strong></p>
-                <p>Garden ID: {garden.id}</p>
-                <p>Field Row ID: {fieldRowId || 'NEW'}</p>
-                <p>Is Editing: {isEditing ? 'YES' : 'NO'}</p>
-                <p>Current URL: {typeof window !== 'undefined' ? window.location.href : 'SSR'}</p>
-              </div>
             </div>
           </div>
         </div>
@@ -825,7 +832,7 @@ export default function EditFieldRowPage() {
           {/* Actions */}
           <div className="flex items-center justify-between gap-4 mt-8 pt-6 border-t border-gray-200">
             <Link
-              href={`/app/garden/rows?garden=${garden.id}`}
+              href={'/app/garden/rows?'+landQuery(garden.id,zone)+(fieldRowId?'#row-'+encodeURIComponent(fieldRowId):'')}
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Annulla

@@ -1,0 +1,23 @@
+.workspace-tab {
+  display:flex; align-items:center; justify-content:center; gap:7px; min-height:68px; padding:0 10px;
+  border-bottom:3px solid transparent; color:#52665b;
+}
+.workspace-tab:hover, .workspace-tab[aria-current] { color:#106445; border-color:#106445 }
+.workspace { width:min(1200px,92%); margin:auto; padding:clamp(22px,3vw,40px) 0 80px; color:#1b322b }
+.workspace h1 { font-size:clamp(1.6rem,3vw,2.1rem); line-height:1.2; letter-spacing:-.035em; font-weight:700 }
+.workspace-panel { border:1px solid #dfe5dc; background:white; border-radius:16px; padding:clamp(16px,2vw,24px); min-width:0 }
+.workspace-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 15px; min-height:44px; border:1px solid #ccd8cd; border-radius:10px; font-size:14px; font-weight:600; color:#18573f; background:white }
+.workspace-button:hover { background:#edf5ed }
+.workspace-button.primary { background:#106445; border-color:#106445; color:white }
+.workspace-button.primary:hover { background:#094831 }
+.workspace-row { display:flex; align-items:center; gap:14px; padding:14px 0; font-size:14px; border-bottom:1px solid #e6ebe4 }
+.workspace-row:last-child { border-bottom:0; padding-bottom:0 }
+.workspace-row:hover { color:#106445; text-decoration:underline }
+.workspace-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:12px; background:#edf5ed; color:#166646 }
+@media(max-width:1023px) {
+  .workspace-tab { min-height:48px; padding:4px 2px; gap:4px; flex:1 }
+}
+@media(max-width:540px) {
+  .workspace-tab { flex-direction:column; min-height:54px }
+  .workspace { width:calc(100% - 28px) }
+}

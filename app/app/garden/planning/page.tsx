@@ -1,5 +1,7 @@
 'use client'
 
+import { LandTrail } from '@/components/shared/LandTrail'
+import { landQuery } from '@/services/workspaceNavigation'
 import { useState, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -75,9 +77,10 @@ export default function GardenPlanningPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-4xl mx-auto">
+          <LandTrail garden={selectedGarden.id} current="Pianificazione"/>
           <div className="flex items-center gap-4 mb-4">
             <Link
-              href={`/app/garden?garden=${selectedGarden.id}`}
+              href={'/app/garden?'+landQuery(selectedGarden.id)}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <ArrowLeft size={20} />

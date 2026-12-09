@@ -12,8 +12,8 @@ Un **appezzamento** è lo spazio che gestisci. Nell’app può essere chiamato a
 
 1. Apri OrtoMio e premi **Accedi**.
 2. Inserisci email e password. Se non riesci a entrare, segui [Accesso e account](./36-access-account.md).
-3. Nella Dashboard controlla il nome dell’appezzamento. Se non ne esiste nessuno, trovi **Crea il tuo orto**.
-4. Su telefono apri **Apri menu**, il pulsante con tre linee, per vedere le sezioni. Il simbolo del libro in alto apre il manuale.
+3. In **Oggi** controlla il nome dell’appezzamento. Se non ne esiste nessuno, trovi **Crea il tuo orto**.
+4. Apri **Menu** per cercare le altre sezioni. **Guida** apre il manuale. Per i registri scegli **Quaderno** in alto o **Apri Quaderno** nella pagina Oggi.
 
 ## 2. Crea il primo appezzamento
 
@@ -27,7 +27,7 @@ La configurazione del terreno e quella dell’impianto specializzato possono ess
 
 ## 3. Organizza le colture
 
-1. Per l’orto apri **Appezzamenti → Filari** e configura la disposizione reale.
+1. Per l’orto apri **Terreni → Filari** e configura la disposizione reale.
 2. Per alberi e viti apri **Frutteto**, **Oliveto** o **Vigneto**.
 3. Usa **Piante** per semi, piantine, alberelli e monitoraggio individuale.
 4. Controlla sempre a quale terreno e filare stai aggiungendo i dati.
