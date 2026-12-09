@@ -1,3 +1,4 @@
+import type { TreatmentWaterMode } from '../services/treatmentWater'
 // Advanced Nutrition System Types
 // Comprehensive type definitions for professional nutrition and treatment management
 
@@ -125,6 +126,9 @@ export interface TreatmentProduct {
 
 export interface NutritionTreatment {
   productionUnitIds?: string[]
+  waterApplicationMode?: TreatmentWaterMode | null
+  waterVolumeHlPerHa?: number | null
+  totalWaterHl?: number | null
   targetPest?: string | null
   eppoCode?: string | null
   bbchStage?: number | null

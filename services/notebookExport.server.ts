@@ -6,6 +6,7 @@ import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campa
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
+import { treatmentWaterModes } from './treatmentWater'
 import { contextOf, detailOf, totalApplied } from './notebookChecks'
 export const notebookV2='ortomio-notebook-v2'
 export const notebookVersion = 'ortomio-notebook-v1'
@@ -17,6 +18,8 @@ const rowSchema = z.strictObject({
   fieldRowId:nullableText, bedRowId:nullableText, zoneId:nullableText,
   time:nullableText, eppo:nullableText, bbch:amount, product:nullableText, registrationNumber:nullableText,
   activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
+  waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
+  waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
   quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
@@ -80,6 +83,24 @@ function qdcaColumns(sourceTable:string,date:string,d:Details) {
   }
 }
 
+// Omit unrecorded quantities so historical exports retain their original fields.
+export function treatmentWaterColumns(row: Record<string, unknown>): Record<string, string | number> {
+  const values: Record<string, string | number> = {}
+  if (typeof row.water_application_mode === 'string' && Object.hasOwn(treatmentWaterModes, row.water_application_mode)) {
+    values.waterApplicationMode = row.water_application_mode
+  }
+  if (typeof row.water_volume_hl_per_ha === 'number') values.waterVolumeHlPerHa = row.water_volume_hl_per_ha
+  if (typeof row.total_water_hl === 'number') values.totalWaterHl = row.total_water_hl
+  return values
+}
+
+export function exportPdfValue(field: string, value: unknown): unknown {
+  if (field === 'waterApplicationMode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
+    return treatmentWaterModes[value as keyof typeof treatmentWaterModes]
+  }
+  return value
+}
+
 // The versioned formats expose one scalar parcelId. Preserve every identity in
 // the printable location when a single operation covers multiple parcels.
 export function exportUnitLabel(units: {id:string;name:string}[]):string {
@@ -140,6 +161,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...qdcaColumns(sourceTable,date,d),
+      ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
     })
     if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){
       base.registrationDelayDays=null
@@ -172,6 +194,7 @@ const columns:Record<string,string>={
   farm:'Azienda',cuaa:'CUAA',fieldRowId:'Filare',bedRowId:'Aiuola',time:'Ora',
   eppo:'EPPO',bbch:'BBCH',registrationNumber:'Aut.',activeIngredient:'Sostanza',
   lot:'Lotto',targetPest:'Avversità',dose:'Dose',doseUnit:'Unità dose',areaSqm:'m²',mixtureLiters:'Miscela (L)',
+  waterApplicationMode:'Volume d’acqua impiegato',waterVolumeHlPerHa:'Volume acqua (hL/ha)',totalWaterHl:'Totale acqua (hL)',
   method:'Metodo',intervalDays:'Carenza (gg)',operator:'Operatore',license:'Patentino',licenseExpiry:'Scadenza',
   equipment:'Macchina',serial:'Matricola',durationMinutes:'Minuti',plants:'Piante',reason:'Motivo',notes:'Note',
   areaIdentificationMethod:'Identificazione area',surfaceType:'Superficie',hectares:'Ettari',quantityPerHa:'Quantità/ha',quantityPerHaUnit:'Unità/ha',
@@ -209,7 +232,7 @@ export function notebookPdf(envelope:ExportEnvelope) {
     const section=kind+' ('+rows.length+')'
     header(section)
     for(const r of rows) {
-      const details=Object.entries(columns).filter(([k])=>r[k]!=null && r[k]!=='').map(([k,label])=>label+' '+r[k]).join('  |  ')
+      const details=Object.entries(columns).filter(([k])=>r[k]!=null && r[k]!=='').map(([k,label])=>label+' '+exportPdfValue(k,r[k])).join('  |  ')
       const cells=[r.date,[r.parcel,r.crop].filter(Boolean).join(' / '),r.title,details]
         .map((value,i)=>pdf.splitTextToSize(String(value||'-'),widths[i]-4) as string[])
       const lines=Math.max(...cells.map(c=>c.length))

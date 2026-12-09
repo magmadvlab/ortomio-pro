@@ -1,3 +1,4 @@
+import type { TreatmentWaterMode } from './services/treatmentWater'
 
 // Zone e File per organizzazione orto
 export interface GardenZone {
@@ -1907,6 +1908,9 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  water_application_mode?: TreatmentWaterMode | null
+  water_volume_hl_per_ha?: number | null
+  total_water_hl?: number | null
   production_unit_ids?: string[]
   production_unit_labels?: string[]
   area_identification_method?: string

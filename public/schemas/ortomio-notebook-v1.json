@@ -199,6 +199,34 @@
               "null"
             ]
           },
+          "waterApplicationMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "low_ultralow",
+                  "none",
+                  "fertigation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waterVolumeHlPerHa": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalWaterHl": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "areaSqm": {
             "type": [
               "number",

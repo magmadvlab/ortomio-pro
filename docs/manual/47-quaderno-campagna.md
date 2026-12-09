@@ -82,6 +82,9 @@ In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto 
 
 Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. Scegli il tipo di trattamento e il prodotto dall’archivio, inserisci la data effettiva, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
 
+Nel **Registro fitosanitario**, scegli la modalità di irrorazione in **Volume d’acqua impiegato**. Il volume per ettaro si esprime in hL/ha e il totale dell’acqua in hL. Inserisci il totale effettivo se differisce da quello ricavato dalla superficie trattata. Il **Volume effettivo miscela (L)** si riferisce alla miscela distribuita. Dopo la registrazione ritrovi i valori dichiarati nel dettaglio del trattamento.
+
+
 Per un lavoro già pianificato segui questi passaggi.
 
 1. Premi **Trattamento** per aprire il planner dell’orto scelto e individua il lavoro previsto.

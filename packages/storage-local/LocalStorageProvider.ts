@@ -35,6 +35,7 @@ import {
 import type { FieldAlert } from '@/types/fieldAlerts';
 
 import type { FarmParcel } from '@/types/farmRegistry';
+import { validateTreatmentWater, sameWaterValue } from '../../services/treatmentWater';
 import { orderedUnitIds, sameTreatmentUnits } from '../../services/treatmentProductionUnits';
 
 export class LocalStorageProvider implements IStorageProvider {
@@ -1723,6 +1724,7 @@ export class LocalStorageProvider implements IStorageProvider {
   }
 
   async createTreatment(treatment: Omit<TreatmentRecordDB, 'id' | 'user_id' | 'created_at'>): Promise<TreatmentRecordDB> {
+    validateTreatmentWater(treatment.water_volume_hl_per_ha, treatment.total_water_hl, treatment.water_application_mode);
     const key = 'ortomio_treatments';
     const readRows = (): TreatmentRecordDB[] => JSON.parse(localStorage.getItem(key) || '[]');
     const previous = (rows: TreatmentRecordDB[]) => treatment.garden_id && treatment.planner_execution_id
@@ -1774,6 +1776,11 @@ export class LocalStorageProvider implements IStorageProvider {
     }
     
     const original = allTreatments[index];
+    if ((updates.water_application_mode !== undefined && !sameWaterValue(updates.water_application_mode, original.water_application_mode)) ||
+        (updates.water_volume_hl_per_ha !== undefined && !sameWaterValue(updates.water_volume_hl_per_ha, original.water_volume_hl_per_ha)) ||
+        (updates.total_water_hl !== undefined && !sameWaterValue(updates.total_water_hl, original.total_water_hl))) {
+      throw new Error('I dati sull’acqua registrati sono immutabili.');
+    }
     if ((updates.production_unit_ids !== undefined && !sameTreatmentUnits(updates.production_unit_ids, original.production_unit_ids)) ||
         (updates.production_unit_labels !== undefined && JSON.stringify(updates.production_unit_labels) !== JSON.stringify(original.production_unit_labels)) ||
         (original.production_unit_ids?.length && updates.garden_id !== undefined && updates.garden_id !== original.garden_id)) {
@@ -1783,6 +1790,9 @@ export class LocalStorageProvider implements IStorageProvider {
       ...original,
       ...updates,
       production_unit_ids: original.production_unit_ids,
+      water_application_mode: original.water_application_mode,
+      water_volume_hl_per_ha: original.water_volume_hl_per_ha,
+      total_water_hl: original.total_water_hl,
       production_unit_labels: original.production_unit_labels,
     };
 

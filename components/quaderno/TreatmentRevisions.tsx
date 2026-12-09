@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
+import { treatmentWaterModes } from '@/services/treatmentWater'
 import { treatmentRevisions } from '@/services/treatmentRegistryService'
 import type { NotebookEntry, NotebookRow } from '@/services/campaignNotebookService'
 import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
@@ -13,18 +14,25 @@ const fields = [
   ['active_ingredient','Principio attivo'],['registration_number','N. autorizzazione'],
   ['product_lot_code','Lotto'],['target_pest','Avversità'],['dosage','Dose','number'],
   ['dosage_unit','Unità'],['area_treated','Superficie (m²)','number'],['method','Metodo'],
+  ['water_application_mode','Volume d’acqua impiegato','select'],['water_volume_hl_per_ha','Volume per ettaro (hL/ha)','number'],
+  ['total_water_hl','Totale acqua utilizzata (hL)','number'],
   ['pre_harvest_interval_days','Carenza in giorni','number'],['notes','Note'],
   ['area_identification_method','Identificazione area','select'],['surface_type','Tipo di superficie','select'],
   ['use_type','Tipo di utilizzo','select'],['structure_ref','N. deposito/serra'],
   ['structure_volume_m3','Volume struttura (m³)','number'],['structure_surface_m2','Superficie struttura (m²)','number'],
   ['seed_quantity','Sementi trattate','number'],['seed_quantity_unit','Unità sementi','select'],['seed_lot_code','Lotto sementi']
 ]
-const options:Record<string,Record<string,string>>={area_identification_method:IDENTIFICATION_METHODS,surface_type:SURFACE_TYPES,use_type:USE_TYPES,seed_quantity_unit:SEED_UNITS}
+const options:Record<string,Record<string,string>>={water_application_mode:treatmentWaterModes,area_identification_method:IDENTIFICATION_METHODS,surface_type:SURFACE_TYPES,use_type:USE_TYPES,seed_quantity_unit:SEED_UNITS}
 type Revision = {revision:number; changed_at:string; reason:string; before:NotebookRow; after:NotebookRow}
 const labels = new Map(fields.map(([k,label])=>[k,label]))
 labels.set('void_reason','Annullamento')
 labels.set('outcome_notes','Esito')
 labels.set('effectiveness_score','Efficacia')
+
+function historyValue(key: string, value: unknown) {
+  return typeof value === 'string' && options[key] && Object.hasOwn(options[key], value)
+    ? options[key][value] : String(value ?? '—')
+}
 
 export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
   const [mode,setMode]=useState<'edit'|'void'|'history'>()
@@ -48,7 +56,7 @@ export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;e
     try {
       const db=getSupabaseClient()
       if(!db) throw Error()
-      const service=treatmentRevisions(db,Number(row.revision_no))
+      const service=treatmentRevisions(db,Number(row.revision_no ?? 0))
       const reason=String(form.get('reason')??'')
       if(mode==='void') await service.voidTreatment(entry.sourceId,reason)
       else {
@@ -72,14 +80,15 @@ export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;e
     </div>
     {mode==='history' && <ol>{!history.length && <li>Nessuna rettifica.</li>}{history.map(h=><li className="break-words border-t py-2" key={h.revision}>
       <strong>Rev. {h.revision} · {new Date(h.changed_at).toLocaleString('it-IT')}</strong> · {h.reason}
-      {[...labels].map(([key,title])=>h.before[key]!==h.after[key] && <p key={key}>{title} · {String(h.before[key]??'—')} → {String(h.after[key]??'—')}</p>)}
+      {[...labels].map(([key,title])=>(h.before[key]??null)!==(h.after[key]??null) && <p key={key}>{title} · {historyValue(key,h.before[key])} → {historyValue(key,h.after[key])}</p>)}
     </li>)}</ol>}
     {!readOnly && (mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
       {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key,label,type])=>
         <label key={key} className="min-w-0">{label}{type==='select'
           ? <select className={control} name={key} defaultValue={String(row[key]??'')}><option value="">Non indicato</option>
+              {row[key] != null && row[key] !== '' && !Object.hasOwn(options[key], String(row[key])) && <option value={String(row[key])}>{String(row[key])}</option>}
               {Object.entries(options[key]).map(([code,name])=><option key={code} value={code}>{name}</option>)}</select>
-          : <input className={control} name={key} pattern={key==='eppo_code'?'[a-zA-Z0-9]{5}':undefined} type={type||'text'} step={type==='time'?1:type==='number'?'any':undefined} defaultValue={String(row[key]??'')}/>}</label>)}</div>}
+          : <input className={control} name={key} pattern={key==='eppo_code'?'[a-zA-Z0-9]{5}':undefined} type={type||'text'} min={key==='water_volume_hl_per_ha' || key==='total_water_hl' ? 0 : undefined} step={type==='time'?1:type==='number'?'any':undefined} defaultValue={String(row[key]??'')}/>}</label>)}</div>}
       <p className="text-amber-900">{mode==='void'?'La registrazione resterà nello storico e sarà esclusa dai conteggi. ':''}Lo scarico di magazzino originale resta invariato. Verifica le giacenze dopo la modifica.</p>
       <label className="block">Motivo obbligatorio<input name="reason" className={control} required maxLength={1000}/></label>
       <div className="flex flex-wrap gap-2"><button disabled={busy} className={primary}>{mode==='edit'?'Salva rettifica':'Conferma annullamento'}</button>

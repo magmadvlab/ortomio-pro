@@ -72,7 +72,7 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
           })
         }}/>
         <span><strong>{unit.name}</strong>{unit.code && ` · ${unit.code}`}
-          <span className="block text-sm text-gray-600">{[unit.crops.join(', '), unit.varieties.join(', '),
+          <span className="block text-sm text-gray-600">{[unit.municipality && `Comune: ${unit.municipality}`, unit.crops.join(', '), unit.varieties.join(', '),
             `${Number(unit.hectares).toLocaleString('it-IT')} ha`].filter(Boolean).join(' · ')}</span>
         </span>
       </label>

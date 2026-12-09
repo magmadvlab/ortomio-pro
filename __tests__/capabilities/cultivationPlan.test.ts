@@ -124,8 +124,8 @@ test('le successioni conservano le zone di due semine contemporanee e il giorno 
 
 test('le unità del trattamento recuperano colture e varietà dal proprio filare prima della zona', () => {
   const options = phytoUnitOptions([
-    { id: 'nord', name: 'Campo nord', pcg_reference: 'PCG1', area_ha: 2, field_row_id: 'filare1', zone_id: null },
-    { id: 'sud', name: 'Campo sud', pcg_reference: 'PCG2', area_ha: 4, field_row_id: null, zone_id: 'zona' },
+    { id: 'nord', name: 'Campo nord', pcg_reference: 'PCG1', cadastral_municipality: 'Faenza', area_ha: 2, field_row_id: 'filare1', zone_id: null },
+    { id: 'sud', name: 'Campo sud', pcg_reference: 'PCG2', cadastral_municipality: '', area_ha: 4, field_row_id: null, zone_id: 'zona' },
   ], [
     { id: 'filare1', cultivar: 'Pomodoro', zoneId: 'zona' },
     { id: 'filare2', cultivar: 'Lattuga', zoneId: 'zona' },
@@ -135,7 +135,7 @@ test('le unità del trattamento recuperano colture e varietà dal proprio filare
     { fieldRowId: 'estraneo', plantName: 'Carota', variety: 'Nantes' },
   ])
   assert.deepEqual(options, [
-    { id: 'nord', name: 'Campo nord', code: 'PCG1', hectares: 2, crops: ['Pomodoro'], varieties: ['Datterino'] },
-    { id: 'sud', name: 'Campo sud', code: 'PCG2', hectares: 4, crops: ['Lattuga'], varieties: ['Romana'] },
+    { id: 'nord', name: 'Campo nord', code: 'PCG1', municipality: 'Faenza', hectares: 2, crops: ['Pomodoro'], varieties: ['Datterino'] },
+    { id: 'sud', name: 'Campo sud', code: 'PCG2', municipality: '', hectares: 4, crops: ['Lattuga'], varieties: ['Romana'] },
   ])
 })

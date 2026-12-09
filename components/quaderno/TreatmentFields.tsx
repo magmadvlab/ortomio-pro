@@ -13,6 +13,7 @@ import type { NutritionTreatment, TreatmentProduct } from '@/types/nutrition'
 import type { FieldRow, PhytoInventoryItemDB } from '@/types'
 import { FarmResources } from './FarmResources'
 import { control } from './FarmProfileForm'
+import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatmentWater'
 import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
@@ -56,6 +57,10 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
     }
     return ()=>{active=false}
   },[storage,gardenId,form.fieldRowId,plants,date,scope])
+  const { actualCoverage, waterVolumeHlPerHa } = form
+  const calculatedWaterHl = actualCoverage != null && actualCoverage >= 0 &&
+    waterVolumeHlPerHa != null && waterVolumeHlPerHa >= 0
+    ? Number(((actualCoverage / 10_000) * waterVolumeHlPerHa).toPrecision(12)) : undefined
   const suggestions=[...new Set([...(product?.targetPests??[]),...(product?.targetDiseases??[]),...(product?.targetWeeds??[])])]
   return <fieldset disabled={disabled} className="grid min-w-0 gap-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm sm:grid-cols-2">
     <legend className="px-1 font-semibold text-green-900">Registro fitosanitario</legend>
@@ -100,6 +105,25 @@ export function TreatmentFields({ gardenId, form, product, change, disabled }: {
       </select></label>
       <label>Lotto delle sementi (se presente)<input name="seedLotCode" className={control} maxLength={80} value={form.seedLotCode??''} onChange={e=>change({seedLotCode:e.target.value||null})}/></label>
     </>}
+    <label>Volume d’acqua impiegato
+      <select className={control} name="waterApplicationMode" value={form.waterApplicationMode ?? ''}
+        onChange={e => change({waterApplicationMode: (e.target.value || null) as TreatmentWaterMode | null})}>
+        <option value="">Non indicato</option>
+        {Object.entries(treatmentWaterModes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+    </label>
+    <label>Volume per ettaro (hL/ha)
+      <input className={control} name="waterVolumeHlPerHa" type="number" min="0" step="any"
+        value={form.waterVolumeHlPerHa ?? ''} onChange={e => change({waterVolumeHlPerHa: e.target.value === '' ? null : e.target.valueAsNumber})}/>
+    </label>
+    <label>Totale acqua utilizzata (hL)
+      <input className={control} name="totalWaterHl" type="number" min="0" step="any"
+        value={form.totalWaterHl ?? ''} onChange={e => change({totalWaterHl: e.target.value === '' ? null : e.target.valueAsNumber})}/>
+    </label>
+    {!disabled && form.waterApplicationMode !== 'none' && calculatedWaterHl != null && Number.isFinite(calculatedWaterHl) &&
+      <button type="button" className="self-end justify-self-start underline" onClick={() => change({totalWaterHl: calculatedWaterHl})}>
+        Usa totale calcolato ({calculatedWaterHl.toLocaleString('it-IT', {maximumSignificantDigits: 12})} hL)
+      </button>}
     <label>Volume effettivo miscela (L)<input className={control} type="number" min="0.001" step="any" value={form.mixtureLiters??''} onChange={e=>change({mixtureLiters:e.target.value?Number(e.target.value):null})}/></label>
   </fieldset>
 }

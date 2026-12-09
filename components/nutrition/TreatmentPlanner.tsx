@@ -952,6 +952,9 @@ function TreatmentModal({
           equipmentId: formData.equipmentId,
           inventoryId: formData.inventoryId,
           mixtureLiters: formData.mixtureLiters,
+          waterApplicationMode: mode === 'create' ? formData.waterApplicationMode ?? undefined : formData.waterApplicationMode,
+          waterVolumeHlPerHa: mode === 'create' ? formData.waterVolumeHlPerHa ?? undefined : formData.waterVolumeHlPerHa,
+          totalWaterHl: mode === 'create' ? formData.totalWaterHl ?? undefined : formData.totalWaterHl,
           areaIdentificationMethod: formData.areaIdentificationMethod ?? null,
           surfaceType: formData.surfaceType ?? null,
           useType: formData.useType ?? null,
@@ -1185,11 +1188,13 @@ function TreatmentModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
+                    <label htmlFor="treatment-actual-coverage" className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
                     <input
                       type="number"
                       min="0"
-                      step="0.1"
+                      step="any"
+                      id="treatment-actual-coverage"
+                      name="actualCoverage"
                       value={formData.actualCoverage ?? ''}
                       onChange={(e) =>
                         setFormData((prev) => ({

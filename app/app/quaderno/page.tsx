@@ -1,5 +1,6 @@
 'use client'
 
+import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatmentWater'
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
 import { loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
 import { TreatmentMonitoring } from '@/components/quaderno/TreatmentMonitoring'
@@ -18,7 +19,7 @@ import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { notebookSections, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
+import { notebookSections, operationMenu, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
 import { LayoutDashboard, ListChecks, Map as MapIcon, Warehouse, ScanEye, Users, Tractor, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
@@ -36,11 +37,18 @@ const fieldNames:Record<string,string> = {
   operator_name:'Operatore',license_number:'Patentino',equipment_name:'Macchina',equipment_serial:'Matricola',
   pre_harvest_interval_days:'Carenza (giorni)',product_lot_code:'Lotto',registration_number:'Autorizzazione',
   eppo_code:'EPPO',bbch_stage:'BBCH',inventory_used:'Scarico',inventory_unit:'Unità di magazzino',
+  water_application_mode:'Volume d’acqua impiegato',water_volume_hl_per_ha:'Volume per ettaro (hL/ha)',total_water_hl:'Totale acqua utilizzata (hL)',
   mixture_liters:'Miscela (L)',notes:'Note',method:'Metodo',application_method:'Metodo',area_m2:'Superficie (m²)',
   liters_applied:'Acqua (L)',quantity:'Quantità',unit:'Unità di raccolta',work_type:'Tipo di lavoro',
   area_identification_method:'Identificazione area',surface_type:'Tipo di superficie',use_type:'Tipo di utilizzo',structure_ref:'N. deposito/serra',
   structure_volume_m3:'Volume struttura (m³)',structure_surface_m2:'Superficie struttura (m²)',seed_quantity:'Sementi trattate',seed_quantity_unit:'Unità sementi',seed_lot_code:'Lotto sementi',
   duration_minutes:'Durata (minuti)',plants_count:'Piante',variety:'Varietà',area_applied:'Superficie (m²)',
+}
+function displayField(key: string, value: unknown) {
+  if (key === 'water_application_mode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
+    return treatmentWaterModes[value as TreatmentWaterMode]
+  }
+  return String(value)
 }
 function showField(key:string, entry:NotebookEntry) {
   if (entry.kind !== 'Trattamento') return true
@@ -60,7 +68,7 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
       {(!!e.warnings.length) && <span className="ml-2 text-amber-800">Da verificare</span>}
     </summary>
     <dl className="my-3 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
-      {Object.entries(fieldNames).map(([key,title])=>showField(key,e) && e.details[key]!=null && e.details[key]!=='' && <div key={key} className="break-words"><dt className="text-gray-500">{title}</dt><dd>{String(e.details[key])}</dd></div>)}
+      {Object.entries(fieldNames).map(([key,title])=>showField(key,e) && e.details[key]!=null && e.details[key]!=='' && <div key={key} className="break-words"><dt className="text-gray-500">{title}</dt><dd>{displayField(key, e.details[key])}</dd></div>)}
       <div><dt className="text-gray-500">{e.productionUnits?.length ? 'Unità produttive' : 'Appezzamento'}</dt><dd>{e.parcel || 'Non associato'}</dd></div>
     </dl>
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
@@ -160,7 +168,8 @@ function Notebook() {
   const farmQuery=new URLSearchParams({section:'farm',garden,returnTo:notebookHref(location)})
   if(typeof selectedFarm==='string')farmQuery.set('farm',selectedFarm)
   const activeKind=kinds[labels.findIndex(l=>l===tab)]
-  const section=activeKind?'Operazioni':tab
+  const selectedOperation=operationMenu.find(item=>item.tab===tab)
+  const section=selectedOperation?'Operazioni':tab
   const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && detail!=='piantine' && !detail.startsWith('piantine:') && detail!=='sementi' && !detail.startsWith('sementi:') && !['carichi','scarichi','anno','campo'].includes(detail))
   return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
@@ -198,9 +207,16 @@ function Notebook() {
           {notebookSections.map((t,index)=>{
             if (hidden(t)) return null
             const Icon=sectionIcons[index]
-            return <button key={t} aria-current={section===t?'page':undefined}
+            return <div key={t}><button aria-current={tab===t?'page':undefined}
               className={'flex min-h-12 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold '+(section===t?'bg-emerald-50 text-emerald-900':'hover:bg-gray-50')}
               onClick={()=>setTab(t)}><Icon size={18}/>{t}{t==='Controlli' && issueCount>0 ? ' ('+issueCount+')':''}</button>
+              {t==='Operazioni' && section===t && <ul aria-label="Tipi di operazione" className="ml-4 border-l pl-2">
+                {operationMenu.map(item=><li key={item.tab}><Link
+                  href={notebookHref({...location,tab:item.tab,detail:''})}
+                  aria-current={tab===item.tab?'page':undefined}
+                  className={'block rounded px-2 py-2 text-sm '+(tab===item.tab?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
+                >{item.label}</Link></li>)}
+              </ul>}</div>
           })}
         </nav>
         <div className="min-w-0 space-y-5">
@@ -263,9 +279,9 @@ function Notebook() {
           <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{tab==='Trattamenti'?'Trattamenti fitosanitari':tab==='Riepilogo'?'Ultime operazioni':section}</h2>
-            {section==='Operazioni' ? <select aria-label="Tipo di operazione" className="min-h-11 rounded-lg border px-3 text-sm" value={tab} onChange={e=>setTab(e.target.value as NotebookTab)}>
-              <option value="Operazioni">Tutte le operazioni</option>{labels.map(t=><option key={t} value={t}>{t==='Trattamenti'?'Trattamenti fitosanitari':t}</option>)}
+            <h2 className="text-lg font-semibold">{selectedOperation?.label ?? (tab==='Riepilogo'?'Ultime operazioni':section)}</h2>
+            {section==='Operazioni' ? <select aria-label="Tipo di operazione" className="min-h-11 max-w-full rounded-lg border px-3 text-sm lg:hidden" value={tab} onChange={e=>setTab(e.target.value as NotebookTab)}>
+              <option value="Operazioni">Tutte le operazioni</option>{operationMenu.map(item=><option key={item.tab} value={item.tab}>{item.label}</option>)}
             </select> : <button className="min-h-11 text-sm font-semibold text-emerald-800" onClick={()=>setTab('Operazioni')}>Vedi tutte</button>}
           </div>
           {tab==='Trattamenti' && !archived && !basic && (
@@ -273,7 +289,7 @@ function Notebook() {
               <Plus size={16} aria-hidden/>Nuova operazione
             </Link>
           )}
-          <Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>
+          {selectedOperation && !activeKind ? <p className="py-4 text-sm">La registrazione di questa operazione sarà disponibile al completamento della scheda.</p> : <Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>}
           {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided}/></details>}
         </>}
       </section>

@@ -95,3 +95,12 @@ test('lo schema precedente alle unità multiple conserva le registrazioni anche 
   assert.ok(calls.at(-1)?.includes('parcel_id'))
   assert.ok(calls.at(-1)?.includes('revision_no'))
 })
+
+test('una colonna acqua assente nello schema storico non nasconde le misure disponibili', async () => {
+  const { db, calls } = setup(['water_application_mode','total_water_hl'])
+  assert.equal((await loadNotebookData(db, 'orto')).treatment_register?.[0]?.id, 'rec')
+  const last = calls.at(-1)!
+  for (const field of ['mixture_liters','water_volume_hl_per_ha','treatment_date','parcel_id']) assert.ok(last.includes(field))
+  assert.ok(!last.includes('total_water_hl'))
+  assert.ok(!last.includes('water_application_mode'))
+})

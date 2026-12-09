@@ -81,6 +81,7 @@ export function latestRainForecasts(rows: { log_date: string; snapshots: unknown
 export interface PhytoUnitOption {
   id: string
   name: string
+  municipality: string
   code: string
   crops: string[]
   varieties: string[]
@@ -88,13 +89,14 @@ export interface PhytoUnitOption {
 }
 
 export function phytoUnitOptions(
-  parcels: Pick<FarmParcel, 'id' | 'name' | 'pcg_reference' | 'area_ha' | 'field_row_id' | 'zone_id'>[],
+  parcels: Pick<FarmParcel, 'id' | 'name' | 'pcg_reference' | 'cadastral_municipality' | 'area_ha' | 'field_row_id' | 'zone_id'>[],
   rows: Pick<FieldRow, 'id' | 'zoneId' | 'cultivar'>[],
   zones: Pick<GardenZone, 'id' | 'primaryCultivar'>[],
   batches: Pick<PlantingBatch, 'fieldRowId' | 'plantName' | 'variety'>[],
 ): PhytoUnitOption[] {
   const options = parcels.map(parcel => ({
     id: parcel.id, name: parcel.name, code: parcel.pcg_reference, hectares: parcel.area_ha,
+    municipality: parcel.cadastral_municipality || '',
     crops: new Set<string>(), varieties: new Set<string>(),
   }))
   const byRow = new Map<string, typeof options[number]>()

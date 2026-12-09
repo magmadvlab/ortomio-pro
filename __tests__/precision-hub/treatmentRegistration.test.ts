@@ -136,3 +136,36 @@ test('le unità del Piano vengono trasmesse a un solo registro ed è rilevato un
   assert.deepEqual(registered?.production_unit_ids, ['a','b'])
   assert.equal(writes, 1)
 })
+
+test('il registro verifica modalità, volume per ha e totale acqua su ogni conferma', async () => {
+  let saved: Record<string, unknown> | undefined
+  const provider = {
+    async createTreatment(record: Record<string, unknown>) {
+      saved ??= { ...record, id: 'registro' }
+      return saved
+    },
+  } as unknown as IStorageProvider
+  const plan: NutritionTreatment = { ...plannerTreatment, actualApplicationDate: '2020-03-11',
+    waterApplicationMode: 'low_ultralow', waterVolumeHlPerHa: 0, totalWaterHl: 3.75 }
+  await executeNutritionTreatmentThroughUnifiedService(provider, plan)
+  assert.equal(saved?.water_application_mode, 'low_ultralow')
+  assert.equal(saved?.water_volume_hl_per_ha, 0)
+  assert.equal(saved?.total_water_hl, 3.75)
+  await executeNutritionTreatmentThroughUnifiedService(provider, plan)
+  for (const change of [{ waterVolumeHlPerHa: undefined }, { totalWaterHl: 4 }, { waterApplicationMode: 'normal' as const }]) {
+    await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider, { ...plan, ...change }), /acqua registrati/)
+  }
+})
+
+test('valida i dati acqua prima di scrivere e consente misure parziali', async () => {
+  const { svc, saved } = setup()
+  const plan = { ...base, quantity: 1, unit: 'g' }
+  for (const change of [{ totalWaterHl: NaN }, { waterVolumeHlPerHa: Infinity }, { totalWaterHl: -1 }, { waterApplicationMode: 'inesistente' }]) {
+    await assert.rejects(svc.createTreatmentOperation({ ...plan, ...change }), /acqua/)
+  }
+  assert.equal(saved.length, 0)
+  await svc.createTreatmentOperation({ ...plan, totalWaterHl: 0 })
+  assert.equal(saved[0].water_volume_hl_per_ha, undefined)
+  assert.equal(saved[0].water_application_mode, undefined)
+  assert.equal(saved[0].total_water_hl, 0)
+})

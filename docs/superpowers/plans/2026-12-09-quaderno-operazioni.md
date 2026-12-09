@@ -16,8 +16,8 @@ Le schermate del 9 dicembre, ore 14.35.44 e 14.35.52, documentano rispettivament
 | --- | --- | --- | --- |
 | 01 | Trattamenti fitosanitari | Aperta | Trattamento eseguito, con data effettiva, prodotto e dose. Verificare il collegamento al lotto di agrofarmaco e lo scarico quando previsto. [Piano 01](2026-12-09-quaderno-operazioni-01-trattamenti.md) |
 | 02 | Fertilizzazioni | In coda, schermata acquisita | Fertilizzazione datata sulle unità produttive interessate, con i nove dati documentati e il collegamento al fertilizzante in inventario. [Scheda 02](2026-12-09-quaderno-operazioni-02-fertilizzazioni.md) |
-| 03 | Trattamenti corroboranti | In coda | Trattamento datato con il corroborante impiegato. Riconciliare la registrazione con il movimento del magazzino corroboranti. |
-| 04 | Distribuzione sostanze di base | In coda | Distribuzione datata con la sostanza impiegata. Riconciliare la quantità con il relativo magazzino. |
+| 03 | Trattamenti corroboranti | In coda, link ricevuto | Trattamento datato con il corroborante impiegato. Riconciliare la registrazione con il movimento del magazzino corroboranti. [Riferimento QdC](https://quadernodicampagna.imagelinenetwork.com/default.cfm?fun=interventiCorroboranti). |
+| 04 | Distribuzione sostanze di base | In coda, schermata elenco acquisita | Distribuzione datata con la sostanza impiegata. Riconciliare la quantità con il relativo magazzino. [Scheda 04](2026-12-09-quaderno-operazioni-04-sostanze-di-base.md) |
 | 05 | Confusione sessuale / Disorientamento | In coda | Intervento datato con la tecnica eseguita e il materiale impiegato. Verificare sul modulo il collegamento a magazzino e monitoraggi. |
 | 06 | Concia sementi | In coda | Concia datata con lotto di sementi e prodotto impiegato. Riaprire l’intervento dall’elenco delle conce. |
 | 07 | Disinfestazione magazzini derrate | In coda | Disinfestazione datata associata al deposito interessato. Verificare il collegamento ai settori di stoccaggio esistenti. |
@@ -32,6 +32,10 @@ Le schermate del 9 dicembre, ore 14.35.44 e 14.35.52, documentano rispettivament
 | 16 | Smaltimento rifiuti | In coda | Smaltimento datato con i dati specifici del rifiuto. Confermare dal modulo gli eventuali documenti da associare. |
 | 17 | Calcola botte | In coda | Calcolo salvato con data, parametri inseriti, unità e risultato. Riaprirlo dall’elenco dei calcoli. La registrazione di un trattamento effettivamente eseguito è un’azione distinta. |
 
+## Quando applicare le migrazioni
+
+La decisione del 9 dicembre 2026 è di preparare i file SQL durante il lavoro e applicarli alla fine. Per ogni voce si registrano le prove locali di inserimento, rilettura e gestione degli errori. Le verifiche che richiedono il database aggiornato rimangono elencate nella scheda della voce per il collaudo finale. La chiusura del piano complessivo richiede l’esito di quel collaudo.
+
 ## Archivi da riusare
 
 Nel Quaderno locale, la sezione Magazzino dà accesso ad agrofarmaci, fertilizzanti, corroboranti, sostanze di base, sementi, trappole, ausiliari e piantine. Per le derrate apre le raccolte, per le etichette e SDS apre il fascicolo. Sono presenti anche settori di stoccaggio e stampa della situazione di magazzino. Nel piano di ogni operazione che consuma un prodotto si verifica il collegamento al movimento e alla quantità residua nel relativo archivio.
@@ -42,5 +46,5 @@ Nel Quaderno locale, la sezione Magazzino dà accesso ad agrofarmaci, fertilizza
 2. Seguire il percorso dal Quaderno ai servizi e alle tabelle. Identificare gli archivi esistenti, i permessi e lo stato delle registrazioni precedenti.
 3. Integrare in locale e provare il percorso normale. Ogni registrazione di un’operazione richiede la data effettiva scelta dall’utente. Per ogni voce, compresa Calcola botte, documentare una prova completa di inserimento e salvataggio, ritorno all’elenco, ricaricamento e riapertura del dettaglio. Confrontare tipo, data e dati specifici con quelli inseriti. Verificare filtro campagna, data assente o impossibile, annullamento prima del salvataggio e secondo invio della stessa conferma.
 4. Per le operazioni che movimentano prodotti, verificare quantità, unità, collegamento allo scarico e comportamento al secondo invio. Per Calcola botte, verificare il risultato con i dati di esempio e controllare che il solo salvataggio del calcolo mantenga invariate le giacenze.
-5. Registrare test eseguiti, loro ambito e revisione indipendente. Rendere esplicita la distinzione tra prove locali e verifiche su database. Eventuali migrazioni necessarie si preparano e si revisionano come file locali. L’applicazione al database resta fuori da questo lavoro.
+5. Registrare test eseguiti, loro ambito e revisione indipendente. Rendere esplicita la distinzione tra prove locali e verifiche su database. Eventuali migrazioni necessarie si preparano e si revisionano come file locali. Accumulare i file SQL verificati per la fase finale. Durante lo sviluppo delle singole voci si verificano modulo, servizi e definizioni SQL in locale. Registrare separatamente le prove che richiedono lo schema applicato.
 6. Aggiornare la scheda con prove ed esito. Se resta un requisito aperto, indicare il punto preciso e mantenere la stessa voce attiva.

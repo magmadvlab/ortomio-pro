@@ -279,3 +279,16 @@ test('deleteDevice throws StoragePersistenceError and does not fallback to local
 
   assert.notEqual(globalThis.localStorage.getItem('ortoDevices'), null)
 })
+
+test('rilegge acqua e miscela come dati indipendenti e conserva lo storico', async () => {
+  const local = new LocalStorageProvider()
+  const record = await local.createTreatment({ crop_name: 'Vite', product_name: 'A', treatment_date: '2020-05-01',
+    water_application_mode: 'normal', water_volume_hl_per_ha: 3.2, total_water_hl: 0, mixture_liters: 44 })
+  const reloaded = await new LocalStorageProvider().getTreatment(record.id)
+  assert.equal(reloaded?.water_application_mode, 'normal')
+  assert.equal(reloaded?.water_volume_hl_per_ha, 3.2)
+  assert.equal(reloaded?.total_water_hl, 0)
+  assert.equal(reloaded?.mixture_liters, 44)
+  await assert.rejects(local.updateTreatment(record.id, { total_water_hl: null }), /immutabili/)
+  await assert.rejects(local.updateTreatment(record.id, { water_application_mode: 'none' }), /immutabili/)
+})

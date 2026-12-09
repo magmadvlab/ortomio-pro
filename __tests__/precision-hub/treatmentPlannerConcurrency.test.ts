@@ -15,7 +15,7 @@ test('a stale planner tab cannot reopen or redate a registered phytosanitary tre
   })
 
   const date = '2020-06-10'
-  const row = { id: 'p1', treatment_type: 'pest_control', status: 'planned', actual_application_date: null as string | null, notes: '' }
+  const row = { id: 'p1', treatment_type: 'pest_control', status: 'planned', water_application_mode: 'normal', water_volume_hl_per_ha: 2, total_water_hl: 7, actual_application_date: null as string | null, notes: '' }
   let registerBeforePatch = false
   let appliedPatches = 0
   t.mock.method(globalThis, 'fetch', async (input: string | URL | Request, init?: RequestInit) => {
@@ -47,6 +47,10 @@ test('a stale planner tab cannot reopen or redate a registered phytosanitary tre
   assert.equal(row.actual_application_date, date)
   await assert.rejects(planner.updateNutritionTreatment('p1', { status: 'planned' }), /rettifica/)
   await assert.rejects(planner.updateNutritionTreatment('p1', { actualApplicationDate: '2020-06-11' }), /rettifica/)
+
+  await assert.rejects(planner.updateNutritionTreatment('p1', { waterVolumeHlPerHa: null }), /rettifica/)
+  await assert.rejects(planner.updateNutritionTreatment('p1', { totalWaterHl: 0 }), /rettifica/)
+  await assert.rejects(planner.updateNutritionTreatment('p1', { waterApplicationMode: 'none' }), /rettifica/)
 
   // A concurrent confirmation of exactly the recorded day completes idempotently.
   Object.assign(row, { status: 'in_progress', actual_application_date: date })

@@ -74,6 +74,7 @@ import type { UnifiedAgronomicMemoryEvent } from '@/types/unifiedAgronomicMemory
 
 import type { FarmProfile, FarmProfileInput, FarmParcel, FarmParcelInput } from '@/types/farmRegistry';
 
+import { validateTreatmentWater, checkTreatmentWaterSchema } from '../../services/treatmentWater';
 import { checkTreatmentUnitSchema } from '../../services/treatmentProductionUnits';
 
 export class SupabaseStorageProvider implements IStorageProvider {
@@ -4808,6 +4809,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async createTreatment(treatment: Omit<TreatmentRecordDB, 'id' | 'user_id' | 'created_at'>): Promise<TreatmentRecordDB> {
+    validateTreatmentWater(treatment.water_volume_hl_per_ha, treatment.total_water_hl, treatment.water_application_mode);
     const client = this.ensureClient();
     const { data: { user } } = await client.auth.getUser();
     if (!user) throw new Error('User not authenticated');
@@ -4818,6 +4820,9 @@ export class SupabaseStorageProvider implements IStorageProvider {
         user_id: user.id,
         planner_execution_id: treatment.planner_execution_id,
         production_unit_ids: treatment.production_unit_ids,
+        water_application_mode: treatment.water_application_mode ?? undefined,
+        water_volume_hl_per_ha: treatment.water_volume_hl_per_ha ?? undefined,
+        total_water_hl: treatment.total_water_hl ?? undefined,
         garden_id: treatment.garden_id || null,
         task_id: treatment.task_id || null,
         bed_id: (treatment as any).bed_id || null,
@@ -4862,7 +4867,10 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .select()
       .single();
 
-    if (error) checkTreatmentUnitSchema(error);
+    if (error) {
+      checkTreatmentWaterSchema(error);
+      checkTreatmentUnitSchema(error);
+    }
     if (error?.code === '23505' && treatment.planner_execution_id && treatment.garden_id) {
       const existing = await client.from('treatment_register').select('*')
         .eq('garden_id', treatment.garden_id).eq('planner_execution_id', treatment.planner_execution_id).maybeSingle();
@@ -4873,9 +4881,13 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   async updateTreatment(id: string, updates: Partial<TreatmentRecordDB>): Promise<TreatmentRecordDB> {
+    validateTreatmentWater(updates.water_volume_hl_per_ha, updates.total_water_hl, updates.water_application_mode);
     const client = this.ensureClient();
     const dbData: any = {};
 
+    if (updates.water_application_mode !== undefined) dbData.water_application_mode = updates.water_application_mode;
+    if (updates.water_volume_hl_per_ha !== undefined) dbData.water_volume_hl_per_ha = updates.water_volume_hl_per_ha;
+    if (updates.total_water_hl !== undefined) dbData.total_water_hl = updates.total_water_hl;
     if (updates.garden_id !== undefined) dbData.garden_id = updates.garden_id || null;
     if (updates.task_id !== undefined) dbData.task_id = updates.task_id || null;
     if ((updates as any).bed_id !== undefined) dbData.bed_id = (updates as any).bed_id || null;
@@ -4911,7 +4923,10 @@ export class SupabaseStorageProvider implements IStorageProvider {
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      checkTreatmentWaterSchema(error);
+      throw error;
+    }
     return this.mapTreatmentFromDB(data);
   }
 
@@ -4931,6 +4946,9 @@ export class SupabaseStorageProvider implements IStorageProvider {
       field_row_id: db.field_row_id || undefined,
       parcel_id: db.parcel_id ?? undefined,
       parcel_label: db.parcel_label ?? undefined,
+      water_application_mode: db.water_application_mode ?? undefined,
+      water_volume_hl_per_ha: db.water_volume_hl_per_ha ?? undefined,
+      total_water_hl: db.total_water_hl ?? undefined,
       production_unit_ids: db.production_unit_ids ?? undefined,
       production_unit_labels: db.production_unit_labels ?? undefined,
       crop_name: db.crop_name,

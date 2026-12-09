@@ -1,3 +1,4 @@
+import type { TreatmentWaterMode } from './treatmentWater'
 /**
  * Unified Operations Service
  * Manages operations across multiple levels: Garden → Row → Plant
@@ -18,10 +19,14 @@ import type {
 } from '../types/controlledEnvironment';
 import type { IStorageProvider } from '@/packages/core/storage/interface';
 
+import { validateTreatmentWater, sameWaterValue } from './treatmentWater';
 import { orderedUnitIds, sameTreatmentUnits } from './treatmentProductionUnits';
 
 export interface UnifiedOperationRequest {
   productionUnitIds?: string[];
+  waterApplicationMode?: TreatmentWaterMode | null
+  waterVolumeHlPerHa?: number | null;
+  totalWaterHl?: number | null;
   // Target level
   level: 'garden' | 'row' | 'plant';
   executionMode?: ControlledEnvironmentExecutionMode;
@@ -553,6 +558,7 @@ export class UnifiedOperationsService {
    * Create treatment operation
    */
   private async createTreatmentOperation(request: UnifiedOperationRequest): Promise<string> {
+    validateTreatmentWater(request.waterVolumeHlPerHa, request.totalWaterHl, request.waterApplicationMode);
     const cropName = request.cropName?.trim() || await this.getCropNameForRow(request.fieldRowId) || 'Coltura generica';
     const method = request.method === 'soil_drench' ? 'soil' : request.method === 'seed_treatment' ? 'seed' : request.method;
     const registerMethod = method === 'foliar' || method === 'seed' || method === 'soil' || method === 'spray' ? method : undefined;
@@ -566,6 +572,9 @@ export class UnifiedOperationsService {
       field_row_id: request.fieldRowId,
       zone_id: request.targetZoneId,
       planner_execution_id: request.plannerExecutionId,
+      water_application_mode: request.waterApplicationMode ?? undefined,
+      water_volume_hl_per_ha: request.waterVolumeHlPerHa ?? undefined,
+      total_water_hl: request.totalWaterHl ?? undefined,
       production_unit_ids: request.productionUnitIds?.length ? orderedUnitIds(request.productionUnitIds) : undefined,
       crop_name: cropName,
       eppo_code: resolveEppo(cropName),
@@ -589,6 +598,10 @@ export class UnifiedOperationsService {
 
     if (request.plannerExecutionId && treatment.treatment_date !== request.operationDate) {
       throw new Error(`Trattamento già registrato con data effettiva ${treatment.treatment_date}. Ricarica il piano.`);
+    }
+    if (!sameWaterValue(request.waterApplicationMode, treatment.water_application_mode) || !sameWaterValue(request.waterVolumeHlPerHa, treatment.water_volume_hl_per_ha) ||
+        !sameWaterValue(request.totalWaterHl, treatment.total_water_hl)) {
+      throw new Error('I dati sull’acqua registrati sono diversi da quelli confermati. Ricarica il piano.');
     }
     if (!sameTreatmentUnits(request.productionUnitIds, treatment.production_unit_ids)) {
       throw new Error('Le unità produttive registrate sono diverse da quelle selezionate. Ricarica il piano.');

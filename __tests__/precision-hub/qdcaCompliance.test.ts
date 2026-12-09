@@ -148,8 +148,12 @@ test('il provider cloud rilegge i dati QDCA dopo il salvataggio', async () => {
   }
   Object.assign(provider,{client:{auth:{getUser:async()=>({data:{user:{id:'u'}}})},from:()=>query}})
   await provider.createTreatment({garden_id:'g',crop_name:'Prova',treatment_date:'2026-12-08',product_name:'Test',
+    water_application_mode:'none', water_volume_hl_per_ha:0, total_water_hl:2.5,
     area_identification_method:'gps',use_type:'sementi',seed_quantity:200,seed_quantity_unit:'kg',seed_lot_code:'L1'})
   const saved = await provider.getTreatment('r')
+  assert.equal(saved?.water_application_mode,'none')
+  assert.equal(saved?.water_volume_hl_per_ha,0)
+  assert.equal(saved?.total_water_hl,2.5)
   assert.equal(saved?.seed_quantity,200)
   assert.equal(saved?.seed_lot_code,'L1')
   assert.equal(saved?.use_type,'sementi')

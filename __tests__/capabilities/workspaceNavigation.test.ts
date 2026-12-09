@@ -1,7 +1,7 @@
 import test from 'node:test'
 import { recentOperations } from '../../services/campaignNotebookService'
 import assert from 'node:assert/strict'
-import { entryKey, landQuery, notebookHref, notebookReturn, readNotebook } from '../../services/workspaceNavigation'
+import { entryKey, landQuery, operationMenu, notebookHref, notebookReturn, readNotebook } from '../../services/workspaceNavigation'
 import { fieldRowScope } from '../../services/fieldRowScope'
 
 test('notebook links retain campaign, parcel and unique event across reloads and returns',()=>{
@@ -57,4 +57,14 @@ test('today bounds each read to the chosen garden and separates sowing from tran
   }}
   const entries=await recentOperations(client as unknown as Parameters<typeof recentOperations>[0],'active')
   assert.deepEqual(entries.map(row=>row.kind),['Trapianto','Irrigazione','Semina'])
+})
+
+test('le 17 sottovoci del Quaderno conservano una destinazione distinta al ricaricamento', () => {
+  assert.equal(operationMenu.length, 17)
+  assert.equal(new Set(operationMenu.map(item => item.tab)).size, 17)
+  for (const { tab } of operationMenu) {
+    const location = { garden: 'orto', year: 2026, parcel: 'parcella', tab, detail: '' }
+    const url = new URL(notebookHref(location), 'http://localhost')
+    assert.deepEqual(readNotebook(url.searchParams, 2025), location)
+  }
 })

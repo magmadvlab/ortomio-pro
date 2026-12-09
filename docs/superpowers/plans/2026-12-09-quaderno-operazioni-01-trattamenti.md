@@ -21,6 +21,13 @@ Il menu fornito conferma il nome della voce. Il collegamento ricevuto punta a [T
 Il Quaderno legge treatment_register.treatment_date. Gli script locali notebook_treatments e notebook_revisions descrivono registrazione, movimenti e revisioni. L’indice per garden_id e planner_execution_id riguarda le esecuzioni che forniscono quell’identificativo. La verifica del codice SQL offre evidenza sulla definizione presente nel repository. Le prove applicative vanno tracciate separatamente.
 
 
+## Ordine di completamento della scheda 01
+
+1. **Acqua.** Collegare al modulo, al registro e agli export modalità di irrorazione, volume per ettaro e totale. Conservare i valori effettivamente dichiarati, i decimali e le registrazioni precedenti. Verificare anche la riapertura di un trattamento con più unità.
+2. **Prodotti e lotti.** Seguire le pagine 6–8 della guida QdC: aggiunta e rimozione dei prodotti, avversità e dose per ciascun prodotto, unità e quantità effettiva. Prevedere uno scarico identificabile per ogni lotto consumato, all’interno dello stesso intervento datato. Il secondo invio deve recuperare la stessa registrazione. Gli interventi storici con un solo prodotto devono restare consultabili.
+3. **Attrezzature, personale e nota.** Riutilizzare le anagrafiche aziendali. Verificare nel riferimento le selezioni multiple e i ruoli, poi confrontare i dati inseriti con i dati riletti nel dettaglio.
+4. **Chiusura della voce.** Confrontare gli otto gruppi di dati, incluso il caso di unità con colture differenti. Registrare quali verifiche sono passate in locale e quali prove transazionali andranno eseguite nella fase finale di applicazione SQL.
+
 ## Evidenze locali del 9 dicembre 2026
 
 - La revisione del piano ha confrontato le 17 voci con il menu e i nove dati di Fertilizzazioni con la schermata. Ruflo AI Team ha registrato il solo ciclo 01 in locale. Sviluppo, schema e revisione hanno avuto incarichi distinti.
@@ -42,10 +49,10 @@ Nella schermata iniziale si può filtrare per unità o codice, coltura, varietà
 | Gruppo dichiarato dal riferimento 2026 | Riscontro in OrtoMio e verifica residua |
 | --- | --- |
 | Data | Il salvataggio richiede la data effettiva. La prova in Chrome l’ha ritrovata dopo il ricaricamento. |
-| Unità produttive | Scelta iniziale multipla dall’archivio del Piano, ricerca per nome/codice, coltura e varietà. In Chrome, con persistenza simulata, un unico trattamento associato a Campo Nord e Campo Sud compare in entrambi i filtri. Lo schema locale predisposto salva anche i nomi alla registrazione. Restano da confrontare gli ulteriori filtri del riferimento e il legame fra prodotto, coltura e rilievi su unità con colture diverse: il registro attuale conserva un solo codice EPPO del trattamento. |
+| Unità produttive | Scelta iniziale multipla dall’archivio del Piano, ricerca per nome/codice, coltura e varietà. La selezione mostra anche il comune catastale quando presente nell’archivio della particella. In Chrome, con persistenza simulata, un unico trattamento associato a Campo Nord e Campo Sud compare in entrambi i filtri. Lo schema locale predisposto salva anche i nomi alla registrazione. Restano da confrontare gli ulteriori filtri del riferimento e il legame fra prodotto, coltura e rilievi su unità con colture diverse: il registro attuale conserva un solo codice EPPO del trattamento. |
 | Agrofarmaci | Il percorso locale registra un prodotto con dose, unità e metodo. La guida storica descrive anche più prodotti nella stessa operazione. La gestione di una miscela multiprodotto resta da verificare nel modulo corrente e da confrontare con il registro locale. |
-| Volume d’acqua impiegato | La guida del 2019 descrive un volume specifico in hL/ha. Verificare unità e modalità nel modulo corrente prima di completare il campo dedicato. |
-| Totale acqua utilizzata | La guida del 2019 descrive il totale in hL. Verificare il campo corrente e il suo rapporto con il volume di miscela già disponibile nel planner locale in litri. |
+| Volume d’acqua impiegato | La guida del 2019, p. 5, descrive un selettore del tipo di irrorazione: Volume normale, Basso/Ultrabasso volume, Acqua non necessaria, Fertirrigazione. Il volume specifico espresso in hL/ha è un valore distinto. |
+| Totale acqua utilizzata | La guida del 2019, pp. 4–5, considera la superficie effettivamente trattata: il totale in hL può essere ricalcolato dal volume specifico in hL/ha o modificato manualmente. Il registro conserva separatamente la miscela in L. Confrontare con il modulo corrente. |
 | Attrezzature | Esiste una selezione dall’archivio macchinari. Da verificare se il modulo corrente consente più attrezzature sulla stessa registrazione. |
 | Operatori | Il registro conserva l’operatore. Da verificare possibilità di più operatori, ruoli e obbligatorietà nel modulo corrente. |
 | Nota | Il planner e il dettaglio del registro dispongono del campo note. Verificare la rilettura insieme agli altri campi nella prova finale di parità. |
@@ -55,3 +62,15 @@ Fonti: [elenco attuale Trattamenti fitosanitari](https://quadernodicampagna.imag
 **Vincolo per le prove su database.** La nuova selezione multipla usa la migrazione locale `20261209200000_treatment_production_units.sql`, preparata e verificata a livello di codice. Le letture dello storico continuano a funzionare anche con lo schema precedente. Il salvataggio con unità esplicite segnala un errore se il database è privo dei campi necessari. La prova transazionale sul database resta aperta.
 
 La verifica successiva della selezione multipla ha superato 101 test locali. In Chrome, dopo il ricaricamento dell’elenco, la registrazione su due unità compariva una sola volta e si ritrovava filtrando per ciascuna unità. Le prove degli export hanno verificato che le due unità restino sulla stessa riga. Sono passati anche la build delle pagine Quaderno e Nutrizione e il controllo della guida.
+
+### Dati dell’acqua verificati in locale
+
+Il modulo distingue modalità di irrorazione, volume per ettaro, totale acqua utilizzata e volume effettivo della miscela. La proposta del totale usa la superficie effettiva inserita; l’operatore può accettarla o dichiarare il totale misurato. Nel browser, su dati simulati, 2,5 hL/ha su 5.000 m² ha proposto 1,25 hL. Dopo la correzione manuale a 7,25 hL, la registrazione e il ricaricamento hanno conservato 7,25 hL, la modalità Basso/Ultrabasso volume e gli 83 L di miscela come dati distinti.
+
+La migrazione locale [20261209210000_treatment_water.sql](../../../supabase/migrations/20261209210000_treatment_water.sql) aggiunge i campi al pianificatore e al registro. Gli export includono i dati dichiarati e mantengono leggibili i formati storici. La rettifica usa motivazione e versione della riga e conserva il prima e il dopo. La prova in Chrome con RPC simulata ha incluso una registrazione storica, valori decimali e il passaggio a zero. Il controllo TypeScript e 496 test locali sono passati. La prova transazionale predisposta in [notebookExecution.sql](../../../__tests__/precision-hub/notebookExecution.sql) resta al collaudo finale sullo schema aggiornato.
+
+### Verifiche ancora aperte
+
+I materiali forniti descrivono controlli su miscele, dosi e volumi di irrorazione. Per verificare unità dei campi acqua, calcolo del totale e selezione multipla dei prodotti serve il modulo corrente dopo la scelta delle unità produttive. Nell’azienda di prova l’elenco delle unità è vuoto.
+
+Il controllo in sola lettura di `ortomio-audit-local` ha trovato il registro trattamenti, ma mancano `farm_parcels`, i campi `production_unit_*` e la funzione `notebook_treatment_units()`. La prova transazionale con più unità e scarico richiede uno schema locale che li contenga già.

@@ -1,5 +1,6 @@
 import type { IStorageProvider } from '@/packages/core/storage/interface'
 import { calendarDate, requireTreatmentExecutionDate } from './qdcaCompliance'
+import { checkTreatmentWaterSchema, validateTreatmentWater } from './treatmentWater'
 import type { PhytoProduct } from '@/data/phytoproducts'
 import type { TreatmentRecordDB } from '@/types'
 
@@ -73,16 +74,24 @@ export async function exportRegistry(storage: TreatmentStorage, gardenId: string
 }
 
 export function treatmentRevisions(db: Pick<import('@supabase/supabase-js').SupabaseClient,'rpc'>, revision: number) {
-  type Patch = Record<string,string|number|null>
+  type Patch = Record<string,string|number|null> & Partial<Pick<TreatmentRecordDB, 'water_application_mode'|'water_volume_hl_per_ha'|'total_water_hl'>>
   async function revise(id: string, patch: Patch, reason: string, cancel: boolean) {
     if (!reason.trim()) throw new Error('Indica il motivo della modifica.')
     if (!cancel && !Object.keys(patch).length) throw new Error('Modifica almeno un campo.')
     if ('treatment_date' in patch) {
       requireTreatmentExecutionDate(typeof patch.treatment_date === 'string' ? patch.treatment_date : null)
     }
+    validateTreatmentWater(patch.water_volume_hl_per_ha, patch.total_water_hl, patch.water_application_mode)
     const { data,error } = await db.rpc('revise_notebook_treatment',{
       p_id:id,p_patch:patch,p_reason:reason.trim(),p_void:cancel,p_expected_revision:revision,
     })
+    if (error) {
+      checkTreatmentWaterSchema(error)
+      if (error.message === 'Campi non modificabili' &&
+        ['water_application_mode', 'water_volume_hl_per_ha', 'total_water_hl'].some(key => key in patch)) {
+        throw new Error('Il database non supporta la rettifica di questi campi acqua. Rettifica non salvata.')
+      }
+    }
     if (error || data!==revision+1) throw new Error(error?.message.startsWith('Versione non disponibile') ?
       'La versione è cambiata. Aggiorna il quaderno prima di riprovare.' : 'Rettifica non salvata. Verifica i valori e ricarica il quaderno.')
     return data as number
