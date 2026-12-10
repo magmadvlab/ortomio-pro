@@ -130,7 +130,7 @@ function Notebook() {
   const archived=!!gardens.find(g=>g.id===garden)?.archivedAt
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
-  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
+  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab===directoryTab ? (patch.garden ? detail.split(':')[0] : detail) : tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
   const [loadedGarden,setLoadedGarden]=useState('')
   const [mode,setMode]=useState<NotebookMode>('extended')
   const legacy=mode!=='extended'
@@ -246,8 +246,8 @@ function Notebook() {
               {t==='Azienda' && section===t && tab!=='Azienda' && <ul aria-label="Voci di Azienda" className="ml-4 border-l pl-2">
                 {companySections.map(item=><li key={item.detail}><Link
                   href={notebookHref({...location,tab:directoryTab,detail:item.detail})}
-                  aria-current={tab===directoryTab&&detail===item.detail?'page':undefined}
-                  className={'block rounded px-2 py-2 text-sm '+(detail===item.detail?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
+                  aria-current={tab===directoryTab&&detail.split(':')[0]===item.detail?'page':undefined}
+                  className={'block rounded px-2 py-2 text-sm '+(detail.split(':')[0]===item.detail?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
                 >{item.title}</Link></li>)}
               </ul>}
               {t==='Operazioni' && section===t && <ul aria-label="Tipi di operazione" className="ml-4 border-l pl-2">

@@ -5,7 +5,7 @@ import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigat
 export const companySections = [
   { title: 'Anagrafica azienda', detail: 'farm_profiles', description: 'Denominazione, CUAA e sede aziendale.' },
   { title: 'Gestione documenti', detail: 'documents', description: 'Fascicolo, allegati e documenti sostitutivi.' },
-  { title: 'Isole aziendali / Poderi / Lotti', detail: 'farm_estates', description: 'Poderi e unità produttive associate. La gestione separata di isole e lotti è da completare.' },
+  { title: 'Isole aziendali / Poderi / Lotti', detail: 'farm_estates', description: 'Isola aziendale, podere o lotto e unità produttive associate.' },
   { title: 'Operatori', detail: 'farm_operators', description: 'Nominativi, patentini e scadenze.' },
   { title: 'Contoterzisti', detail: 'contractors', description: 'Fornitori che eseguono lavorazioni per conto dell’azienda.' },
   { title: 'Macchine e attrezzi', detail: 'farm_equipment', description: 'Tipologia, targa o matricola e ultima taratura.' },
