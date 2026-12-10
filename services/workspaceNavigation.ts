@@ -9,7 +9,7 @@ export const notebookMacroSections = [
   { tab: 'Stampe', label: 'Stampe' },
   { tab: 'Elaborazioni', label: 'Elaborazioni' },
 ] as const
-const secondarySections = ['Riepilogo','Appezzamenti e colture','Operatori','Macchinari','Anagrafiche e documenti'] as const
+const secondarySections = ['Impostazioni','Riepilogo','Appezzamenti e colture','Operatori','Macchinari','Anagrafiche e documenti'] as const
 export const notebookSections = [...secondarySections, ...notebookMacroSections.map(item=>item.tab)] as const
 export const operationLabels = ['Semine','Trapianti','Trattamenti','Concimazioni','Irrigazioni','Lavorazioni','Raccolte'] as const
 export const operationMenu = [

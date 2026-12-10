@@ -1,3 +1,4 @@
+import { readNotebookSettings } from '@/services/notebookSettings'
 import { loadNotebookRegionalExport, selectedRegionalCycles } from '@/services/notebookRegionalExport.server'
 import { isNotebookPrintProfile, isRegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
 import { loadNotebookPrintProfile } from '@/services/notebookPrintProfiles.server'
@@ -54,7 +55,11 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
       : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles) : null
     if (regional && !report) return NextResponse.json({error:'export_cycles_not_available'},{status:422})
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
-    const content = report ? notebookPdf(envelope,report) : render[format](envelope)
+    const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
+    if (report && profile==='sqnpi' && settings?.sqnpi_sra01_heading) {
+      report.title = 'SQNPI - SRA01 / ACA01 - Produzione integrata'
+    }
+    const content = settings ? notebookPdf(envelope,report??undefined,settings.print_water) : render[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await supabase.from('export_audit_log').insert({
       user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,

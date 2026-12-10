@@ -21,7 +21,7 @@ import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { notebookMacroSections, notebookSectionFor, operationMenu, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
-import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
+import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout, Settings } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
@@ -36,6 +36,7 @@ import { NotebookRegionalExports } from '@/components/quaderno/NotebookRegionalE
 import { NotebookCropPlanImport } from '@/components/quaderno/NotebookCropPlanImport'
 import { NotebookCropCosts } from '@/components/quaderno/NotebookCropCosts'
 import { NotebookStatistics } from '@/components/quaderno/NotebookStatistics'
+import { NotebookSettingsPanel } from '@/components/quaderno/NotebookSettingsPanel'
 import { NotebookReports } from '@/components/quaderno/NotebookReports'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, matchesNotebookParcel, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
@@ -258,6 +259,10 @@ function Notebook() {
                 >{item.label}</Link></li>)}
               </ul>}</div>
           })}
+          <Link className="col-span-full flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-gray-50"
+            aria-current={tab==='Impostazioni'?'page':undefined} href={notebookHref({...location,tab:'Impostazioni',detail:''})}>
+            <Settings size={18}/>Impostazioni
+          </Link>
         </nav>
         <div className="min-w-0 space-y-5">
       {tab!==section && <Link className="inline-block text-sm underline" href={notebookHref({...location,tab:section,detail:''})}>
@@ -294,7 +299,8 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Azienda' ? <NotebookCompany location={location}/> :
+        {tab==='Impostazioni' ? <NotebookSettingsPanel key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
+          tab==='Azienda' ? <NotebookCompany location={location}/> :
           tab==='Rintracciabilità'&&detail==='partite' ? <ProductionDispatches key={[garden,year,parcel].join(':')}
             location={location} today={today} readOnly={archived} plots={(data.farm_parcels??[]).map(row=>({
               id:String(row.id),name:String(row.name),field_row_id:typeof row.field_row_id==='string'?row.field_row_id:null,

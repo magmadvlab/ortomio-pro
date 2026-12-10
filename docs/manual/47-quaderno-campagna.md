@@ -163,6 +163,10 @@ In **Elaborazioni → Importa piano colturale** scarica il modello CSV OrtoMio, 
 
 In **Elaborazioni → Esportazioni Regione** scegli Piemonte SRA24 o Lombardia, imposta il periodo e seleziona le unità produttive. Il PDF è un prospetto di supporto alla pratica. Per gli invii usa il modello o il tracciato dell’ente. [Modelli ufficiali SRA24 Piemonte](https://www.regione.piemonte.it/web/temi/fondi-progetti-europei/sviluppo-rurale-piemonte/complemento-regionale-per-sviluppo-rurale-2023-2027-csr/sra24-aca24-pratiche-agricoltura-precisione)
 
+## Impostazioni del Quaderno
+
+Apri **Quaderno → Impostazioni**. Le preferenze si salvano per l’orto selezionato. In **Stampe** puoi includere o escludere i volumi idrici dal registro delle operazioni nei PDF e scegliere l’intestazione del prospetto SQNPI. Premi **Salva impostazioni** per applicare le modifiche.
+
 ## Consultare ed esportare le statistiche
 
 Apri **Quaderno → Elaborazioni → Statistiche**. Scegli **Unità produttive**, **Interventi**, **Agrofarmaci** o **Esportazioni per la sostenibilità**. Il periodo iniziale coincide con la campagna selezionata. Puoi cambiarlo e aggiungere i filtri della scheda. Premi **Visualizza** per controllare i risultati, poi **Esporta Excel** per scaricare le stesse righe e colonne in formato XLSX. Dopo aver cambiato un filtro, premi di nuovo **Visualizza**.

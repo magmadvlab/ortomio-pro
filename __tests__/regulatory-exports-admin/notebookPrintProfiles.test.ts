@@ -57,3 +57,18 @@ test('la selezione regionale rifiuta valori malformati e duplicati', () => {
   assert.equal(selectedRegionalCycles([id]),true)
   for (const input of [[],[id,id],['appezzamento-1']]) assert.equal(selectedRegionalCycles(input),false)
 })
+
+test('il PDF applica la preferenza acqua senza cambiare le righe esportate', () => {
+  const withWater: ExportEnvelope = {...envelope,rows:[
+    {kind:'Trattamento',date:'2026-03-01',title:'Trattamento prova',totalWaterHl:12},
+    {kind:'Irrigazione',date:'2026-03-01',title:'Irrigazione prova',quantity:1234,unit:'L'},
+  ]}
+  const visible = Buffer.from(notebookPdf(withWater)).toString('latin1')
+  const hidden = Buffer.from(notebookPdf(withWater,undefined,false)).toString('latin1')
+  assert.ok(visible.includes('Totale acqua'))
+  assert.ok(visible.includes('1234'))
+  assert.ok(!hidden.includes('Totale acqua'))
+  assert.ok(!hidden.includes('1234'))
+  assert.ok(hidden.includes('Irrigazione prova'))
+  assert.equal(withWater.rows[0].totalWaterHl,12)
+})
