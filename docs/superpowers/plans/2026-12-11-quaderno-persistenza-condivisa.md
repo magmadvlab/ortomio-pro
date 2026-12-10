@@ -1,0 +1,16 @@
+# Piano esecutivo — Quaderno 2027 persistenza condivisa
+Spec: ../specs/2026-12-11-quaderno-persistenza-condivisa.md
+Branch dedicato; nessun merge su main o intervento produzione.
+## Sequenza e gate
+- [ ] P0. Fissare SHA base, inventariare tutte le chiavi browser, servizi, provider, flag e migrazioni; tracciare CRUD, letture export, dipendenze e test. Verificare modello farm/tenant e ruoli; documentare lacune. Gate: matrice con file/righe e schema locale.
+- [ ] P1. Definire vincoli e helper autorizzazione riusabili, test negativi cross-tenant e archiviati; non modificare policy esistenti senza test di regressione.
+- [ ] P2. Catasto: migration additiva, RPC transazionale, repository TypeScript, integrazione UI, test superfici e concorrenza.
+- [ ] P3. Rotazioni: persistenza riferimenti canonici, aggiornamento idempotente, integrazione assegnazioni condivise, test.
+- [ ] P4. Aree fertilizzazione: migration e RPC, UI remota, test campagna/coltura/piano e nessun consumo.
+- [ ] P5. Import legacy: snapshot, dry run, ledger import, mapping ID, conflitti, retry e verifica; integrare cicli/sedi/irrigazione/monitoraggi già migrabili; test replay e crash.
+- [ ] P6. Magazzini: analisi per categoria, riconciliazione movimenti e inventario, migrazione controllata dei flag, test saldi e collegamenti operazioni.
+- [ ] P7. Integrare stampe, export e controlli; verificare documenti multi-orto e storico campagne; test browser multipli.
+- [ ] P8. Eseguire suite unitari, SQL locale, typecheck, build e test end-to-end con dati sintetici. Registrare comandi, esiti, SHA e difetti; correggere e ripetere fino a gate verde.
+- [ ] P9. PR dedicata con report, procedura rollback e checklist rilascio; lasciare produzione intatta. Non dichiarare completato senza evidenze.
+## Tracciamento
+Ogni fase: commit separato, aggiornamento checklist solo dopo test, evidenze nel report. Blocchi espliciti, nessuna cancellazione legacy, nessun reset DB remoto. Rollback applicativo preserva dati importati e snapshot; eventuali correzioni schema additive.
