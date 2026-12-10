@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { loadBasilicataPrintSections } from '../../services/basilicataMeasure10.server'
 import { notebookPdf } from '../../services/notebookExport.server'
 import { loadNotebookPrintProfile } from '../../services/notebookPrintProfiles.server'
 import type { NotebookPrintProfile } from '../../services/notebookPrintProfiles'
@@ -24,7 +25,9 @@ const db = {
     type Query = Record<string, (...args: unknown[]) => unknown>
     const query: Query = {}
     for (const method of ['select','eq','neq','order','gte','lte']) query[method] = () => query
-    query.range = () => Promise.resolve({data:tables[table],error:null})
+    query.range = () => Object.assign(Promise.resolve({data:tables[table],error:null}), {
+      overrideTypes: () => Promise.resolve({data:tables[table] ?? [],error:null}),
+    })
     return query
   },
 } as unknown as SupabaseClient
@@ -71,4 +74,27 @@ test('il PDF applica la preferenza acqua senza cambiare le righe esportate', () 
   assert.ok(!hidden.includes('1234'))
   assert.ok(hidden.includes('Irrigazione prova'))
   assert.equal(withWater.rows[0].totalWaterHl,12)
+})
+
+test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro Operazioni', async () => {
+  const product = {application_date:'2026-07-14',fertilizer_name:'Prodotto SRA',dosage:7000,dosage_unit:'g',
+    nitrogen_n:12,phosphorus_p:8,potassium_k:0,area_applied:20000}
+  const irrigation = {operation:'Irrigazioni',occurred_on:'2026-07-14',parcel_ids:['p1'],
+    details:{method:'Goccia di prova',waterRate:12,waterTotal:24,localized:true}}
+  const sample = {
+    from(table: string) {
+      if (table !== 'fertilizer_application_logs' && table !== 'notebook_operation_records') return db.from(table)
+      const query = db.from(table)
+      query.range = () => Object.assign(Promise.resolve(), {
+        overrideTypes: () => Promise.resolve({data:table === 'fertilizer_application_logs' ? [product] : [irrigation],error:null}),
+      })
+      return query
+    },
+  } as unknown as SupabaseClient
+  const report = await loadBasilicataPrintSections(sample,{id:'g1',user_id:'u1'},envelope.period,'basilicata-sra01')
+  const pdf = Buffer.from(notebookPdf(envelope,{...report,title:'SRA01',irrigationSection:'Acqua e irrigazione'})).toString('latin1')
+  for (const value of ['Prodotto SRA','N 12%','P 8%','K 0%','7 kg','2 ha','Goccia di prova','24 m³']) {
+    assert.ok(pdf.includes(value),value)
+  }
+  assert.ok(!pdf.includes('Acqua e irrigazione ' + String.fromCharCode(92) + '(0'))
 })

@@ -264,7 +264,7 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
   }
   for(const kind of kinds) {
     const rows=envelope.rows.filter(row=>row.kind===kind)
-    if(!profile&&!rows.length)continue
+    if (!rows.length && (!profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
     sectionRows((profile?measureSections[kind]:kind)+' ('+rows.length+')',rows.map(row=>[
       String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
       Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='' &&
