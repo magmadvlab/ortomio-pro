@@ -16,6 +16,7 @@ import { productUsage, stockAlerts, visibleLots } from '@/services/notebookStock
 import type { PhytoInventoryItemDB } from '@/types'
 import { control, primary, secondary } from './FarmProfileForm'
 import { StockLedger, WithdrawStock } from './StockMovements'
+import { StockHistory } from './StockHistory'
 import { StockReceipt } from './StockReceipt'
 import { PlanList, planClient } from './PlanList'
 
@@ -165,6 +166,8 @@ export function NotebookStock({
           )}
           {section === 'agrofarmaci' && (
             <>
+              <StockHistory garden={garden} today={today}/>
+              <h4 className="font-semibold">Giacenze attuali</h4>
               <label className="block">
                 Cerca prodotto, lotto, sostanza attiva o settore
                 <input
