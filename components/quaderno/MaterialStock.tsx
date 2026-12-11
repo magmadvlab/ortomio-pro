@@ -1,5 +1,7 @@
 'use client'
 
+import { currentStockQuantity } from '@/services/notebookStock'
+
 import { useRef, useState, type FormEvent } from 'react'
 import {
   materialCategories,
@@ -13,9 +15,9 @@ import { useNotebookMaterials } from './useNotebookMaterials'
 import { primary, secondary, control } from './FarmProfileForm'
 
 type Inventory = ReturnType<typeof useNotebookMaterials>
-type Props = { category: MaterialCategory; today: string; garden: string }
+type Props = { threshold:number; category: MaterialCategory; today: string; garden: string }
 
-export function MaterialStock({ category, today, garden }: Props) {
+export function MaterialStock({ threshold, category, today, garden }: Props) {
   const store = useNotebookMaterials(garden)
   if (store.loading) return <p role="status">Caricamento dei lotti…</p>
   if (store.error)
@@ -29,14 +31,16 @@ export function MaterialStock({ category, today, garden }: Props) {
         )}
       </p>
     )
-  return <MaterialRegister key={store.key + category} {...{ category, today, store }} />
+  return <MaterialRegister key={store.key + category} {...{ threshold, category, today, store }} />
 }
 
 function MaterialRegister({
+  threshold,
   category,
   today,
   store,
 }: {
+  threshold: number
   category: MaterialCategory
   today: string
   store: Inventory
@@ -51,7 +55,8 @@ function MaterialRegister({
   const locked = useRef(false)
   const request = useRef({ key: '', id: '' })
   const quantity = (milli: number) => (milli / 1000).toLocaleString('it-IT', { maximumFractionDigits: 3 })
-  const current = includeEmpty ? lots : available
+  const balance = (lot: MaterialLot) => currentStockQuantity(remainingAmount(lot)/1000,threshold)
+  const current = lots.filter(lot => includeEmpty || balance(lot) !== 0)
   const actions = lots
     .flatMap((lot) => [
       {
@@ -258,7 +263,7 @@ function MaterialRegister({
         <ul className="divide-y">
           {current.map((lot) => (
             <li key={lot.id} className="py-2">
-              <strong>{lot.product}</strong> · {lot.code} · {quantity(remainingAmount(lot))} {lot.unit}
+              <strong>{lot.product}</strong> · {lot.code} · {balance(lot).toLocaleString('it-IT',{maximumFractionDigits:3})} {lot.unit}
               <p>{[lot.sector, lot.expiry && 'Scadenza ' + lot.expiry].filter(Boolean).join(' · ')}</p>
             </li>
           ))}

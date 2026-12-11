@@ -271,3 +271,13 @@ Prova in Chrome con app compilata e Supabase locale, tramite scripts/test-notebo
 Dopo ogni verifica sono stati riletti e confrontati gli ettari, i collegamenti alle zone, i vertici e le superfici memorizzate delle zone. Tutti identici ai valori prima del controllo. Un appezzamento senza zona è risultato non verificabile. Salvata la soglia del 5%, il campo da 1,10 ha è passato a sopra soglia ed è rimasto l’unico risultato selezionando il relativo appezzamento.
 
 Build completata. Suite di rilascio con 783 test superati e zero saltati, inclusi contorno concavo, vertici in ordine inverso, poligono intrecciato e confronti prima dell’arrotondamento. Per il rollback applicativo ripristinare il codice precedente conservando la colonna della preferenza. La migrazione non riscrive appezzamenti o zone.
+
+### Soglia delle giacenze residue
+
+Applicata in Supabase locale la migrazione 20261211230000. Il valore predefinito è 0. La preferenza opera sui saldi correnti di ogni lotto nell’unità registrata e sul prospetto per settore. Gli importi dei movimenti, le disponibilità fisiche per la movimentazione e i saldi a fine giornata mantengono la precisione originaria.
+
+Prova eseguita con scripts/test-notebook-stock-residue.mjs sull’app compilata e dati fittizi. Creati tre lotti di agrofarmaci da 1 kg e registrati tre resi rispettivamente da 0,91, 0,90 e 0,89 kg. Con soglia 0,10 i residui 0,09 e 0,10 kg sono risultati a zero e il residuo 0,11 kg a 0,11. Verificati esclusione e inclusione dei lotti azzerati, quantità estratte dal PDF e ripristino dei tre saldi esatti tornando a soglia zero.
+
+Dopo ogni confronto e al termine sono state rilette le righe complete dei sei movimenti e dell’inventario, oltre ai saldi ricostruiti alla data degli scarichi. Tutte le letture coincidono con la situazione iniziale. Build completata e 784 test di rilascio superati, zero fallimenti e zero saltati.
+
+Per disattivare la preferenza impostare 0. Per il rollback applicativo ripristinare il codice precedente conservando la colonna della preferenza. La migrazione non modifica i registri dei movimenti.

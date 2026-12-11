@@ -1,11 +1,13 @@
 'use client'
 
+import { currentStockQuantity } from '@/services/notebookStock'
+
 import { useRef, useState, type FormEvent } from 'react'
 import { fertilizerReasons, fertilizerUnits, type FertilizerMovement } from '@/services/notebookFertilizers'
 import { control, primary, secondary } from './FarmProfileForm'
 import { useFertilizerStock } from './useFertilizerStock'
 
-export function FertilizerStock({ garden, today, year }: { garden: string; today: string; year: number }) {
+export function FertilizerStock({ threshold, garden, today, year }: { threshold: number; garden: string; today: string; year: number }) {
   const store = useFertilizerStock(garden)
   const [action, setAction] = useState<'Carico' | 'Scarico'>('Carico')
   const [selected, setSelected] = useState('')
@@ -30,7 +32,7 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
   const choices = receipt ? rows : rows.filter((row) => row.quantity > 0)
   const row = choices.find((r) => r.id === selected)
   const create = receipt && selected === 'new'
-  const visible = rows.filter((r) => showEmpty || r.quantity !== 0)
+  const visible = rows.filter((r) => showEmpty || currentStockQuantity(r.quantity,threshold) !== 0)
   const history = movements
     .filter((m) => Number(m.date.slice(0, 4)) === year)
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -254,7 +256,7 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
         <ul className="divide-y">
           {visible.map((r) => (
             <li key={r.id} className="py-2">
-              <strong>{r.fertilizer_name}</strong> · {r.quantity.toLocaleString('it-IT')} {r.quantity_unit}{' '}
+              <strong>{r.fertilizer_name}</strong> · {currentStockQuantity(r.quantity,threshold).toLocaleString('it-IT',{maximumSignificantDigits:15})} {r.quantity_unit}{' '}
               {r.storage_location && ' · ' + r.storage_location}{' '}
               {r.expiry_date && ' · Scadenza ' + r.expiry_date}
             </li>

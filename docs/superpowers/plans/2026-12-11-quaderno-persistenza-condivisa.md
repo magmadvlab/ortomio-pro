@@ -79,3 +79,7 @@ Gestire l’assegnazione nel database condiviso alla creazione del ciclo. Colleg
 ### Tolleranza delle superfici grafiche
 
 Salvare la soglia per orto. Calcolare l’area dalle coordinate e pubblicare gli esiti in Controlli con il filtro appezzamento. Verificare su Supabase locale uno scostamento sotto soglia, uno esattamente al limite e uno sopra, confrontando i dati originari prima e dopo la consultazione e il cambio della preferenza.
+
+### Soglia delle giacenze residue
+
+Integrare la preferenza con gli archivi di magazzino, i settori e la stampa. Usare il saldo corrente di ciascun lotto senza rettifiche automatiche. Verificare in browser con tre carichi e tre scarichi, inclusione dei lotti azzerati, PDF e ritorno alla soglia zero. Confrontare righe di inventario, movimenti e saldi storici prima e dopo.

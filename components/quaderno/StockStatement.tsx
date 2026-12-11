@@ -21,11 +21,13 @@ export function StockStatement({
   items,
   today,
   printable,
+  threshold,
 }: {
   garden: string
   gardenName: string
   items: PhytoInventoryItemDB[]
   today: string
+  threshold: number
   printable: boolean
 }) {
   const seedlings = useSeedlingStock(garden)
@@ -122,7 +124,7 @@ export function StockStatement({
             },
           ],
     ),
-  ])
+  ],threshold)
   const uncounted = seeds.data.packets.filter((p) => p.current_quantity === null)
   const report = (
     <article className={styles.report}>
@@ -136,6 +138,7 @@ export function StockStatement({
         Agrofarmaci, fertilizzanti, corroboranti, sostanze di base, sementi, trappole, ausiliari e piantine ·{' '}
         {includeEmpty ? 'Giacenze a zero incluse' : 'Giacenze diverse da zero'}
       </p>
+      {threshold>0 && <p>Soglia applicata per lotto · {threshold.toLocaleString('it-IT',{maximumSignificantDigits:15})}</p>}
       {!!uncounted.length && (
         <section>
           <h4 className="font-semibold">Bustine da contare</h4>

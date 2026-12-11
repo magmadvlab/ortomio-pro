@@ -1,5 +1,7 @@
 'use client'
 
+import { currentStockQuantity } from '@/services/notebookStock'
+
 import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
@@ -11,10 +13,12 @@ import { control, primary, secondary } from './FarmProfileForm'
 const reasons = ['Carico', 'Semina', 'Reso', 'Scarto', 'Conteggio'] as const
 const levels: Record<string, string> = { High: 'alta', Medium: 'media', Low: 'bassa' }
 export function SeedStock({
+  threshold,
   location,
   entries,
   today,
 }: {
+  threshold: number
   location: NotebookLocation
   entries: NotebookEntry[]
   today: string
@@ -52,7 +56,7 @@ export function SeedStock({
     .filter((m) => m.date.startsWith(year + '-'))
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date))
-  const visible = packets.filter((p) => includeEmpty || p.current_quantity !== 0)
+  const visible = packets.filter((p) => includeEmpty || currentStockQuantity(p.current_quantity,threshold) !== 0)
   async function run(work: () => Promise<void>, success: string) {
     if (lock.current) return
     lock.current = true
@@ -294,7 +298,7 @@ export function SeedStock({
                   (levels[p.quantity_remaining || '']
                     ? ' · disponibilità ' + levels[p.quantity_remaining!]
                     : '')
-                : p.current_quantity + ' semi'}{' '}
+                : currentStockQuantity(p.current_quantity,threshold) + ' semi'}{' '}
               · Bustina {p.id.slice(-8)} {p.expiry_year && ' · Scadenza ' + p.expiry_year}
             </li>
           ))}

@@ -89,3 +89,7 @@ Il codice identificativo del ciclo è univoco per orto nelle nuove assegnazioni,
 ### Tolleranza delle superfici grafiche
 
 La soglia per orto, inizialmente al 10%, ammette valori dallo 0 al 100% con due decimali. Il controllo confronta l’area del poligono in centimetri del Visual Planner con la superficie registrata dell’appezzamento collegato direttamente alla zona. Lo scostamento assoluto si rapporta all’area registrata. L’uguaglianza è entro soglia. Mancanza del collegamento, poligono degenere o intrecciato e superficie di riferimento non valida danno un esito non verificabile.
+
+### Soglia delle giacenze residue
+
+Impostazione numerica non negativa per orto, inizialmente zero. Nei saldi correnti, nei settori e nella stampa del magazzino del Quaderno, i residui positivi fino alla soglia inclusa si considerano zero. Confronto per lotto nell’unità registrata, prima dei filtri e della formattazione. I saldi ignoti rimangono da contare. Movimentazioni, controlli delle scadenze e ricostruzioni alla data usano i dati esatti.
