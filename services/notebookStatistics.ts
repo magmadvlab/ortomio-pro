@@ -1,3 +1,4 @@
+import {bbchCode} from './notebookBbch'
 import { matchesNotebookParcel, type NotebookEntry, type NotebookRow } from './campaignNotebookService'
 import type { ProductionCycle } from './productionCycleRegister'
 
@@ -26,7 +27,7 @@ export function filterStatistics(rows: StatisticsRow[], filters: StatisticsFilte
 }
 
 const unitColumns = ['Unità produttiva', 'Codice appezzamento', 'Coltura', 'Varietà', 'Coltura precedente', 'Sede di conferimento', 'Provincia aziendale', 'Superficie (ha)', 'Inizio', 'Fine', 'Fioritura', 'Prima raccolta']
-const operationColumns = ['Data', 'Intervento', 'Appezzamento', 'Coltura', 'Descrizione']
+const operationColumns = ['Data', 'Intervento', 'Appezzamento', 'Coltura', 'Descrizione','BBCH']
 const productColumns = ['Prodotto', 'Autorizzazione', 'Sostanza attiva', 'Dose', 'Unità dose', 'Superficie trattata (m²)']
 const sustainabilityColumns = ['Acqua (L)', 'Quantità raccolta', 'Unità raccolta', 'Azoto (N)', 'Fosforo (P)', 'Potassio (K)']
 
@@ -68,7 +69,7 @@ export function statisticsData(section: StatisticsSection, cycles: ProductionCyc
     const values: Record<string, StatisticsCell> = {
       Data: entry.date, Intervento: entry.kind,
       Appezzamento: entry.productionUnits?.map(unit => unit.name).join(', ') || entry.parcel,
-      Coltura: entry.crop, Descrizione: entry.title,
+      Coltura: entry.crop, Descrizione: entry.title, BBCH:bbchCode(details.bbch_stage),
     }
     if (products) Object.assign(values, {
       Prodotto: cell('product_name'), Autorizzazione: cell('registration_number'), 'Sostanza attiva': cell('active_ingredient'),
@@ -89,7 +90,7 @@ export function statisticsData(section: StatisticsSection, cycles: ProductionCyc
     const values: Record<string, StatisticsCell> = {
       Data: operation.occurred_on, Intervento: operation.operation,
       Appezzamento: operation.parcel_ids.map(id => plotNames.get(id) || id).join(', '),
-      Coltura: '', Descrizione: operation.notes,
+      Coltura: '', Descrizione: operation.notes, BBCH:bbchCode(details.bbchStage),
     }
     if (products && typeof details.product === 'string') values.Prodotto = details.product
     if (sustainability && operation.operation === 'Irrigazioni' && typeof details.waterTotal === 'number') {

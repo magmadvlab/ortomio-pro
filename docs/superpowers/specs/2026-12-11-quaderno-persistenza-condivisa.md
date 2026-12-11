@@ -69,3 +69,7 @@ Controllo per appezzamento e campagna degli apporti documentati da reflui. La su
 ## Controlli documentali PAC
 
 Controllo documentale SRA ed ecoschemi per ciclo, appezzamento e campagna dichiarata. Distinguere mancata dichiarazione ed esplicita assenza di adesione. Documenti associati per campo, campagna, codice, azione e periodo di validità. Operazioni circoscritte alla parte di ciclo compresa nella campagna.
+
+## Fase fenologica BBCH negli interventi
+
+La fase BBCH è un attributo facoltativo del singolo intervento su coltura. Valori interi 0–99, inclusi gli zeri iniziali nella visualizzazione. Per il JSON resta valido il campo numerico nullable esistente. Nessuna fase viene desunta retroattivamente per registrazioni prive del dato.

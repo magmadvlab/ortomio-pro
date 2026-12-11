@@ -207,3 +207,13 @@ Il Quaderno disponeva delle dichiarazioni SRA19 per azione, del fascicolo PAC e 
 Build completata e 778 test di rilascio superati. Con scripts/test-notebook-pac.mjs su app e Supabase locali, verificato nel browser un ciclo con SRA19 Azione 1 e relativo documento di prova. Due semine, a dicembre e gennaio, compaiono nel periodo corretto. La registrazione di novembre prima dell’inizio del ciclo e quella della campagna precedente sono escluse. Registrato ECO 5 dalla maschera delle unità produttive e verificati dopo la riapertura l’impegno salvato e gli avvisi per fioritura e documento mancanti. Il passaggio all’altro appezzamento e alla campagna precedente segnala l’assenza del ciclo. I test unitari coprono anche azioni diverse, prove sostituite o scadute e dichiarazioni mancanti, esplicitamente negative o contraddittorie.
 
 Rollback tramite revert del commit applicativo. Le dichiarazioni utilizzano i campi condivisi esistenti dei cicli; il controllo legge le associazioni del fascicolo. Per conservare gli impegni aggiuntivi dopo il rollback, evitare di risalvare i cicli interessati con la versione precedente del modulo.
+
+## Collaudo BBCH per intervento
+
+Il Quaderno già registrava lo stadio BBCH nei trattamenti e proponeva osservazioni fenologiche recenti. Estesi inserimento, persistenza e consultazione alle operazioni su unità produttive e alle concimazioni. Per il multiprodotto il codice appartiene alla testata.
+
+Applicata la migrazione 20261211180000 al database isolato. Build completata e 778 test di rilascio superati. Eseguito scripts/test-notebook-bbch.mjs nel browser locale. Una semina con BBCH 00, una concimazione multiprodotto con BBCH 07 e un trattamento con BBCH 61 sono stati riletti nel registro e nei file scaricati. Verificati PDF standard, Piemonte, Lombardia, Basilicata SRA01 e tracciatura operazioni, JSON v1 e v2, CSV, XLSX delle statistiche e PDF/CSV/JSON nello ZIP privato. Verificata anche la registrazione di BBCH 99 dalla maschera delle concimazioni, con rilettura nel registro e nel JSON.
+
+Il JSON conserva il tipo numerico previsto dallo schema. Una registrazione storica senza fase contiene null e la relativa cella CSV è vuota. Il database respinge 100, -1, 1,5 e un testo non numerico nelle operazioni su campo. Ripetendo il salvataggio della concimazione si ottiene la stessa ricevuta e un’unica riga di registro.
+
+Rollback applicativo tramite revert del commit, conservando i dati e la migrazione additiva. La versione precedente può leggere gli interventi, ma non espone i codici aggiunti alle concimazioni e alle altre operazioni su campo.

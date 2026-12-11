@@ -1,3 +1,4 @@
+import {bbchCode} from './notebookBbch'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { buildEntries, loadNotebookData, matchesNotebookParcel } from './campaignNotebookService'
@@ -53,7 +54,7 @@ export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: E
       ...(summary?[summary]:[]),
       { title:'Operazioni registrate', rows:areaEntries.map(entry=>[
         entry.date, entry.productionUnits?.map(unit=>unit.name).join(', ') || entry.parcel, entry.kind,
-        [entry.crop,entry.sourceTable === 'watering_logs' ? '' : entry.title, entry.details.operationDetails ? null : entry.details.method,entry.details.operator_name,
+        [entry.crop,bbchCode(entry.details.bbch_stage) && 'BBCH '+bbchCode(entry.details.bbch_stage),entry.sourceTable === 'watering_logs' ? '' : entry.title, entry.details.operationDetails ? null : entry.details.method,entry.details.operator_name,
           entry.areaSqm!=null ? 'Superficie effettiva '+entry.areaSqm+' m²' : entry.outsideSelection ? 'Superficie non ripartita sui cicli selezionati' : '',
           entry.details.dosage != null ? [entry.details.dosage, entry.details.dosage_unit].filter(Boolean).join(' ') : '',
           entry.sourceTable === 'notebook_operation_records' ? entry.details.notes : '',entry.details.operationDetails,

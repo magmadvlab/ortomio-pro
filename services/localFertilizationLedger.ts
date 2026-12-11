@@ -114,7 +114,7 @@ function historicalFertilizationDetails({input,labels}:LocalApplication, byId:Ma
     if (!move) throw Error('Scarico della fertilizzazione non disponibile.')
     return {...p,name:move.product}
   })
-  return {...labels, products, waterVolume:input.waterVolume ?? null,totalWater:input.totalWater ?? null}
+  return {...labels, ...(input.bbchStage!=null?{bbchStage:input.bbchStage}:{}), products, waterVolume:input.waterVolume ?? null,totalWater:input.totalWater ?? null}
 }
 
 export function localApplicationSnapshots(ledger:FertilizerLedger, garden:string) {

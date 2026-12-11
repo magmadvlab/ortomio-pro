@@ -229,6 +229,7 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     // Dosage and NPK on the source row refer only to its own product.
     const details = fertilization && fertilization.products.length > 1 ? {...r, dosage:null, dosage_unit:null,
       fertilizer_name:String(title), fertilizer_type:null, nitrogen_n:null, phosphorus_p:null, potassium_k:null} : r
+    if(fertilization?.bbchStage!=null) details.bbch_stage=fertilization.bbchStage
     rows.push({sourceTable,sourceId:String(fertilization ? r.notebook_operation_id : r.id),kind,date,title:String(title || kind),details,
       ...(fertilization ? {fertilization} : {}),
       crop:String(r.crop_name || r.plant_name || ''),

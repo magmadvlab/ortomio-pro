@@ -1,5 +1,7 @@
 'use client'
 
+import {NotebookBbchField} from './NotebookBbchField'
+import {readBbch} from '@/services/notebookBbch'
 import Link from 'next/link'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import { verifyCycleCoverage } from '@/services/productionCycleStorage'
@@ -116,6 +118,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
               })
             )} : {})}
         }),
+        ...readBbch(values),
         ...(values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
         applicationMethod: String(values.get('method') ?? '') || null,
         waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
@@ -185,6 +188,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
               <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
             </>}
         </fieldset>
+        <NotebookBbchField/>
         <label>Superficie effettiva complessiva (m²)<input className={control} name="effectiveAreaSqm" type="number" step="any" min="0"/></label>
         <WaterAmount name="waterVolume" label="Volume d’acqua impiegato" />
         <WaterAmount name="totalWater" label="Totale acqua utilizzata" />

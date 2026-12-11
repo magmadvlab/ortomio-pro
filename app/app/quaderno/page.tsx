@@ -1,5 +1,6 @@
 'use client'
 
+import {bbchCode} from '@/services/notebookBbch'
 import { CycleReferences } from '@/components/quaderno/CycleReferences'
 import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatmentWater'
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
@@ -68,6 +69,7 @@ const fieldNames:Record<string,string> = {
   duration_minutes:'Durata (minuti)',plants_count:'Piante',variety:'Varietà',area_applied:'Superficie (m²)',
 }
 function displayField(key: string, value: unknown) {
+  if(key==='bbch_stage')return bbchCode(value)
   if (key === 'water_application_mode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
     return treatmentWaterModes[value as TreatmentWaterMode]
   }
@@ -88,11 +90,13 @@ function Events({garden,year,entries,refresh,detail,onDetail,readOnly,extended}:
     <summary onClick={event=>{event.preventDefault();onDetail(detail===entryKey(e)?'':entryKey(e))}} className="cursor-pointer break-words text-sm">
       <time dateTime={e.date} className="mr-3 tabular-nums text-gray-600">{dateIt(e.date)}</time>
       <span className="font-semibold text-teal-900">{e.kind}</span> · {[e.title!==e.kind?e.title:'',e.crop,e.parcel].filter(Boolean).join(' · ') || 'Dettagli'}
+      {bbchCode(e.details.bbch_stage) && ' · BBCH '+bbchCode(e.details.bbch_stage)}
       {(!!e.warnings.length) && <span className="ml-2 text-amber-800">Da verificare</span>}
     </summary>
     <dl className="my-3 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
       {e.fertilization ? <>
         <div><dt className="text-gray-500">Data</dt><dd>{dateIt(e.date)}</dd></div>
+        {e.fertilization.bbchStage!=null && <div><dt>BBCH</dt><dd>{bbchCode(e.fertilization.bbchStage)}</dd></div>}
         <div><dt className="text-gray-500">Fertilizzanti</dt><dd><ul>{e.fertilization.products.map(product =>
           <li key={product.inventoryId}>{product.name} · {product.quantity.toLocaleString('it-IT')} {product.unit}</li>)}</ul></dd></div>
         <div><dt className="text-gray-500">Volume d’acqua impiegato</dt><dd>{e.fertilization.waterVolume ?? '—'}</dd></div>
@@ -399,7 +403,7 @@ function Notebook() {
           {(tab==='Operazioni'||tab==='Riepilogo')&&timeline.map(item=>item.record
             ? <p key={item.record.sourceId} className="border-b py-3"><Link className="underline" href={notebookHref({...location,
                 tab:operationMenu.find(option=>option.tab===item.record.title)?.tab,detail:'operation:'+item.record.sourceId})}>
-                {dateIt(item.date)} · {item.record.kind} · {item.record.parcel} {item.record.details.notes}</Link></p>
+                {dateIt(item.date)} · {item.record.kind} · {item.record.parcel} {item.record.details.notes}{bbchCode(item.record.details.bbch_stage) && ' · BBCH '+bbchCode(item.record.details.bbch_stage)}</Link></p>
             : <Events key={entryKey(item.entry)} year={year} garden={garden} extended={!legacy} readOnly={archived||basic}
                 detail={detail} onDetail={onDetail} refresh={refresh} entries={[item.entry]}/>)}
           {tab === 'Concimazioni' && !creatingFertilization && !archived &&

@@ -1,3 +1,4 @@
+import {bbchCode} from './notebookBbch'
 import 'server-only'
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -103,6 +104,7 @@ export function treatmentWaterColumns(row: Record<string, unknown>): Record<stri
 }
 
 export function exportPdfValue(field: string, value: unknown): unknown {
+  if(field==='bbch')return bbchCode(value)
   if (field === 'waterApplicationMode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
     return treatmentWaterModes[value as keyof typeof treatmentWaterModes]
   }

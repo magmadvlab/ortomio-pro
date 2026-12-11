@@ -59,3 +59,7 @@ Collegato il controllo alla selezione della campagna e dell’appezzamento in Qu
 ## Controlli documentali PAC
 
 Estesi gli impegni dichiarabili sulle unità produttive e aggiunto il controllo in Quaderno → Controlli. Collaudo ripetibile tramite scripts/test-notebook-pac.mjs e suite di rilascio, usando il registro condiviso dei cicli e le associazioni documentali già presenti.
+
+## Fase fenologica BBCH negli interventi
+
+Estesi maschere, vincoli locali, registro, profili PDF e statistiche. Il collaudo scripts/test-notebook-bbch.mjs segue il codice di una semina inserita dal browser fino ai file scaricati e include trattamento, fertilizzazione multiprodotto e riga senza fase.

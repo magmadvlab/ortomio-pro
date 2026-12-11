@@ -1,5 +1,7 @@
 'use client'
 
+import {NotebookBbchField} from './NotebookBbchField'
+import {readBbch,bbchCode} from '@/services/notebookBbch'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {inCampaign,type CampaignPeriod} from '@/services/notebookCampaign'
 import { directoryRows, type DirectoryRow } from '@/services/notebookDirectory'
@@ -78,6 +80,7 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
         if (type === 'number' && (!Number.isFinite(amount) || amount < 0)) throw Error('Verifica '+label+'.')
         details[key] = type === 'number' ? amount : value
       }
+      if (definition.units) Object.assign(details,readBbch(form))
       if (definition.units && form.get('effectiveAreaSqm')) {
         const area=Number(form.get('effectiveAreaSqm'))
         if (!Number.isFinite(area)||area<=0) throw Error('Indica una superficie effettiva positiva.')
@@ -118,6 +121,7 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
       <label className="block">Data<input name="date" type="date" required min={period.from}
         max={period.to<today ? period.to : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
+      {definition.units && <NotebookBbchField/>}
       {definition.units && <label>Superficie effettiva complessiva (m²)<input name="effectiveAreaSqm" className={control} type="number" step="any" min="0"/></label>}
       <div className="grid gap-3 sm:grid-cols-2">
         {definition.fields.map(([key,label,type,optional]) => {
@@ -165,6 +169,7 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
             <dl className="space-y-1 py-2">
               {definition.fields.map(([key,label]) => row.details[key] === undefined ? null :
                 <div key={key}><dt className="inline font-medium">{label}</dt> <dd className="inline">{typeof row.details[key] === 'boolean' ? row.details[key] ? 'Sì' : 'No' : row.details[key]}</dd></div>)}
+              {bbchCode(row.details.bbchStage) && <div>BBCH {bbchCode(row.details.bbchStage)}</div>}
               {row.details.effectiveAreaSqm!=null&&<div>Superficie effettiva · {row.details.effectiveAreaSqm} m²</div>}
               {calculator && <><div>Acqua totale · {Number(row.details.waterLitres).toLocaleString('it-IT')} L</div>
                 <div>Botti · {row.details.tanks}</div><div>Durata · {Number(row.details.minutes).toLocaleString('it-IT')} min</div></>}

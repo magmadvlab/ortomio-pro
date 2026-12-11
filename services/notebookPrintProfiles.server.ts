@@ -1,3 +1,4 @@
+import {bbchCode} from './notebookBbch'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { readRegisterReport } from './notebookRegisterReport'
@@ -148,7 +149,7 @@ export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: Exp
           const value = row.details?.[key]
           if (value == null || value === '') return []
           return [label + ' ' + (typeof value === 'boolean' ? value ? 'Sì' : 'No' : value)]
-        }),row.notes),
+        }),bbchCode(row.details?.bbchStage) && 'BBCH '+bbchCode(row.details?.bbchStage),row.notes),
       ]) })
     }
   }
