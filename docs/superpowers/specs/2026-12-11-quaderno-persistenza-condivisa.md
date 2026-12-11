@@ -53,3 +53,7 @@ La nota predefinita appartiene al profilo aziendale, condiviso fra gli orti coll
 ## Annata agraria
 
 Ogni orto sceglie fra anno solare e annate con inizio il 1 novembre, l’11 novembre o il 15 maggio. L’anno identificativo è quello di chiusura. I due estremi del periodo sono inclusivi. Il criterio si applica alle operazioni datate, ai costi, al periodo iniziale delle statistiche e degli export. Le date salvate e i progressivi DDT restano indipendenti dalla preferenza. La copia privata continua a comprendere tutte le campagne.
+
+## Apporti NPK per ettaro
+
+La preferenza di stampa per orto abilita gli apporti di N, P e K elementari in kg/ha per intervento e periodo. Il denominatore è la superficie effettiva. Ogni prodotto contribuisce alla massa e ciascun terreno entra una sola volta nel totale. Una sovrapposizione incerta rende indeterminato il totale per ettaro.

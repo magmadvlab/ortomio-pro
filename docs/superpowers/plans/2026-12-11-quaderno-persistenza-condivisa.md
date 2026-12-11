@@ -43,3 +43,7 @@ Confrontare passaggi, terreno interessato e selezioni di cicli sovrapposti nei P
 ## Collaudo annata agraria
 
 Verificare le quattro decorrenze anche nell’anno bisestile. In un orto isolato selezionare la campagna 2024/25, registrare una semina e una raccolta sui due lati di Capodanno e inserire due controlli nelle campagne adiacenti. Controllare registro, costi, statistiche, Excel, PDF/CSV/JSON e i due PDF regionali. Emettere due DDT a dicembre e uno a gennaio ripetendo le chiamate, quindi leggere dal database gli anni e i numeri assegnati.
+
+## Apporti NPK per ettaro
+
+Implementati i calcoli sui movimenti storici, il riepilogo del periodo e la preferenza di stampa. Collaudo ripetibile con la suite di rilascio e con `scripts/test-notebook-nutrients.mjs` su app e Supabase locali.

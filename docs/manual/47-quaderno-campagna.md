@@ -159,6 +159,8 @@ Apri **Quaderno → Rintracciabilità → Partite di produzione → Produzioni i
 
 ## Stampare prospetti aziendali
 
+In **Impostazioni → Stampe** puoi attivare il riepilogo **Apporti NPK per ettaro** per l’orto. Per ogni concimazione la stampa somma i chilogrammi di azoto, fosforo e potassio elementari dei prodotti distribuiti e divide per gli ettari effettivamente concimati. Un intervento con due prodotti su mezzo ettaro usa 0,5 ha una sola volta. Il totale del periodo considera una sola volta il terreno raggiunto da più passaggi. Se manca un titolo, una massa o la superficie unica è incerta, la voce interessata riporta **n.d.**. Un prodotto registrato in litri richiede anche una massa documentata per calcolare l’apporto da un titolo in peso.
+
 In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale include le particelle e le superfici assegnate salvate sul server, gli appezzamenti e le successioni ricavate dai cicli. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
 
 ## Elaborare il piano colturale

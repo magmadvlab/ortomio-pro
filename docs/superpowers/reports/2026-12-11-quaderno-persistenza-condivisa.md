@@ -171,3 +171,13 @@ Base `9a1d7022`. La migrazione additiva `20261211150000` salva la decorrenza per
 - Build Next.js con TypeScript riuscita. Suite release con 766 test superati e zero saltati, inclusi i limiti delle quattro decorrenze e il 29 febbraio. Superate le prove `scripts/test-notebook-campaign.mjs` e `scripts/test-notebook-operation-flows.mjs`.
 
 Rollback funzionale dal pannello scegliendo **Anno solare**. Per ripristinare il codice precedente mantenere la colonna additiva e le registrazioni. L’intervento e i test sono rimasti locali.
+
+## Collaudo locale degli apporti NPK per ettaro
+
+Con app Next e Supabase isolati su loopback, applicata la migrazione additiva `20261211160000_notebook_nutrient_print.sql`. Build completata e 770 test di rilascio superati. Eseguito anche `scripts/test-notebook-nutrients.mjs` con azienda di prova e lettura dei PDF tramite pdftotext.
+
+Su un appezzamento da 1 ha, distribuiti 40 kg al 10/5/20 e 10 kg al 20/10/0 su 5.000 m². Riscontrati 12 kg N/ha, 6 kg P/ha e 16 kg K/ha per intervento e periodo nel PDF standard, nei PDF Piemonte e Lombardia con due cicli sovrapposti e nel PDF dello ZIP privato. Ripetendo il salvataggio si ottengono due movimenti prodotto per una sola concimazione. Modificare il titolo del prodotto in magazzino conserva il risultato storico. Disattivando la preferenza scompare la sezione in tutti e quattro i documenti.
+
+Con una seconda applicazione parziale sullo stesso appezzamento il PDF conserva i risultati dei singoli interventi e rende indeterminato il totale per ettaro quando la sovrapposizione è sconosciuta. Test di regressione anche per titoli mancanti, zero, conversione di P₂O₅, massa dichiarata, grammi, kg/ha e passaggi su un appezzamento concimato per intero.
+
+Rollback funzionale tramite **Impostazioni → Stampe**, disattivando gli apporti. Per ripristinare il codice precedente, applicare il revert del commit della funzionalità e conservare la colonna additiva. La migrazione riguarda solo la preferenza di stampa.

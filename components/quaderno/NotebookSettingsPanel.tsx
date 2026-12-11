@@ -25,7 +25,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar}: {
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -55,6 +55,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar}: {
       <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
       <fieldset className="space-y-3 rounded-xl border p-4" disabled={readOnly||busy}>
         <legend className="px-1 font-semibold">Stampe</legend>
+        <label className="block"><input type="checkbox" checked={values.print_npk}
+          onChange={event=>{setNotice('');setValues({...values,print_npk:event.target.checked})}}/>
+          {' '}Includi gli apporti di azoto, fosforo e potassio per ettaro nelle stampe delle concimazioni</label>
         <label className="block"><input type="checkbox" checked={values.print_areas}
           onChange={event=>{setNotice('');setValues({...values,print_areas:event.target.checked})}}/>
           {' '}Includi il riepilogo delle superfici nel PDF del Quaderno e nei prospetti Piemonte e Lombardia</label>

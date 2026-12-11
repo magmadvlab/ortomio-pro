@@ -8,6 +8,7 @@ import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, r
 
 import { exportUnitLabel, loadOperationRecords, operationEntries } from './notebookOperationEntries'
 export { exportUnitLabel } from './notebookOperationEntries'
+import { notebookNutrientReport, nutrientMasses } from './notebookNutrients'
 import { notebookAreaReport } from './notebookAreaReport'
 import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
@@ -23,6 +24,7 @@ const rowSchema = z.strictObject({
   time:nullableText, eppo:nullableText, bbch:amount, product:nullableText, registrationNumber:nullableText,
   activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
   waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
+  appliedNitrogenKg:amount.optional(),appliedPhosphorusKg:amount.optional(),appliedPotassiumKg:amount.optional(),
   fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   wholeParcel:z.boolean().optional(), areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
@@ -133,6 +135,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     if(result.error) throw new Error('export_source_unavailable:farm_profiles')
     for(const f of result.data??[]) farms.set(f.id,f)
   }
+  const movements=new Map((data.fertilizer_application_logs??[]).map(({notebook_details,...row})=>[String(row.id),row]))
   const entries=[...buildEntries(data,period.includeVoided),...(!phyto&&!period.sharedIds?operationEntries(data):[])]
   const rows=entries.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId)).filter(e=>
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
@@ -176,6 +179,10 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       ...(d.wholeParcel===true || fertilization?.wholeParcel===true || (sourceTable==='treatment_register' && typeof d.registered_parcel_sqm==='number' && d.registered_parcel_sqm===d.area_treated) ? {wholeParcel:true}:{}),
       ...qdcaColumns(sourceTable,date,d),
       ...fertilizerExport,
+      ...(kind==='Concimazione' ? nutrientMasses(fertilization ? fertilization.products.map(p=>{
+        const row=movements.get(p.movementId)
+        return row?.notebook_operation_id===sourceId ? row : undefined
+      }) : [d],d.area_applied) : {}),
       ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
     })
     if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){
@@ -225,7 +232,7 @@ export type NotebookPdfSection = { title: string; rows: string[][] }
 
 const pdfWaterColumns = new Set(['operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true) {
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true, printNpk = true) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -268,6 +275,10 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
   if (!profile && printAreas && envelope.dataset==='campaign_notebook') {
     const areas=notebookAreaReport(envelope.rows)
     if(areas)sectionRows(areas.title,areas.rows)
+  }
+  if (printNpk && envelope.dataset==='campaign_notebook') {
+    const report=notebookNutrientReport(envelope.rows)
+    if(report)sectionRows(report.title,report.rows)
   }
   for (const section of envelope.registers??[]) sectionRows(section.title,section.rows)
   if (!profile && !envelope.rows.length && !envelope.registers?.length) header('Nessuna registrazione nel periodo')
