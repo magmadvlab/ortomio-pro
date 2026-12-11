@@ -48,7 +48,7 @@ test('macerate production requires authenticated durable storage with owner-scop
     'utf8'
   )
   const migration = readFileSync(
-    new URL('../../supabase/migrations/20260724070000_create_macerate_logs.sql', import.meta.url),
+    new URL('../../supabase/migrations/20260724082514_create_macerate_logs.sql', import.meta.url),
     'utf8'
   )
 

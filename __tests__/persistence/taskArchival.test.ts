@@ -7,7 +7,7 @@ const cleanup = readFileSync(
   'utf8'
 )
 const migration = readFileSync(
-  new URL('../../supabase/migrations/20260724180000_archive_completed_garden_tasks.sql', import.meta.url),
+  new URL('../../supabase/migrations/20260724082916_archive_completed_garden_tasks.sql', import.meta.url),
   'utf8'
 )
 

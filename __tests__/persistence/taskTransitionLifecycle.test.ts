@@ -8,7 +8,7 @@ import {
 } from '../../services/taskTransitionService'
 
 const migration = readFileSync(
-  new URL('../../supabase/migrations/20260724150000_task_transition_ledger.sql', import.meta.url),
+  new URL('../../supabase/migrations/20260724082734_task_transition_ledger.sql', import.meta.url),
   'utf8'
 )
 

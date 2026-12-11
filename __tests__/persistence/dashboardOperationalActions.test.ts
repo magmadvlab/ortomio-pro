@@ -19,7 +19,7 @@ const seasonView = readFileSync(
   'utf8'
 )
 const migration = readFileSync(
-  new URL('../../supabase/migrations/20260724170000_season_adjustment_decisions.sql', import.meta.url),
+  new URL('../../supabase/migrations/20260724082811_season_adjustment_decisions.sql', import.meta.url),
   'utf8'
 )
 
