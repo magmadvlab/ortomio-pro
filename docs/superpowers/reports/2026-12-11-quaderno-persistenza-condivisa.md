@@ -36,3 +36,7 @@ Su PostgreSQL 18, eseguiti fixture notebook_shared.sql, migrazione notebook_acce
 ## P2–P4 · Catasto, rotazioni e fertilizzazione
 
 Migrazioni correttive successive alle tre predisposte. Le viste con privilegi dell’invocante leggono ciascun aggregato nella stessa query. La revisione del modulo viene mantenuta fino al salvataggio. La rotazione conserva una copia delle fasi al momento della conferma. La RPC di fertilizzazione verifica cicli e piano, senza accessi al magazzino. Eseguito notebook_registers.sql con ON_ERROR_STOP su schema sintetico. Replay triplo, conflitti, FK, dati storici e cancellazione dell’orto con vincoli differiti verificati. La prima prova di cancellazione ha rilevato una FK della fixture difforme dallo schema reale. Corretta la fixture. Superati 14 test TypeScript mirati su catasto, raggruppamento, aree e classificatore.
+
+## P5 · Recupero per postazione
+
+Controlli → Recupera i registri di questo browser salva il contenuto originale e ne verifica SHA-256 anche sul server. L’anteprima esegue il tentativo in una sottotransazione annullata. Il trasferimento usa la copia salvata, registra l’ID canonico e confronta i dati riletti. SQL notebook_recovery.sql superato su PostgreSQL 18 con ID locale non UUID, anteprima senza scritture di dominio, tre replay, divergenza, JSON illeggibile e seconda azienda. Le aperture dei pannelli cicli e monitoraggi non avviano più importazioni implicite.

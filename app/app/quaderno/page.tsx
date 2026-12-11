@@ -14,6 +14,7 @@ import { NotebookDirectory } from '@/components/quaderno/NotebookDirectory'
 import { RecordDocuments } from '@/components/quaderno/DocumentLinks'
 import { directoryTab, operationTarget } from '@/services/notebookDirectory'
 import { NotebookDossier } from '@/components/quaderno/NotebookDossier'
+import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRecovery'
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
 import { NotebookEvidence } from '@/components/quaderno/NotebookEvidence'
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
@@ -319,6 +320,7 @@ function Notebook() {
           onSaved={(detail,date)=>{navigate({detail,year:Number(date.slice(0,4))});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
+          {!archived&&<NotebookBrowserRecovery garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
           <details className="mb-4 rounded-xl border p-4 text-sm">
             <summary className="cursor-pointer font-semibold">Dati disponibili per il CAA</summary>

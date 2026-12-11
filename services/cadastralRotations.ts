@@ -40,7 +40,7 @@ export function saveRotationSelection(previous:SavedCadastralRotations[], next:S
 
 type Phase = CadastralRotation['phases'][number]
 export type RotationPhase = Phase & { municipality:string; sheet:string; number:string; section:string; subparcel:string }
-export type SharedRotation = Omit<SavedCadastralRotations,'rotations'> & { id:string; phases:RotationPhase[] }
+export type SharedRotation = Omit<SavedCadastralRotations,'rotations'> & { id:string; phases:RotationPhase[]; legacy?:boolean; rotations?:CadastralRotation[] }
 
 export function groupRotationPhases(phases:RotationPhase[], ignoreParts:boolean):CadastralRotation[] {
   const groups = new Map<string,CadastralRotation>()

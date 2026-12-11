@@ -46,7 +46,7 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
       const {rotations,unmatched,links}=previewAssignedRotations(matching,cadastre.rows,preview??ignoreParts)
       const current=shared.rows.filter(row=>row.parcel===location.parcel)
       function generate(){
-        const previous=current.find(row=>row.ignoreParts===ignoreParts)
+        const previous=current.find(row=>!row.legacy&&row.ignoreParts===ignoreParts)
         setTarget({id:previous?.id??crypto.randomUUID(),revision:previous?.revision??0})
         setPreview(ignoreParts)
       }
@@ -78,9 +78,9 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
         {notice&&<p role="status">{notice}</p>}
         {!!current.length&&<section aria-label="Rotazioni salvate">
           <h4 className="font-semibold">Rotazioni salvate · {year}</h4>
-          {current.map(selection=><div key={String(selection.ignoreParts)}>
-            <p>{selection.ignoreParts?'Foglio e particella':'Foglio, particella, sezione e subalterno'}</p>
-            <ul>{groupRotationPhases(selection.phases,selection.ignoreParts).map(rotation=><li key={rotation.key}>
+          {current.map(selection=><div key={selection.id}>
+            <p>{selection.legacy?'Storico del browser · ':''}{selection.ignoreParts?'Foglio e particella':'Foglio, particella, sezione e subalterno'}</p>
+            <ul>{(selection.rotations??groupRotationPhases(selection.phases,selection.ignoreParts)).map(rotation=><li key={rotation.key}>
               <strong>{rotation.label}</strong>
               <ol>{rotation.phases.map(phase=><li key={phase.id}>
                 <Link className="underline" href={notebookHref({...location,tab:'Piano di coltivazione',parcel:phase.parcel,year:phase.year,detail:'unita:'+phase.id})}>{phase.name} · {phase.crop}</Link>

@@ -57,11 +57,7 @@ export function useNotebookMonitoring(garden: string, readOnly = false) {
     let current = true
     async function load() {
       const remote = await readRegister(garden)
-      const legacy = readOnly ? [] : readMonitoring(localStorage.getItem(key))
-      const existing = new Set(remote.records.map(row => row.id))
-      const missing = legacy.filter(row => !existing.has(row.id))
-      if (missing.length && userId) await append(garden, userId, remote.revision, missing)
-      const records = missing.length ? (await readRegister(garden)).records : remote.records
+      const records = remote.records
       if (current) setResult({key, records, error: ''})
     }
     void load().catch(cause => {
