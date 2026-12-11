@@ -7,6 +7,7 @@ import type { PlanContext } from '@/services/cultivationPlan'
 import { entryKey, notebookHref } from '@/services/workspaceNavigation'
 import { deliverySites, productionCycleKey, type ProductionCycle as Cycle } from '@/services/productionCycleRegister'
 import { loadDeliverySites, loadProductionCycles, saveProductionCycles } from '@/services/productionCycleStorage'
+import {sraChoices,ecoChoices,noSra,noEco} from '@/services/notebookPacControl'
 import { earliestCycleHarvest } from '@/services/productionCycleHarvest'
 import { matchesNotebookParcel, type NotebookEntry } from '@/services/campaignNotebookService'
 import { eppoCrops } from '@/data/eppoCrops'
@@ -30,7 +31,7 @@ const choices:Record<string,string[]> = {
 const cropNames=[...new Set(Object.values(eppoCrops).flat())].sort((a,b)=>a.localeCompare(b,'it'))
 type Variation={date:string;description:string}
 const flags = [
-  'SRA19 / ACA19 – Azione 1', 'SRA19 / ACA19 – Azione 2', 'Zona vulnerabile ai prodotti fitosanitari',
+  ...sraChoices, noSra, ...ecoChoices, noEco, 'Zona vulnerabile ai prodotti fitosanitari',
   'Area di interesse ecologico (EFA)', 'RAMSAR', 'Direttiva Habitat', 'Direttiva nitrati', 'Gestione Natura 2000',
 ]
 export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: PlanContext & {readOnly:boolean;farmHref:string;entries:NotebookEntry[]}) {
@@ -122,6 +123,10 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     const hectares=Number(area)
     const fields=Object.fromEntries(groups.flatMap(([,items])=>items.map(([name])=>[name,field(name)])))
     Object.assign(fields,{type:field('type'),confirmed:field('confirmed'),protocol:field('protocol'),variations:editing?.fields.variations??'',estate:field('estate'),destination:field('destination')})
+    fields.additionalSra=[...new Set(field('additionalSra').toUpperCase().split(/[,;\s]+/).filter(Boolean))].join(', ')
+    if(fields.additionalSra && (activeFlags.includes(noSra)||fields.additionalSra.split(', ').some(code=>!/^SRA\d{2}$/.test(code)||sraChoices.some(flag=>flag.startsWith(code+' '))))){
+      setError('Verifica i codici SRA aggiuntivi. Usa le caselle per le misure già elencate.');return
+    }
     const ordered=(dates:string[])=>dates.filter(Boolean).every((date,index,values)=>index===0||values[index-1]<=date)
     if(!plot||!fields.name||!fields.crop||!Number.isFinite(hectares)||hectares<=0||
       (typeof plot.area_ha==='number'&&hectares>plot.area_ha)) {
@@ -208,7 +213,13 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
         <button type="button" className={secondary} onClick={()=>setVariations(items=>[...items,{date:'',description:''}])}>Nuova variazione</button>
       </fieldset>
       <fieldset className="grid gap-2"><legend className="font-semibold">Impegni PAC e vincoli territoriali dichiarati</legend>
-        {flags.map(flag=><label key={flag}><input name="flag" value={flag} type="checkbox" checked={activeFlags.includes(flag)} onChange={event=>setActiveFlags(event.target.checked?[...activeFlags,flag]:activeFlags.filter(value=>value!==flag))}/> {flag}</label>)}
+        {flags.map(flag=><label key={flag}><input name="flag" value={flag} type="checkbox" checked={activeFlags.includes(flag)} onChange={event=>{const checked=event.target.checked;setActiveFlags(previous=>{
+          if(!checked)return previous.filter(value=>value!==flag)
+          const remove=flag===noSra?sraChoices:flag===noEco?ecoChoices:sraChoices.includes(flag)?[noSra]:ecoChoices.includes(flag)?[noEco]:[]
+          return [...previous.filter(value=>!remove.includes(value)),flag]
+        })}}/> {flag}</label>)}
+        <label>Altri codici SRA dichiarati (es. SRA03, SRA08)<input className={control} name="additionalSra"
+          defaultValue={editing?.fields.additionalSra??''} maxLength={180}/></label>
       </fieldset>
       <button className={primary} disabled={busy}>Salva unità produttiva</button>
     </form>:<>

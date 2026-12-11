@@ -55,3 +55,7 @@ Estesi maschera di fertilizzazione, validazione, storico prodotto e stampe. Veri
 ## Azoto da reflui per appezzamento
 
 Collegato il controllo alla selezione della campagna e dell’appezzamento in Quaderno → Controlli. Verifica nel browser locale con scripts/test-notebook-nitrates.mjs e regressioni per superfici parziali, multiparcellari e classificazioni storiche.
+
+## Controlli documentali PAC
+
+Estesi gli impegni dichiarabili sulle unità produttive e aggiunto il controllo in Quaderno → Controlli. Collaudo ripetibile tramite scripts/test-notebook-pac.mjs e suite di rilascio, usando il registro condiviso dei cicli e le associazioni documentali già presenti.

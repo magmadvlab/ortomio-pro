@@ -65,3 +65,7 @@ La base secca è dichiarata per singolo refluo liquido. I kg/ha derivano da mass
 ## Azoto da reflui per appezzamento
 
 Controllo per appezzamento e campagna degli apporti documentati da reflui. La superficie effettiva unica è il denominatore. Quantità incomplete o ripartizioni ignote rendono indeterminato il totale per ettaro. Il subtotale documentato resta consultabile.
+
+## Controlli documentali PAC
+
+Controllo documentale SRA ed ecoschemi per ciclo, appezzamento e campagna dichiarata. Distinguere mancata dichiarazione ed esplicita assenza di adesione. Documenti associati per campo, campagna, codice, azione e periodo di validità. Operazioni circoscritte alla parte di ciclo compresa nella campagna.
