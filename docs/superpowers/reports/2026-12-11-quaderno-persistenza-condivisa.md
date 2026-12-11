@@ -28,3 +28,7 @@ PostgreSQL 18 dedicato, socket Unix in directory privata, ascolto TCP disabilita
 ## Rollback
 
 Sospendere scritture e trasferimenti prima di cambiare versione. Conservare snapshot originali, ledger e dati canonici con backup verificato. Il ritorno a un client che scrive solo nel browser richiede la sospensione delle scritture per evitare due registri divergenti. Lasciare lo schema e lo storico in sede. Rieseguire la riconciliazione in sola lettura prima della riapertura.
+
+## P1 · Primo collaudo delle deleghe
+
+Su PostgreSQL 18, eseguiti fixture notebook_shared.sql, migrazione notebook_access.sql e test notebook_access.sql con ON_ERROR_STOP. Esito DO/ROLLBACK. Verificati titolare, delegato abilitato, sola lettura, estraneo, secondo orto, archiviazione e privilegi diretti. La navigazione ai dati delegati richiede anche il collegamento al selettore del Quaderno.
