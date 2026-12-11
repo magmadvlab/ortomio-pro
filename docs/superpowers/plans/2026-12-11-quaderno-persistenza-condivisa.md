@@ -131,3 +131,7 @@ Confrontare prima e dopo due cicli di disattivazione e riattivazione sia un tota
 ### Attivazione indipendente dei controlli PAC
 
 Provare le quattro combinazioni su un ciclo con SRA19 documentato ed ECO 5 incompleto. Confrontare le segnalazioni e i dati salvati a ogni passaggio e l’intero prospetto dopo la riattivazione.
+
+### Base predefinita per i reflui liquidi
+
+Alternare la preferenza predefinita dopo avere registrato concimazioni ordinarie e reflui con analisi completa e incompleta. Confrontare dati e apporti in stampa e verificare la proposta modificabile sui nuovi reflui.

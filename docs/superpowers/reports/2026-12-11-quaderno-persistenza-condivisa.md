@@ -373,7 +373,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al p
 | Proponi dose/ha | Attivabile, usa la dose per ettaro del prodotto, modificabile. Il selettore consente anche la minima esplicita per ettaro, con unità propria. |
 | Direttiva nitrati | Controllo attivabile per orto, consultabile per appezzamento e campagna. Segnala le informazioni mancanti. |
 | Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. SRA ed ecoschemi possono essere disattivati e riattivati separatamente per orto. |
-| NPK sul secco, reflui liquidi | Scelta per prodotto nell’intervento secondo la base dell’analisi. Manca un’impostazione predefinita aziendale. |
+| NPK sul secco, reflui liquidi | Preferenza iniziale per orto, modificabile per singolo refluo nell’intervento secondo la base dell’analisi. |
 | Fasi fenologiche BBCH | Registrazione facoltativa con codice nel registro, PDF ed export. Manca un interruttore generale. |
 | Indicazione manuale superficie | Superficie effettiva inseribile nel singolo intervento. Manca un interruttore generale. |
 | Schede prescrizione e preparazione | Preferenza per mostrare le schede del trattamento salvato. |
@@ -404,3 +404,9 @@ Con due interventi il risultato prima e dopo era 20 kg N/ha su 0,5 ha. Ripetendo
 ### Attivazione indipendente dei controlli PAC
 
 Verificate nel browser locale tutte e quattro le combinazioni degli interruttori, ricaricando le preferenze dopo ogni salvataggio. SRA19 / ACA19 – Azione 1 ha mantenuto la relazione associata e l’esito di disponibilità documentale. ECO 5 ha mantenuto le segnalazioni per fioritura e documento mancanti. Con entrambi i controlli sospesi il controllo nitrati è rimasto accessibile. Dopo la riattivazione il testo dell’intero prospetto coincideva con quello iniziale, compresi i due interventi del ciclo. A ogni passaggio il confronto delle righe di cicli, documenti e operazioni ha confermato la conservazione dei dati. Build locale e 785 test di rilascio superati. Per ripristinare il comportamento precedente riattivare entrambi i controlli nelle impostazioni dell’orto.
+
+### Base predefinita per i reflui liquidi
+
+Calcolo e analisi sul secco erano già disponibili per singolo prodotto. Aggiunta la preferenza iniziale per orto, disattivata per compatibilità. In Chrome locale sono state salvate e ricaricate entrambe le configurazioni e registrati due nuovi interventi. Verificate la proposta sul solo prodotto indicato come refluo liquido e la modifica manuale della base.
+
+Per gli interventi precedenti sono stati confrontati tutti i campi delle registrazioni e il testo del PDF sullo stesso periodo, normalizzando l’ora di esportazione. Sul refluo con analisi completa distribuito su 0,5 ha sono rimasti 13,44 kg N/ha, 6,72 kg P/ha e 3,36 kg K/ha. Sul refluo con sostanza secca mancante sono rimasti i tre valori n.d. Build, 785 test di rilascio e regressione locale del controllo nitrati superati. Per ripristinare la proposta iniziale disattivare la preferenza.

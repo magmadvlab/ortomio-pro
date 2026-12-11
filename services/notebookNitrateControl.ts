@@ -20,7 +20,7 @@ function slurryNitrogen(entry:NotebookEntry,movements:Map<string,NotebookRow>) {
     const raw=product ? movements.get(product.movementId) : entry.details
     if(!analysis){
       const recorded=products && products.length===1 ? entry.details : raw
-      if(!recorded || !manureTypes.has(detailOf(recorded).fertilizerKind?.trim().toLowerCase()??''))continue
+      if(!recorded || (!product?.liquidSlurry && !manureTypes.has(detailOf(recorded).fertilizerKind?.trim().toLowerCase()??'')))continue
       counted=true
       const mass=nutrientMasses([recorded],entry.details.area_applied).appliedNitrogenKg
       if(mass===null)issues.push((product?.name??entry.title)+' · Massa o titolo N mancante')

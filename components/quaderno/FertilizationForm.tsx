@@ -22,7 +22,7 @@ export const fertilizerMethods: Record<typeof fertilizerApplicationMethods[numbe
 }
 
 type Named = {id: string; name: string}
-type ProductLine = {inventoryId: string; movementId: string; quantity: string; slurry?:boolean}
+type ProductLine = {inventoryId: string; movementId: string; quantity: string; liquidSlurry?:boolean; dryBasis?:boolean}
 
 function ResourceChoices({ title, rows, selected, onChange }: {
   title: string; rows: DirectoryRow[]; selected: string[]; onChange: (ids: string[]) => void
@@ -57,8 +57,8 @@ function readWater(form: FormData, name: string, label: string) {
   return value + ' ' + unit
 }
 
-export function FertilizationForm({ garden, today, stockEnabled, onSaved, onCancel }: {
-  stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
+export function FertilizationForm({ garden, today, stockEnabled, slurryDryDefault, onSaved, onCancel }: {
+  slurryDryDefault:boolean; stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
 }) {
   const store = useFertilizerStock(garden)
   const [choosingUnits, setChoosingUnits] = useState(true)
@@ -111,7 +111,8 @@ export function FertilizationForm({ garden, today, stockEnabled, onSaved, onCanc
           if (!unit || store.data!.blocked.has(line.inventoryId)) throw Error('Verifica la voce di magazzino selezionata.')
           return {inventoryId: line.inventoryId, movementId: index === 0 ? operationId.current : line.movementId,
             quantity: Number(line.quantity), unit,
-            ...(line.slurry ? {slurryDryAnalysis:Object.fromEntries(
+            ...(line.liquidSlurry && !line.dryBasis ? {liquidSlurry:true} : {}),
+            ...(line.liquidSlurry && line.dryBasis ? {slurryDryAnalysis:Object.fromEntries(
               ['dryPercent','densityKgL','nitrogen','phosphorus','potassium'].flatMap(key=>{
                 const value=values.get(key+'-'+line.inventoryId)
                 return typeof value==='string' && value!=='' ? [[key,Number(value)]] : []
@@ -172,11 +173,15 @@ export function FertilizationForm({ garden, today, stockEnabled, onSaved, onCanc
                         setProducts(previous => previous.map(p => p.inventoryId === row.id ? {...p, quantity} : p))
                       }} />
                   </label>}
-                  {line && <label className="block"><input type="checkbox" checked={!!line.slurry}
-                    onChange={event=>{const slurry=event.target.checked
-                      setProducts(previous=>previous.map(p=>p===line?{...p,slurry}:p))}}/>
-                    {' '}Refluo liquido con titoli NPK sulla sostanza secca</label>}
-                  {line?.slurry && <fieldset className="grid gap-2 sm:grid-cols-2"><legend>Analisi di {row.fertilizer_name}</legend>
+                  {line && <label className="block"><input type="checkbox" checked={!!line.liquidSlurry}
+                    onChange={event=>{const liquidSlurry=event.target.checked
+                      setProducts(previous=>previous.map(p=>p===line?{...p,liquidSlurry,dryBasis:liquidSlurry && slurryDryDefault}:p))}}/>
+                    {' '}Refluo liquido</label>}
+                  {line?.liquidSlurry && <label className="block"><input type="checkbox" checked={!!line.dryBasis}
+                    onChange={event=>{const dryBasis=event.target.checked
+                      setProducts(previous=>previous.map(p=>p===line?{...p,dryBasis}:p))}}/>
+                    {' '}Titoli NPK sulla sostanza secca</label>}
+                  {line?.liquidSlurry && line.dryBasis && <fieldset className="grid gap-2 sm:grid-cols-2"><legend>Analisi di {row.fertilizer_name}</legend>
                     {[['dryPercent','Sostanza secca sul tal quale (%)'],
                       ...(['L','ml'].includes(row.quantity_unit)?[['densityKgL','Densità del refluo (kg/L)']]:[]),
                       ['nitrogen','N sul secco (%)'],['phosphorus','P elementare sul secco (%)'],['potassium','K elementare sul secco (%)']

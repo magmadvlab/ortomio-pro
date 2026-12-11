@@ -12,7 +12,7 @@ const slurryDryAnalysis=z.strictObject({
 export type SlurryDryAnalysis=z.infer<typeof slurryDryAnalysis>
 const product = z.object({
   inventoryId: z.uuid(), movementId: z.uuid(), quantity: z.number().positive().max(99999999.99).multipleOf(0.01),
-  unit: z.enum(fertilizerUnits), slurryDryAnalysis:slurryDryAnalysis.optional(),
+  unit: z.enum(fertilizerUnits), liquidSlurry:z.literal(true).optional(), slurryDryAnalysis:slurryDryAnalysis.optional(),
 })
 const text = z.string().trim().nullable().optional()
 const selection = z.array(z.uuid())

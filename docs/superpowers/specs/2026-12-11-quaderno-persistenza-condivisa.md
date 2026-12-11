@@ -141,3 +141,7 @@ La preferenza per orto è attiva per impostazione iniziale. La disattivazione so
 ### Attivazione indipendente dei controlli PAC
 
 Le preferenze SRA ed ecoschemi sono indipendenti per orto, entrambe attive per impostazione iniziale. Il controllo valuta le sole famiglie abilitate. La riattivazione rilegge le adesioni, le operazioni e le evidenze dalla campagna selezionata.
+
+### Base predefinita per i reflui liquidi
+
+La preferenza per orto propone la base secca per una nuova riga identificata come refluo liquido. I titoli restano modificabili per intervento. Le stampe calcolano gli apporti usando la base e i dati salvati con ogni prodotto.
