@@ -33,7 +33,7 @@ export default function CampaignNotebook() {
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
           <p className="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-ortomio-green-100">
-            Gestione professionale · Beta
+            Gestione professionale
           </p>
           <h2 id="quaderno-title" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
             Quaderno di campagna digitale

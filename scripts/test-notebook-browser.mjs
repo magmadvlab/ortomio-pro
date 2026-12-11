@@ -36,6 +36,8 @@ try {
   last=owner.page
   await open(owner.page,1)
   await find(owner.page,'Nuova particella catastale').click()
+  assert.equal(await owner.page.getByText('Operazioni, appezzamenti, magazzino e controlli per campagna.', {exact:true}).isVisible(), false)
+  assert.equal(await owner.page.getByRole('link', {name:/quaderno.*beta/i}).count(), 0)
   await owner.page.getByLabel('Comune catastale',{exact:true}).fill(marker)
   await owner.page.getByLabel('Foglio',{exact:true}).fill('2')
   await owner.page.getByLabel('Particella',{exact:true}).fill('4')
@@ -184,6 +186,8 @@ try {
     for(const pathname of ['/','/come-funziona']) {
       await marketing.goto(app.origin+pathname)
       await marketing.getByRole('heading',{level:1}).waitFor()
+      await marketing.getByText('Gestione professionale', {exact:true}).first().waitFor()
+      assert.equal(await marketing.getByText(/Gestione professionale.*Beta/i).count(), 0)
       await find(marketing,'Controlla').click()
       await marketing.getByRole('heading',{name:'Prima di chiudere il registro'}).waitFor()
       await find(marketing,'Esporta').click()

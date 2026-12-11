@@ -1,6 +1,6 @@
 # Quaderno di campagna digitale
 
-Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti eseguiti e preparare i file da condividere con il tuo consulente o CAA. La funzione è in beta e richiede un account cloud con accesso alla gestione professionale.
+Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti eseguiti e preparare i file da condividere con il tuo consulente o CAA. Il Quaderno richiede un account cloud con accesso alla gestione professionale.
 
 ## Aprire la campagna
 

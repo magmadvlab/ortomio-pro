@@ -40,6 +40,13 @@ test('admin capabilities are role-based, never tier-based', () => {
   assert.equal(admin.includes('satellite-config'), true)
 })
 
+test('il Quaderno disponibile agli utenti non mostra il badge Beta', () => {
+  const notebook = CAPABILITIES.find(item => item.id === 'quaderno')
+  assert.ok(notebook)
+  assert.equal(notebook.maturity, 'stable')
+  assert.equal(getCapabilityBadge(notebook), null)
+})
+
 test('beta and simulation capabilities always have a maturity badge', () => {
   for (const capability of CAPABILITIES.filter(item => item.maturity !== 'stable')) {
     assert.ok(getCapabilityBadge(capability), `${capability.id} has no badge`)

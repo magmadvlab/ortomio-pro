@@ -2,6 +2,9 @@
 Data: 2026-12-11. Stato: implementata sul branch dedicato; collaudo e consegna tracciati nel verbale. Base: PR #184, merge 3cbeb36b7b9d6841e17193d6eb2a525ca188ba96.
 ## Evidenze al commit di partenza
 NotebookCadastre.tsx e CycleReferences.tsx scrivono localStorage; HomogeneousPlanAreas.tsx mantiene fertilizzazione locale e irrigazione ibrida. productionCycleStorage.ts e ProductionUnitCycles.tsx usano notebook_production_cycles e notebook_delivery_sites; useNotebookMonitoring.ts importa record legacy. useNotebookMaterials/useSeedStock/useSeedlingStock richiedono flag supabase; useFertilizerStock usa cloud salvo browser. Verificare configurazione effettiva senza accedere a produzione. Le policy delle migrazioni 20261209232000/233000/234000 sono owner-based.
+## Stato visibile del Quaderno
+Il modulo verificato usa la maturità stabile nel catalogo applicativo. Il menu, la pagina del Quaderno, le due landing e il manuale presentano lo stesso stato.
+
 ## Requisiti
 R1 Supabase fonte autorevole per registrazioni; browser solo cache, bozze, coda e backup legacy. Errori remoti non devono produrre falsi successi locali.
 R2 Riutilizzare farm registry, gardens, farm_parcels, cicli e programmi. Prima di introdurre farm_id o membership verificare schema e autorizzazioni esistenti; non ampliare accesso implicitamente. RLS e RPC verificano identità, ruolo, orto attivo e appartenenza di tutti i riferimenti; negare cross-tenant anche con UUID noti. Lettura archiviati secondo policy esistente.
