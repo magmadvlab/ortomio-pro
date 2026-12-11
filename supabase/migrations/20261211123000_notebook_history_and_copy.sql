@@ -59,4 +59,3 @@ begin
 end $$;
 revoke all on function public.notebook_private_copy(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.notebook_private_copy(uuid,uuid) to service_role;
-

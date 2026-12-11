@@ -145,4 +145,3 @@ export function useFertilizerStock(garden: string) {
     cloud,
   }
 }
-

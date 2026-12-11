@@ -14,4 +14,3 @@ for(let n=1;n<=5;n++){
   assert.equal(created.data.user.id,id)
 }
 console.log('Created five synthetic accounts. Apply supabase/tests/fixtures/notebook_browser.sql in the same local stack.')
-
