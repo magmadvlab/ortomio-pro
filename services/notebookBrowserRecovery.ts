@@ -30,9 +30,10 @@ export function browserArchives(storage:Storage, user:string, garden:string) {
   return found.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||a.key.localeCompare(b.key))
 }
 
-export async function inspectBrowserArchives(db:SupabaseClient, user:string, garden:string, storage:Storage) {
+export async function inspectBrowserArchives(db:SupabaseClient, user:string, garden:string, storage:Storage, onlyKind?:string) {
   const result:RecoveryResult[]=[]
   for(const archive of browserArchives(storage,user,garden)){
+    if(onlyKind&&archive.kind!==onlyKind)continue
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(archive.raw))
     const checksum=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
     const {data:snapshot,error}=await db.rpc('capture_notebook_legacy',{
@@ -48,4 +49,18 @@ export async function reconcileBrowserItem(db:SupabaseClient, row:Pick<RecoveryR
   const {data,error}=await db.rpc('reconcile_notebook_item',{p_snapshot:row.snapshot,p_position:row.position,p_apply:apply})
   if(error||!data?.outcome) throw Error('Connessione al registro interrotta. Ripeti la verifica dalla stessa postazione.')
   return {...row,outcome:data.outcome,source:data.source}
+}
+
+export async function recoverStock(db:SupabaseClient,user:string,garden:string,kind:string){
+  const rows=await inspectBrowserArchives(db,user,garden,localStorage,kind)
+  for(const row of rows){
+    const result=await reconcileBrowserItem(db,row,true)
+    if(result.outcome!=='verified')throw Error('Trasferimento sospeso. Verifica conflitti e quarantena in Controlli.')
+  }
+}
+
+export async function requireStockActivation(db:SupabaseClient,garden:string,kind:string){
+  const {data,error}=await db.from('notebook_stock_activation').select('kind').eq('garden_id',garden).eq('kind',kind).maybeSingle()
+  if(error)throw Error('Verifica dello stato del magazzino non riuscita.')
+  if(!data)throw Error('Apri Controlli → Recupera i registri di questo browser per riconciliare e attivare il magazzino.')
 }

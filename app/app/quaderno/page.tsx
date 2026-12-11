@@ -27,7 +27,6 @@ import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
-import { useLocalFertilizationRows } from '@/components/quaderno/useFertilizerStock'
 import { FertilizationForm, fertilizerMethods } from '@/components/quaderno/FertilizationForm'
 import { PersistentOperation } from '@/components/quaderno/PersistentOperation'
 import { notebookOperationForms } from '@/services/notebookOperationForms'
@@ -134,15 +133,7 @@ function Notebook() {
   const legacy=mode!=='extended'
   const basic=mode==='basic'
   const [records,setRecords]=useState<NotebookData>()
-  const storedData=loadedGarden===garden?records:undefined
-  const localFertilizations=useLocalFertilizationRows(garden)
-  const data=useMemo(()=>{
-    if (!storedData || !localFertilizations.rows.length) return storedData
-    const logged=storedData.fertilizer_application_logs??[]
-    const existing=new Set(logged.map(row=>row.id))
-    const localRows = localFertilizations.rows.filter(row => !existing.has(row.id)).map(row => ({...row, browser_only: true}))
-    return {...storedData,fertilizer_application_logs:[...logged,...localRows]}
-  },[storedData,localFertilizations])
+  const data=loadedGarden===garden?records:undefined
   const today=useRegistrationDay()
   const [plans,setPlans]=useState<ExecutionPlan[] | null>([])
   const [inventory,setInventory]=useState<PhytoInventoryItemDB[]>([])
@@ -261,7 +252,6 @@ function Notebook() {
       {tab!==section && <Link className="inline-block text-sm underline" href={notebookHref({...location,tab:section,detail:''})}>
         Torna a {section}
       </Link>}
-      {localFertilizations.error&&<p role="alert">{localFertilizations.error}</p>}
       {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">{basic?'Registro trattamenti in modalità di consultazione. Puoi leggere le operazioni registrate. Per inserire o rettificare trattamenti ed esportare il Quaderno occorre aggiornare il database.':'Vista base. Lo storico esteso e i dati integrativi saranno disponibili dopo l’aggiornamento del database.'} <button className="underline" onClick={refresh}>Riprova</button></p>}
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
         Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>

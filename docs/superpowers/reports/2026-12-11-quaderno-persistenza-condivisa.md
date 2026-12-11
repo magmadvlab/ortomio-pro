@@ -40,3 +40,7 @@ Migrazioni correttive successive alle tre predisposte. Le viste con privilegi de
 ## P5 · Recupero per postazione
 
 Controlli → Recupera i registri di questo browser salva il contenuto originale e ne verifica SHA-256 anche sul server. L’anteprima esegue il tentativo in una sottotransazione annullata. Il trasferimento usa la copia salvata, registra l’ID canonico e confronta i dati riletti. SQL notebook_recovery.sql superato su PostgreSQL 18 con ID locale non UUID, anteprima senza scritture di dominio, tre replay, divergenza, JSON illeggibile e seconda azienda. Le aperture dei pannelli cicli e monitoraggi non avviano più importazioni implicite.
+
+## P6 · Magazzini
+
+La scrittura ordinaria richiede l’attivazione per orto e categoria. L’import usa le RPC transazionali esistenti, con lo storico della postazione e rilettura. Il prospetto delle giacenze usa i saldi del database. Con notebook_stock_recovery.sql su PostgreSQL 18 verificati tre replay per ciascuna categoria, rifiuto prima dell’attivazione, semina già contabilizzata con saldo 90, lotto piantine con saldo 5, carico fertilizzante di 7 kg e saldo trappole di 2 pezzi. Il collaudo usa dati sintetici.
