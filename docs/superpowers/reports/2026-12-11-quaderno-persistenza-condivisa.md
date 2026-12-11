@@ -325,3 +325,13 @@ Applicata in Supabase locale la migrazione 20261211235800. La nuova preferenza d
 **DDT già emessi.** Cambiati sia la preferenza sia il testo aziendale. Testate e righe dei due documenti precedenti coincidevano in tutte le colonne. Il testo completo estratto dalle due ristampe coincideva con quello dei PDF prodotti all’emissione.
 
 Build completata, 784 test di rilascio superati e regressione della numerazione DDT superata. Per il rollback applicativo si può ripristinare il frontend precedente conservando la colonna della preferenza. I DDT non richiedono conversione.
+
+### Volumi d’acqua nelle stampe
+
+Riutilizzata la preferenza per orto `print_water`. Corrette le sezioni personalizzate Basilicata e tracciatura, il titolo delle irrigazioni storiche, i dettagli regionali dei trattamenti e delle concimazioni e le schede di trattamento. Le quantità dei prodotti e le istruzioni libere restano consultabili.
+
+**Attivazione e disattivazione.** Su app compilata e Supabase locale, `scripts/test-notebook-print-water.mjs` ha verificato la preferenza iniziale attiva, la disattivazione e la riattivazione da browser, con ricarica. Per ciascuno dei tre stati sono stati letti i PDF standard, Basilicata SRA01, Basilicata Misura 10, tracciatura operazioni, Piemonte, Lombardia, il PDF dalla copia ZIP e il PDF delle schede di trattamento.
+
+**Confronto con i dati registrati.** Controllati valore e unità: irrigazione 13,75 m³/ha e 26,25 m³ totali, storico 1567 L, trattamento 8,25 hL/ha e 1,65 hL totali con 171 L di miscela, concimazione 317 L/ha e 157 L totali. Le informazioni strutturate sui volumi erano assenti a preferenza spenta e tornavano corrette alla riattivazione. Verificata la permanenza delle operazioni nei PDF e confrontate tutte le colonne delle righe nei quattro registri sorgente.
+
+Build e 784 test di rilascio superati. Rieseguito anche il collaudo delle schede prima e dopo rettifica, inclusa la distinzione tra volume zero e dato assente. Per il rollback è sufficiente ripristinare il codice precedente. Nessuna migrazione o conversione dei dati.

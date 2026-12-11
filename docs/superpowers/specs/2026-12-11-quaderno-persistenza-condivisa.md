@@ -109,3 +109,7 @@ La modalità automatica è predefinita per orto. In modalità manuale l’operat
 ### Nota aziendale nella stampa dei DDT
 
 La visibilità predefinita della nota sui nuovi DDT è configurabile per orto. La singola partita conserva il testo e il consenso alla condivisione all’emissione. La stampa per il destinatario usa esclusivamente testata e righe emesse. Una nota vuota o interna è esclusa.
+
+### Volumi d’acqua nelle stampe
+
+Usare la preferenza condivisa print_water, attiva per default, anche nei prospetti con sezioni personalizzate. Stampare i volumi nelle unità originarie. La preferenza riguarda la presentazione dei dati strutturati e mantiene visibili le operazioni, i prodotti e i dosaggi. Le note libere rimangono integrali.

@@ -5,7 +5,7 @@ import { readRegisterReport } from './notebookRegisterReport'
 import { readCadastre } from './notebookCadastre'
 import { groupCadastralRotations } from './cadastralRotations'
 import { planPages } from './cultivationPlan'
-import { notebookOperationForms } from './notebookOperationForms'
+import { isOperationWaterField, notebookOperationForms } from './notebookOperationForms'
 import type { NotebookPdfSection } from './notebookExport.server'
 import { notebookPrintProfiles, type NotebookPrintProfile } from './notebookPrintProfiles'
 import type { ExportEnvelope } from './regulatoryExportService.server'
@@ -14,7 +14,7 @@ import type { ProductionCycle } from './productionCycleRegister'
 const join = (...values: unknown[]) => values.filter(value => value != null && value !== '').join(' · ')
 const text = (value: unknown) => String(value ?? '')
 
-export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: ExportEnvelope, profile: NotebookPrintProfile) {
+export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: ExportEnvelope, profile: NotebookPrintProfile, printWater=true) {
   const sources: string[] = []
   const sections: NotebookPdfSection[] = []
   const { gardenId, period } = envelope
@@ -147,7 +147,7 @@ export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: Exp
         row.occurred_on, row.parcel_ids.map((id:string) => names.get(id) ?? id).join(', '), row.operation,
         join(...(notebookOperationForms[row.operation]?.fields ?? []).flatMap(([key,label]) => {
           const value = row.details?.[key]
-          if (value == null || value === '') return []
+          if ((!printWater && isOperationWaterField(key)) || value == null || value === '') return []
           return [label + ' ' + (typeof value === 'boolean' ? value ? 'Sì' : 'No' : value)]
         }),bbchCode(row.details?.bbchStage) && 'BBCH '+bbchCode(row.details?.bbchStage),row.notes),
       ]) })

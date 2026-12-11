@@ -1,15 +1,17 @@
 'use client'
 
+import {readNotebookSettings} from '@/services/notebookSettings'
+import {planClient} from './PlanList'
 import {useState} from 'react'
 import type {TreatmentSheets} from '@/services/notebookTreatmentSheets'
 
-export function TreatmentSheetsPanel({sheets}:{sheets:TreatmentSheets}){
+export function TreatmentSheetsPanel({sheets,garden}:{sheets:TreatmentSheets;garden:string}){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState(false)
   async function download(){
     setBusy(true);setError(false)
     try{
-      const {jsPDF}=await import('jspdf')
+      const [{jsPDF},settings]=await Promise.all([import('jspdf'),readNotebookSettings(planClient(),garden,true)])
       const pdf=new jsPDF()
       for(const [index,section] of sheets.sections.entries()){
         if(index)pdf.addPage()
@@ -23,7 +25,9 @@ export function TreatmentSheetsPanel({sheets}:{sheets:TreatmentSheets}){
           y+=2
         }
         line(section.title,16);line(sheets.source,11);line('ID '+sheets.id,9)
-        for(const [label,value] of section.rows)line(label+' · '+value,11)
+        for(const [label,value,water] of section.rows){
+          if(!water || settings.print_water)line(label+' · '+value,11)
+        }
       }
       pdf.save('schede-trattamento-'+sheets.id+'.pdf')
     }catch{setError(true)}finally{setBusy(false)}

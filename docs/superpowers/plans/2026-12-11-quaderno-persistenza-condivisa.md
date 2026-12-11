@@ -99,3 +99,7 @@ Aggiunta la modalità manuale nella RPC e nella nuova partita. Il collaudo compr
 ### Nota aziendale nella stampa dei DDT
 
 Collegare la preferenza del Quaderno alla nuova partita e riutilizzare i campi persistenti notes e share_notes per stampa e ristampa. Verificare su PDF la nota presente e assente, la scelta sul singolo DDT e il contenuto storico dopo modifiche alla configurazione e al testo aziendale.
+
+### Volumi d’acqua nelle stampe
+
+Collaudare da browser la preferenza esistente nei due stati e dopo la riattivazione. Confrontare PDF standard, regionali, tracciatura e PDF incluso nello ZIP con irrigazioni, trattamenti e concimazioni registrati. Verificare anche la stampa delle schede di trattamento.

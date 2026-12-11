@@ -50,10 +50,10 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
     const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     const report = isBasilicataPrintProfile(profile) ? {
-      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile),
+      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile,settings?.print_water),
       title:basilicataPrintProfiles[profile].title,
       irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
-    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile)
+    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile,settings?.print_water)
       : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles,settings?.print_water,settings?.print_areas,settings?.print_npk) : null
     if (regional && !report) return NextResponse.json({error:'export_cycles_not_available'},{status:422})
     if(!(report && 'sectionsOnly' in report && report.sectionsOnly) && dataset==='campaign_notebook'&&(format==='pdf'||request.nextUrl.searchParams.get('registers')==='1')){

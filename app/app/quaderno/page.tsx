@@ -119,7 +119,7 @@ function Events({stockEnabled,showSheets,garden,year,entries,refresh,detail,onDe
     {e.fertilization && e.details.browser_only === true && <p className="text-sm text-gray-600">Fertilizzazione registrata in questo browser.</p>}
     {extended&&!e.details.browser_only&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
     {extended&&!e.details.browser_only&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
-    {showSheets && e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentSheetsPanel sheets={recordedTreatmentSheets(e)}/>}
+    {showSheets && e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentSheetsPanel garden={garden} sheets={recordedTreatmentSheets(e)}/>}
     {e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentMonitoring key={garden+entryKey(e)} garden={garden} entry={e} readOnly={readOnly||!!e.details.voided_at}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions readOnly={readOnly} entry={e} refresh={refresh}/>}
     </details>

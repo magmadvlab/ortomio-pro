@@ -239,7 +239,7 @@ const columns:Record<string,string>={
 
 export type NotebookPdfSection = { title: string; rows: string[][] }
 
-const pdfWaterColumns = new Set(['operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
+const pdfWaterColumns = new Set(['sprayVolume','operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
 
 export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true, printNpk = true) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
@@ -299,8 +299,9 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     const rows=envelope.rows.filter(row=>row.kind===kind)
     if (!rows.length && (kind==='Operazione' || !profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
     sectionRows((profile?(measureSections[kind]??kind):kind)+' ('+rows.length+')',rows.map(row=>[
-      String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
+      String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),row.sourceTable==='watering_logs' ? 'Irrigazione' : String(row.title),
       Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='' &&
+        !(row.kind==='Irrigazione' && row.sourceTable==='notebook_operation_records' && row.operationWaterDetails && (key==='quantity'||key==='unit')) &&
         (printWater || (!pdfWaterColumns.has(key) && !(row.kind==='Irrigazione' && (key==='quantity'||key==='unit')))))
         .map(([key,label])=>label+' '+exportPdfValue(key,row[key])).join('  |  '),
     ]))

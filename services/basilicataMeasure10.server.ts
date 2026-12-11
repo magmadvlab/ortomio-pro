@@ -1,3 +1,4 @@
+import {isOperationWaterField,notebookOperationForms} from './notebookOperationForms'
 import {bbchCode} from './notebookBbch'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -14,7 +15,7 @@ const text = (value: unknown) => String(value ?? '')
 const within = (value: unknown, period: ExportEnvelope['period']) =>
   typeof value === 'string' && (!period.from || value >= period.from) && (!period.to || value <= period.to)
 
-export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {id:string;user_id?:string}, period: ExportEnvelope['period'], profile: BasilicataPrintProfile) {
+export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {id:string;user_id?:string}, period: ExportEnvelope['period'], profile: BasilicataPrintProfile, printWater=true) {
   if (!garden.user_id) throw Error('export_owner_required')
   const sources: string[] = []
   const sra01 = profile === 'basilicata-sra01'
@@ -72,7 +73,14 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     { title: 'Operazioni colturali integrative', rows:(operations??[]).filter(row=>row.operation!=='Calcola botte' && row.operation!=='Smaltimento rifiuti' &&
       (!sra01 || row.operation!=='Irrigazioni') && within(row.occurred_on,period)).map(row=>[
       text(row.occurred_on),Array.isArray(row.parcel_ids)?row.parcel_ids.map(id=>plotNames.get(id)??id).join(', '):'',text(row.operation),
-      join(...Object.entries((row.details??{}) as Row).map(([field,value])=>field==='bbchStage'?'BBCH '+bbchCode(value):field+': '+String(value)),row.notes),
+      join(...Object.entries((row.details??{}) as Row).flatMap(([field,value])=>{
+        if(isOperationWaterField(field)){
+          if(!printWater || value==null)return []
+          const label=notebookOperationForms[String(row.operation)]?.fields.find(([key])=>key===field)?.[1]
+          return label?[label+' '+value]:[]
+        }
+        return [field==='bbchStage'?'BBCH '+bbchCode(value):field+': '+String(value)]
+      }),row.notes),
     ])},
     { title: 'Agrofarmaci - movimenti del periodo', rows:phytoMoves===null ? [['','','Archivio non disponibile','Registro dei movimenti non disponibile per questo export.']] :
       phytoMoves.filter(row=>within(row.operation_date,period)).map(row=>[text(row.operation_date),'',text(row.product_name),join(row.reason,row.lot_code,join(row.quantity,row.unit))])},
@@ -125,8 +133,8 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       return [text(row.occurred_on),Array.isArray(row.parcel_ids) ? row.parcel_ids.map(id => plotNames.get(id) ?? id).join(', ') : '',
         text(details.method || row.operation),join(
           bbchCode(details.bbchStage) && 'BBCH '+bbchCode(details.bbchStage),
-          details.waterRate != null && `${details.waterRate} m³/ha`,
-          details.waterTotal != null && `${details.waterTotal} m³`,
+          printWater && details.waterRate != null && `${details.waterRate} m³/ha`,
+          printWater && details.waterTotal != null && `${details.waterTotal} m³`,
           details.localized && 'Irrigazione localizzata',
           details.until && 'Fino al ' + details.until,
           details.frequency && 'Frequenza media ' + details.frequency,

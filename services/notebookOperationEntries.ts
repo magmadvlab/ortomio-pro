@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NotebookEntry, NotebookData } from './campaignNotebookService'
 import { planPages } from './cultivationPlan'
-import { notebookOperationForms } from './notebookOperationForms'
+import { isOperationWaterField, notebookOperationForms } from './notebookOperationForms'
 
 export function loadOperationRecords(db: SupabaseClient, garden: string) {
   return planPages(offset => db.from('notebook_operation_records')
@@ -27,7 +27,7 @@ export function operationEntries(data:NotebookData): ElaborationEntry[] {
     const d=row.details
     const units=row.parcel_ids.map(id=>({id,name:String(names.get(id)??id)}))
     const labels=notebookOperationForms[row.operation]?.fields??[]
-    const description=(water:boolean)=>labels.filter(([key])=>d[key]!=null && ['waterRate','waterTotal'].includes(key)===water).map(([key,label])=>
+    const description=(water:boolean)=>labels.filter(([key])=>d[key]!=null && isOperationWaterField(key)===water).map(([key,label])=>
       label+' '+(typeof d[key]==='boolean'?(d[key]?'Sì':'No'):String(d[key]))).join(' · ')
     const kind=operationKinds[row.operation]??'Operazione'
     const quantity=row.operation==='Irrigazioni'?d.waterTotal:d.quantity??d.amount

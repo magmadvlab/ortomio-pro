@@ -4,7 +4,7 @@ import {bbchCode} from './notebookBbch'
 import {totalApplied} from './notebookChecks'
 import {treatmentWaterModes,type TreatmentWaterMode} from './treatmentWater'
 
-type Sheet = {title:string; rows:[string,string][]}
+type Sheet = {title:string; rows:[label:string,value:string,water?:boolean][]}
 export type TreatmentSheets = {id:string; source:string; sections:Sheet[]}
 
 const units:Record<string,string>={g_per_sqm:'g/m²',ml_per_liter:'ml/L',g_per_liter:'g/L',kg_per_ha:'kg/ha',l_per_ha:'L/ha'}
@@ -30,8 +30,8 @@ function sheets(id:string,source:string,row:NotebookRow,where:string):TreatmentS
   const preparation:Sheet={title:'Scheda di preparazione',rows:[
     product,['Dose',dose],['Lotto prodotto',text(row.product_lot_code)],
     ['Quantità di prodotto calcolata',total?quantity(total.value,total.unit):'Non determinabile'],
-    ['Modalità acqua',waterMode],['Acqua per ettaro',quantity(row.water_volume_hl_per_ha,'hL/ha')],
-    ['Acqua totale',quantity(row.total_water_hl,'hL')],['Miscela totale',quantity(row.mixture_liters,'L')],
+    ['Modalità acqua',waterMode,true],['Acqua per ettaro',quantity(row.water_volume_hl_per_ha,'hL/ha'),true],
+    ['Acqua totale',quantity(row.total_water_hl,'hL'),true],['Miscela totale',quantity(row.mixture_liters,'L'),true],
   ]}
   if (row.area_treated!=null && (!row.use_type||row.use_type==='superfici'))preparation.rows.push(['Superficie trattata',quantity(row.area_treated,'m²')])
   if(row.mixing_instructions)preparation.rows.push(['Istruzioni registrate',text(row.mixing_instructions)])

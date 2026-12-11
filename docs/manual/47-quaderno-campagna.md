@@ -231,3 +231,7 @@ In **Quaderno → Impostazioni**, la voce **Numera automaticamente i DDT nelle p
 ### Nota aziendale nella stampa dei DDT
 
 In **Quaderno → Impostazioni**, attiva **Mostra la nota aziendale nella stampa dei nuovi DDT** per proporre la nota al destinatario. La preferenza si salva per orto ed è inizialmente disattivata. Nella nuova partita puoi modificare la nota e la scelta **Indica la nota come condivisibile** prima di emettere il documento. In **Rintracciabilità → Partite di produzione → Produzioni in uscita**, apri il DDT e scegli **Stampa DDT**. La stampa usa il testo e la scelta salvati all’emissione.
+
+### Volumi d’acqua nelle stampe
+
+In **Quaderno → Impostazioni**, la voce **Includi i volumi d’acqua nel registro delle operazioni nei PDF** si applica al PDF del Quaderno, al PDF nella copia ZIP, alle stampe regionali e alle schede di trattamento scaricate. I quantitativi sono riportati nelle unità registrate. L’acqua per ettaro, l’acqua totale e la miscela sono voci distinte. Disattivando la preferenza le operazioni restano elencate. Le registrazioni e i dati in CSV e JSON conservano i valori originali.

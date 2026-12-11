@@ -708,7 +708,7 @@ function TreatmentCard({
           </button>
         </div>
       </div>
-      {isPhyto && canExecute && <TreatmentSheetsPanel sheets={plannedTreatmentSheets(treatment)}/>}
+      {isPhyto && canExecute && <TreatmentSheetsPanel garden={treatment.gardenId} sheets={plannedTreatmentSheets(treatment)}/>}
       {notice && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-950">{notice}</p>}
     </div>
   )
