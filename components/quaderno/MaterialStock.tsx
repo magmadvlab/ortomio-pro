@@ -15,9 +15,9 @@ import { useNotebookMaterials } from './useNotebookMaterials'
 import { primary, secondary, control } from './FarmProfileForm'
 
 type Inventory = ReturnType<typeof useNotebookMaterials>
-type Props = { threshold:number; category: MaterialCategory; today: string; garden: string }
+type Props = { enabled:boolean; threshold:number; category: MaterialCategory; today: string; garden: string }
 
-export function MaterialStock({ threshold, category, today, garden }: Props) {
+export function MaterialStock({ enabled, threshold, category, today, garden }: Props) {
   const store = useNotebookMaterials(garden)
   if (store.loading) return <p role="status">Caricamento dei lotti…</p>
   if (store.error)
@@ -31,15 +31,17 @@ export function MaterialStock({ threshold, category, today, garden }: Props) {
         )}
       </p>
     )
-  return <MaterialRegister key={store.key + category} {...{ threshold, category, today, store }} />
+  return <MaterialRegister key={store.key + category} {...{ enabled, threshold, category, today, store }} />
 }
 
 function MaterialRegister({
+  enabled,
   threshold,
   category,
   today,
   store,
 }: {
+  enabled: boolean
   threshold: number
   category: MaterialCategory
   today: string
@@ -145,7 +147,7 @@ function MaterialRegister({
           : 'I movimenti di questo orto sono salvati in questo browser per il tuo account.'}
       </p>
       {store.cloud && store.localError && <p role="alert">{store.localError}</p>}
-      {store.cloud && pending.length > 0 && (
+      {enabled && store.cloud && pending.length > 0 && (
         <button
           className={secondary}
           disabled={busy}
@@ -158,7 +160,7 @@ function MaterialRegister({
       )}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      <details className="rounded-xl border p-3">
+      {enabled && <details className="rounded-xl border p-3">
         <summary className="cursor-pointer font-semibold">Nuovo carico</summary>
         <form onSubmit={(e) => submit(e, true)}>
           <fieldset disabled={busy} className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -205,8 +207,8 @@ function MaterialRegister({
             <button className={primary}>Registra carico</button>
           </fieldset>
         </form>
-      </details>
-      {!!available.length && (
+      </details>}
+      {enabled && !!available.length && (
         <details className="rounded-xl border p-3">
           <summary className="cursor-pointer font-semibold">Nuovo scarico</summary>
           <form onSubmit={(e) => submit(e, false)}>

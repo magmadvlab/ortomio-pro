@@ -8,12 +8,12 @@ import { primary,secondary } from './FarmProfileForm'
 
 const outcomes:Record<string,string>={ready:'Trasferibile o già presente',conflict:'Conflitto da verificare',quarantine:'In quarantena',verified:'Riletto e verificato'}
 
-export function NotebookBrowserRecovery({garden}:{garden:string}){
+export function NotebookBrowserRecovery({garden,stockEnabled}:{garden:string;stockEnabled:boolean}){
   const {user}=useAuth()
-  return user?<Recovery key={user.id+garden} garden={garden} user={user.id}/>:null
+  return user?<Recovery stockEnabled={stockEnabled} key={user.id+garden} garden={garden} user={user.id}/>:null
 }
 
-function Recovery({garden,user}:{garden:string;user:string}){
+function Recovery({garden,user,stockEnabled}:{garden:string;user:string;stockEnabled:boolean}){
   const [rows,setRows]=useState<RecoveryResult[]>([])
   const [message,setMessage]=useState('')
   const [inspected,setInspected]=useState(false)
@@ -44,7 +44,7 @@ function Recovery({garden,user}:{garden:string;user:string}){
       {row.kind} · {row.source??('Riga '+(row.position+1))} · {outcomes[row.outcome]??row.outcome}
     </li>)}</ul>}
     {!!rows.length&&<button className={primary} disabled={busy} onClick={()=>void run(true)}>Conferma trasferimento</button>}
-    {inspected&&<fieldset disabled={busy} className="my-3 space-y-2">
+    {inspected&&stockEnabled&&<fieldset disabled={busy} className="my-3 space-y-2">
       <legend>Attivazione del magazzino condiviso</legend>
       <label>Categoria <select value={category} onChange={e=>setCategory(e.target.value)}>
         {['materiali','sementi','piantine','fertilizzanti'].map(k=><option key={k}>{k}</option>)}

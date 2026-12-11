@@ -18,11 +18,13 @@ import { control, primary, secondary } from './FarmProfileForm'
 const reasons = ['Carico', 'Trapianto', 'Reso', 'Scarto'] as const
 
 export function SeedlingStock({
+  enabled,
   threshold,
   location,
   entries,
   today,
 }: {
+  enabled: boolean
   threshold: number
   location: NotebookLocation
   entries: NotebookEntry[]
@@ -151,7 +153,7 @@ export function SeedlingStock({
       {!!conflicts.size && (
         <p role="alert">Giacenze da verificare per {Array.from(conflicts.values()).join(', ')}.</p>
       )}
-      {!!pending.length && (
+      {enabled && !!pending.length && (
         <button
           disabled={busy}
           className={secondary}
@@ -162,7 +164,7 @@ export function SeedlingStock({
       )}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      {enabled && <form onSubmit={submit}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
           <legend className="font-semibold">Nuovo movimento</legend>
           <label>
@@ -330,7 +332,7 @@ export function SeedlingStock({
             Registra movimento
           </button>
         </fieldset>
-      </form>
+      </form>}
       <h4 className="font-semibold">Giacenze piantine</h4>
       <label className="flex gap-2">
         <input type="checkbox" checked={includeEmpty} onChange={(e) => setIncludeEmpty(e.target.checked)} />

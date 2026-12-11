@@ -57,8 +57,8 @@ function readWater(form: FormData, name: string, label: string) {
   return value + ' ' + unit
 }
 
-export function FertilizationForm({ garden, today, onSaved, onCancel }: {
-  garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
+export function FertilizationForm({ garden, today, stockEnabled, onSaved, onCancel }: {
+  stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
 }) {
   const store = useFertilizerStock(garden)
   const [choosingUnits, setChoosingUnits] = useState(true)
@@ -129,7 +129,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
       await store.registerApplication(input, {
         productionUnits: units.map(({id, name}) => ({id, name})),
         operators: named(operatorIds, resources.operators), equipment: named(equipmentIds, resources.equipment),
-      }, today)
+      }, today, stockEnabled)
       onSaved(input.date, input.operationId)
     } catch (cause) {
       setError(registryError(cause))
@@ -150,10 +150,11 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
           <button type="button" className="underline" onClick={() => setChoosingUnits(true)}>Modifica selezione</button>
         </div>
         <fieldset><legend className="font-semibold">Fertilizzanti</legend>
+          {!stockEnabled && <p>Gestione magazzino disattivata. La registrazione conserva le quantità impiegate senza scaricarle.</p>}
           {store.error ? <p role="alert">{store.error} <button type="button" onClick={store.refresh}>Riprova</button></p> : !store.data ?
             <p role="status">Caricamento delle giacenze…</p> : <>
-              {!store.data.rows.some(row => row.quantity > 0) && <p>Nessun fertilizzante in giacenza.</p>}
-              {store.data.rows.filter(row => row.quantity > 0 || products.some(p => p.inventoryId === row.id)).map(row => {
+              {stockEnabled && !store.data.rows.some(row => row.quantity > 0) && <p>Nessun fertilizzante in giacenza.</p>}
+              {store.data.rows.filter(row => !stockEnabled || row.quantity > 0 || products.some(p => p.inventoryId === row.id)).map(row => {
                 const line = products.find(p => p.inventoryId === row.id)
                 const unavailable = store.data!.blocked.has(row.id) || !fertilizerUnits.some(unit => unit === row.quantity_unit)
                 return <div key={row.id} className="space-y-2 border-b py-2">

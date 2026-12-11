@@ -17,8 +17,8 @@ import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatme
 import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
-export function TreatmentFields({ gardenId, form, product, change, disabled, fieldError }: {
-  gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
+export function TreatmentFields({ stockEnabled, gardenId, form, product, change, disabled, fieldError }: {
+  stockEnabled:boolean; gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
   change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean; fieldError?:(key:import('@/services/treatmentCompletenessService').TreatmentRequiredField)=>React.ReactNode
 }) {
   const { storageProvider: storage } = useStorage()
@@ -92,7 +92,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
       readOnly={!!form.farmOperatorId&&!!form.operatorName}
       onChange={event=>change({operatorName:event.target.value})}/>{fieldError?.('operator_name')}</label>
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
-    <div>
+    {stockEnabled ? <div>
       <label>Lotto da scaricare<select name="inventoryId" className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
         <option value="">Automatico se univoco</option>
         {matchingLots.map(lot => <option key={lot.id} value={lot.id}>{lot.product_name} · {lot.lot_code || lot.id.slice(0,8)} · {lot.quantity} {lot.quantity_unit || lot.unit}</option>)}
@@ -100,7 +100,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
       {!form.inventoryId && matchingLots.length > 1 && <p role="status" className="mt-1 text-amber-900">
         Corrispondono {matchingLots.length} lotti. Seleziona un lotto per lo scarico. In automatico il trattamento verrà registrato con lo scarico sospeso.
       </p>}
-    </div>
+    </div> : <p>Gestione magazzino disattivata. Il trattamento viene registrato senza scarico.</p>}
     <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
       {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>

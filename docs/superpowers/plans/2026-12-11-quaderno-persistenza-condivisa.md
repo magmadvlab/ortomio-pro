@@ -83,3 +83,7 @@ Salvare la soglia per orto. Calcolare l’area dalle coordinate e pubblicare gli
 ### Soglia delle giacenze residue
 
 Integrare la preferenza con gli archivi di magazzino, i settori e la stampa. Usare il saldo corrente di ciascun lotto senza rettifiche automatiche. Verificare in browser con tre carichi e tre scarichi, inclusione dei lotti azzerati, PDF e ritorno alla soglia zero. Confrontare righe di inventario, movimenti e saldi storici prima e dopo.
+
+### Gestione magazzino
+
+Completate in locale la preferenza per orto, la protezione SQL delle scritture e la consultazione delle giacenze con gestione sospesa. Collaudati salvataggio, ricaricamento, sospensione, registrazione di interventi, riattivazione e ripetizione di uno scarico. Risultati nel verbale.

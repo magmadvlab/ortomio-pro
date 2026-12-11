@@ -281,3 +281,15 @@ Prova eseguita con scripts/test-notebook-stock-residue.mjs sull’app compilata 
 Dopo ogni confronto e al termine sono state rilette le righe complete dei sei movimenti e dell’inventario, oltre ai saldi ricostruiti alla data degli scarichi. Tutte le letture coincidono con la situazione iniziale. Build completata e 784 test di rilascio superati, zero fallimenti e zero saltati.
 
 Per disattivare la preferenza impostare 0. Per il rollback applicativo ripristinare il codice precedente conservando la colonna della preferenza. La migrazione non modifica i registri dei movimenti.
+
+### Sospensione e riattivazione del magazzino
+
+Applicata in Supabase locale la migrazione 20261211233000. La riconciliazione esistente per categoria resta distinta dalla preferenza generale. La prova ripetibile è in `scripts/test-notebook-stock-toggle.mjs`.
+
+**Giacenze.** Su dati fittizi, 9 kg di agrofarmaco e 48 kg di fertilizzante prima della sospensione, durante la sospensione e dopo la riattivazione. Verificati da browser il salvataggio e la persistenza dopo ricarica. Confrontati anche inventari e saldi storici degli agrofarmaci.
+
+**Storico dei movimenti.** Rilette e confrontate le righe complete dei due movimenti di agrofarmaco e del movimento di fertilizzante. Durante la sospensione uno scarico esplicito è stato respinto e sono stati registrati trattamento e concimazione senza scarichi. Ripetere la concimazione dopo la riattivazione ha restituito la ricevuta originale. Un nuovo scarico da 1 kg, inviato due volte, ha portato il saldo a 8 kg con un solo movimento aggiuntivo.
+
+Build e 784 test di rilascio superati. Rieseguite con esito positivo le prove locali su soglia residui, schede di trattamento e apporti NPK.
+
+**Rollback.** Riattivare la gestione negli orti sospesi prima di ripristinare il frontend precedente. Conservare colonna e migrazione additive per mantenere la compatibilità e i dati storici. Non ricostruire gli scarichi del periodo di sospensione.

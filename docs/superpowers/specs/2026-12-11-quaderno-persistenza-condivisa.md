@@ -93,3 +93,7 @@ La soglia per orto, inizialmente al 10%, ammette valori dallo 0 al 100% con due 
 ### Soglia delle giacenze residue
 
 Impostazione numerica non negativa per orto, inizialmente zero. Nei saldi correnti, nei settori e nella stampa del magazzino del Quaderno, i residui positivi fino alla soglia inclusa si considerano zero. Confronto per lotto nell’unità registrata, prima dei filtri e della formattazione. I saldi ignoti rimangono da contare. Movimentazioni, controlli delle scadenze e ricostruzioni alla data usano i dati esatti.
+
+### Gestione magazzino per orto
+
+La gestione è attiva per impostazione predefinita. La sospensione protegge inventari, movimenti e riconciliazioni anche da sessioni già aperte. Le letture restano disponibili. Trattamenti e concimazioni registrati durante la sospensione mantengono i dati agronomici senza consumi di magazzino. La riattivazione conserva lo stato delle categorie e ha effetto sui nuovi movimenti.

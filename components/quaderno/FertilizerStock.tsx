@@ -7,7 +7,7 @@ import { fertilizerReasons, fertilizerUnits, type FertilizerMovement } from '@/s
 import { control, primary, secondary } from './FarmProfileForm'
 import { useFertilizerStock } from './useFertilizerStock'
 
-export function FertilizerStock({ threshold, garden, today, year }: { threshold: number; garden: string; today: string; year: number }) {
+export function FertilizerStock({ enabled, threshold, garden, today, year }: { enabled: boolean; threshold: number; garden: string; today: string; year: number }) {
   const store = useFertilizerStock(garden)
   const [action, setAction] = useState<'Carico' | 'Scarico'>('Carico')
   const [selected, setSelected] = useState('')
@@ -110,7 +110,7 @@ export function FertilizerStock({ threshold, garden, today, year }: { threshold:
           queste voci.
         </p>
       )}
-      {!!pending.length && (
+      {enabled && !!pending.length && (
         <button
           className={secondary}
           disabled={busy}
@@ -121,7 +121,7 @@ export function FertilizerStock({ threshold, garden, today, year }: { threshold:
       )}
       {feedback && <p role="status">{feedback}</p>}
       {failure && <p role="alert">{failure}</p>}
-      <div className="flex flex-wrap gap-2">
+      {enabled && <><div className="flex flex-wrap gap-2">
         {(['Carico', 'Scarico'] as const).map((item) => (
           <button
             key={item}
@@ -247,6 +247,7 @@ export function FertilizerStock({ threshold, garden, today, year }: { threshold:
           </fieldset>
         </form>
       )}
+      </>}
       <h4 className="font-semibold">Giacenze fertilizzanti</h4>
       <label className="flex gap-2">
         <input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} />

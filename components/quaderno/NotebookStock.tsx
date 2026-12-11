@@ -33,6 +33,7 @@ const tabs = {
 
 export function NotebookStock({
   location,
+  enabled,
   threshold,
   gardenName,
   items,
@@ -40,6 +41,7 @@ export function NotebookStock({
   today,
   onSaved,
 }: {
+  enabled: boolean
   threshold: number
   gardenName: string
   location: NotebookLocation
@@ -68,6 +70,7 @@ export function NotebookStock({
   return (
     <section className="space-y-5">
       <h2 className="text-xl font-semibold">Magazzino</h2>
+      {!enabled && <p role="status">Gestione magazzino disattivata. Giacenze e movimenti sono consultabili.</p>}
       {threshold>0 && <p className="text-sm">Soglia delle giacenze attuali: {threshold.toLocaleString('it-IT',{maximumSignificantDigits:15})} per lotto, nella sua unità. I movimenti riportano le quantità esatte.</p>}
       <nav aria-label="Archivi di magazzino" className="flex flex-wrap gap-2">
         <Link href={href('agrofarmaci')} className={Object.hasOwn(tabs, section) ? primary : secondary}>
@@ -127,7 +130,7 @@ export function NotebookStock({
         </Link>
       </nav>
       {isMaterialCategory(section) ? (
-        <MaterialStock threshold={threshold} category={section} garden={garden} today={today} />
+        <MaterialStock enabled={enabled} threshold={threshold} category={section} garden={garden} today={today} />
       ) : section === 'settori' || section === 'stampa' ? (
         <StockStatement threshold={threshold}
           garden={garden}
@@ -137,16 +140,16 @@ export function NotebookStock({
           printable={section === 'stampa'}
         />
       ) : section === 'piantine' ? (
-        <SeedlingStock threshold={threshold} location={location} entries={entries} today={today} />
+        <SeedlingStock enabled={enabled} threshold={threshold} location={location} entries={entries} today={today} />
       ) : section === 'sementi' ? (
-        <SeedStock threshold={threshold} location={location} entries={entries} today={today} />
+        <SeedStock enabled={enabled} threshold={threshold} location={location} entries={entries} today={today} />
       ) : section === 'fertilizzanti' ? (
-        <FertilizerStock threshold={threshold} garden={garden} today={today} year={year} />
+        <FertilizerStock enabled={enabled} threshold={threshold} garden={garden} today={today} year={year} />
       ) : (
         <>
           <h3 className="font-semibold">Magazzino agrofarmaci</h3>
           <nav aria-label="Operazioni agrofarmaci" className="flex flex-wrap gap-2">
-            {Object.entries(tabs).map(([id, title]) => (
+            {Object.entries(tabs).filter(([id])=>enabled || !id.startsWith('nuovo-')).map(([id, title]) => (
               <Link
                 key={id}
                 href={href(id)}
@@ -157,7 +160,7 @@ export function NotebookStock({
               </Link>
             ))}
           </nav>
-          {section === 'nuovo-carico' && (
+          {enabled && section === 'nuovo-carico' && (
             <>
               <Link
                 className="underline"
@@ -213,7 +216,7 @@ export function NotebookStock({
             </>
           )}
           {section === 'carichi' && <StockLedger garden={garden} year={year} receipts />}
-          {section === 'nuovo-scarico' && (
+          {enabled && section === 'nuovo-scarico' && (
               <WithdrawStock
                 garden={garden}
                 items={items}

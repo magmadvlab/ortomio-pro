@@ -836,14 +836,14 @@ function TreatmentModal({
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
-  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean}>()
+  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; stockEnabled:boolean}>()
   useEffect(() => {
     let current = true
     const db = getSupabaseClient()
     const preference = db && storageProvider.persistenceKind === 'cloud'
-      ? readNotebookSettings(db, garden.id).then(settings => settings.suggest_phyto_dose).catch(() => false)
-      : Promise.resolve(true)
-    void preference.then(enabled => { if (current) setDosePreference({garden: garden.id, enabled}) })
+      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,stockEnabled:true}))
+      : Promise.resolve({enabled:true,stockEnabled:true})
+    void preference.then(options => { if (current) setDosePreference({garden: garden.id, ...options}) })
     return () => { current = false }
   }, [garden.id, storageProvider.persistenceKind])
 
@@ -1453,7 +1453,7 @@ function TreatmentModal({
               </div>
 
               {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
-                <TreatmentFields gardenId={garden.id} form={formData} disabled={isReadOnly}
+                <TreatmentFields stockEnabled={dosePreference?.stockEnabled??true} gardenId={garden.id} form={formData} disabled={isReadOnly}
                   fieldError={fieldError}
                   product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
                   change={patch=>setFormData(prev=>({...prev,...patch}))} />
