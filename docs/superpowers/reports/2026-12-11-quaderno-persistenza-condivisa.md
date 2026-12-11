@@ -134,3 +134,16 @@ L’11 dicembre il database di produzione aveva 107 versioni registrate e mancav
 Con Chromium sul dominio di produzione e un account dedicato, tre richieste identiche hanno prodotto una sola particella, visibile dopo il ricaricamento e nel PDF catastale. Verificata la rimozione dell’account, dell’orto e della particella sintetici. Una transazione con rollback ha verificato anche la rilettura e l’isolamento per un secondo identificativo utente.
 
 La cronologia del repository recupera nove versioni presenti nel ledger remoto. Otto hanno lo stesso SQL funzionale di file già presenti con altri timestamp. Il dry-run generale segnala ulteriori 79 file storici locali precedenti all’ultima versione remota. L’analisi di quelle migrazioni della piattaforma resta separata dal rilascio del Quaderno. Non applicarle in blocco né marcarle come eseguite senza verificarne gli effetti.
+
+## Collaudo locale delle elaborazioni dell’11 dicembre 2026
+
+Base `e225bb31`. App Next.js compilata, Chromium e Supabase locale con dati fittizi. Il comando `node scripts/test-notebook-operation-flows.mjs` ha registrato una nuova irrigazione con nota univoca e ha riaperto il Quaderno dopo un nuovo accesso.
+
+| Prova | Risultato osservato |
+| --- | --- |
+| Costi colturali | Una riga per 6 m³ a goccia. Stima della sola acqua 12,00 €. Il costo completo rimane non stimato e il parziale è escluso dal totale. |
+| Piemonte SRA24 e Lombardia | Selezionati gli stessi due cicli sovrapposti nell’interfaccia. In ciascun PDF il testo estratto contiene entrambi i cicli, il volume corretto e una sola occorrenza della nota. Spostando l’inizio del periodo al giorno successivo, la nota scompare. Entrambi gli endpoint rifiutano l’accesso dall’altra azienda. |
+| Importazione dello stesso CSV due volte | Cicli del piano 0 → 2 → 2, importazioni 0 → 1 → 1. La seconda conferma segnala il ciclo già registrato. Identificativi dei cicli e dell’importazione verificati in Supabase. |
+| Regressioni | Build Next.js con TypeScript riuscita. Suite release 760 superati, 0 falliti, 0 saltati. Il test di stampa verifica anche i volumi disattivati su irrigazioni storiche e del Quaderno. Prove browser superate anche su PDF/CSV/JSON/ZIP, SRA01, raccolta e DDT con residuo di 7 kg dopo una spedizione di 5 kg su 12 kg. |
+
+Le correzioni usano i dati e le migrazioni già disponibili. Per il rollback ripristinare il codice applicativo della base indicata, conservando le registrazioni, i cicli e lo storico delle importazioni. Il collaudo ha usato esclusivamente servizi su loopback.

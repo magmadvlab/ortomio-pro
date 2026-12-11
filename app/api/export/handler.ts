@@ -48,12 +48,13 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided, v2: notebook && request.nextUrl.searchParams.get('schema')==='v2' })
     const render = {csv:renderExportCsv,pdf:renderExportPdf,json:renderExportJson}
     const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
+    const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     const report = isBasilicataPrintProfile(profile) ? {
       ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile),
       title:basilicataPrintProfiles[profile].title,
       irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
     } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile)
-      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles) : null
+      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles,settings?.print_water) : null
     if (regional && !report) return NextResponse.json({error:'export_cycles_not_available'},{status:422})
     if(!(report && 'sectionsOnly' in report && report.sectionsOnly) && dataset==='campaign_notebook'&&(format==='pdf'||request.nextUrl.searchParams.get('registers')==='1')){
       envelope.registers=await readRegisterReport(supabase,garden.id,from,to)
@@ -65,7 +66,6 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
         (isBasilicataPrintProfile(profile) && row.title==='Smaltimento rifiuti'))
     }
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
-    const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     if (report && profile==='sqnpi' && settings?.sqnpi_sra01_heading) {
       report.title = 'SQNPI - SRA01 / ACA01 - Produzione integrata'
     }

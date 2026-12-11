@@ -31,3 +31,7 @@ Completato il consolidamento di `9df48f90` (#185) sul branch della #186. Risolti
 ## Operazioni esportate e raccolte per il DDT
 
 Verificare su due database sintetici separati PDF, CSV, JSON, ZIP, SRA01, salvataggio ripetuto del DDT e rilettura di 7 kg residui su 12 kg dopo una spedizione di 5 kg.
+
+## Collaudo locale delle elaborazioni
+
+Registrare un’irrigazione con nota univoca, riaprire i costi e controllare volume e stima dell’acqua. Importare due volte lo stesso CSV con due cicli sovrapposti, confrontando in banca dati le righe e i loro identificativi. Selezionare entrambi i cicli nei PDF Piemonte e Lombardia e contare nel testo estratto la nota dell’irrigazione.

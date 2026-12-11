@@ -73,6 +73,67 @@ try {
     }else if(format==='json')rowsOk(JSON.parse(bytes).rows)
     else occurrences(format==='csv'?bytes.toString():pdfText(bytes),water)
   }
+  await open(page,'Elaborazioni','costi')
+  const costRow=page.locator('li').filter({hasText:water})
+  await costRow.first().waitFor()
+  assert.equal(await costRow.count(),1)
+  assert.match(await costRow.innerText(),/Campo prova 186.*Goccia.*6 m³/)
+  assert.match(await costRow.innerText(),/Costo non stimato/)
+  assert.match(await costRow.innerText(),/Stima della sola acqua 12,00/)
+
+  const plot=await db.from('farm_parcels').select('id').eq('garden_id',garden).eq('name','Campo prova 186').single()
+  assert.equal(plot.error,null)
+  const file='piano-'+tag+'.csv'
+  const names=['A-'+tag,'B-'+tag]
+  const csv=['id_appezzamento;nome_unita;codice;coltura;varieta;inizio;fine;superficie_ha',
+    ...names.map(name=>[plot.data.id,name,'','Lattuga','','2026-03-01','2026-05-01','0.1'].join(';'))].join('\n')
+  async function importState(){
+    const cycles=await db.from('notebook_production_cycles').select('id').eq('garden_id',garden)
+      .eq('parcel_id',plot.data.id).in('fields->>name',names).order('id')
+    const imports=await db.from('notebook_crop_plan_imports').select('id,cycle_ids').eq('garden_id',garden).eq('file_name',file)
+    assert.equal(cycles.error,null)
+    assert.equal(imports.error,null)
+    return {cycles:cycles.data.map(row=>row.id),imports:imports.data}
+  }
+  assert.deepEqual(await importState(),{cycles:[],imports:[]})
+  let firstImport
+  for(let attempt=1;attempt<=2;attempt++){
+    await open(page,'Elaborazioni','importa-piano')
+    await button(page,'Nuova importazione').click()
+    await page.getByLabel('File CSV').setInputFiles({name:file,mimeType:'text/csv',buffer:Buffer.from(csv)})
+    await button(page,'Conferma importazione').click()
+    if(attempt===1){
+      await page.getByText('2 cicli importati come da confermare.').waitFor()
+      firstImport=await importState()
+      assert.equal(firstImport.cycles.length,2)
+      assert.equal(firstImport.imports.length,1)
+      assert.deepEqual([...firstImport.imports[0].cycle_ids].sort(),firstImport.cycles)
+    }else{
+      await page.getByText('Il piano contiene un ciclo già registrato').waitFor()
+      assert.deepEqual(await importState(),firstImport)
+    }
+  }
+  await open(page,'Elaborazioni','regione')
+  for(const name of names)await page.getByRole('checkbox',{name:new RegExp(name)}).check()
+  for(const profile of ['piemonte-sra24','lombardia']){
+    await page.getByRole('combobox',{name:/^Regione/}).selectOption(profile)
+    const link=page.getByRole('link',{name:'Genera prospetto PDF'})
+    const url=new URL(await link.getAttribute('href'),app.origin)
+    const query=url.searchParams
+    assert.deepEqual(query.getAll('cycle').sort(),firstImport.cycles)
+    assert.equal(query.get('profile'),profile)
+    const result=await ctx.request.get(url.href)
+    assert.equal(result.status(),200,profile)
+    const printed=pdfText(await result.body())
+    occurrences(printed,water)
+    for(const name of names)assert.ok(printed.includes(name))
+    assert.match(printed.replace(/\s+/g,' '),/Quantità acqua totale \(m³\) 6/)
+    query.set('from','2026-04-05')
+    const after=await ctx.request.get(app.origin+'/api/export/pdf?'+query)
+    assert.equal(after.status(),200)
+    assert.ok(!pdfText(await after.body()).includes(water))
+  }
+  console.log('PASS costi colturali: una irrigazione da 6 m³ senza costo inventato; Piemonte e Lombardia: una occorrenza per PDF su due cicli sovrapposti; doppia importazione: 0→2→2 cicli e 0→1→1 importazioni con gli stessi ID')
   await open(page,'Rintracciabilità','partite')
   await button(page,'Nuova partita di produzione').click()
   await page.getByRole('checkbox',{name:new RegExp(product)}).check()
@@ -94,6 +155,13 @@ try {
   for(const format of ['json','csv','pdf','zip']){
     const response=await ctx.request.get(app.origin+'/api/export/'+format+'?'+params)
     assert.ok([403,404].includes(response.status()))
+  }
+  for(const profile of ['piemonte-sra24','lombardia']){
+    const query=new URLSearchParams(params)
+    query.set('profile',profile)
+    query.append('cycle',firstImport.cycles[0])
+    const denied=await ctx.request.get(app.origin+'/api/export/pdf?'+query)
+    assert.ok([403,404].includes(denied.status()))
   }
   const visible=await db.from('notebook_dispatch_sources').select('id').eq('garden_id',garden)
   assert.equal(visible.error,null);assert.deepEqual(visible.data,[])

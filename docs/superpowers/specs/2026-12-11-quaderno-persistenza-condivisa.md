@@ -39,3 +39,7 @@ La PR #186 comprende le produzioni in ingresso, gli import CSV del piano, le imp
 ## Operazioni esportate e raccolte per il DDT
 
 Le operazioni devono comparire una volta nei documenti standard e nella copia ZIP dell’orto. Una raccolta con quantità e unità diventa origine del DDT. Le raccolte storiche incomplete richiedono completamento esplicito.
+
+## Elaborazioni del Quaderno
+
+Un’irrigazione registrata nel Quaderno deve comparire una volta nei costi della campagna e una volta in ogni prospetto regionale pertinente, anche quando due cicli selezionati coprono la stessa operazione. I prospetti Piemonte SRA24 e Lombardia rispettano appezzamento, intervallo del ciclo e preferenza di stampa dei volumi. In assenza dei dati per un costo completo, la stima della sola acqua resta distinta dal totale. Ricaricando lo stesso piano CSV si conservano gli identificativi dei cicli e la prima importazione.

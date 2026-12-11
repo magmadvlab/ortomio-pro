@@ -192,12 +192,16 @@ const getSeasonFromDate = (value?: string): 'Summer' | 'Winter' => {
   return month >= 5 && month <= 8 ? 'Summer' : 'Winter'
 }
 
+export function estimateIrrigationWaterCost(liters: number) {
+  return roundMetric(Math.max(0, liters) * 0.002)
+}
+
 export function estimateIrrigationOperationEconomics(
   log: Pick<WateringLog, 'litersApplied' | 'durationMinutes' | 'method'>
 ): OperationalEconomicsAssessment {
   const litersApplied = Math.max(0, log.litersApplied || 0)
   const durationMinutes = Math.max(0, log.durationMinutes || 0)
-  const waterCost = roundMetric(litersApplied * 0.002)
+  const waterCost = estimateIrrigationWaterCost(litersApplied)
   const energyHourlyRate =
     log.method === 'Manual' ? 0.18 : log.method === 'Automatic' ? 0.48 : 0.32
   const laborHourlyRate =

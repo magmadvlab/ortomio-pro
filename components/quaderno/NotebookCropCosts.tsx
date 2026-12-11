@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { matchesNotebookParcel, type NotebookEntry } from '@/services/campaignNotebookService'
+import type { ElaborationEntry } from '@/services/notebookOperationEntries'
+import { matchesNotebookParcel } from '@/services/campaignNotebookService'
 import {
-  estimateIrrigationOperationEconomics, estimateMechanicalOperationEconomics, estimateTreatmentOperationEconomics,
+  estimateIrrigationOperationEconomics, estimateIrrigationWaterCost, estimateMechanicalOperationEconomics, estimateTreatmentOperationEconomics,
 } from '@/services/agronomicOperationalEconomicsService'
 import type { PhytoInventoryItemDB, TreatmentRecordDB } from '@/types'
 import { control } from './FarmProfileForm'
@@ -11,7 +12,7 @@ import { control } from './FarmProfileForm'
 const euros = new Intl.NumberFormat('it-IT', {style:'currency',currency:'EUR'})
 const value = (raw: unknown) => typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : undefined
 
-function cost(entry: NotebookEntry, inventory: PhytoInventoryItemDB[]) {
+function cost(entry: ElaborationEntry, inventory: PhytoInventoryItemDB[]) {
   const d = entry.details
   if (entry.kind === 'Irrigazione') {
     const litersApplied = value(d.liters_applied)
@@ -43,14 +44,20 @@ function cost(entry: NotebookEntry, inventory: PhytoInventoryItemDB[]) {
 }
 
 export function NotebookCropCosts({ year, parcel, entries, inventory }: {
-  year: number; parcel: string; entries: NotebookEntry[]; inventory: PhytoInventoryItemDB[]
+  year: number; parcel: string; entries: ElaborationEntry[]; inventory: PhytoInventoryItemDB[]
 }) {
   const [crop,setCrop] = useState('')
   const operations = entries.filter(entry => entry.date.startsWith(year + '-') &&
     !entry.details.voided_at && (!parcel || matchesNotebookParcel(entry,parcel)))
+  operations.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId))
   const crops = [...new Set(operations.map(entry => entry.crop).filter(Boolean))].sort()
   const rows = operations.filter(entry => !crop || entry.crop === crop)
-    .map(entry => ({ entry, cost: cost(entry,inventory) }))
+    .map(entry => {
+      const liters = entry.details.unit === 'm³' && typeof entry.details.quantity === 'number'
+        ? value(entry.details.quantity * 1000) : value(entry.details.liters_applied)
+      const waterCost = entry.kind === 'Irrigazione' && liters !== undefined ? estimateIrrigationWaterCost(liters) : undefined
+      return {entry,cost:cost(entry,inventory),waterCost}
+    })
   const valued = rows.filter(row => row.cost)
   const total = valued.reduce((sum,row) => sum + (row.cost?.estimatedCost ?? 0), 0)
 
@@ -61,9 +68,13 @@ export function NotebookCropCosts({ year, parcel, entries, inventory }: {
       <option value="">Tutte</option>{crops.map(item => <option key={item}>{item}</option>)}
     </select></label>
     <p><strong>Totale stimato {valued.length ? euros.format(total) : '—'}</strong> · {valued.length} su {rows.length} operazioni valorizzate</p>
-    {rows.length ? <ul className="divide-y">{rows.map(({entry,cost}) => <li key={entry.sourceTable+':'+entry.sourceId+':'+entry.kind} className="py-2">
+    {rows.length ? <ul className="divide-y">{rows.map(({entry,cost,waterCost}) => <li key={entry.sourceTable+':'+entry.sourceId+':'+entry.kind} className="py-2">
       <strong>{entry.date} · {entry.kind} · {entry.title}</strong>
       <p>{entry.crop || 'Coltura non indicata'} · {cost ? euros.format(cost.estimatedCost) : 'Costo non stimato'}</p>
+      {entry.kind === 'Irrigazione' && <p>{[entry.parcel,entry.details.method,
+        entry.details.unit === 'm³' && entry.details.quantity != null ? entry.details.quantity+' m³' :
+          entry.details.liters_applied != null ? entry.details.liters_applied+' L' : '',entry.details.notes].filter(Boolean).join(' · ')}</p>}
+      {!cost && waterCost !== undefined && <p>Stima della sola acqua {euros.format(waterCost)} · esclusa dal totale delle operazioni valorizzate.</p>}
       {cost && <p className="text-sm text-gray-600">{cost.rationale.join(' ')}</p>}
     </li>)}</ul> : <p>Nessuna operazione per i criteri selezionati.</p>}
   </section>

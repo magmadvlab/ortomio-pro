@@ -6,9 +6,8 @@ import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campa
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
-import { planPages } from './cultivationPlan'
-import { notebookOperationForms } from './notebookOperationForms'
-import type { NotebookEntry, NotebookData } from './campaignNotebookService'
+import { exportUnitLabel, loadOperationRecords, operationEntries } from './notebookOperationEntries'
+export { exportUnitLabel } from './notebookOperationEntries'
 import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
 import { contextOf, detailOf, totalApplied } from './notebookChecks'
@@ -107,36 +106,6 @@ export function exportPdfValue(field: string, value: unknown): unknown {
   return value
 }
 
-// The versioned formats expose one scalar parcelId. Preserve every identity in
-// the printable location when a single operation covers multiple parcels.
-export function exportUnitLabel(units: {id:string;name:string}[]):string {
-  return units.map(unit => units.length > 1 && unit.name !== unit.id ? `${unit.name} [${unit.id}]` : unit.name).join(', ')
-}
-
-const operationKinds:Record<string,NotebookEntry['kind']|undefined>={
-  Irrigazioni:'Irrigazione',Raccolte:'Raccolta',Semine:'Semina',Trapianti:'Trapianto',Lavorazioni:'Lavorazione',
-}
-
-function operationEntries(data:NotebookData) {
-  const names=new Map(data.farm_parcels?.map(plot=>[plot.id,plot.name]))
-  return (data.notebook_operation_records??[]).filter(row=>row.operation!=='Calcola botte').map(row=>{
-    const d=row.details
-    const units=row.parcel_ids.map(id=>({id,name:String(names.get(id)??id)}))
-    const labels=notebookOperationForms[row.operation]?.fields??[]
-    const description=(water:boolean)=>labels.filter(([key])=>d[key]!=null && ['waterRate','waterTotal'].includes(key)===water).map(([key,label])=>
-      label+' '+(typeof d[key]==='boolean'?(d[key]?'Sì':'No'):String(d[key]))).join(' · ')
-    const kind=operationKinds[row.operation]??'Operazione'
-    const quantity=row.operation==='Irrigazioni'?d.waterTotal:d.quantity??d.amount
-    const unit=row.operation==='Irrigazioni'?'m³':d.unit??d.amountUnit
-    return {date:row.occurred_on,kind,title:row.operation,
-      sourceTable:'notebook_operation_records',sourceId:row.id,parcelId:units.length===1?units[0].id:'',
-      parcel:exportUnitLabel(units),productionUnits:units,crop:'',warnings:[] as string[],fertilization:undefined,
-      details:{notes:row.notes,operationDetails:description(false),operationWaterDetails:description(true),product_name:typeof d.product==='string'?d.product:null,method:typeof d.method==='string'?d.method:null,
-        quantity:typeof quantity==='number'?quantity:null,unit:typeof unit==='string'?unit:null,
-        operator_name:row.operator_ids?.join(', ')||null,equipment_name:row.equipment_ids?.join(', ')||null} as NotebookEntry['details']}
-  })
-}
-
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
   period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[];v2?:boolean;snapshot?:import("./campaignNotebookService").NotebookData}) {
   if(!garden.user_id) throw new Error('export_owner_required')
@@ -152,9 +121,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
   if (!data) {
     data=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
     if (!phyto && !period.sharedIds) {
-      data.notebook_operation_records=await planPages(offset=>db.from('notebook_operation_records')
-        .select('id,operation,occurred_on,parcel_ids,operator_ids,equipment_ids,details,notes')
-        .eq('garden_id',garden.id).order('id').range(offset,offset+99))
+      data.notebook_operation_records=await loadOperationRecords(db,garden.id)
     }
   }
   const parcels=new Map(data.farm_parcels?.map(p=>[p.id,p]))

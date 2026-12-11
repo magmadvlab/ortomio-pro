@@ -37,6 +37,7 @@ import { NotebookCompany, companySections } from '@/components/quaderno/Notebook
 import { ProductionDispatches } from '@/components/quaderno/ProductionDispatches'
 import { NotebookRegionalExports } from '@/components/quaderno/NotebookRegionalExports'
 import { NotebookCropPlanImport } from '@/components/quaderno/NotebookCropPlanImport'
+import { operationEntries } from '@/services/notebookOperationEntries'
 import { NotebookCropCosts } from '@/components/quaderno/NotebookCropCosts'
 import { NotebookStatistics } from '@/components/quaderno/NotebookStatistics'
 import { NotebookSettingsPanel } from '@/components/quaderno/NotebookSettingsPanel'
@@ -323,7 +324,7 @@ function Notebook() {
           </> :
           tab==='Elaborazioni'&&detail==='costi' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
-            <NotebookCropCosts key={[garden,year,parcel].join(':')} year={year} parcel={parcel} entries={entries} inventory={inventory}/>
+            <NotebookCropCosts key={[garden,year,parcel].join(':')} year={year} parcel={parcel} entries={[...entries,...operationEntries(data)]} inventory={inventory}/>
           </> :
           tab==='Elaborazioni'&&detail==='statistiche' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>

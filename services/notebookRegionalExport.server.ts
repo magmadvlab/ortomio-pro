@@ -1,6 +1,7 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { buildEntries, loadNotebookData, matchesNotebookParcel } from './campaignNotebookService'
+import { loadOperationRecords, operationEntries } from './notebookOperationEntries'
 import { planPages } from './cultivationPlan'
 import { regionalNotebookPrintProfiles, type RegionalNotebookPrintProfile } from './notebookPrintProfiles'
 import type { ExportEnvelope } from './regulatoryExportService.server'
@@ -12,17 +13,18 @@ export function selectedRegionalCycles(values: string[]) {
 }
 
 export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: ExportEnvelope,
-  owner: string, profile: RegionalNotebookPrintProfile, ids: string[]) {
+  owner: string, profile: RegionalNotebookPrintProfile, ids: string[], printWater = true) {
   const { gardenId, period } = envelope
-  const [rows, records] = await Promise.all([
+  const [rows, records, operations] = await Promise.all([
     planPages(offset=>db.from('notebook_production_cycles').select('id,parcel_id,cultivated_ha,fields')
       .eq('garden_id',gardenId).in('id',ids).order('id').range(offset,offset+99)),
-    loadNotebookData(db,gardenId,owner),
+    loadNotebookData(db,gardenId,owner), loadOperationRecords(db,gardenId),
   ])
   const cycles = rows.filter(row=>row.fields?.start && row.fields?.end &&
     (!period.from || row.fields.end >= period.from) && (!period.to || row.fields.start <= period.to))
   if (cycles.length !== ids.length) return null
-  const entries = buildEntries(records).filter(entry => (!period.from || entry.date >= period.from) &&
+  const entries = [...buildEntries(records),...operationEntries({...records,notebook_operation_records:operations})]
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId)).filter(entry => (!period.from || entry.date >= period.from) &&
     (!period.to || entry.date <= period.to) && cycles.some(cycle => entry.date >= cycle.fields.start &&
       entry.date <= cycle.fields.end && matchesNotebookParcel(entry,cycle.parcel_id)))
   return {
@@ -37,9 +39,11 @@ export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: E
       ]) },
       { title:'Operazioni registrate', rows:entries.map(entry=>[
         entry.date, entry.productionUnits?.map(unit=>unit.name).join(', ') || entry.parcel, entry.kind,
-        [entry.crop,entry.title, entry.details.method,entry.details.operator_name,
+        [entry.crop,entry.sourceTable === 'watering_logs' ? '' : entry.title, entry.details.operationDetails ? null : entry.details.method,entry.details.operator_name,
           entry.details.dosage != null ? [entry.details.dosage, entry.details.dosage_unit].filter(Boolean).join(' ') : '',
-          entry.details.liters_applied != null ? entry.details.liters_applied+' L' : ''].filter(Boolean).join(' · '),
+          entry.sourceTable === 'notebook_operation_records' ? entry.details.notes : '',entry.details.operationDetails,
+          printWater ? entry.details.operationWaterDetails : '',
+          printWater && entry.details.liters_applied != null ? entry.details.liters_applied+' L' : ''].filter(Boolean).join(' · '),
       ]) },
     ],
   }

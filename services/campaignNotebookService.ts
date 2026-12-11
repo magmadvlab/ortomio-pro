@@ -1,3 +1,4 @@
+import { loadOperationRecords } from './notebookOperationEntries'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
 import { contextOf, evidenceChecks } from './notebookChecks'
@@ -65,13 +66,22 @@ export async function notebookSnapshot(db:SupabaseClient, gardenId:string, owner
 }
 
 export async function readNotebookForDisplay(db:SupabaseClient,gardenId:string):Promise<{rows:NotebookData;mode:NotebookMode}> {
+  let rows: NotebookData
+  let mode:NotebookMode='extended'
   try {
-    return {rows:await notebookSnapshot(db,gardenId,null),mode:'extended'}
+    rows=await notebookSnapshot(db,gardenId,null)
   } catch(error) {
     if(!(error instanceof MissingNotebookSnapshot))throw error
+    mode='standard'
+    rows=await readTables(db,gardenId,undefined,false,undefined,()=>{mode='basic'})
   }
-  let mode:NotebookMode='standard'
-  const rows=await readTables(db,gardenId,undefined,false,undefined,()=>{mode='basic'})
+  if (!rows.notebook_operation_records) {
+    try { rows.notebook_operation_records=await loadOperationRecords(db,gardenId) }
+    catch (error) {
+      // Older display-only installations may predate the operations table.
+      if ((error as {code?:string}).code !== 'PGRST205') throw error
+    }
+  }
   return {rows,mode}
 }
 
@@ -257,7 +267,7 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
   return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId))
 }
 
-export function matchesNotebookParcel(entry: NotebookEntry, parcelId: string) {
+export function matchesNotebookParcel(entry: Pick<NotebookEntry, 'parcelId' | 'productionUnits'>, parcelId: string) {
   return entry.parcelId === parcelId || Boolean(entry.productionUnits?.some(unit => unit.id === parcelId))
 }
 
