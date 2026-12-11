@@ -63,3 +63,7 @@ Estesi gli impegni dichiarabili sulle unità produttive e aggiunto il controllo 
 ## Fase fenologica BBCH negli interventi
 
 Estesi maschere, vincoli locali, registro, profili PDF e statistiche. Il collaudo scripts/test-notebook-bbch.mjs segue il codice di una semina inserita dal browser fino ai file scaricati e include trattamento, fertilizzazione multiprodotto e riga senza fase.
+
+## Schede dei trattamenti fitosanitari
+
+Collegati planner e dettaglio del registro alle due schede e al PDF del trattamento. Aggiunta preferenza per orto e acquisizione delle istruzioni alla registrazione. Collaudo tramite scripts/test-notebook-treatment-sheets.mjs e suite di rilascio locali.

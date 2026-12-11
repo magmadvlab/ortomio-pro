@@ -171,6 +171,10 @@ In **Controlli → PAC** seleziona la campagna e l’appezzamento. Per ogni cicl
 
 Negli interventi su unità produttive e in **Nuova fertilizzazione**, indica la **Fase fenologica BBCH** osservata alla data del lavoro, da 00 a 99. Lascia vuoto il campo se la fase è sconosciuta. Per una concimazione con più prodotti basta un codice per l’intervento. Nei trattamenti puoi confermare o modificare la fase proposta dalle osservazioni. Il registro, le stampe, il CSV e il foglio degli interventi nelle statistiche mostrano il codice con due cifre. Nel JSON il campo numerico `bbch` vale 0 per BBCH 00 e `null` quando la fase manca.
 
+Per consultare le **Schede di prescrizione e preparazione**, apri un trattamento fitosanitario salvato nel planner oppure la registrazione in **Quaderno → Trattamenti**. Nel planner le schede riportano la data prevista e i valori del piano. Nel registro usano la data di esecuzione, i valori registrati e la revisione corrente. La scheda di prescrizione riporta prodotto, dose, destinazione e avversità. La scheda di preparazione riporta anche lotto, quantità di prodotto calcolata, acqua per ettaro, acqua totale, miscela e istruzioni di preparazione disponibili. Le nuove esecuzioni conservano le istruzioni presenti nel piano al momento della registrazione.
+
+Premi **Scarica le due schede in PDF** per stampare il trattamento aperto. I valori mancanti sono indicati sul documento. In **Impostazioni → Stampe** puoi scegliere se mostrare le schede nel registro dell’orto.
+
 In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale include le particelle e le superfici assegnate salvate sul server, gli appezzamenti e le successioni ricavate dai cicli. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
 
 ## Elaborare il piano colturale

@@ -217,3 +217,15 @@ Applicata la migrazione 20261211180000 al database isolato. Build completata e 7
 Il JSON conserva il tipo numerico previsto dallo schema. Una registrazione storica senza fase contiene null e la relativa cella CSV è vuota. Il database respinge 100, -1, 1,5 e un testo non numerico nelle operazioni su campo. Ripetendo il salvataggio della concimazione si ottiene la stessa ricevuta e un’unica riga di registro.
 
 Rollback applicativo tramite revert del commit, conservando i dati e la migrazione additiva. La versione precedente può leggere gli interventi, ma non espone i codici aggiunti alle concimazioni e alle altre operazioni su campo.
+
+## Schede di prescrizione e preparazione dei trattamenti
+
+Il planner, il registro e il PDF generale già riportavano prodotto, dose e dati acqua. Aggiunte le due schede per singolo trattamento e la relativa stampa in PDF. Nel planner la fonte è il piano salvato. Dopo l’esecuzione la fonte è la riga del registro con data e revisione. Le istruzioni di preparazione sono acquisite dal piano nelle nuove esecuzioni. Gli storici precedenti conservano i dati originari.
+
+Applicata la migrazione 20261211190000 in Supabase locale. Build e 780 test di rilascio superati. Eseguito anche scripts/test-notebook-treatment-sheets.mjs con app e browser isolati. Il test esegue un piano dal pulsante di registrazione del planner e confronta i campi del database, le schede e il testo estratto dai PDF.
+
+- Prodotto prova A a 1,25 kg/ha su 4.000 m², quantità calcolata 0,5 kg, lotto LOTTO-A. Acqua 10,25 hL/ha e 4,1 hL totali, miscela 420 L. I valori e le istruzioni registrate corrispondono nelle schede a video e nelle due pagine scaricate.
+- Dopo la modifica del nome di catalogo e l’inserimento di un altro prodotto nella stessa data, la scheda continua a mostrare il trattamento selezionato. Dopo la rettifica a 1,5 kg/ha e 0 hL di acqua totale, rilette le schede della revisione 1 e il PDF generale. Quantità calcolata 0,6 kg. Test separato per dose in g/L e miscela mancante.
+- Verificata la preferenza di visualizzazione per orto. Le consultazioni e le stampe mantengono una sola registrazione collegata al piano e un solo scarico per l’esecuzione.
+
+Per nascondere le schede nel registro disattivare la preferenza in Impostazioni → Stampe. Il rollback applicativo si effettua tramite revert del commit, conservando colonne e dati acquisiti dalla migrazione additiva.

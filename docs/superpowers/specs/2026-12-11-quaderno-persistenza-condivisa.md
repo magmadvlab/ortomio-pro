@@ -73,3 +73,7 @@ Controllo documentale SRA ed ecoschemi per ciclo, appezzamento e campagna dichia
 ## Fase fenologica BBCH negli interventi
 
 La fase BBCH è un attributo facoltativo del singolo intervento su coltura. Valori interi 0–99, inclusi gli zeri iniziali nella visualizzazione. Per il JSON resta valido il campo numerico nullable esistente. Nessuna fase viene desunta retroattivamente per registrazioni prive del dato.
+
+## Schede dei trattamenti fitosanitari
+
+Le schede fitosanitarie riportano origine, data e identificativo. La prescrizione usa il prodotto e la dose del trattamento selezionato. La preparazione distingue quantità di prodotto calcolata, acqua in hL/ha, acqua totale in hL e miscela in L. Il PDF deve riprodurre le righe visualizzate, inclusi dati mancanti e zeri. Nel registro vale la revisione corrente.

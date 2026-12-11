@@ -1,5 +1,7 @@
 'use client'
 
+import {TreatmentSheetsPanel} from '@/components/quaderno/TreatmentSheetsPanel'
+import {plannedTreatmentSheets} from '@/services/notebookTreatmentSheets'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
   Calendar, 
@@ -705,6 +707,7 @@ function TreatmentCard({
           </button>
         </div>
       </div>
+      {isPhyto && canExecute && <TreatmentSheetsPanel sheets={plannedTreatmentSheets(treatment)}/>}
       {notice && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-950">{notice}</p>}
     </div>
   )

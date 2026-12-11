@@ -2,12 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import {campaignCalendars,type CampaignStart} from './notebookCampaign'
 
-export const notebookSettingsDefaults = { campaign_start:'01-01' as CampaignStart, print_npk:true, print_areas: true, print_water: true, sqnpi_sra01_heading: false }
+export const notebookSettingsDefaults = { campaign_start:'01-01' as CampaignStart, show_treatment_sheets:true,print_npk:true, print_areas: true, print_water: true, sqnpi_sra01_heading: false }
 export type NotebookSettings = typeof notebookSettingsDefaults
 
 export async function readNotebookSettings(db: SupabaseClient, garden: string, allowMissingTable = false): Promise<NotebookSettings> {
   const {data,error} = await db.from('notebook_settings').select('*')
     .eq('garden_id',garden).maybeSingle()
   if (error && !(allowMissingTable && ['42P01','PGRST205'].includes(error.code))) throw error
-  return {campaign_start:data?.campaign_start && Object.hasOwn(campaignCalendars,data.campaign_start)?data.campaign_start:'01-01',print_water:data?.print_water??true,print_npk:data?.print_npk??true,print_areas:data?.print_areas??true,sqnpi_sra01_heading:data?.sqnpi_sra01_heading??false}
+  return {campaign_start:data?.campaign_start && Object.hasOwn(campaignCalendars,data.campaign_start)?data.campaign_start:'01-01',print_water:data?.print_water??true,show_treatment_sheets:data?.show_treatment_sheets??true,print_npk:data?.print_npk??true,print_areas:data?.print_areas??true,sqnpi_sra01_heading:data?.sqnpi_sra01_heading??false}
 }
