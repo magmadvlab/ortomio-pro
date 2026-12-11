@@ -29,8 +29,15 @@ const evidenceFiles = fs.readdirSync(path.join(root, 'docs/reports'))
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const featureSource = fs.readFileSync(path.join(root, 'config/features.ts'), 'utf8')
 
+// Check availability of source files. Deployment state is checked separately.
+const migrationDirectories = ['supabase/migrations', 'supabase/migrations_archive/2026-12-11']
+const migrationSources = requiredMigrations.map(file => [
+  file,
+  migrationDirectories.some(directory => fs.existsSync(path.join(root, directory, file))),
+])
+
 const local = {
-  migrations: Object.fromEntries(requiredMigrations.map(file => [file, fs.existsSync(path.join(root, 'supabase/migrations', file))])),
+  migrations: Object.fromEntries(migrationSources),
   evidence: Object.fromEntries(requiredEvidence.map(file => [file, evidenceFiles.includes(file)])),
   scripts: {
     releaseTests: Boolean(packageJson.scripts?.['test:release']),

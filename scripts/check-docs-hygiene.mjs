@@ -16,6 +16,7 @@ const exactAllowlist = new Set([
   'docs/DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-15_APPROFONDITO.md',
   'docs/landing-media-sources.md',
   'docs/reports/M06_SUPABASE_REMOTE_AUDIT_2026-07-26.md',
+  'docs/reports/2026-12-11-ricostruzione-piattaforma.md',
   'docs/reports/M15_PRODUCTION_MIGRATION_APPLY_2026-07-26.md',
   'docs/reports/M16_GO_NO_GO_2026-07-26.md',
   'docs/reports/T01_LINT_DEBT_BASELINE_2026-07-24.md',
@@ -58,6 +59,7 @@ function allowed(path) {
   if (!path.includes('/')) return rootAllowlist.has(path)
   if (path.startsWith('docs/manual/') && path.endsWith('.md')) return true
   if (path.startsWith('public/docs/manual/') && path.endsWith('.md')) return true
+  if (path.startsWith('docs/marketing/campagna-quaderno-2026/') && path.endsWith('.md')) return true
   // Historical specifications and marketing records are not the current execution queue.
   if (/^docs\/(superpowers\/(plans|specs|reports)|gtm|video)\//.test(path)) return true
   return exactAllowlist.has(path)

@@ -65,7 +65,7 @@ test('drone and blockchain mutation routes are explicitly isolated as simulation
 })
 
 test('P6 migration provides provenance and atomic map-zone persistence', () => {
-  const sql = readFileSync('supabase/migrations/20260717040000_p6_remote_data_provenance.sql', 'utf8')
+  const sql = readFileSync('supabase/migrations_archive/2026-12-11/20260717040000_p6_remote_data_provenance.sql', 'utf8')
   assert.match(sql, /source_kind.*real.*estimated.*simulated.*fallback/s)
   assert.match(sql, /algorithm_metadata/)
   assert.match(sql, /content_checksum/)

@@ -4,9 +4,7 @@ OrtoMio è una piattaforma Next.js per la gestione agronomica di orti, campi, fr
 
 ## Stato e verifiche
 
-Baseline iniziale del 18 novembre 2026: type-check e build passano; la suite release ha 441 test superati e 13 falliti, tutti nella landing. Il lint segnala 637 warning e zero errori. L'app è già pubblicata, ma questi controlli non certificano la release commerciale: prove remote, isolamento, provider, pilot e rollback restano soggetti ai gate del piano master.
-
-Sono state aggiunte correzioni locali per Impostazioni, consulti, piante, routing, test satellite e anteprima mappe, oltre al manuale. Il [rapporto corrente](./docs/reports/ORTOMIO_AUDIT_LOCALE_MANUALE_2026-11-18.md) distingue test del codice, prove UI con fixture e collaudo dei servizi reali. Le modifiche non sono pubblicate. Verifica applicativa corrente: `test:app` 472/472, type-check e build verdi, lint 0 errori/634 warning. La landing conserva 13 fallimenti e il gate documentale storico resta aperto.
+L’11 dicembre 2026 il collaudo isolato della piattaforma ha confrontato aggiornamento e installazione da zero su Supabase, ripristino dei permessi e isolamento delle aziende. La suite di rilascio ha superato 759 test. Risultati, procedura per un database locale nuovo e limiti del collaudo sono nel [verbale di ricostruzione](./docs/reports/2026-12-11-ricostruzione-piattaforma.md).
 
 Le capability non validate restano disattivate. Drone e blockchain sono laboratori simulati. Le funzioni di certificazione organizzano evidenze e dossier, ma non rilasciano né garantiscono certificazioni ufficiali.
 

@@ -62,7 +62,7 @@ test('admin actions are server-backed and provider health exposes no secret valu
 })
 
 test('P7 migration makes regulatory evidence append-only and excludes demo evidence', () => {
-  const sql = readFileSync('supabase/migrations/20260717050000_p7_regulatory_exports_admin.sql', 'utf8')
+  const sql = readFileSync('supabase/migrations_archive/2026-12-11/20260717050000_p7_regulatory_exports_admin.sql', 'utf8')
   assert.match(sql, /certification_evidence_events/)
   assert.match(sql, /regulatory_events_are_append_only/)
   assert.match(sql, /source_kind IN \('observed', 'imported'\) OR certification_eligible = false/)

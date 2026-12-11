@@ -27,14 +27,44 @@ if [[ "$SERVER_MAJOR" != "$RESTORE_MAJOR" ]]; then
   exit 3
 fi
 
-$PG_RESTORE_BIN --list "$1" >/dev/null
-if [[ -f "$1.sha256" ]]; then
-  shasum -a 256 -c "$1.sha256"
-else
-  echo "Checksum assente per il backup: $1.sha256" >&2
+archive=$1
+if [[ ! -f "$archive.sha256" ]]; then
+  echo "Checksum assente per il backup." >&2
   exit 2
 fi
-$PG_RESTORE_BIN --dbname="$RESTORE_DATABASE_URL" --clean --if-exists --no-owner --no-acl --exit-on-error "$1"
+expected=$(awk 'NR == 1 {print $1}' "$archive.sha256")
+actual=$(shasum -a 256 < "$archive" | awk '{print $1}')
+if [[ ! "$expected" =~ ^[[:xdigit:]]{64}$ || "$expected" != "$actual" ]]; then
+  echo "Checksum del file di ripristino non valido." >&2
+  exit 2
+fi
+
+toc=$("$PG_RESTORE_BIN" --list "$archive")
+if ! grep -Eq ' TABLE public gardens ' <<< "$toc"; then
+  echo "Tabella public.gardens assente nell’archivio." >&2
+  exit 2
+fi
+if ! grep -Eq ' ACL public (TABLE|FUNCTION) ' <<< "$toc"; then
+  echo "Archivio privo degli ACL applicativi richiesti da OrtoMio." >&2
+  exit 2
+fi
+
+# Per il ripristino completo si usa un database nuovo da template0.
+# I ruoli e le estensioni Supabase devono essere disponibili sul cluster target.
+target_empty=$("$PSQL_BIN" "$RESTORE_DATABASE_URL" -XAt -v ON_ERROR_STOP=1 -c "
+  select not exists (select from pg_default_acl) and not exists (
+    select from pg_namespace
+    where nspname not in ('public', 'information_schema') and nspname !~ '^pg_'
+  ) and not exists (
+    select from pg_class where relnamespace = 'public'::regnamespace
+  ) and not exists (
+    select from pg_proc where pronamespace = 'public'::regnamespace
+  )")
+if [[ "$target_empty" != "t" ]]; then
+  echo "Il ripristino integrale richiede un database vuoto." >&2
+  exit 2
+fi
+"$PG_RESTORE_BIN" --dbname="$RESTORE_DATABASE_URL" --single-transaction --exit-on-error "$archive"
 RESTORE_GARDENS_TABLE="$($PSQL_BIN "$RESTORE_DATABASE_URL" -Atc "select to_regclass('public.gardens') is not null")"
 if [[ "$RESTORE_GARDENS_TABLE" != "t" ]]; then
   echo "Restore non valido: public.gardens assente." >&2

@@ -186,6 +186,11 @@ export async function getSoilAnalyses(
   const { data, error } = await query;
 
   if (error) {
+    // Older installations link samples to garden_zones, a different registry
+    // from irrigation_zones. There is no measured sample for this zone ID.
+    if (filters.zoneId && error.code === '42703' && /\bsoil_analysis\.zone_id\b/.test(error.message)) {
+      return [];
+    }
     throw new Error(`Failed to fetch soil analyses: ${error.message}`);
   }
 

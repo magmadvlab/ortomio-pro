@@ -17,7 +17,7 @@ CREATE TABLE public.individual_plant_operations (
 );
 CREATE TABLE public.treatment_register (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, garden_id uuid REFERENCES public.gardens(id),
-  product_name text NOT NULL, treatment_date date NOT NULL, dosage numeric, dosage_unit text,
+  crop_name text NOT NULL, product_name text NOT NULL, treatment_date date NOT NULL, dosage numeric, dosage_unit text,
   pre_harvest_interval_days integer, created_at timestamptz DEFAULT now()
 );
 CREATE TABLE public.phyto_inventory (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), garden_id uuid REFERENCES public.gardens(id), quantity numeric NOT NULL DEFAULT 0);
