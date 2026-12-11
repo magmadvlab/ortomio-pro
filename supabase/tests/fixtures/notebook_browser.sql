@@ -24,5 +24,7 @@ select id,id,'Piano comune','seasonal','2027-01-01','2027-12-31','[{"treatmentTy
 insert into public.gardens(id,name,user_id) values('10000000-0000-4000-8000-000000000001','Nord · secondo orto','00000000-0000-4000-8000-000000000001');
 insert into public.farm_parcels(garden_id,farm_id,name,area_ha,source)
 values('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','Sud',3,'manual');
+insert into public.farm_parcels(id,garden_id,farm_id,name,area_ha,source)
+select '53333333-0000-4000-8000-000000000001',id,id,'Campo prova 186',2,'manual' from public.gardens where id='00000000-0000-4000-8000-000000000001';
 notify pgrst,'reload schema';
 commit;

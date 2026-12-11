@@ -34,6 +34,10 @@ type FertilizationSourceRow = NotebookRow | {
   application_date:string; fertilizer_name:string; dosage:number; dosage_unit:string
 }
 export type NotebookData = Partial<Record<Exclude<Source,'fertilizer_application_logs'>, NotebookRow[]>> & {
+  notebook_operation_records?: {
+    id:string; operation:string; occurred_on:string; parcel_ids:string[]; operator_ids:string[]; equipment_ids:string[]
+    details:Record<string,string|number|boolean>; notes:string
+  }[]
   fertilizer_application_logs?:FertilizationSourceRow[]
 }
 export const notebookSources = Object.keys(sources) as Source[]

@@ -373,7 +373,7 @@ function Notebook() {
             </Link>
           )}
           {selectedOperation && notebookOperationForms[tab] && <PersistentOperation
-            key={[garden,year,parcel,tab].join(':')} garden={garden} year={year} parcel={parcel} operation={tab}
+            key={[garden,year,parcel,tab].join(':')} garden={garden} year={year} parcel={parcel} operation={tab} selectedId={detail.startsWith('operation:')?detail.slice(10):undefined}
             today={today} readOnly={archived || basic} plots={[...parcels].map(([id,name])=>({id,name}))}/>}
           {tab === 'Concimazioni' && !creatingFertilization && !archived &&
             <Link href={notebookHref({...location, detail: 'nuova'})} className={primary+' my-3 inline-flex items-center gap-1'}>

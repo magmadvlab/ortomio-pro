@@ -28,7 +28,7 @@ def test_cluster(directory):
     try:
         if query("select current_setting('data_directory') where inet_server_addr() is null") != str(data):
             raise RuntimeError("Unexpected database")
-        files = [ROOT / "supabase/tests/fixtures" / name for name in ("notebook_shared.sql", "notebook_stock_base.sql", "notebook_planning_base.sql")]
+        files = [ROOT / "supabase/tests/fixtures" / name for name in ("notebook_shared.sql", "notebook_stock_base.sql", "notebook_planning_base.sql", "notebook_dispatch_base.sql")]
         files += [ROOT / "supabase/migrations" / name for name in (
             "20261209243000_notebook_production_receipts.sql", "20261209244000_notebook_crop_plan_imports.sql",
             "20261209251000_notebook_settings.sql")]

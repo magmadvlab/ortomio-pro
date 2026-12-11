@@ -2,6 +2,14 @@
 
 Base di intervento `1c084d58344a1429eed05ff0e89a8123dbbc2ebe`. Worktree dedicato su NETAC. La PR #184 è stata integrata il 9 dicembre. Le verifiche descritte nei documenti precedenti sono storico.
 
+## Operazioni esportate e raccolte per il DDT
+
+La correzione parte dal merge della #186 su main. La prova in Chromium registra un’irrigazione e una raccolta con dati sintetici. Verifica una sola riga per l’irrigazione nel PDF standard, in CSV, in JSON, nei tre documenti interni allo ZIP e in SRA01. Controlla appezzamento, quantità e unità e ripete le richieste da un account di un’altra azienda. Per la raccolta registra 12 kg, spedisce 5 kg, ripete la richiesta di emissione e verifica una sola riga sul DDT e 7 kg residui dopo un nuovo accesso.
+
+La prova passa in sviluppo e su una build Next.js di staging eseguita sul Mac con una seconda istanza Supabase indipendente. Entrambi gli ambienti usano dati sintetici e traffico limitato al loopback. Il test SQL verifica anche il completamento esplicito di una raccolta storica conservando i dettagli originali e il rifiuto di una spedizione superiore alla disponibilità. Il test precedente delle uscite da harvest_logs continua a passare.
+
+Per ripetere il collaudo eseguire `scripts/test-notebook-operation-flows.mjs` con le fixture browser isolate e l’origine d’app appropriata. Il test storico fa parte di `scripts/test-notebook-registers.py`. Al rilascio, applicare prima la migrazione 20261211130000 e poi il client compatibile. Per un rollback dopo la prima spedizione da una raccolta del Quaderno, sospendere le nuove emissioni, conservare le righe DDT e i riferimenti operation_id e ripristinare insieme client e schema su un clone verificato. Il vecchio client non presenta tutte le nuove origini.
+
 ## P0 · Inventario alla base
 
 Le chiavi iniziano con `ortomio:qdc:`, versione `v1`, seguita dalla coppia JSON [utente, orto]. Le sottochiavi di campagna dipendono dalla chiave dei cicli. La preferenza di navigazione `ortoLastUsedGardenId` non contiene registrazioni.

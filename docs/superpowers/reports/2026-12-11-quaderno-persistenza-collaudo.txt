@@ -94,3 +94,15 @@ Schema già normalizzato PG17       PASS entrambe le migrazioni pilota con conse
 notebook_production_copy.sql       DO / ROLLBACK su PG17 e PG18, replay partite e CSV, tenant, ZIP
 Chromium, build locale             PASS script test-notebook-browser.mjs su quattro account e landing anonima
 Profili PDF via HTTP/pdftotext     PASS catasto-rotazioni, contoterzisti, piemonte-sra24, lombardia
+
+Operazioni esportate e raccolte utilizzabili nel DDT · base 2f0418e9
+PASS npm run test:release (758 test, 0 fallimenti)
+PASS npm run type-check, build Next.js; lint 0 errori, 635 avvisi
+PASS test-notebook-registers.py su PG18, inclusa notebook_harvest_dispatch.sql
+PASS PG17 staging: raccolta storica, conservazione dei dati originali, replay, quantità residua e isolamento
+PASS PG17 staging: regressione preesistente notebookProductionDispatches.sql, origine harvest_logs
+PASS Chromium sviluppo e build staging su database separati, esclusivamente sintetici
+  Irrigazione verificata in PDF, CSV, JSON, ZIP (tre formati) e SRA01, una volta per documento
+  Raccolta di 12 kg, DDT da 5 kg, reinvio della stessa richiesta, residuo di 7 kg al nuovo accesso
+  Richieste ad altro orto respinte per tutti i formati
+PASS Chromium staging: completamento esplicito di una raccolta storica, selezionabile per il DDT

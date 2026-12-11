@@ -6,6 +6,9 @@ import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campa
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
+import { planPages } from './cultivationPlan'
+import { notebookOperationForms } from './notebookOperationForms'
+import type { NotebookEntry, NotebookData } from './campaignNotebookService'
 import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
 import { contextOf, detailOf, totalApplied } from './notebookChecks'
@@ -14,7 +17,7 @@ export const notebookVersion = 'ortomio-notebook-v1'
 const nullableText = z.string().nullable()
 const amount = z.number().finite().nullable()
 const rowSchema = z.strictObject({
-  date:z.iso.date(), kind:z.enum(kinds), title:z.string(), sourceTable:z.string(), sourceId:z.string(),
+  date:z.iso.date(), kind:z.enum([...kinds,'Operazione']), title:z.string(), sourceTable:z.string(), sourceId:z.string(),
   parcelId:z.string(), parcel:z.string(), crop:z.string(), cuaa:nullableText, farm:nullableText,
   fieldRowId:nullableText, bedRowId:nullableText, zoneId:nullableText,
   time:nullableText, eppo:nullableText, bbch:amount, product:nullableText, registrationNumber:nullableText,
@@ -24,6 +27,7 @@ const rowSchema = z.strictObject({
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
+  operationDetails:z.string().optional(),operationWaterDetails:z.string().optional(),
   quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
   reason:nullableText, notes:nullableText, warnings:z.string(), revision:amount,
   voidedAt:nullableText, voidReason:nullableText,
@@ -109,6 +113,30 @@ export function exportUnitLabel(units: {id:string;name:string}[]):string {
   return units.map(unit => units.length > 1 && unit.name !== unit.id ? `${unit.name} [${unit.id}]` : unit.name).join(', ')
 }
 
+const operationKinds:Record<string,NotebookEntry['kind']|undefined>={
+  Irrigazioni:'Irrigazione',Raccolte:'Raccolta',Semine:'Semina',Trapianti:'Trapianto',Lavorazioni:'Lavorazione',
+}
+
+function operationEntries(data:NotebookData) {
+  const names=new Map(data.farm_parcels?.map(plot=>[plot.id,plot.name]))
+  return (data.notebook_operation_records??[]).filter(row=>row.operation!=='Calcola botte').map(row=>{
+    const d=row.details
+    const units=row.parcel_ids.map(id=>({id,name:String(names.get(id)??id)}))
+    const labels=notebookOperationForms[row.operation]?.fields??[]
+    const description=(water:boolean)=>labels.filter(([key])=>d[key]!=null && ['waterRate','waterTotal'].includes(key)===water).map(([key,label])=>
+      label+' '+(typeof d[key]==='boolean'?(d[key]?'Sì':'No'):String(d[key]))).join(' · ')
+    const kind=operationKinds[row.operation]??'Operazione'
+    const quantity=row.operation==='Irrigazioni'?d.waterTotal:d.quantity??d.amount
+    const unit=row.operation==='Irrigazioni'?'m³':d.unit??d.amountUnit
+    return {date:row.occurred_on,kind,title:row.operation,
+      sourceTable:'notebook_operation_records',sourceId:row.id,parcelId:units.length===1?units[0].id:'',
+      parcel:exportUnitLabel(units),productionUnits:units,crop:'',warnings:[] as string[],fertilization:undefined,
+      details:{notes:row.notes,operationDetails:description(false),operationWaterDetails:description(true),product_name:typeof d.product==='string'?d.product:null,method:typeof d.method==='string'?d.method:null,
+        quantity:typeof quantity==='number'?quantity:null,unit:typeof unit==='string'?unit:null,
+        operator_name:row.operator_ids?.join(', ')||null,equipment_name:row.equipment_ids?.join(', ')||null} as NotebookEntry['details']}
+  })
+}
+
 export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id?:string}, phyto:boolean,
   period:{from?:string|null;to?:string|null;includeVoided?:boolean;sharedIds?:string[];v2?:boolean;snapshot?:import("./campaignNotebookService").NotebookData}) {
   if(!garden.user_id) throw new Error('export_owner_required')
@@ -121,7 +149,14 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     if(result.error && result.error.code!=='PGRST202') throw new Error('export_snapshot_unavailable')
     if(!result.error&&Array.isArray(result.data?.treatment_register)) data=result.data
   }
-  data??=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
+  if (!data) {
+    data=await loadNotebookData(db,garden.id,garden.user_id,phyto,period.sharedIds)
+    if (!phyto && !period.sharedIds) {
+      data.notebook_operation_records=await planPages(offset=>db.from('notebook_operation_records')
+        .select('id,operation,occurred_on,parcel_ids,operator_ids,equipment_ids,details,notes')
+        .eq('garden_id',garden.id).order('id').range(offset,offset+99))
+    }
+  }
   const parcels=new Map(data.farm_parcels?.map(p=>[p.id,p]))
   const ids=[...new Set((data.farm_parcels??[]).map(p=>String(p.farm_id)))]
   const farms=new Map<string,{cuaa:string;legal_name:string}>()
@@ -130,7 +165,8 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     if(result.error) throw new Error('export_source_unavailable:farm_profiles')
     for(const f of result.data??[]) farms.set(f.id,f)
   }
-  const rows=buildEntries(data,period.includeVoided).filter(e=>
+  const entries=[...buildEntries(data,period.includeVoided),...(!phyto&&!period.sharedIds?operationEntries(data):[])]
+  const rows=entries.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId)).filter(e=>
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
   ).map(({date,kind,title,sourceTable,sourceId,parcelId,parcel,productionUnits,fertilization,crop,details:d,warnings})=>{
     const ctx=contextOf(d), detail=detailOf(d)
@@ -168,6 +204,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       unit:d.unit??(d.liters_applied!=null?'L':null),durationMinutes:d.duration_minutes??null,variety:d.variety??null,plants:d.plants_count??null,
       reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
+      ...(sourceTable==='notebook_operation_records'?{operationDetails:d.operationDetails,operationWaterDetails:d.operationWaterDetails}:{}),
       ...qdcaColumns(sourceTable,date,d),
       ...fertilizerExport,
       ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
@@ -192,6 +229,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
 }
 
 const columns:Record<string,string>={
+  operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
   historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',
   firstNote:'Prima annotazione',medium:'Supporto',converted:'Conversione',cropHa:'Coltura (ha)',fraction:'Porzione',
   latitude:'Lat.',longitude:'Lon.',reference:'Riferimento',labelVersion:'Etichetta',fertilizerKind:'Tipo concime',
@@ -216,7 +254,7 @@ const columns:Record<string,string>={
 
 export type NotebookPdfSection = { title: string; rows: string[][] }
 
-const pdfWaterColumns = new Set(['mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
+const pdfWaterColumns = new Set(['operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
 
 export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
@@ -264,10 +302,10 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     Semina:'Semine',Trapianto:'Trapianti',Trattamento:'Difesa fitosanitaria',
     Concimazione:'Fertilizzazioni',Irrigazione:profile?.irrigationSection??'Irrigazioni',Lavorazione:'Lavorazioni del suolo',Raccolta:'Raccolte',
   }
-  for(const kind of kinds) {
+  for(const kind of [...kinds,'Operazione']) {
     const rows=envelope.rows.filter(row=>row.kind===kind)
-    if (!rows.length && (!profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
-    sectionRows((profile?measureSections[kind]:kind)+' ('+rows.length+')',rows.map(row=>[
+    if (!rows.length && (kind==='Operazione' || !profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
+    sectionRows((profile?(measureSections[kind]??kind):kind)+' ('+rows.length+')',rows.map(row=>[
       String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
       Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='' &&
         (printWater || (!pdfWaterColumns.has(key) && !(row.kind==='Irrigazione' && (key==='quantity'||key==='unit')))))

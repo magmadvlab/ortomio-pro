@@ -68,9 +68,13 @@ Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova regis
 
 In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
 
+Le operazioni registrate nel Quaderno compaiono anche nelle stampe standard, nei file CSV e JSON e nella copia ZIP privata dell’orto.
+
 ## Partite di produzione
 
 Apri **Quaderno → Rintracciabilità → Partite di produzione**. In **Produzioni aziendali** trovi le raccolte dell’orto, con la quantità caricata e quella ancora disponibile per un’uscita.
+
+In **Operazioni → Raccolte**, indica prodotto, quantità raccolta e unità di misura. Per una raccolta storica incompleta, apri la registrazione e scegli **Completa lotto** dopo aver inserito i dati mancanti. La raccolta diventa disponibile per il DDT con le unità produttive originali.
 
 1. Scegli **Nuova partita di produzione** e indica la data. Il numero DDT mostrato è una proposta. Usa **Ricalcola numero DDT** per aggiornare la proposta.
 2. Indica il destinatario e la qualifica. Puoi riportare un altro documento fiscale e aggiungere una nota. L’opzione **Indica la nota come condivisibile** registra una preferenza nella scheda.
@@ -78,7 +82,7 @@ Apri **Quaderno → Rintracciabilità → Partite di produzione**. In **Produzio
 4. Premi **Salva partita**. Il sistema assegna il DDT definitivo in ordine progressivo per orto e anno. Se nel frattempo è stata salvata un’altra uscita, il numero definitivo può differire dalla proposta. La somma delle uscite da una raccolta non può superarne la quantità disponibile.
 5. In **Produzioni in uscita**, filtra per DDT, produzione agricola, unità produttiva o anno. Apri la riga per rileggere quantità, colli e destinazione, quindi usa **Raccolta di origine** per consultare la registrazione collegata.
 
-Le partite e le quantità residue sono consultabili anche da una nuova sessione dello stesso account. La vista delle produzioni in ingresso sarà disponibile in una fase successiva.
+Le partite e le quantità residue sono consultabili anche da una nuova sessione dello stesso account.
 
 ## Stampe
 
