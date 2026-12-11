@@ -80,7 +80,7 @@ export function NotebookDossier({garden,year,readOnly,parcels,entries,allCampaig
       actions={id=><><button type="button" className="ml-2 underline" aria-expanded={selectedDocument===id}
         onClick={()=>setSelectedDocument(selectedDocument===id?'':id)}>Schede collegate</button>
         {selectedDocument===id && <FileTargets key={id} garden={garden} year={docs.find(doc=>doc.id===id)?.campaign??year}
-          entries={entries} documentId={id} readOnly={readOnly||!!docs.find(doc=>doc.id===id)?.company_document}/>}</>}/>}
+          entries={entries} documentId={id} company={!!docs.find(doc=>doc.id===id)?.company_document} readOnly={readOnly}/>}</>}/>}
     {!readOnly&&(!allCampaigns||creating)&&<form onSubmit={event=>{
       event.preventDefault()
       const form=event.currentTarget
@@ -104,9 +104,9 @@ export function NotebookDossier({garden,year,readOnly,parcels,entries,allCampaig
         {allCampaigns&&<label>Validità dal<input type="date" name="valid_from" className={control}/></label>}
         <label>Valido fino al<input type="date" name="valid_until" className={control}/></label>
         <label>Sostituisce<select name="supersedes" className={control}><option value="">Nuovo documento</option>
-          {docs.filter(doc=>(!allCampaigns||doc.company_document)&&doc.campaign===year&&!docs.some(d=>d.supersedes===doc.id)).map(doc=><option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label>
+          {docs.filter(doc=>!doc.source_garden&&(!allCampaigns||doc.company_document)&&doc.campaign===year&&!docs.some(d=>d.supersedes===doc.id)).map(doc=><option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label>
         <label>Motivo della sostituzione<input name="reason" maxLength={500} className={control}/></label>
-        <label className="min-w-0">PDF, PNG o JPEG fino a 4 MB<input name="file" type="file" accept="image/jpeg,image/png,application/pdf" className={control} required/></label>
+        <label className="min-w-0">{allCampaigns?'PDF fino a 4 MB':'PDF, PNG o JPEG fino a 4 MB'}<input name="file" type="file" accept={allCampaigns?'application/pdf':'image/jpeg,image/png,application/pdf'} className={control} required/></label>
         <button className={primary}>Archivia documento</button>
         {allCampaigns&&<button type="button" onClick={()=>setCreating(false)}>Annulla</button>}
       </fieldset>

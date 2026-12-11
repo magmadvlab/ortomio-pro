@@ -87,16 +87,25 @@ function RecordFileList({garden,year,readOnly,target}:Props & {target:DocumentTa
   </div>
 }
 
-export function FileTargets({garden,year,documentId,entries,readOnly}:Props & {documentId:string;entries:NotebookEntry[]}){
-  const [section,setSection]=useState<DirectorySection|'operations'>('farm_parcels')
+export function FileTargets({garden,year,documentId,entries,readOnly,company=false}:Props & {documentId:string;entries:NotebookEntry[];company?:boolean}){
+  const [section,setSection]=useState<DirectorySection|'operations'>(company?'farm_profiles':'farm_parcels')
   const [selected,setSelected]=useState<string[]>([])
   const [revision,setRevision]=useState(0)
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const links=useList(()=>pages<LinkRow>(offset=>client().from('notebook_document_links').select('document_id,target_table,target_id,event_kind,label')
     .eq('garden_id',garden).eq('document_id',documentId).order('target_table').order('target_id').order('event_kind').range(offset,offset+99)),[garden,documentId,revision])
-  const choices=useList(async()=>readOnly?[]:section==='operations'?entries.map(operationTarget):
-    (await directoryRows(client(),garden,section)).map(r=>recordTarget(section,r)),[garden,section,entries,readOnly])
+  const choices=useList(async()=>{
+    if(readOnly)return []
+    if(section==='operations')return entries.map(operationTarget)
+    const db=client()
+    const rows=await directoryRows(db,garden,section)
+    if(!company)return rows.map(row=>recordTarget(section,row))
+    const plots=await pages<{farm_id:string}>(offset=>db.from('farm_parcels').select('farm_id')
+      .eq('garden_id',garden).order('id').range(offset,offset+99))
+    const farms=new Set(plots.map(plot=>plot.farm_id))
+    return rows.filter(row=>farms.has(row.id)).map(row=>recordTarget(section,row))
+  },[garden,section,entries,readOnly,company])
   const key=(t:DocumentTarget)=>[t.target_table,t.target_id,t.event_kind].join(':')
   const mutate=async(action:()=>PromiseLike<{error:unknown}>)=>{
     setBusy(true);setError('')
@@ -116,9 +125,9 @@ export function FileTargets({garden,year,documentId,entries,readOnly}:Props & {d
       </div>
     })}
     {!readOnly&&<fieldset disabled={busy} className="space-y-2">
-      <label>Tipo di scheda<select className={control} value={section} onChange={e=>{setSection(e.target.value as typeof section);setSelected([])}}>
+      {company?<p>Collega il PDF all’azienda per consultarlo dagli altri orti associati.</p>:<label>Tipo di scheda<select className={control} value={section} onChange={e=>{setSection(e.target.value as typeof section);setSelected([])}}>
         {Object.entries(directorySections).map(([v,n])=><option key={v} value={v}>{n}</option>)}<option value="operations">Operazioni</option>
-      </select></label>
+      </select></label>}
       <div className="max-h-48 overflow-auto">{choices.rows.filter(t=>!links.rows.some(l=>key(l)===key(t))).map(t=>
         <label key={key(t)} className="flex items-center gap-2 py-1"><input type="checkbox" checked={selected.includes(key(t))}
           onChange={e=>setSelected(e.target.checked?[...selected,key(t)]:selected.filter(v=>v!==key(t)))}/>{t.label}</label>)}</div>

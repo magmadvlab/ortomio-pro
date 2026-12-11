@@ -12,7 +12,7 @@ test('scrittura e consultazione conservano data, programma e sole unità selezio
   const db={rpc:async(...args:unknown[])=>{calls.push(args);return {data:'area',error:null}}} as unknown as Pick<SupabaseClient,'rpc'>
   const one:ProductionCycle={id:'one',parcel:'p',year:2026,area:1,fields:{},flags:[]}
   await saveIrrigationArea(db,'orto',2026,area,[one,{...one,id:'other'}])
-  assert.deepEqual(calls,[['save_notebook_irrigation_area',{p_garden:'orto',p_campaign:2026,p_area:area,p_cycles:[one]}]])
+  assert.deepEqual(calls,[['save_notebook_irrigation_area',{p_garden:'orto',p_revision:0,p_campaign:2026,p_area:area,p_cycles:[one]}]])
   assert.equal(area.recordedAt,'2026-03-02T00:00:00Z')
   assert.equal(area.effectiveOn,'2026-03-01')
 })

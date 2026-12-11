@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { documentViews, documentView, validDuringYear, type DocumentView } from '@/services/notebookDocumentViews'
-import { targetHref, type DocumentTarget } from '@/services/notebookDirectory'
+import { notebookHref } from '@/services/workspaceNavigation'
+import { directoryTab, targetHref, type DocumentTarget } from '@/services/notebookDirectory'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
 import { control, secondary } from './FarmProfileForm'
 
@@ -58,7 +59,7 @@ export function NotebookDocumentTable({docs, associations, garden, year, entries
       <tbody>{visible.map(doc=>{
         const targets = (byDocument.get(doc.id) ?? []).filter(target=>documentView(target)===view)
         return <tr key={doc.id} className="border-b align-top">
-          <td className="p-2">{doc.title}{doc.source_garden? <Link className="ml-2 underline" href={'/app/quaderno?garden='+doc.source_garden+'&tab=Anagrafiche+e+documenti&detail=documents:'+doc.id}>Apri fascicolo di origine</Link>:actions(doc.id)}</td>
+          <td className="p-2">{doc.title}{doc.source_garden? <Link className="ml-2 underline" href={notebookHref({garden:doc.source_garden,year:doc.campaign,tab:directoryTab,detail:'documents:'+doc.id})}>Apri fascicolo di origine</Link>:actions(doc.id)}</td>
           <td className="p-2">{targets.map(target=>target.label).join(', ') || (doc.company_document ? 'Azienda' : 'Da classificare')}</td>
           <td className="p-2">{targets.map(target=>{
             const href=targetHref(garden,year,target,entries)
