@@ -1,6 +1,8 @@
 \ir p1_security_fixture.sql
 alter table public.gardens add column archived_at timestamptz;
 alter table public.roles add column permissions jsonb not null default '[]';
+alter table public.garden_assignments drop constraint garden_assignments_garden_id_fkey,
+  add foreign key(garden_id) references public.gardens on delete cascade;
 alter table public.garden_assignments add column access_level text not null default 'ReadOnly';
 create table public.farm_parcels(id uuid primary key,garden_id uuid not null references public.gardens on delete cascade);
 create table public.nutrition_schedules(id uuid primary key,garden_id uuid not null references public.gardens on delete cascade,

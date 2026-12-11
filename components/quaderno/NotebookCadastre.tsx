@@ -3,19 +3,15 @@
 import Link from 'next/link'
 import { useProductionCycles } from './useProductionCycles'
 import { loadProductionCycles } from '@/services/productionCycleStorage'
-import { useState,useCallback,useSyncExternalStore,useRef } from 'react'
+import { useState,useRef } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import type { PlanContext } from '@/services/cultivationPlan'
-import { productionCycleKey } from '@/services/productionCycleRegister'
-import { cadastralIdentity,readCadastre,validateCadastralParcel,type CadastralParcel } from '@/services/notebookCadastre'
+import { saveRegister } from '@/services/notebookSharedRegister'
+import { useSharedRegister } from './useSharedRegister'
+import { cadastralIdentity,validateCadastralParcel,type CadastralParcel } from '@/services/notebookCadastre'
 import { notebookHref } from '@/services/workspaceNavigation'
 import { control,primary,secondary } from './FarmProfileForm'
 
-const changed='ortomio-notebook-cadastre'
-function subscribe(listener:()=>void){
-  for(const event of [changed,'storage','ortomio-production-cycles'])window.addEventListener(event,listener)
-  return ()=>{for(const event of [changed,'storage','ortomio-production-cycles'])window.removeEventListener(event,listener)}
-}
 const labels=[
   ['municipality','Comune catastale'],['belfiore','Codice Belfiore'],['section','Sezione censuaria'],
   ['sheet','Foglio'],['number','Particella'],['subparcel','Subalterno'],
@@ -25,14 +21,10 @@ const empty={id:'',municipality:'',belfiore:'',section:'',sheet:'',number:'',sub
 
 export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:boolean}){
   const {user}=useAuth()
-  const cycleKey=user?.id&&productionCycleKey(user.id,location.garden)
-  const key=cycleKey&&cycleKey+':cadastre'
-  const registry=useProductionCycles(location.garden,user?.id)
-  const read=useCallback(()=>{
-    try{return key?localStorage.getItem(key):null}
-    catch{return 'invalid'}
-  },[key])
-  const raw=useSyncExternalStore(subscribe,read,()=>null)
+  const key=user?.id
+  const registry=useProductionCycles(location.garden,key)
+  const shared=useSharedRegister<CadastralParcel>('notebook_cadastre_register',key,location.garden)
+  const [draftRevision,setDraftRevision]=useState(0)
   const [draft,setDraft]=useState<CadastralParcel>()
   const [filters,setFilters]=useState<Record<string,string>>({})
   const [error,setError]=useState('')
@@ -42,7 +34,9 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
   try {
     if(registry.error)return <p role="alert">Lettura dei cicli non riuscita. <button onClick={registry.refresh}>Riprova</button></p>
     if(!registry.cycles)return <p role="status">Caricamento dei cicli…</p>
-    const saved=readCadastre(raw)
+    if(shared.error)return <p role="alert">{shared.error} <button onClick={shared.refresh}>Riprova</button></p>
+    if(!shared.rows)return <p role="status">Caricamento del catasto…</p>
+    const saved=shared.rows
     const cycles=registry.cycles
     const cycleById=new Map(cycles.map(cycle=>[cycle.id,cycle]))
     const legacy=(data.farm_parcels??[]).flatMap(plot=>{
@@ -71,11 +65,11 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
     return <section className="space-y-4">
       <nav className="flex flex-wrap gap-2" aria-label="Gestione catasto">
         <button type="button" className={secondary} onClick={()=>{setDraft(undefined);setError('')}}>Elenco</button>
-        {!readOnly&&key&&<button type="button" className={primary} onClick={()=>{setDraft({...empty,id:crypto.randomUUID()});setError('');setNotice('')}}>Nuova particella catastale</button>}
+        {!readOnly&&key&&<button type="button" className={primary} onClick={()=>{setDraftRevision(0);setDraft({...empty,id:crypto.randomUUID()});setError('');setNotice('')}}>Nuova particella catastale</button>}
       </nav>
       {notice&&<p role="status">{notice}</p>}
       {error&&<p role="alert">{error}</p>}
-      {draft&&!readOnly&&key&&cycleKey ? <form className="space-y-4" onSubmit={async event=>{
+      {draft&&!readOnly&&key ? <form className="space-y-4" onSubmit={async event=>{
         event.preventDefault()
         if(pending.current)return
         const form=new FormData(event.currentTarget)
@@ -87,15 +81,11 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
           })}
         pending.current=true;setBusy(true);setError('')
         try {
-          if(!navigator.locks)throw Error('Apri il Quaderno su localhost o HTTPS per salvare.')
-          await navigator.locks.request(key,async()=>{
-            const current=readCadastre(localStorage.getItem(key))
-            const validated=validateCadastralParcel(candidate,current,await loadProductionCycles(location.garden))
-            localStorage.setItem(key,JSON.stringify([...current.filter(row=>row.id!==validated.id),validated]))
-          })
-          window.dispatchEvent(new Event(changed))
-          setDraft(undefined);setNotice('Particella catastale salvata in questo browser.')
-        } catch(cause){setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
+          const validated=validateCadastralParcel(candidate,saved,await loadProductionCycles(location.garden))
+          await saveRegister('save_notebook_cadastre',{p_garden:location.garden,p_row:validated},draftRevision)
+          shared.refresh()
+          setDraft(undefined);setNotice('Particella catastale salvata nel registro condiviso.')
+        } catch(cause){shared.refresh();setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
         finally{pending.current=false;setBusy(false)}
       }}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2" key={draft.id}>
@@ -137,7 +127,7 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
             <th key={label} scope="col" className="border-b p-2">{label}</th>)}</tr></thead>
           <tbody>{visible.map(row=><tr key={row.id} className="border-b align-top">
             <td className="p-2">{[row.municipality,row.section,row.sheet,row.number,row.subparcel].filter(Boolean).join(' / ')}
-              {!readOnly&&key&&<button type="button" className="ml-2 underline" onClick={()=>{setDraft(row.area?row:{...row,id:crypto.randomUUID()});setError('');setNotice('')}}>
+              {!readOnly&&key&&<button type="button" className="ml-2 underline" onClick={()=>{setDraftRevision(saved.find(item=>item.id===row.id)?.revision??0);setDraft(row.area?row:{...row,id:crypto.randomUUID()});setError('');setNotice('')}}>
                 {row.area?'Modifica':'Completa scheda'}
               </button>}</td>
             <td className="p-2">{row.area?format(row.area):'Da indicare'}</td>
