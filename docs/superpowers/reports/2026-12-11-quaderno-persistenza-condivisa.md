@@ -32,3 +32,7 @@ Sospendere scritture e trasferimenti prima di cambiare versione. Conservare snap
 ## P1 · Primo collaudo delle deleghe
 
 Su PostgreSQL 18, eseguiti fixture notebook_shared.sql, migrazione notebook_access.sql e test notebook_access.sql con ON_ERROR_STOP. Esito DO/ROLLBACK. Verificati titolare, delegato abilitato, sola lettura, estraneo, secondo orto, archiviazione e privilegi diretti. La navigazione ai dati delegati richiede anche il collegamento al selettore del Quaderno.
+
+## P2–P4 · Catasto, rotazioni e fertilizzazione
+
+Migrazioni correttive successive alle tre predisposte. Le viste con privilegi dell’invocante leggono ciascun aggregato nella stessa query. La revisione del modulo viene mantenuta fino al salvataggio. La rotazione conserva una copia delle fasi al momento della conferma. La RPC di fertilizzazione verifica cicli e piano, senza accessi al magazzino. Eseguito notebook_registers.sql con ON_ERROR_STOP su schema sintetico. Replay triplo, conflitti, FK, dati storici e cancellazione dell’orto con vincoli differiti verificati. La prima prova di cancellazione ha rilevato una FK della fixture difforme dallo schema reale. Corretta la fixture. Superati 14 test TypeScript mirati su catasto, raggruppamento, aree e classificatore.
