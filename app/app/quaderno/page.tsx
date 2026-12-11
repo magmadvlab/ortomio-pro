@@ -154,6 +154,7 @@ function Notebook() {
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
   const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab===directoryTab ? (patch.garden ? detail.split(':')[0] : detail) : tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
+  const [pacControls,setPacControls]=useState({sra:true,eco:true})
   const [nitrateControlEnabled,setNitrateControlEnabled]=useState(true)
   const [highlightFilters,setHighlightFilters]=useState(true)
   const [stockEnabled,setStockEnabled]=useState(true)
@@ -204,7 +205,7 @@ function Notebook() {
         readOnly ? [] : loadExecutionPlans(db,garden).catch(()=>null),
         readNotebookSettings(db,garden,true),
       ])
-      if(current){setNitrateControlEnabled(settings.nitrate_control_enabled);setHighlightFilters(settings.highlight_search_filters);setStockEnabled(settings.stock_management_enabled);setStockThreshold(settings.stock_residue_threshold);setShowSheets(settings.show_treatment_sheets);setCalendar({garden,start:settings.campaign_start});setLoadedGarden(garden);setRecords(records.rows);setMode(records.mode);setInventory(items);setPlans(executionPlans)}
+      if(current){setPacControls({sra:settings.sra_control_enabled,eco:settings.eco_control_enabled});setNitrateControlEnabled(settings.nitrate_control_enabled);setHighlightFilters(settings.highlight_search_filters);setStockEnabled(settings.stock_management_enabled);setStockThreshold(settings.stock_residue_threshold);setShowSheets(settings.show_treatment_sheets);setCalendar({garden,start:settings.campaign_start});setLoadedGarden(garden);setRecords(records.rows);setMode(records.mode);setInventory(items);setPlans(executionPlans)}
     }
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
@@ -336,7 +337,7 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Impostazioni' ? <NotebookSettingsPanel onNitrateControl={setNitrateControlEnabled} onHighlightFilters={setHighlightFilters} onStockEnabled={setStockEnabled} onStockThreshold={setStockThreshold} onSheets={setShowSheets} onCalendar={start=>setCalendar({garden,start})} key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
+        {tab==='Impostazioni' ? <NotebookSettingsPanel onPacControls={setPacControls} onNitrateControl={setNitrateControlEnabled} onHighlightFilters={setHighlightFilters} onStockEnabled={setStockEnabled} onStockThreshold={setStockThreshold} onSheets={setShowSheets} onCalendar={start=>setCalendar({garden,start})} key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
           tab==='Azienda' ? <NotebookCompany location={location}/> :
           tab==='Rintracciabilità'&&detail==='partite' ? <ProductionDispatches campaignStart={start} key={[garden,year,parcel].join(':')}
             location={location} today={today} readOnly={archived} plots={(data.farm_parcels??[]).map(row=>({
@@ -379,8 +380,9 @@ function Notebook() {
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
           <NotebookGraphicAreaControl key={'graphic:'+garden+':'+parcel+':'+revision} garden={garden} parcel={parcel}/>
-          <NotebookPacControl key={'pac:'+garden+':'+revision} garden={garden} year={year} period={period} parcel={parcel}
-            parcels={parcels} events={[...filtered,...campaignOperations]}/>
+          {pacControls.sra || pacControls.eco ? <NotebookPacControl enabled={pacControls} key={'pac:'+garden+':'+revision} garden={garden} year={year} period={period} parcel={parcel}
+            parcels={parcels} events={[...filtered,...campaignOperations]}/> :
+            <p className="mb-4 text-sm">Controlli PAC disattivati per questo orto.</p>}
           {nitrateControlEnabled ? <NotebookNitrateControl entries={filtered} parcel={parcel} logs={data?.fertilizer_application_logs}/> :
             <p className="mb-4 text-sm">Controllo nitrati disattivato per questo orto.</p>}
           <NotebookRegisterChecks key={'controlli:'+garden+':'+year} garden={garden} year={year}/>

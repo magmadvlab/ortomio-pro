@@ -127,3 +127,7 @@ Applicare la migrazione additiva nel database isolato. Collaudare dal catalogo a
 ### Attivazione del controllo nitrati
 
 Confrontare prima e dopo due cicli di disattivazione e riattivazione sia un totale calcolabile sia una selezione con analisi incompleta. Verificare persistenza dopo ricarica, dettaglio delle segnalazioni e integrità del registro delle fertilizzazioni.
+
+### Attivazione indipendente dei controlli PAC
+
+Provare le quattro combinazioni su un ciclo con SRA19 documentato ed ECO 5 incompleto. Confrontare le segnalazioni e i dati salvati a ogni passaggio e l’intero prospetto dopo la riattivazione.

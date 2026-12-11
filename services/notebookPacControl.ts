@@ -17,7 +17,10 @@ function codes(text:string) {
 }
 type Event=Pick<ElaborationEntry,'date'|'kind'|'sourceId'|'sourceTable'|'parcelId'|'productionUnits'|'title'>
 
-export function pacChecks(cycles:ProductionCycle[],docs:PacDocument[],events:Event[],plot:string,year:number,period:CampaignPeriod){
+export type PacControls={sra:boolean;eco:boolean}
+
+export function pacChecks(cycles:ProductionCycle[],docs:PacDocument[],events:Event[],plot:string,year:number,period:CampaignPeriod,enabled:PacControls={sra:true,eco:true}){
+  if(!enabled.sra && !enabled.eco)return []
   const selected=cycles.filter(c=>c.parcel===plot && c.year===year)
   const superseded=new Set(docs.map(d=>d.supersedes).filter(Boolean))
   const candidates=docs.filter(d=>d.campaign===year && !superseded.has(d.id) &&
@@ -29,11 +32,15 @@ export function pacChecks(cycles:ProductionCycle[],docs:PacDocument[],events:Eve
     const dated=!!f.start && !!f.end && from<=to
     const evidence=new Map(events.filter(e=>dated && e.date>=from && e.date<=to && matchesNotebookParcel(e,plot))
       .map(e=>[JSON.stringify([e.sourceTable,e.sourceId,e.kind]),e]))
-    const additional=(f.additionalSra??'').split(/[,;\s]+/).filter(Boolean)
-    const flags=[...new Set([...cycle.flags.filter(flag=>codes(flag).length),...additional.filter(code=>/^SRA\d{2}$/i.test(code))])]
+    const additional=(enabled.sra ? f.additionalSra??'' : '').split(/[,;\s]+/).filter(Boolean)
+    const flags=[...new Set([...cycle.flags.filter(flag=>{
+      const code=codes(flag)[0]
+      return code && (code.startsWith('SRA') ? enabled.sra : enabled.eco)
+    }),...additional.filter(code=>/^SRA\d{2}$/i.test(code))])]
     const missing:string[]=[]
     if(additional.some(code=>!/^SRA\d{2}$/i.test(code)))missing.push('Codice SRA aggiuntivo da verificare')
     for(const [family,none,label] of [['SRA',noSra,'SRA'],['ECO',noEco,'ecoschemi']]){
+      if(!(family==='SRA' ? enabled.sra : enabled.eco))continue
       const declared=flags.some(flag=>codes(flag).some(code=>code.startsWith(family)))
       if(!declared && !cycle.flags.includes(none)) missing.push('Dichiarazione '+label+' mancante')
       if(declared && cycle.flags.includes(none)) missing.push('Dichiarazione '+label+' contraddittoria')
@@ -60,6 +67,6 @@ export function pacChecks(cycles:ProductionCycle[],docs:PacDocument[],events:Eve
       if(!evidence.size)gaps.push('Nessuna operazione registrata sul campo nel periodo del ciclo')
       return {flag,files,gaps}
     })
-    return {cycle,missing,measures,events:[...evidence.values()],none:cycle.flags.filter(f=>f===noSra||f===noEco)}
+    return {cycle,missing,measures,events:[...evidence.values()],none:cycle.flags.filter(f=>(enabled.sra&&f===noSra)||(enabled.eco&&f===noEco))}
   })
 }

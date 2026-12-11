@@ -372,7 +372,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al p
 | Azzera giacenze residue | Soglia inclusiva per lotto nella sua unità. Il saldo esatto resta nello storico. |
 | Proponi dose/ha | Attivabile, usa la dose per ettaro del prodotto, modificabile. Il selettore consente anche la minima esplicita per ettaro, con unità propria. |
 | Direttiva nitrati | Controllo attivabile per orto, consultabile per appezzamento e campagna. Segnala le informazioni mancanti. |
-| Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. Mancano i due interruttori generali. |
+| Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. SRA ed ecoschemi possono essere disattivati e riattivati separatamente per orto. |
 | NPK sul secco, reflui liquidi | Scelta per prodotto nell’intervento secondo la base dell’analisi. Manca un’impostazione predefinita aziendale. |
 | Fasi fenologiche BBCH | Registrazione facoltativa con codice nel registro, PDF ed export. Manca un interruttore generale. |
 | Indicazione manuale superficie | Superficie effettiva inseribile nel singolo intervento. Manca un interruttore generale. |
@@ -400,3 +400,7 @@ Migrazione applicata esclusivamente al database isolato. In Chrome locale, un pr
 Applicata la migrazione additiva nel database isolato. Con Next.js e Chrome locali sono stati eseguiti due cicli di disattivazione e riattivazione, ricaricando ogni volta la preferenza salvata. A controllo spento il pannello numerico era assente e il controllo degli intervalli di carenza restava consultabile.
 
 Con due interventi il risultato prima e dopo era 20 kg N/ha su 0,5 ha. Ripetendo la prova dopo l’aggiunta di un terzo intervento privo di percentuale di sostanza secca, il risultato era «n.d.» con 10 kg N documentati e la stessa segnalazione sul passaggio incompleto. Confrontati l’intero testo del pannello con i dettagli aperti e tutte le righe del registro fertilizzazioni. Un secondo appezzamento ha restituito 2 kg N/ha. Build locale e 784 test di rilascio superati. Per ripristinare il comportamento precedente riattivare la preferenza.
+
+### Attivazione indipendente dei controlli PAC
+
+Verificate nel browser locale tutte e quattro le combinazioni degli interruttori, ricaricando le preferenze dopo ogni salvataggio. SRA19 / ACA19 – Azione 1 ha mantenuto la relazione associata e l’esito di disponibilità documentale. ECO 5 ha mantenuto le segnalazioni per fioritura e documento mancanti. Con entrambi i controlli sospesi il controllo nitrati è rimasto accessibile. Dopo la riattivazione il testo dell’intero prospetto coincideva con quello iniziale, compresi i due interventi del ciclo. A ogni passaggio il confronto delle righe di cicli, documenti e operazioni ha confermato la conservazione dei dati. Build locale e 785 test di rilascio superati. Per ripristinare il comportamento precedente riattivare entrambi i controlli nelle impostazioni dell’orto.

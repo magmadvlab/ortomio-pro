@@ -137,3 +137,7 @@ La minima è un dato facoltativo del prodotto con unità propria (kg/ha o L/ha).
 ### Attivazione del controllo nitrati
 
 La preferenza per orto è attiva per impostazione iniziale. La disattivazione sospende il calcolo dei nitrati. La riattivazione riprende il calcolo dalle registrazioni correnti, mantenendo i filtri di appezzamento e campagna applicabili.
+
+### Attivazione indipendente dei controlli PAC
+
+Le preferenze SRA ed ecoschemi sono indipendenti per orto, entrambe attive per impostazione iniziale. Il controllo valuta le sole famiglie abilitate. La riattivazione rilegge le adesioni, le operazioni e le evidenze dalla campagna selezionata.

@@ -55,6 +55,43 @@ try{
   await control.getByText('Periodo di fioritura da documentare',{exact:true}).waitFor()
   await control.getByText('Documento riferito all’impegno e collegato all’appezzamento mancante',{exact:true}).waitFor()
   await control.getByText('Documento · Relazione PAC SRA19 Azione 1',{exact:true}).waitFor()
+  const sraLabel='SRA19 / ACA19 – Azione 1'
+  const ecoLabel='ECO 5'
+  const measure=label=>control.getByText(label,{exact:true}).locator('..')
+  const baseline=await control.textContent()
+  const sraText=await measure(sraLabel).innerText()
+  const ecoText=await measure(ecoLabel).innerText()
+  const snapshot=()=>Promise.all(['notebook_production_cycles','notebook_documents','notebook_operation_records'].map(
+    table=>ok(db.from(table).select('*').eq('garden_id',garden).order('id'))))
+  const original=await snapshot()
+  for(const [sra,eco] of [[false,true],[true,true],[true,false],[false,false],[false,true],[true,true]]){
+    await open('Impostazioni')
+    const sraSwitch=page.getByLabel('Attiva i controlli SRA',{exact:true})
+    const ecoSwitch=page.getByLabel('Attiva i controlli ecoschemi',{exact:true})
+    await sraSwitch.setChecked(sra)
+    await ecoSwitch.setChecked(eco)
+    await page.getByRole('button',{name:'Salva impostazioni'}).click()
+    await page.getByText('Impostazioni salvate.').waitFor()
+    await page.reload()
+    await sraSwitch.waitFor()
+    assert.equal(await sraSwitch.isChecked(),sra)
+    assert.equal(await ecoSwitch.isChecked(),eco)
+    await open()
+    if(sra || eco){
+      await control.getByText(sra?sraLabel:ecoLabel,{exact:true}).waitFor()
+      if(sra)assert.equal(await measure(sraLabel).innerText(),sraText)
+      else assert.equal(await control.getByText(sraLabel,{exact:true}).count(),0)
+      if(eco)assert.equal(await measure(ecoLabel).innerText(),ecoText)
+      else assert.equal(await control.getByText(ecoLabel,{exact:true}).count(),0)
+      if(sra && eco)assert.equal(await control.textContent(),baseline)
+    }else{
+      await page.getByText('Controlli PAC disattivati per questo orto.').waitFor()
+      assert.equal(await control.count(),0)
+      await page.getByRole('region',{name:'Controllo nitrati'}).waitFor()
+    }
+    assert.deepEqual(await snapshot(),original)
+  }
+  console.log('PASS SRA ed ecoschemi: quattro combinazioni, preferenze dopo ricarica, risultati e segnalazioni ripristinati, cicli con adesioni, documenti e operazioni invariati.')
   await page.getByRole('combobox',{name:'Appezzamento'}).selectOption(other)
   await control.getByText('Ciclo produttivo mancante per la campagna selezionata.',{exact:true}).waitFor()
   assert.equal(await control.getByText('ECO 5',{exact:true}).count(),0)

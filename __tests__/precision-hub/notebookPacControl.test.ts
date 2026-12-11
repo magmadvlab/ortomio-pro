@@ -29,3 +29,16 @@ test('Lacune specifiche e codici SRA aggiuntivi',()=>{
   assert.ok(c.measures[1].gaps.includes('Periodo di fioritura da documentare'))
   assert.equal(c.measures[2].flag,'SRA08')
 })
+test('Gli interruttori PAC isolano anche dichiarazioni negative, contraddizioni e codici aggiuntivi',()=>{
+  const mixed={...cycle,fields:{...cycle.fields,additionalSra:'SRA08 ?'},flags:[noSra,noEco,'ECO 5']}
+  const check=(sra:boolean,eco:boolean)=>pacChecks([mixed],[],[],'campo',2025,period,{sra,eco})
+  const [sra]=check(true,false)
+  assert.deepEqual(sra.measures.map(m=>m.flag),['SRA08'])
+  assert.deepEqual(sra.none,[noSra])
+  assert.deepEqual(sra.missing,['Codice SRA aggiuntivo da verificare','Dichiarazione SRA contraddittoria'])
+  const [eco]=check(false,true)
+  assert.deepEqual(eco.measures.map(m=>m.flag),['ECO 5'])
+  assert.deepEqual(eco.none,[noEco])
+  assert.deepEqual(eco.missing,['Dichiarazione ecoschemi contraddittoria'])
+  assert.deepEqual(check(false,false),[])
+})
