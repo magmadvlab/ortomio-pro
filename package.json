@@ -36,7 +36,7 @@
     "test:regulatory-exports-admin": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/regulatory-exports-admin/**/*.test.ts",
     "test:rollout-observability": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/rollout-observability/**/*.test.ts",
     "test:living": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/living/**/*.test.ts",
-    "test:landing": "NODE_OPTIONS=--conditions=react-server npx --yes tsx --test __tests__/landing/**/*.test.ts",
+    "test:landing": "node --experimental-test-module-mocks --import tsx --test __tests__/landing/*.test.ts __tests__/landing/*.test.tsx",
     "test:release": "npm run test:app && npm run test:landing",
     "release:check": "node scripts/check-release-readiness.mjs",
     "release:check:commercial-schema": "node scripts/check-commercial-schema.mjs --require-ready",
