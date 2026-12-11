@@ -1,6 +1,9 @@
 # Piano esecutivo — Quaderno 2027 persistenza condivisa
 Spec: ../specs/2026-12-11-quaderno-persistenza-condivisa.md
 Branch dedicato; nessun merge su main o intervento produzione.
+## Verifica successiva alla PR #188
+- [x] Confrontare le versioni di dicembre e il catalogo PostgreSQL del Quaderno, ripetere i test isolati e verificare la rimozione del badge nel browser. Esiti e rollback nel verbale.
+
 ## Sequenza e gate
 - [x] P0. Fissare SHA base, inventariare tutte le chiavi browser, servizi, provider, flag e migrazioni; tracciare CRUD, letture export, dipendenze e test. Verificare modello farm/tenant e ruoli; documentare lacune. Gate: matrice con file/righe e schema locale.
 - [x] P1. Definire vincoli e helper autorizzazione riusabili, test negativi cross-tenant e archiviati; non modificare policy esistenti senza test di regressione.

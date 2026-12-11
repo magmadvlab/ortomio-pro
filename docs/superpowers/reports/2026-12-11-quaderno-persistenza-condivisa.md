@@ -2,6 +2,20 @@
 
 Base di intervento `1c084d58344a1429eed05ff0e89a8123dbbc2ebe`. Worktree dedicato su NETAC. La PR #184 è stata integrata il 9 dicembre. Le verifiche descritte nei documenti precedenti sono storico.
 
+## Verifica per la rimozione del badge Beta · 11 dicembre 2026
+
+Base verificata `26999eb5` (merge #188). Le 66 versioni SQL di dicembre presenti nel repository risultano nel registro migrazioni di produzione, fino a `20261211130000`. Il confronto in sola lettura tra il catalogo remoto e PostgreSQL 17 isolato ha restituito zero differenze su 66 relazioni, 7 definizioni di vista, 832 colonne, 418 vincoli, 185 indici, 49 trigger, 82 policy, 83 funzioni e 198 combinazioni di relazione e ruolo per i permessi di tabella. Sono state confrontate anche le opzioni RLS e i privilegi di esecuzione delle funzioni. La riconciliazione generale del registro storico resta tracciata nella PR #187.
+
+| Prova ripetuta con dati sintetici | Esito |
+| --- | --- |
+| Build Next.js e suite di rilascio | Build completata, 758 test superati. Dopo l’aggiunta della regressione sul badge, suite delle funzionalità rieseguita con 103 test superati. |
+| PostgreSQL 17 | 16 script SQL completati con rollback. |
+| PostgreSQL 18 | Migrazioni sui prerequisiti del Quaderno, permessi, recupero storico, assegnazioni concorrenti, backup e ripristino superati. |
+| Browser, due aziende | Catasto, conflitti, rotazioni, aree, recupero locale, accesso ai documenti e isolamento verificati. Irrigazione presente una sola volta in PDF, CSV, JSON, ZIP e SRA01. Raccolti 12 kg, spediti 5 kg, residuo di 7 kg al nuovo accesso e un solo DDT dopo il reinvio. |
+| Interfaccia e manuale | Verificata l’assenza del badge nella pagina autenticata e della dicitura Beta nelle due landing. Le copie del capitolo 47 coincidono. |
+
+Il rilascio delle diciture richiede solo il frontend. Per ripristinarle, ripristinare il commit precedente del frontend oppure annullare il commit della modifica e ripubblicare. Il rollback non richiede operazioni sul database.
+
 ## Operazioni esportate e raccolte per il DDT
 
 La correzione parte dal merge della #186 su main. La prova in Chromium registra un’irrigazione e una raccolta con dati sintetici. Verifica una sola riga per l’irrigazione nel PDF standard, in CSV, in JSON, nei tre documenti interni allo ZIP e in SRA01. Controlla appezzamento, quantità e unità e ripete le richieste da un account di un’altra azienda. Per la raccolta registra 12 kg, spedisce 5 kg, ripete la richiesta di emissione e verifica una sola riga sul DDT e 7 kg residui dopo un nuovo accesso.
