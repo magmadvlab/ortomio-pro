@@ -72,7 +72,7 @@ La suite completa ha individuato un collegamento rotto del manuale Quaderno. Cor
 
 | Verifica | Comando o punto di ingresso | Esito |
 | --- | --- | --- |
-| Test applicativi e landing | `npm ci`, `npm run test:release` | 715 applicativi e 30 commerciali superati, zero falliti e zero saltati |
+| Test applicativi e landing | `npm ci`, `npm run test:release` | 715 applicativi e 31 commerciali superati, zero falliti e zero saltati |
 | Migrazioni su prerequisiti minimi | `python3 scripts/test-notebook-registers.py` con i tool PostgreSQL 18 nel PATH e TMPDIR privato | Registro azienda, cinque suite del Quaderno, due sessioni concorrenti, dump e ripristino su database distinto superati |
 | Upgrade del solo schema Supabase locale | PostgreSQL 17.6, installazione dedicata. Prima ripristinare ACL, schema e dipendenze di dicembre, poi applicare in ordine le migrazioni `20261211*` | Completato anche in presenza del vecchio catasto `parcel_data` |
 | Regressioni SQL su Supabase | `supabase/tests/notebook_*.sql` e `__tests__/precision-hub/notebook*.sql`, con `psql -X -v ON_ERROR_STOP=1` | 5 + 10 file conclusi con ROLLBACK |
@@ -82,3 +82,15 @@ La suite completa ha individuato un collegamento rotto del manuale Quaderno. Cor
 Il runner PostgreSQL crea un cluster temporaneo privato e chiude il processo anche in caso di errore. Per ripetere il browser, preparare uno stack Supabase locale dedicato con i prerequisiti del Quaderno e il bucket privato `notebook-private`. Caricare solo le chiavi del simulatore, impostare `NEXT_PUBLIC_SUPABASE_URL` sul relativo indirizzo 127.0.0.1 e `NEXT_PUBLIC_STORAGE_PROVIDER=supabase`. Su uno stack vuoto eseguire `node scripts/seed-notebook-browser.mjs` e applicare `supabase/tests/fixtures/notebook_browser.sql` alla stessa istanza. Costruire e avviare Next su 127.0.0.1:54830 con lo stesso ambiente. Il test richiede Chrome e `pdftotext`. `CHROME_PATH` permette di indicare l’eseguibile su Linux. Durante il collaudo le connessioni applicative in uscita erano limitate al loopback.
 
 I registri dei browser reali restano sulle postazioni di origine. Per il recupero operativo occorrerà aprire Controlli da ciascuna postazione, verificare gli snapshot e confermare i saldi dopo la riconciliazione.
+
+## Consegna tecnica P0–P8
+
+Base `1c084d58`, main di riferimento `3cbeb36b`, revisione tecnica `12fa1821`. I commit di P1–P7 sono `6012569d`, `4fb49355`, `73185866`, `e75e5a64`, `65a39c07`, `53ea1362` e `2f3b9495`. Le correzioni successive comprendono irrigazione con revisione, archivio ZIP, controllo dei consumi già collegati e conservazione dello storico. Il test SSR della CTA, prima escluso dallo script della landing, è entrato nella suite con `f22a13e1`.
+
+La release ha superato 746 test. La build Next.js 16.4.6 ha generato 186 pagine statiche. TypeScript e il controllo del diff Git sono passati. La prova in browser ha interrotto una richiesta prima della scrittura e una seconda risposta dopo il commit. Il retry ha confermato la stessa particella. Si è verificato l’accesso tramite quattro sessioni autenticate e una anonima, compreso il caricamento di un PDF, il collegamento al profilo aziendale, lo scaricamento identico dal secondo orto e il rifiuto all’altra azienda. Sono stati letti i file del ZIP e verificate le impronte del suo indice. Per le due pagine commerciali è stata esercitata la navigazione dei passaggi del Quaderno fino al modulo di richiesta prova.
+
+Gli estratti delle esecuzioni sono in [Risultati di collaudo](2026-12-11-quaderno-persistenza-collaudo.txt).
+
+## P9 · Stato della PR
+
+Branch `codex/quaderno-2027-persistenza-condivisa`. La configurazione Vercel disattiva il deploy Git per questo branch. Il check Supabase Preview segnala che l’apertura di una PR può creare un ambiente. L’impostazione Automatic branching dell’integrazione GitHub di Supabase è ancora da verificare. Restano da effettuare l’apertura della PR e i relativi check su GitHub. L’intervento non comprende accessi al database di produzione, merge o rilascio.

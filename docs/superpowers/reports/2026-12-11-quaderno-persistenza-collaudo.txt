@@ -1,0 +1,83 @@
+Quaderno 2027 · Verbale delle esecuzioni locali del 2026-12-11
+Revisione tecnica 12fa18217eb74dda8bf7518ecc826bdf6a922d2b
+Node v22.18.0 · npm 10.9.3 · Next.js 16.4.6 · PostgreSQL 18.0 / Supabase PostgreSQL 17.6
+
+npm run test:release
+Suite                                  Test   Pass  Fail  Saltati
+test:security                            48     48     0        0
+test:capabilities                       100    100     0        0
+test:persistence                         79     79     0        0
+test:physical-operations                  6      6     0        0
+test:health-predictions-monitoring        8      8     0        0
+test:remote-data-isolation                7      7     0        0
+test:regulatory-exports-admin            34     34     0        0
+test:rollout-observability               11     11     0        0
+test:precision-hub                      325    325     0        0
+test:audit-fixes                         39     39     0        0
+test:weather                             14     14     0        0
+test:manual                              13     13     0        0
+test:living                              31     31     0        0
+test:landing                             31     31     0        0
+Totale                                  746    746     0        0
+
+npm run type-check
+next typegen && tsc --noEmit · exit 0
+
+npm run lint
+✖ 635 problems (0 errors, 635 warnings)
+
+npm run build
+✓ Compiled successfully in 108s
+Finished TypeScript in 29.6s ...
+✓ Generating static pages using 9 workers (186/186) in 1514ms
+
+python3 scripts/test-notebook-registers.py
+PASS farmRegistry.sql
+PASS notebook_shared.sql
+PASS notebook_stock_base.sql
+PASS notebook_planning_base.sql
+PASS 20261211103000_notebook_access.sql
+PASS 20261211104000_notebook_cadastre_integrity.sql
+PASS 20261211105000_notebook_rotation_history.sql
+PASS 20261211110000_notebook_fertilization_integrity.sql
+PASS 20261211111000_notebook_cycle_revisions.sql
+PASS 20261211112000_notebook_legacy_recovery.sql
+PASS 20261211113000_notebook_stock_reconciliation.sql
+PASS 20261211114000_notebook_shared_context.sql
+PASS 20261211115000_notebook_cadastre_archive_recovery.sql
+PASS 20261211120000_notebook_register_report.sql
+PASS 20261211121000_notebook_irrigation_revisions.sql
+PASS 20261211122000_notebook_recovery_validation.sql
+PASS 20261211123000_notebook_history_and_copy.sql
+PASS notebook_access.sql
+PASS notebook_company_report.sql
+PASS notebook_recovery.sql
+PASS notebook_registers.sql
+PASS notebook_stock_recovery.sql
+PASS concurrent surface allocation
+PASS backup and restore, canonical records and rotation history
+
+psql -X -v ON_ERROR_STOP=1 · upgrade locale Supabase
+DO / ROLLBACK  notebookArchive.sql
+DO / ROLLBACK  notebookDirectory.sql
+DO / ROLLBACK  notebookExecution.sql
+DO / ROLLBACK  notebookFertilization.sql
+DO / ROLLBACK  notebookMonitoringRegister.sql
+DO / ROLLBACK  notebookProductionCycles.sql
+DO / ROLLBACK  notebookProductionDispatches.sql
+DO / ROLLBACK  notebookReliability.sql
+DO / ROLLBACK  notebookRevisions.sql
+DO / ROLLBACK  notebookStock.sql
+DO / ROLLBACK  notebook_access.sql
+DO / ROLLBACK  notebook_company_report.sql
+DO / ROLLBACK  notebook_recovery.sql
+DO / ROLLBACK  notebook_registers.sql
+DO / ROLLBACK  notebook_stock_recovery.sql
+
+node scripts/test-notebook-browser.mjs
+PASS browser: shared cadastre, permissions, retry, conflict, rotations, areas, local recovery, three replays, PDF/CSV/JSON/ZIP, cross-garden document and both landing pages
+
+Prova distinta della cronologia integrale su uno stack vuoto
+Applying migration 20260111000000_integrate_plant_row_tracking.sql...
+ERROR: relation "individual_plants" does not exist (SQLSTATE 42P01)
+Il collaudo concordato parte dai prerequisiti del Quaderno.
