@@ -101,3 +101,7 @@ La gestione è attiva per impostazione predefinita. La sospensione protegge inve
 ### Evidenziazione dei filtri di ricerca
 
 La preferenza per orto evidenzia sullo schermo i controlli di filtro globali e delle sezioni. Si applica anche ai filtri ancora vuoti, per renderli riconoscibili prima della ricerca. Il valore predefinito è attivo. I criteri di selezione e ordinamento sono indipendenti dalla preferenza.
+
+### Numerazione dei DDT nelle partite di produzione
+
+La modalità automatica è predefinita per orto. In modalità manuale l’operatore indica un progressivo intero positivo disponibile per l’anno della data del DDT. Le due modalità condividono serie, vincolo di unicità e ricevuta idempotente. Il ritorno all’automatico assegna il massimo annuale più uno. La preferenza riguarda solo le nuove emissioni.

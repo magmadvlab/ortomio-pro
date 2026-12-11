@@ -91,3 +91,7 @@ Completate in locale la preferenza per orto, la protezione SQL delle scritture e
 ### Evidenziazione dei filtri di ricerca
 
 Aggiunta la preferenza ai dati condivisi del Quaderno. Il collaudo da browser confronta lo stile calcolato e le righe complete, in ordine, con ricerca vuota, parziale, puntuale e senza corrispondenze.
+
+### Numerazione dei DDT nelle partite di produzione
+
+Aggiunta la modalità manuale nella RPC e nella nuova partita. Il collaudo comprende cambio di modalità da browser, numero obbligatorio e valido, duplicato, concorrenza, ripetizione dopo il cambio di modalità, confronto delle testate e righe storiche, indipendenza degli anni solari.

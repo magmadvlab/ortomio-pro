@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {campaignYear,campaignPeriod,inCampaign,type CampaignStart} from '@/services/notebookCampaign'
+import { readNotebookSettings } from '@/services/notebookSettings'
 import { readFarmNotes,type FarmNote } from '@/services/notebookFarmNotes'
 import { planPages } from '@/services/cultivationPlan'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
@@ -33,6 +34,7 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
   const [data, setData] = useState<{harvests: Harvest[]; dispatches: Dispatch[]; lines: Line[]; sites: string[]}>()
   const [revision, refresh] = useState(0)
   const [farms,setFarms]=useState<FarmNote[]>([])
+  const [automaticNumber,setAutomaticNumber]=useState(true)
   const [note,setNote]=useState('')
   const [shareNote,setShareNote]=useState(false)
   const [error, setError] = useState('')
@@ -93,12 +95,14 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
     if (busy || readOnly || view==='new') return
     setBusy(true);setError('');setSaved('')
     try {
-      const current=await readFarmNotes(planClient(),garden)
+      const db=planClient()
+      const [current,settings]=await Promise.all([readFarmNotes(db,garden),readNotebookSettings(db,garden)])
+      setAutomaticNumber(settings.automatic_ddt_number)
       setFarms(current)
       setNote(current.length===1 ? current[0].ddt_default_note : '')
       setShareNote(false)
       setView('new')
-    } catch {setError('Lettura della nota aziendale non riuscita. Riprova ad aprire una nuova partita.')}
+    } catch {setError('Lettura delle impostazioni della partita non riuscita. Riprova ad aprire una nuova partita.')}
     finally {setBusy(false)}
   }
 
@@ -111,6 +115,7 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
     try {
       const form = new FormData(event.currentTarget)
       const input = {
+        ...(!automaticNumber && {ddtNumber:Number(form.get('ddtNumber'))}),
         date, otherDocument:String(form.get('otherDocument')??'').trim(), destination:String(form.get('destination')??'').trim(),
         qualification:String(form.get('qualification')??'').trim(), notes:String(form.get('notes')??'').trim(),
         shareNotes:form.has('shareNotes'),
@@ -152,9 +157,11 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Data<input type="date" className={control} required max={today} value={date}
           onChange={event=>{setDate(event.target.value);setSelected([])}}/></label>
-        <div><p>Numero DDT proposto · {date ? `${predicted}/${date.slice(0,4)}` : 'Seleziona la data'}</p>
+        {automaticNumber ? <div><p>Numero DDT proposto · {date ? `${predicted}/${date.slice(0,4)}` : 'Seleziona la data'}</p>
           <button type="button" className={secondary} onClick={()=>refresh(value=>value+1)}>Ricalcola numero DDT</button>
-          <p className="text-sm">Il numero definitivo viene assegnato al salvataggio.</p></div>
+          <p className="text-sm">Il numero definitivo viene assegnato al salvataggio.</p></div> :
+          <label>Numero DDT<input name="ddtNumber" type="number" className={control} min="1" max="2147483647" step="1" required/>
+            <span className="text-sm">Anno del documento · {date.slice(0,4)}</span></label>}
         <label>Altro documento fiscale<input className={control} name="otherDocument" maxLength={200}/></label>
         <label>Produzione conferita a<input className={control} name="destination" list="dispatch-sites" required maxLength={200} defaultValue="Vendita diretta / altro"/>
           <datalist id="dispatch-sites">{data.sites.map(name=><option key={name} value={name}/>)}</datalist></label>

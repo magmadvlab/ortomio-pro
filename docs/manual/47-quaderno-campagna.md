@@ -223,3 +223,7 @@ In **Quaderno → Impostazioni**, seleziona l’orto, modifica **Gestione magazz
 ### Evidenziazione dei filtri di ricerca
 
 In **Quaderno → Impostazioni**, usa **Evidenzia filtri di ricerca** per mostrare o nascondere il contorno dei campi di ricerca e selezione. La preferenza è attiva per impostazione predefinita e si salva per orto. A parità di criteri, le righe visualizzate e il loro ordine restano gli stessi.
+
+### Numerazione dei DDT nelle partite di produzione
+
+In **Quaderno → Impostazioni**, la voce **Numera automaticamente i DDT nelle partite di produzione** è attiva per impostazione predefinita. Il progressivo si riferisce all’orto e all’anno solare della data del documento. Disattiva la voce per inserire un numero intero positivo alla creazione della partita. Un numero già emesso nello stesso orto e anno viene rifiutato. Alla riattivazione il progressivo riparte dal numero più alto già emesso, compresi quelli manuali. I DDT precedenti conservano numero e contenuto.

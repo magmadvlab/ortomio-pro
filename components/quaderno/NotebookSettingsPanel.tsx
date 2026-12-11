@@ -27,7 +27,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -63,6 +63,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
         {Object.entries(campaignCalendars).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
+      <label className="block"><input type="checkbox" checked={values.automatic_ddt_number} disabled={readOnly||busy}
+        onChange={event=>{setNotice('');setValues({...values,automatic_ddt_number:event.target.checked})}}/>
+        {' '}Numera automaticamente i DDT nelle partite di produzione</label>
       <label className="block"><input type="checkbox" checked={values.highlight_search_filters} disabled={readOnly||busy}
         onChange={event=>{setNotice('');setValues({...values,highlight_search_filters:event.target.checked})}}/>
         {' '}Evidenzia filtri di ricerca</label>

@@ -303,3 +303,15 @@ Applicata la migrazione 20261211234500 a Supabase locale. La preferenza usa la r
 **Confronto dei risultati.** In tutti e tre gli stati, ricerca vuota, ricerca parziale, codice lotto e ricerca senza corrispondenze hanno restituito rispettivamente 3, 2, 1 e 0 righe. Testo completo e ordine coincidevano. Build completata e 784 test di rilascio superati.
 
 Per togliere il contorno deselezionare la preferenza. Per il rollback applicativo si può ripristinare il frontend precedente conservando la colonna aggiuntiva nel database.
+
+### Numerazione dei DDT nelle partite di produzione
+
+Applicata la migrazione 20261211235500 su Supabase locale. La modalità predefinita continua ad assegnare il progressivo sotto il blocco dell’orto. La modalità manuale verifica il numero prima della scrittura di testata e righe. Resta attivo il vincolo univoco su orto, anno solare e numero.
+
+**Modalità e duplicati.** Lo script `scripts/test-notebook-ddt-numbering.mjs` ha emesso 1/2025 da browser e ha salvato la modalità manuale, verificata anche dopo il ricaricamento. Rifiutati numero assente, zero, frazione, valore fuori intervallo e numero già emesso. Dal modulo è stato possibile correggere un duplicato ed emettere 17/2025 mantenendo la quantità inserita. Due richieste simultanee per 18/2025 hanno prodotto un solo DDT. Accettato 17/2024. Alla riattivazione sono stati assegnati 19/2025 e, in concorrenza, 20/2025 e 21/2025.
+
+**Documenti precedenti.** Confrontate in PostgreSQL attraverso l’API locale tutte le colonne delle testate e delle righe, prima e dopo cambi di modalità, errori, ripetizioni e nuove emissioni. Le copie storiche coincidevano. Ripetendo una richiesta già conclusa dopo il cambio di modalità si è ottenuto il numero originario. Verificati sette DDT distinti e sette righe da 1 kg.
+
+Build e 784 test di rilascio superati. Rieseguito anche il collaudo della campagna 2024/25, con progressivi separati a Capodanno.
+
+**Rollback.** Riattivare la numerazione automatica per gli orti impostati in manuale prima di ripristinare il frontend precedente. Conservare la migrazione e i numeri già assegnati; il frontend precedente usa la richiesta automatica compatibile.
