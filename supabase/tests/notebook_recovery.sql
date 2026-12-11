@@ -19,6 +19,13 @@ begin
   raw:=replace(raw,'Orzo','Riso');
   snap:=public.capture_notebook_legacy(g,k,raw,encode(sha256(convert_to(raw,'UTF8')),'hex'));
   assert public.reconcile_notebook_item(snap,0,true)->>'outcome'='conflict';
+  raw:=jsonb_build_array(jsonb_build_object('year','2027','parcel','','filters','{}'::jsonb,'ignoreParts',false,
+    'rotations',jsonb_build_array(jsonb_build_object('label','Foglio 7','key','f7','phases',jsonb_build_array(
+      jsonb_build_object('id','prima-scheda','parcel',g,'name','Est','crop','Orzo','year',2027,'start','2027-01-01','end','2027-02-01'))))))::text;
+  snap:=public.capture_notebook_legacy(g,k||':cadastral-rotations',raw,encode(sha256(convert_to(raw,'UTF8')),'hex'));
+  assert public.reconcile_notebook_item(snap,0,true)->>'outcome'='verified';
+  assert (select payload#>>'{rotations,0,phases,0,id}'=canonical::text from public.notebook_rotation_register where payload->>'legacy'='true');
+  assert (select original=raw from public.notebook_legacy_snapshots where id=snap);
   raw:='malformed';
   snap:=public.capture_notebook_legacy(g,k,raw,encode(sha256(convert_to(raw,'UTF8')),'hex'));
   assert public.reconcile_notebook_item(snap,-1,true)->>'outcome'='quarantine';

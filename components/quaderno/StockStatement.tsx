@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { planClient } from './PlanList'
 import { createPortal } from 'react-dom'
 import type { PhytoInventoryItemDB } from '@/types'
 import { useSeedlingStock } from './useSeedlingStock'
@@ -32,6 +33,20 @@ export function StockStatement({
   const materials = useNotebookMaterials(garden)
   const fertilizers = useFertilizerStock(garden)
   const [includeEmpty, setIncludeEmpty] = useState(false)
+  const [activation, setActivation] = useState<{garden:string; message:string}>()
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    let current = true
+    if (!printable) return
+    async function check() {
+      const {data,error} = await planClient().from('notebook_stock_activation').select('kind').eq('garden_id',garden)
+      if (error) throw error
+      const missing = ['materiali','sementi','piantine','fertilizzanti'].filter(kind=>!data.some(row=>row.kind===kind))
+      if (current) setActivation({garden, message:missing.length ? 'Conferma i saldi in Controlli per '+missing.join(', ')+'.' : ''})
+    }
+    void check().catch(()=>{if(current)setActivation({garden,message:'Verifica delle attivazioni non riuscita.'})})
+    return () => {current=false}
+  }, [garden,printable,retry])
   if (seedlings.error || seedlings.data?.conflicts.size)
     return (
       <p role="alert">
@@ -76,6 +91,11 @@ export function StockStatement({
     )
   if (!seedlings.data || !seeds.data || !fertilizers.data || materials.loading)
     return <p role="status">Caricamento delle giacenze…</p>
+  if (printable && activation?.garden!==garden) return <p role="status">Verifica delle attivazioni…</p>
+  if (printable && activation?.message) return <p role="alert">{activation.message} <button className={secondary} onClick={()=>setRetry(n=>n+1)}>Riprova</button></p>
+  if (printable && (materials.localError || materials.pending.length || [seedlings.data,seeds.data,fertilizers.data].some(data=>data.localWarning||data.pending.length))) {
+    return <p role="alert">Completa il recupero dei registri di questa postazione in Controlli prima della stampa.</p>
+  }
   const groups = stockBySector(items, fertilizers.data.rows, includeEmpty, [
     ...seedlings.data.batches.map((b) => ({
       id: b.id,
@@ -116,16 +136,6 @@ export function StockStatement({
         Agrofarmaci, fertilizzanti, corroboranti, sostanze di base, sementi, trappole, ausiliari e piantine ·{' '}
         {includeEmpty ? 'Giacenze a zero incluse' : 'Giacenze diverse da zero'}
       </p>
-      {!fertilizers.cloud && (
-        <p>Le giacenze fertilizzanti comprendono i movimenti registrati in questo browser.</p>
-      )}
-      {!materials.cloud && (
-        <p>
-          Per corroboranti, sostanze di base, trappole e ausiliari sono inclusi i lotti di questo browser.
-        </p>
-      )}
-      {!seedlings.cloud && <p>Le giacenze piantine comprendono i movimenti registrati in questo browser.</p>}
-      {!seeds.cloud && <p>Le giacenze sementi comprendono i movimenti registrati in questo browser.</p>}
       {!!uncounted.length && (
         <section>
           <h4 className="font-semibold">Bustine da contare</h4>

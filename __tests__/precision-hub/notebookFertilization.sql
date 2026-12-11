@@ -21,6 +21,7 @@ begin
   insert into public.field_rows(id,garden_id,name,row_number,length_meters) values(linked_row,g,'Filare test',1,5);
   perform set_config('request.jwt.claim.sub',u::text,true);
   execute 'set local role authenticated';
+  perform public.activate_notebook_stock(g,'fertilizzanti');
   req:=jsonb_build_object('gardenId',g,'operationId',op,'date','2020-03-03',
     'productionUnitIds',array[p1,p2],'operatorIds',array[operator1,operator2],'equipmentIds',array[eq1,eq2],
     'applicationMethod','fertigation','waterVolume','0,7 hL/ha','totalWater','35 L','notes','Nota',
@@ -74,6 +75,7 @@ begin
   exception when raise_exception then if sqlerrm<>'garden_unavailable' then raise; end if; end;
   execute 'reset role';
   delete from auth.users where id=u;
+  set constraints all immediate;
   assert not exists(select from public.fertilizer_application_logs where notebook_operation_id=op);
 end $$;
 rollback;

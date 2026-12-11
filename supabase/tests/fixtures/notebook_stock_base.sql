@@ -1,5 +1,5 @@
-create table public.garden_tasks(id uuid primary key,garden_id uuid,completed boolean,task_type text,actual_completed_date timestamptz,date timestamptz,seed_packet_id uuid,seedling_batch_id uuid);
-create table public.planting_batches(id uuid primary key,garden_id uuid,sowing_date date,transplant_date date,seed_packet_id uuid,seedling_batch_id uuid,plants_count integer);
+create table public.garden_tasks(id uuid primary key,garden_id uuid,plant_name text,completed boolean,task_type text,actual_completed_date timestamptz,date timestamptz,seed_packet_id uuid,seedling_batch_id uuid);
+create table public.planting_batches(id uuid primary key,garden_id uuid,sowing_date date,transplanting_date date,seed_packet_id uuid,seedling_batch_id uuid,plants_count integer);
 create table public.seed_inventory(id uuid primary key,user_id uuid,garden_id uuid,variety_id text,variety_name text,species_name text,
   purchase_date date,expiry_year integer,initial_quantity integer,current_quantity integer,quantity_remaining text,is_open boolean,updated_at timestamptz);
 create table public.seedling_batches(id uuid primary key,garden_id uuid,plant_name text,variety text,sowing_date date,quantity integer,initial_quantity integer,

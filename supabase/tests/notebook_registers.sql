@@ -39,7 +39,16 @@ begin
   assert (select count(*)=0 from public.notebook_cadastral_parcels);
   assert (select count(*)=0 from public.notebook_fertilization_areas);
   execute 'reset role';
-  delete from public.gardens where id=garden;
-  assert (select count(*)=0 from public.notebook_cadastral_rotation_cycles);
+  set constraints notebook_fertilization_plan_crops immediate;
+  update public.nutrition_schedules set crop_type='Mais' where id=garden;
+  begin
+    update public.nutrition_schedules set crop_type='Sorgo' where id=garden;
+    raise exception 'expected plan crop mismatch';
+  exception when raise_exception then if sqlerrm<>'invalid_cycles' then raise; end if; end;
+  begin
+    delete from public.gardens where id=garden;
+    raise exception 'deleted populated garden';
+  exception when raise_exception then if sqlerrm<>'garden_history_requires_archive' then raise; end if; end;
+  assert exists(select from public.notebook_cadastral_rotation_cycles where rotation_id=rotation);
 end $$;
 rollback;

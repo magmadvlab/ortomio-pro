@@ -18,7 +18,6 @@ import { planClient } from './PlanList'
 
 const unavailable = Symbol('storageUnavailable')
 const serverSnapshot = () => null
-const cloud = true
 const changed = 'ortomio-material-stock'
 
 export function useNotebookMaterials(garden: string) {
@@ -57,7 +56,7 @@ export function useNotebookMaterials(garden: string) {
   const [revision, setRevision] = useState(0)
   const [remote, setRemote] = useState<{ key: string; lots: MaterialLot[] | null }>()
   useEffect(() => {
-    if (!cloud || !key) return
+    if (!key) return
     let current = true
     const load = async () => readCloudMaterials(planClient(), garden)
     load()
@@ -72,16 +71,14 @@ export function useNotebookMaterials(garden: string) {
     }
   }, [garden, key, revision])
   const remoteLots = remote?.key === key ? remote?.lots : undefined
-  const lots = (cloud ? remoteLots : local) ?? []
+  const lots = remoteLots ?? []
   const localError = local === null ? 'Archivio del browser non leggibile.' : ''
   const error =
     !key && !loading
       ? 'Accedi per consultare i lotti di questo orto.'
-      : cloud
-        ? remoteLots === null
+      : remoteLots === null
           ? 'Archivio Supabase non disponibile. Verifica la connessione e la configurazione del Magazzino.'
           : ''
-        : localError
   const refresh = () => setRevision((value) => value + 1)
   async function receive(lot: MaterialLot, today: string) {
     await requireStockActivation(planClient(),garden,'materiali')
@@ -99,19 +96,19 @@ export function useNotebookMaterials(garden: string) {
     refresh()
   }
   const pending = useMemo(() => {
-    if (!cloud || !local || !remoteLots) return []
+    if (!local || !remoteLots) return []
     const byId = new Map(remoteLots.map((lot) => [lot.id, lot]))
     return local.filter((lot) => !materialImported(lot, byId.get(lot.id)))
   }, [local, remoteLots])
-  async function importCategory(_category: MaterialCategory) {
+  async function importCategory(category: MaterialCategory) {
     if(!user?.id)throw Error('Account non disponibile.')
-    try { await recoverStock(planClient(),user.id,garden,'materiali') } finally { refresh() }
+    try { await recoverStock(planClient(),user.id,garden,'materiali',category) } finally { refresh() }
   }
   return {
     lots,
-    cloud,
+    cloud: true,
     key,
-    loading: loading || (cloud && !!key && remoteLots === undefined),
+    loading: loading || (!!key && remoteLots === undefined),
     error,
     localError,
     refresh,

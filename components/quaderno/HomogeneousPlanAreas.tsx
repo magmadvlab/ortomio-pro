@@ -105,7 +105,7 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
             shared.refresh()
           }
           setDraft(undefined);setNotice('Area omogenea salvata nel registro condiviso.')
-        } catch(cause){shared.refresh();setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
+        } catch(cause){if(irrigating)setRevision(n=>n+1);else shared.refresh();setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
         finally{pending.current=false;setBusy(false)}
       }}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2" key={draft.id}>

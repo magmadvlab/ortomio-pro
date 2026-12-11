@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { readFertilizerLedger } from './localFertilizationLedger'
 import { productionCycleKey } from './productionCycleRegister'
 
 const categories = ['materiali','sementi','piantine','fertilizzanti','monitoraggi'] as const
@@ -23,14 +24,15 @@ export function browserArchives(storage:Storage, user:string, garden:string) {
     try{
       const data=JSON.parse(raw)
       const rows=groups[kind]?data[groups[kind]]:data
-      if(Array.isArray(rows)) positions=rows.map((_,position)=>position)
+      if(kind==='fertilizzanti')readFertilizerLedger(raw,garden)
+      if(Array.isArray(rows)&&(!groups[kind]||data.version===1)) positions=rows.map((_,position)=>position)
     }catch{ /* The original bytes go to quarantine with the snapshot. */ }
     found.push({key,kind,raw,positions})
   }
   return found.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||a.key.localeCompare(b.key))
 }
 
-export async function inspectBrowserArchives(db:SupabaseClient, user:string, garden:string, storage:Storage, onlyKind?:string) {
+export async function inspectBrowserArchives(db:SupabaseClient, user:string, garden:string, storage:Storage, onlyKind?:string, materialCategory?:string) {
   const result:RecoveryResult[]=[]
   for(const archive of browserArchives(storage,user,garden)){
     if(onlyKind&&archive.kind!==onlyKind)continue
@@ -40,7 +42,11 @@ export async function inspectBrowserArchives(db:SupabaseClient, user:string, gar
       p_garden:garden,p_key:archive.key,p_original:archive.raw,p_checksum:checksum,
     })
     if(error||typeof snapshot!=='string') throw Error('Copia del registro '+archive.kind+' non confermata.')
-    for(const position of archive.positions) result.push(await reconcileBrowserItem(db,{snapshot,kind:archive.kind,position},false))
+    const lots=materialCategory&&archive.kind==='materiali'&&archive.positions.some(p=>p>=0)?JSON.parse(archive.raw).lots:undefined
+    for(const position of archive.positions){
+      if(lots&&position>=0&&lots[position]?.category!==materialCategory)continue
+      result.push(await reconcileBrowserItem(db,{snapshot,kind:archive.kind,position},false))
+    }
   }
   if(!onlyKind){
     const {data,error}=await db.rpc('capture_notebook_cadastre_archive',{p_garden:garden})
@@ -58,8 +64,8 @@ export async function reconcileBrowserItem(db:SupabaseClient, row:Pick<RecoveryR
   return {...row,outcome:data.outcome,source:data.source}
 }
 
-export async function recoverStock(db:SupabaseClient,user:string,garden:string,kind:string){
-  const rows=await inspectBrowserArchives(db,user,garden,localStorage,kind)
+export async function recoverStock(db:SupabaseClient,user:string,garden:string,kind:string,materialCategory?:string){
+  const rows=await inspectBrowserArchives(db,user,garden,localStorage,kind,materialCategory)
   for(const row of rows){
     const result=await reconcileBrowserItem(db,row,true)
     if(result.outcome!=='verified')throw Error('Trasferimento sospeso. Verifica conflitti e quarantena in Controlli.')
