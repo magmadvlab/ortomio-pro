@@ -1,6 +1,6 @@
 import { readNotebookSettings } from '@/services/notebookSettings'
 import { loadNotebookRegionalExport, selectedRegionalCycles } from '@/services/notebookRegionalExport.server'
-import { isNotebookPrintProfile, isRegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
+import { sqnpiSra01Heading, isNotebookPrintProfile, isRegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
 import { loadNotebookPrintProfile } from '@/services/notebookPrintProfiles.server'
 import { basilicataPrintProfiles, isBasilicataPrintProfile } from '@/services/basilicataPrintProfiles'
 import { loadBasilicataPrintSections } from '@/services/basilicataMeasure10.server'
@@ -68,7 +68,7 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     }
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
     if (report && profile==='sqnpi' && settings?.sqnpi_sra01_heading) {
-      report.title = 'SQNPI - SRA01 / ACA01 - Produzione integrata'
+      report.title = sqnpiSra01Heading
     }
     const content = settings ? notebookPdf(envelope,report??undefined,settings.print_water,settings.print_areas,settings.print_npk,printedOperationRows,settings.print_partial_areas) : render[format](envelope)
     const checksum = sha256Hex(content)

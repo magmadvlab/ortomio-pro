@@ -243,3 +243,7 @@ In **Quaderno → Impostazioni → Stampe**, seleziona **Includi il riepilogo de
 ### Dettaglio delle superfici parziali in stampa
 
 In **Quaderno → Impostazioni**, attiva **Mostra in stampa il dettaglio delle superfici parziali** per riportare sui PDF la porzione interessata e i metri quadrati della buffer zone esclusa, se registrati. La preferenza aziendale è inizialmente disattivata ed è indipendente dalla somma delle superfici. Indica la superficie effettivamente lavorata già al netto della fascia. Il Quaderno usa questa superficie nei totali anche quando il dettaglio è nascosto.
+
+### Intestazione della stampa SQNPI
+
+In **Quaderno → Impostazioni**, attiva **Usa l’intestazione «SRA01 - ACA 1 - produzione integrata» nella stampa SQNPI** per usare questo titolo su ogni pagina del PDF SQNPI. Disattivando la preferenza torni al titolo «SQNPI · Prospetto delle registrazioni aziendali».

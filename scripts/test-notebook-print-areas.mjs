@@ -63,6 +63,41 @@ try{
   await open('Impostazioni')
   await toggle.waitFor()
   assert.equal(await toggle.isChecked(),true)
+  const sraHeading='SRA01 - ACA 1 - produzione integrata'
+  const defaultHeading='SQNPI · Prospetto delle registrazioni aziendali'
+  const headingToggle=page.getByLabel('Usa l’intestazione «'+sraHeading+'» nella stampa SQNPI')
+  const period=new URLSearchParams({dataset:'campaign_notebook',garden_id:garden,from:'2025-04-01',to:'2025-04-30'})
+  // Each generated PDF includes its own export timestamp in the page header.
+  const normalizeTimestamp=text=>text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/g,'<data esportazione>')
+  let originalBody,standardPdf
+  assert.equal(await headingToggle.isChecked(),false)
+  for(const enabled of [false,true,false]){
+    if(enabled!==await headingToggle.isChecked()){
+      await headingToggle.setChecked(enabled)
+      await page.getByRole('button',{name:'Salva impostazioni'}).click()
+      await page.getByText('Impostazioni salvate.').waitFor()
+      await page.reload()
+      await headingToggle.waitFor()
+      assert.equal(await headingToggle.isChecked(),enabled)
+    }
+    const report=normalizeTimestamp(await pdf('/api/export/pdf?'+period+'&profile=sqnpi'))
+    const expected=enabled?sraHeading:defaultHeading
+    const pages=report.match(/Pag\. \d+/g)
+    assert.ok(pages?.length)
+    assert.equal(report.split(expected).length-1,pages.length)
+    assert.equal(report.includes(enabled?defaultHeading:sraHeading),false)
+    const body=report.replaceAll(expected,'<titolo>')
+    originalBody??=body
+    assert.equal(body,originalBody)
+    totals(body,true,'4,5',3,'2,5 ha')
+    for(const pass of passes.slice(0,3))assert.ok(body.includes(pass[3]))
+    assert.deepEqual(await snapshot(),original)
+    const standard=normalizeTimestamp(await pdf('/api/export/pdf?'+period))
+    standardPdf??=standard
+    assert.equal(standard,standardPdf)
+    assert.equal(standard.includes(sraHeading),false)
+  }
+  console.log('PASS intestazione SQNPI disattiva/attiva/disattiva su ogni pagina, corpo e totali identici, PDF standard e interventi invariati.')
   for(const enabled of [true,false,true]){
     await open('Impostazioni')
     await toggle.waitFor()

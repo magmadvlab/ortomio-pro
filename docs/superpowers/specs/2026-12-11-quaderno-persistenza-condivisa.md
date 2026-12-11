@@ -121,3 +121,7 @@ Il riepilogo dei registri delle operazioni usa gli stessi interventi del prospet
 ### Dettaglio delle superfici parziali
 
 La preferenza aziendale per il dettaglio delle superfici parziali è inizialmente disattivata. Mostra nei PDF la porzione e la fascia esclusa documentate. La superficie effettiva registrata alimenta i totali indipendentemente da questa preferenza.
+
+### Intestazione della stampa SQNPI
+
+La preferenza aziendale, inizialmente disattivata, sostituisce il titolo di ogni pagina SQNPI con «SRA01 - ACA 1 - produzione integrata». Il contenuto e i totali sono indipendenti dal titolo.

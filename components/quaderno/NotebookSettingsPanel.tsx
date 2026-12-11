@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { sqnpiSra01Heading } from '@/services/notebookPrintProfiles'
 import {campaignCalendars,type CampaignStart} from '@/services/notebookCampaign'
 import { readNotebookSettings, type NotebookSettings } from '@/services/notebookSettings'
 import { planClient } from './PlanList'
@@ -112,7 +113,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
           {' '}Includi i volumi d’acqua nel registro delle operazioni nei PDF</label>
         <label className="block"><input type="checkbox" checked={values.sqnpi_sra01_heading}
           onChange={event=>{setNotice('');setValues({...values,sqnpi_sra01_heading:event.target.checked})}}/>
-          {' '}Aggiungi l’intestazione SRA01 / ACA01 – Produzione integrata al prospetto SQNPI</label>
+          {' '}Usa l’intestazione «{sqnpiSra01Heading}» nella stampa SQNPI</label>
       </fieldset>
       {!readOnly&&<button className={primary} disabled={busy||!changed}>Salva impostazioni</button>}
     </form>}

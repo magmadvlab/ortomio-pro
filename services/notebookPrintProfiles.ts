@@ -1,3 +1,5 @@
+export const sqnpiSra01Heading = 'SRA01 - ACA 1 - produzione integrata'
+
 export const notebookPrintProfiles = {
   'misura-214-basilicata': 'Misura 214 · Archivio Basilicata 2012',
   'csr-basilicata': 'CSR PAC 2023–2027 · Prospetto documentale Basilicata',

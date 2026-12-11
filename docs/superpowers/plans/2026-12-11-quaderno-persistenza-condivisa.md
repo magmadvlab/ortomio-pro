@@ -111,3 +111,7 @@ Collaudare attivazione, disattivazione e riattivazione da browser, due appezzame
 ### Dettaglio delle superfici parziali
 
 Collaudare in locale una lavorazione parziale e un trattamento integrato con una fascia esclusa. Alternare la preferenza aziendale e confrontare il testo dei PDF, le somme e i dati sorgente per entrambe le operazioni.
+
+### Intestazione della stampa SQNPI
+
+Salvare e ricaricare la preferenza aziendale. Confrontare il testo estratto dai PDF SQNPI prima, durante e dopo l’attivazione, verificando ogni pagina, gli interventi, i due totali e il PDF standard.
