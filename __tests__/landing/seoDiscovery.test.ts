@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 
 const SITE_URL = 'https://www.ortomioapp.it'
 
@@ -35,8 +36,8 @@ test('sitemap publishes only the canonical public marketing pages', async () => 
     entries.map(({ url, changeFrequency, priority }) => ({ url, changeFrequency, priority })),
     [
       { url: `${SITE_URL}/`, changeFrequency: 'weekly', priority: 1 },
-      { url: `${SITE_URL}/come-funziona`, changeFrequency: 'monthly', priority: 0.8 },
     ],
   )
+  assert.match(readFileSync('app/come-funziona/page.tsx', 'utf8'), /robots: \{ index: false, follow: false \}/)
   assert.ok(entries.every((entry) => entry.lastModified instanceof Date))
 })

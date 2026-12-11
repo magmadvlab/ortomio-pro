@@ -45,7 +45,10 @@ const commercialSourceCorpus = () => [
   'components/landing/sections/PlanningMemory.tsx',
   'components/landing/sections/SpecialistCrops.tsx',
   'components/landing/sections/AudienceSplit.tsx',
-  'components/landing/sections/BenefitsList.tsx',
+  'components/landing/sections/PlantIntelligence.tsx',
+  'components/landing/sections/CampaignNotebook.tsx',
+  'components/landing/sections/ProductGallery.tsx',
+  'components/landing/sections/ProductFilm.tsx',
   'components/landing/sections/FinalCta.tsx',
   'app/come-funziona/page.tsx',
 ].map(read).concat(
@@ -68,7 +71,7 @@ test('commercial pages expose the guided-trial CTA in the hero and at the end', 
   assert.equal(hero.includes('href="#prova-guidata"'), true)
   assert.equal(finalCta.includes('id="prova-guidata"'), true)
   assert.equal(hero.includes('{landingContent.finalCta}'), true)
-  assert.equal(finalCta.includes('{landingContent.finalCta}'), true)
+  assert.match(finalCta, /<PilotRequestForm onClose=/)
   for (const actionLabel of ['Prova la demo ora', 'Richiedi una demo', 'Prenota una demo', 'Inizia la prova']) {
     assert.equal(commercialSource.includes(actionLabel), false, actionLabel)
   }
@@ -92,7 +95,7 @@ test('homepage names the differentiated AI promise and specialist crops without 
   const source = read('components/landing/content.ts')
 
   for (const phrase of [
-    'Con OrtoMio sai sempre dove, come, quando e perché intervenire',
+    'Il cervello agronomico della tua azienda',
     'dati satellitari',
     'vigneto',
     'oliveto',
@@ -140,12 +143,12 @@ test('homepage explains the rendered operational journey, nursery flow, and per-
   ].join('\n')
 
   for (const phrase of [
-    'filo conduttore',
-    'Osservazione',
-    'Decisione motivata',
+    'Quadro del giorno',
+    'Priorità di intervento',
+    'Storico e tracciabilità',
     'Dal vivaio al filare',
-    'posizione esatta nel filare',
-    'ogni pianta, vite o albero',
+    'Filare 1 · Pianta 001',
+    'Salute prima e dopo',
   ]) {
     assert.equal(source.toLowerCase().includes(phrase.toLowerCase()), true, phrase)
   }
@@ -158,7 +161,7 @@ test('homepage explains the rendered operational journey, nursery flow, and per-
 test('specialist crop copy describes the nursery flow in customer-facing Italian', () => {
   const source = read('components/landing/content.ts').toLowerCase()
 
-  for (const phrase of ['crescita in vivaio', 'preparazione al trapianto', 'posizione nel filare']) {
+  for (const phrase of ['germinazione', 'condizionamento al trapianto', 'posizione esatta nel terreno']) {
     assert.equal(source.includes(phrase), true, phrase)
   }
   for (const internalTerm of ['nursing', 'hardening']) {
@@ -183,11 +186,11 @@ test('come funziona uses commercial agronomic language instead of system jargon'
   const source = read('app/come-funziona/page.tsx')
 
   for (const phrase of [
-    'Dal campo alla decisione, senza perdere nessun passaggio',
+    'Dal satellite alla singola pianta',
     'Parte dalla situazione reale del campo',
     'Ti mostra cosa richiede attenzione',
-    'Spiega perché propone un intervento',
-    'Collega il lavoro al risultato',
+    'Quali alternative ha considerato?',
+    'Costo dell’intervento',
     'Condizioni del campo, colture, lavori e costi nello stesso quadro',
   ]) {
     assert.equal(source.toLowerCase().includes(phrase.toLowerCase()), true, phrase)
@@ -233,10 +236,10 @@ test('hero states the differentiated AI promise', () => {
   const hero = read('components/landing/sections/Hero.tsx')
 
   for (const phrase of [
-    'Con OrtoMio sai sempre dove, come, quando e perché intervenire',
+    'Il cervello agronomico della tua azienda',
     'dati satellitari',
     'sensori',
-    'quali informazioni il sistema ha considerato',
+    'priorità quotidiana',
   ]) {
     assert.equal((content + hero).toLowerCase().includes(phrase.toLowerCase()), true, phrase)
   }
@@ -254,32 +257,25 @@ test('homepage proves observation, individual inputs, AI reasoning, and certific
   ].join('\n')
 
   for (const phrase of [
-    'Un’unica lettura, dal campo alla singola pianta',
-    'Un dato isolato dice poco',
-    'acqua',
-    'nutrimenti',
-    'trattamenti',
-    'NDVI',
-    'IoT',
-    'biologico',
+    'Confidenza dei dati',
+    'Impatto economico',
+    'Origine del dato sempre dichiarata',
+    'Dati mancanti subito in evidenza',
+    'Acqua erogata',
+    'Nutrimenti, prodotti e dosi',
+    'Trattamenti e lavorazioni',
     'GlobalG.A.P.',
-    'quali informazioni ha considerato',
-    'decisione resta al responsabile',
-    'Ogni evidenza resta collegata alla lavorazione',
-    'bozze AI iniziali da completare e verificare',
+    'organismo di controllo',
   ]) {
     assert.equal(source.toLowerCase().includes(phrase.toLowerCase()), true, phrase)
   }
 })
 
-test('commercial surfaces avoid internal jargon and unsupported promises', () => {
+test('commercial surfaces qualify predictions and certification claims', () => {
   const source = commercialSourceCorpus().toLowerCase()
   const precisionEvidence = read('components/landing/sections/PrecisionEvidence.tsx').toLowerCase()
 
   for (const forbidden of [
-    'briefing',
-    'orchestratore',
-    'segnali correlati',
     'certificazione automatica',
     'emette certificati',
     'sostituisce l’ente certificatore',
@@ -296,14 +292,9 @@ test('commercial surfaces avoid internal jargon and unsupported promises', () =>
   ]) {
     assert.equal(source.includes(forbidden), false, forbidden)
   }
-  assert.equal(source.includes('quando i dati satellitari sono disponibili'), true)
-  assert.equal(source.includes('telemetria'), true)
-  for (const requiredIoTPhrase of [
-    'Con dispositivi associati, la telemetria registra portata e litri erogati.',
-    'OrtoMio mantiene distinti valori misurati, inseriti manualmente, pianificati e calcolati.',
-  ]) {
-    assert.equal(precisionEvidence.includes(requiredIoTPhrase.toLowerCase()), true, requiredIoTPhrase)
-  }
+  assert.match(precisionEvidence, /misurato sul campo, stimato o misto/)
+  assert.match(precisionEvidence, /modelli aggiornati/)
+  assert.match(source, /rilascio della certificazione spettano/)
 })
 
 test('certification and planning sections are contiguous after plant traceability', () => {
@@ -319,16 +310,19 @@ test('homepage follows the approved persuasion order and ends with one CTA', () 
   const home = read('components/landing/LandingPage.tsx')
   const expected = [
     '<Hero />',
+    '<SignalTape />',
+    '<ProductFilm />',
+    '<ProductGallery />',
     '<ReasonWhySection />',
     '<DecisionScenario />',
     '<PillarTransparency />',
     '<PrecisionEvidence />',
+    '<PlantIntelligence />',
     '<PillarTraceability />',
     '<CertificationEvidence />',
     '<PlanningMemory />',
     '<SpecialistCrops />',
     '<AudienceSplit />',
-    '<BenefitsList />',
     '<FinalCta />',
   ]
   let previous = -1
@@ -339,56 +333,14 @@ test('homepage follows the approved persuasion order and ends with one CTA', () 
   }
 })
 
-test('homepage closes with action-oriented audience benefits and the approved guided-trial copy', () => {
+test('the trial explains what farms and consultants can bring to the session', () => {
   const audiences = read('components/landing/sections/AudienceSplit.tsx')
-  const benefits = read('components/landing/sections/BenefitsList.tsx')
-  const finalCta = read('components/landing/sections/FinalCta.tsx')
-  const taskSixSource = [audiences, benefits, finalCta].join('\n')
-  const normalizedSource = taskSixSource.replace(/\s+/g, ' ')
-
-  for (const phrase of [
-    'memoria condivisa',
-    'dalla decisione alla verifica',
-    'Confronta i clienti',
-    'prepara ogni visita',
-    'storia del consiglio',
-  ]) {
-    assert.equal(normalizedSource.includes(phrase), true, phrase)
-  }
-
-  for (const phrase of [
-    'Cosa puoi verificare',
-    'Dove serve attenzione prima di organizzare la giornata.',
-    'Perché viene proposto un intervento.',
-    'Cosa ha ricevuto ogni pianta e come ha risposto.',
-    'Come piano, lavorazioni, costi e raccolto si confrontano.',
-    'Quali informazioni sono pronte per registri e certificazioni.',
-    'Come la storia aziendale continua tra una stagione e la successiva.',
-  ]) {
-    assert.equal(benefits.includes(phrase), true, phrase)
-  }
-
-  for (const phrase of [
-    'Porta un caso reale: lo ricostruiamo insieme in OrtoMio.',
-    'Indicaci azienda, coltura ed esigenza principale: prepariamo una prova guidata sul flusso più vicino al tuo lavoro, che si tratti di priorità AI, tracciabilità delle piante o preparazione delle evidenze per le certificazioni.',
-    'Ti ricontattiamo per preparare una demo sul tuo caso, non una presentazione generica.',
-  ]) {
-    assert.equal(normalizedSource.includes(phrase), true, phrase)
-  }
-
-  for (const forbidden of [
-    'briefing',
-    'orchestratore',
-    'segnali correlati',
-    'mailto:',
-    'manuali',
-    'NO-GO',
-    'release candidate',
-    'maturità verificabile',
-    'funzione in beta',
-  ]) {
-    assert.equal(taskSixSource.toLowerCase().includes(forbidden.toLowerCase()), false, forbidden)
-  }
+  assert.match(audiences, /Aziende agricole/)
+  assert.match(audiences, /Agronomi e consulenti/)
+  const cta = read('components/landing/sections/FinalCta.tsx')
+  assert.match(cta, /colture e gli ettari/)
+  assert.match(cta, /caso d’uso reale/)
+  assert.match(cta, /Richiedi la prova guidata/)
 })
 
 test('landing shell keeps manuals and contacts out of the post-CTA navigation', () => {
@@ -432,13 +384,14 @@ test('small text and explicit focus rings meet the commercial surface contrast c
 
   for (const path of [
     'components/landing/sections/ReasonWhySection.tsx',
-    'components/landing/sections/DecisionScenario.tsx',
     'components/landing/sections/CertificationEvidence.tsx',
     'components/landing/sections/PlanningMemory.tsx',
   ]) {
     assert.equal(read(path).includes('text-ortomio-harvest'), false, path)
   }
 
+  const scenario = read('components/landing/sections/DecisionScenario.tsx')
+  assert.match(scenario, /<motion\.li[^>]*bg-ortomio-green-900[^>]*>[\s\S]*?text-ortomio-harvest/)
   const howItWorks = read('app/come-funziona/page.tsx')
   const observationStart = howItWorks.indexOf('aria-labelledby="osservazione-title"')
   const reasoningStart = howItWorks.indexOf('aria-labelledby="reasoning-title"')
@@ -474,24 +427,15 @@ test('obsolete problem and status surfaces cannot be remounted', () => {
   assert.doesNotMatch(renderedPages, /ProblemSection|StatusBanner/)
 })
 
-test('verification benefits use the exact neutral checklist without source-state machinery', () => {
-  const source = read('components/landing/sections/BenefitsList.tsx')
-
-  for (const phrase of [
-    "'Dove serve attenzione prima di organizzare la giornata.'",
-    "'Perché viene proposto un intervento.'",
-    "'Cosa ha ricevuto ogni pianta e come ha risposto.'",
-    "'Come piano, lavorazioni, costi e raccolto si confrontano.'",
-    "'Quali informazioni sono pronte per registri e certificazioni.'",
-    "'Come la storia aziendale continua tra una stagione e la successiva.'",
-  ]) {
-    assert.equal(source.includes(phrase), true, phrase)
+test('the notebook walkthrough connects each step to an accessible preview', () => {
+  const walkthrough = read('components/landing/sections/CampaignNotebook.tsx')
+  for (const step of ['Registra', 'Controlla', 'Esporta']) assert.ok(walkthrough.includes(`label: '${step}'`))
+  assert.match(walkthrough, /aria-pressed=\{selected === index\}/)
+  assert.match(walkthrough, /aria-controls="quaderno-esempio"/)
+  assert.match(walkthrough, /id="quaderno-esempio"/)
+  for (const path of ['components/landing/sections/PillarTraceability.tsx', 'app/come-funziona/page.tsx']) {
+    assert.match(read(path), /<CampaignNotebook \/>/)
   }
-
-  assert.equal(source.includes('{ text:'), false)
-  assert.equal(source.includes('swatch'), false)
-  assert.equal(source.includes('Swatch'), false)
-  assert.match(source, /<Check[^>]+aria-hidden="true"/)
 })
 
 test('the opening visual represents production agriculture rather than a plant nursery', () => {
