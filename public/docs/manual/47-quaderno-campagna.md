@@ -244,6 +244,10 @@ In **Quaderno → Impostazioni**, attiva **Mostra la nota aziendale nella stampa
 
 In **Quaderno → Impostazioni**, la voce **Includi i volumi d’acqua nel registro delle operazioni nei PDF** si applica al PDF del Quaderno, al PDF nella copia ZIP, alle stampe regionali e alle schede di trattamento scaricate. I quantitativi sono riportati nelle unità registrate. L’acqua per ettaro, l’acqua totale e la miscela sono voci distinte. Disattivando la preferenza le operazioni restano elencate. Le registrazioni e i dati in CSV e JSON conservano i valori originali.
 
+### Inserimento manuale della superficie degli interventi
+
+In **Quaderno → Impostazioni**, la voce **Indica manualmente la superficie degli interventi** è inizialmente attiva per ogni orto. Disattivandola puoi confermare che una nuova operazione interessa l’intera superficie delle unità selezionate, se tutte hanno una superficie registrata. Cambiando le unità devi confermare la nuova selezione. Per indicare una superficie parziale in metri quadrati riattiva la preferenza. I riepiloghi in stampa usano le superfici registrate al momento del singolo intervento.
+
 ### Somma delle superfici visualizzate in stampa
 
 In **Quaderno → Impostazioni → Stampe**, seleziona **Includi il riepilogo delle superfici nelle stampe del Quaderno**. Nei registri delle operazioni, la superficie lavorata somma i passaggi misurati. Il terreno interessato conta una volta sola ciascun appezzamento interamente lavorato. Se due interventi parziali potrebbero sovrapporsi e manca la ripartizione, la stampa indica che il terreno complessivo non è determinabile. Nei prospetti Piemonte e Lombardia vengono inclusi i cicli selezionati visibili con i filtri correnti. Nel prospetto Catasto il totale delle particelle registrate esclude le relative righe di assegnazione.

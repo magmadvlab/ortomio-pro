@@ -149,3 +149,7 @@ La preferenza per orto propone la base secca per una nuova riga identificata com
 ### Attivazione delle fasi BBCH
 
 La preferenza per orto governa inserimento, rettifica e proposta del codice BBCH negli interventi. È inizialmente attiva. Le viste storiche, le stampe e gli export leggono i valori registrati indipendentemente da questa preferenza.
+
+### Inserimento manuale della superficie
+
+La preferenza per orto governa l’inserimento manuale della superficie effettiva. È inizialmente attiva. In alternativa è possibile confermare l’intera superficie delle unità produttive selezionate con area conosciuta. I calcoli storici e le preferenze di stampa sono indipendenti.

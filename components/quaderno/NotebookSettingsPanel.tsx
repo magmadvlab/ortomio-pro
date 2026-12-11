@@ -9,7 +9,7 @@ import { planClient } from './PlanList'
 import { FarmDispatchNotes } from './FarmDispatchNotes'
 import { primary, secondary } from './FarmProfileForm'
 
-export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onSheets,onStockThreshold,onStockEnabled,onHighlightFilters,onNitrateControl,onPacControls,onSlurryDryDefault,onBbch}: {garden:string;gardenName:string;readOnly:boolean;onBbch:(enabled:boolean)=>void;onSlurryDryDefault:(enabled:boolean)=>void;onPacControls:(controls:PacControls)=>void;onNitrateControl:(enabled:boolean)=>void;onHighlightFilters:(enabled:boolean)=>void;onStockEnabled:(enabled:boolean)=>void;onStockThreshold:(threshold:number)=>void;onCalendar:(start:CampaignStart)=>void;onSheets:(value:boolean)=>void}) {
+export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onSheets,onStockThreshold,onStockEnabled,onHighlightFilters,onNitrateControl,onPacControls,onSlurryDryDefault,onBbch,onManualArea}: {garden:string;gardenName:string;readOnly:boolean;onManualArea:(enabled:boolean)=>void;onBbch:(enabled:boolean)=>void;onSlurryDryDefault:(enabled:boolean)=>void;onPacControls:(controls:PacControls)=>void;onNitrateControl:(enabled:boolean)=>void;onHighlightFilters:(enabled:boolean)=>void;onStockEnabled:(enabled:boolean)=>void;onStockThreshold:(threshold:number)=>void;onCalendar:(start:CampaignStart)=>void;onSheets:(value:boolean)=>void}) {
   const [tolerance,setTolerance]=useState('')
   const [residue,setResidue]=useState('')
   const [values,setValues] = useState<NotebookSettings>()
@@ -29,7 +29,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.bbch_enabled!==saved.bbch_enabled || values.default_slurry_dry!==saved.default_slurry_dry || values.sra_control_enabled!==saved.sra_control_enabled || values.eco_control_enabled!==saved.eco_control_enabled || values.nitrate_control_enabled!==saved.nitrate_control_enabled || values.print_partial_areas!==saved.print_partial_areas || values.show_ddt_note!==saved.show_ddt_note || values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.use_minimum_phyto_dose!==saved.use_minimum_phyto_dose || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.manual_area_enabled!==saved.manual_area_enabled || values.bbch_enabled!==saved.bbch_enabled || values.default_slurry_dry!==saved.default_slurry_dry || values.sra_control_enabled!==saved.sra_control_enabled || values.eco_control_enabled!==saved.eco_control_enabled || values.nitrate_control_enabled!==saved.nitrate_control_enabled || values.print_partial_areas!==saved.print_partial_areas || values.show_ddt_note!==saved.show_ddt_note || values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.use_minimum_phyto_dose!==saved.use_minimum_phyto_dose || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -41,6 +41,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
       const {data,error}=await planClient().from('notebook_settings').upsert({garden_id:garden,...changes}).select('*').single()
       if(error)throw error
       const settings=Object.fromEntries(Object.keys(next).map(key=>[key,data[key]])) as NotebookSettings
+      onManualArea(settings.manual_area_enabled)
       onBbch(settings.bbch_enabled)
       onSlurryDryDefault(settings.default_slurry_dry)
       onPacControls({sra:settings.sra_control_enabled,eco:settings.eco_control_enabled})
@@ -113,6 +114,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
       <label className="block"><input type="checkbox" checked={values.bbch_enabled} disabled={readOnly||busy}
         onChange={event=>{setNotice('');setValues({...values,bbch_enabled:event.target.checked})}}/>
         {' '}Gestisci le fasi fenologiche BBCH negli interventi</label>
+      <label className="block"><input type="checkbox" checked={values.manual_area_enabled} disabled={readOnly||busy}
+        onChange={event=>{setNotice('');setValues({...values,manual_area_enabled:event.target.checked})}}/>
+        {' '}Indica manualmente la superficie degli interventi</label>
       <fieldset className="space-y-2" disabled={readOnly||busy}>
         <legend>Controlli PAC</legend>
         <label className="block"><input type="checkbox" checked={values.sra_control_enabled}

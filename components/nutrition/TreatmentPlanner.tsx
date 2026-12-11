@@ -38,6 +38,8 @@ import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvid
 import type { PhytoUnitOption } from '@/services/cultivationPlan'
 import { PhytoProductionUnits } from './PhytoProductionUnits'
 import { catalogNumber } from '@/services/ministryCatalog'
+import {WholeAreaField} from '@/components/quaderno/WholeAreaField'
+import {selectedAreaSqm} from '@/services/notebookSelectedArea'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
 import { readNotebookSettings } from '@/services/notebookSettings'
 import { getSupabaseClient } from '@/config/supabase'
@@ -836,17 +838,18 @@ function TreatmentModal({
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
-  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; minimum:boolean; bbch:boolean; stockEnabled:boolean}>()
+  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; minimum:boolean; manualArea:boolean; bbch:boolean; stockEnabled:boolean}>()
   useEffect(() => {
     let current = true
     const db = getSupabaseClient()
     const preference = db && storageProvider.persistenceKind === 'cloud'
-      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,bbch:settings.bbch_enabled,minimum:settings.use_minimum_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,bbch:false,minimum:false,stockEnabled:true}))
-      : Promise.resolve({enabled:true,bbch:true,minimum:false,stockEnabled:true})
+      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,manualArea:settings.manual_area_enabled,bbch:settings.bbch_enabled,minimum:settings.use_minimum_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,manualArea:false,bbch:false,minimum:false,stockEnabled:true}))
+      : Promise.resolve({enabled:true,manualArea:true,bbch:true,minimum:false,stockEnabled:true})
     void preference.then(options => { if (current) setDosePreference({garden: garden.id, ...options}) })
     return () => { current = false }
   }, [garden.id, storageProvider.persistenceKind])
 
+  const manualArea=dosePreference?.garden===garden.id && dosePreference.manualArea
   const bbchEnabled=dosePreference?.garden===garden.id && dosePreference.bbch
 
   function productDose(product?: FertilizerProduct | TreatmentProduct) {
@@ -1164,7 +1167,7 @@ function TreatmentModal({
           {newPhyto && choosingUnits ? (
             <PhytoProductionUnits gardenId={garden.id} selected={selectedUnits} onProceed={units => {
               setSelectedUnits(units)
-              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id) }))
+              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id), ...(!manualArea ? {actualCoverage:undefined} : {}) }))
               setChoosingUnits(false)
               setSaveError('')
             }}/>
@@ -1251,7 +1254,7 @@ function TreatmentModal({
                   </div>
                   <div>
                     <label htmlFor="treatment-actual-coverage" className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
-                    <input
+                    {manualArea ? <input
                       type="number"
                       min="0"
                       step="any"
@@ -1268,6 +1271,9 @@ function TreatmentModal({
                       placeholder="es. 0.8"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                     />
+                    : newPhyto && !isReadOnly ? <WholeAreaField key={selectedUnits.map(u=>u.id).join()} area={selectedAreaSqm(selectedUnits)}
+                        onChange={actualCoverage=>setFormData(prev=>({...prev,actualCoverage}))}/> :
+                      <p>{formData.actualCoverage==null?'Superficie non registrata':formData.actualCoverage.toLocaleString('it-IT')+' m²'}</p>}
                     {fieldError('area_treated')}
                   </div>
                 </div>

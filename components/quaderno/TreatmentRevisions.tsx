@@ -34,12 +34,12 @@ function historyValue(key: string, value: unknown) {
     ? options[key][value] : String(value ?? '—')
 }
 
-export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled}:{bbchEnabled:boolean;readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
+export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualArea}:{manualArea:boolean;bbchEnabled:boolean;readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
   const [mode,setMode]=useState<'edit'|'void'|'history'>()
   const [history,setHistory]=useState<Revision[]>([])
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
-  const editableFields=bbchEnabled ? fields : fields.filter(([key])=>key!=='bbch_stage')
+  const editableFields=fields.filter(([key])=>(bbchEnabled || key!=='bbch_stage') && (manualArea || key!=='area_treated'))
   const row=entry.details
   async function view() {
     setError(''); setBusy(true)

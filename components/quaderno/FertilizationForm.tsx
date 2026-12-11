@@ -1,5 +1,7 @@
 'use client'
 
+import {WholeAreaField} from './WholeAreaField'
+import {selectedAreaSqm} from '@/services/notebookSelectedArea'
 import {NotebookBbchField} from './NotebookBbchField'
 import {readBbch} from '@/services/notebookBbch'
 import Link from 'next/link'
@@ -57,8 +59,8 @@ function readWater(form: FormData, name: string, label: string) {
   return value + ' ' + unit
 }
 
-export function FertilizationForm({ bbchEnabled, garden, today, stockEnabled, slurryDryDefault, onSaved, onCancel }: {
-  bbchEnabled:boolean; slurryDryDefault:boolean; stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
+export function FertilizationForm({ manualArea, bbchEnabled, garden, today, stockEnabled, slurryDryDefault, onSaved, onCancel }: {
+  manualArea:boolean; bbchEnabled:boolean; slurryDryDefault:boolean; stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
 }) {
   const store = useFertilizerStock(garden)
   const [choosingUnits, setChoosingUnits] = useState(true)
@@ -120,7 +122,8 @@ export function FertilizationForm({ bbchEnabled, garden, today, stockEnabled, sl
             )} : {})}
         }),
         ...(bbchEnabled ? readBbch(values) : {}),
-        ...(values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
+        ...(!manualArea && values.has('wholeSelectedArea') ? {effectiveAreaSqm:selectedAreaSqm(units)} : {}),
+        ...(manualArea && values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
         applicationMethod: String(values.get('method') ?? '') || null,
         waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
         totalWater: readWater(values, 'totalWater', 'Totale acqua utilizzata'),
@@ -195,7 +198,7 @@ export function FertilizationForm({ bbchEnabled, garden, today, stockEnabled, sl
             </>}
         </fieldset>
         {bbchEnabled && <NotebookBbchField/>}
-        <label>Superficie effettiva complessiva (m²)<input className={control} name="effectiveAreaSqm" type="number" step="any" min="0"/></label>
+        {manualArea ? <label>Superficie effettiva complessiva (m²)<input className={control} name="effectiveAreaSqm" type="number" step="any" min="0"/></label> : <WholeAreaField key={units.map(u=>u.id).join()} area={selectedAreaSqm(units)}/>}
         <WaterAmount name="waterVolume" label="Volume d’acqua impiegato" />
         <WaterAmount name="totalWater" label="Totale acqua utilizzata" />
         <label className="block">Modalità di applicazione<select name="method" className={control}>

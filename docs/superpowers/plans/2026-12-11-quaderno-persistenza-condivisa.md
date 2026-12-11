@@ -139,3 +139,7 @@ Alternare la preferenza predefinita dopo avere registrato concimazioni ordinarie
 ### Attivazione delle fasi BBCH
 
 Disattivare e riattivare BBCH in un orto con trattamento, semina e fertilizzazione già registrati. Verificare i moduli, una nuova semina senza fase, i codici storici e il valore assente in registro, PDF, CSV, JSON, XLSX e ZIP.
+
+### Inserimento manuale della superficie
+
+Disattivare e riattivare la preferenza. Confrontare i dati storici e i PDF di più periodi, con interventi ripetuti e parziali. Provare la registrazione su intere unità e l’inserimento manuale dopo la riattivazione.

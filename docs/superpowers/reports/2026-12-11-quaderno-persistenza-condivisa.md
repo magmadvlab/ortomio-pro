@@ -375,7 +375,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al p
 | Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. SRA ed ecoschemi possono essere disattivati e riattivati separatamente per orto. |
 | NPK sul secco, reflui liquidi | Preferenza iniziale per orto, modificabile per singolo refluo nell’intervento secondo la base dell’analisi. |
 | Fasi fenologiche BBCH | Registrazione facoltativa con interruttore per orto. I codici storici restano nel registro, nei PDF e negli export. |
-| Indicazione manuale superficie | Superficie effettiva inseribile nel singolo intervento. Manca un interruttore generale. |
+| Indicazione manuale superficie | Preferenza per orto. Inserimento manuale oppure conferma dell’intera superficie censita delle unità selezionate. |
 | Schede prescrizione e preparazione | Preferenza per mostrare le schede del trattamento salvato. |
 | Genera il numero DDT | Numerazione automatica o manuale per anno di emissione. |
 | Visualizza nota DDT | Preferenza applicata ai nuovi DDT con possibilità di modifica sul documento. |
@@ -389,7 +389,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al p
 
 Su un unico orto fittizio sono stati confrontati tutti i 15 valori salvati dopo modifiche da due schede aperte contemporaneamente. Il PDF SQNPI ha incluso il titolo SRA01, il riepilogo, la fascia e i 125 m² registrati, omettendo i volumi e il riepilogo NPK secondo le scelte salvate. I quattro registri sorgente erano identici. Le prove dedicate hanno verificato anche la ristampa dei DDT emessi, il cambio di anno e la numerazione manuale e automatica.
 
-**Chiusura.** Le funzioni concordate superano il collaudo locale. Per la parità puntuale con la schermata restano le preferenze generali indicate nella tabella. Inoltre le preferenze di OrtoMio sono salvate per orto; le schede di prescrizione sono attive di default, mentre lo screenshot le mostra disattivate. Il collaudo non attesta un rilascio.
+**Chiusura.** Le funzioni concordate superano il collaudo locale. Le sezioni successive documentano le preferenze generali aggiunte dopo il primo collaudo. Inoltre le preferenze di OrtoMio sono salvate per orto; le schede di prescrizione sono attive di default, mentre lo screenshot le mostra disattivate. Il collaudo non attesta un rilascio.
 
 ### Criterio della dose minima per ettaro
 
@@ -416,3 +416,9 @@ Per gli interventi precedenti sono stati confrontati tutti i campi delle registr
 In ambiente locale, salvata e ricaricata la preferenza disattiva e poi attiva. Provate le maschere di semina, fertilizzazione e trattamento, inclusa la disponibilità del campo nella rettifica. A gestione spenta una nuova semina è stata registrata senza codice. A gestione riattivata una nuova fertilizzazione ha salvato 99.
 
 Durante entrambe le configurazioni, la semina storica 00, la fertilizzazione multiprodotto 07 e il trattamento 61 hanno conservato i codici nel registro, nei PDF standard, Piemonte, Lombardia, Basilicata SRA01 e tracciatura, nel CSV, nei JSON v1/v2, nel foglio XLSX e nella copia ZIP. Verificata anche la distinzione tra codice 00 e dato assente. Build e 785 test di rilascio superati. Per ripristinare il comportamento precedente riattivare la preferenza.
+
+### Inserimento manuale della superficie degli interventi
+
+Nel browser locale sono stati provati i moduli per lavorazioni, concimazioni e trattamenti. Con la preferenza disattivata è stata salvata una lavorazione su 25.000 m² confermando le superfici intere di due unità. Il cambio di selezione ha richiesto una nuova conferma. Dopo la riattivazione sono stati inseriti manualmente 3.500 m². Entrambe le preferenze sono state rilette dopo il salvataggio.
+
+Confrontati i record storici di lavorazioni e trattamenti e il testo di tre PDF prima e dopo, normalizzando l’ora di esportazione. In aprile risultavano 4,5 ha lavorati e 2,5 ha di terreno interessato. In maggio risultavano 0,8 ha lavorati e terreno non determinabile per sovrapposizione incerta. In giugno il registro fitosanitario riportava 0,3 ha. Build, 785 test di rilascio, prove sulle buffer zone e regressione NPK superate. Per ripristinare il comportamento precedente riattivare la preferenza.
