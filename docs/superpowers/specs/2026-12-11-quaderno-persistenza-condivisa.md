@@ -85,3 +85,7 @@ La preferenza per orto è attiva per impostazione iniziale. Alla selezione di un
 ### Numerazione delle unità produttive
 
 Il codice identificativo del ciclo è univoco per orto nelle nuove assegnazioni, anche tra campagne. In modalità automatica il progressivo UP-001, UP-002, … salta i codici occupati. In modalità personalizzata il codice è obbligatorio. Un codice fornito nel CSV viene conservato se disponibile. Le assegnazioni storiche restano identiche, comprese grafia e spazi. Eventuali collisioni preesistenti riservano il codice e impediscono ulteriori assegnazioni. I riferimenti PCG degli appezzamenti sono indipendenti.
+
+### Tolleranza delle superfici grafiche
+
+La soglia per orto, inizialmente al 10%, ammette valori dallo 0 al 100% con due decimali. Il controllo confronta l’area del poligono in centimetri del Visual Planner con la superficie registrata dell’appezzamento collegato direttamente alla zona. Lo scostamento assoluto si rapporta all’area registrata. L’uguaglianza è entro soglia. Mancanza del collegamento, poligono degenere o intrecciato e superficie di riferimento non valida danno un esito non verificabile.

@@ -255,3 +255,19 @@ Applicata in Supabase isolato la migrazione 20261211210000. La numerazione usa i
 - **Rollback.** Ripristinare il codice applicativo precedente conservando i codici assegnati e le riserve nel database. Per consentire di nuovo la modifica libera dei codici occorre una migrazione dedicata.
 
 Sull’app compilata sono passati il collaudo scripts/test-notebook-unit-numbering.mjs e la regressione PAC. Verificati anche la numerazione indipendente del secondo orto, il rifiuto del duplicato in un’altra campagna e l’annullamento integrale dell’import quando la seconda riga ha un codice occupato. Ripetuto due volte il recupero di un ciclo storico senza codice, ottenendo una sola unità. Build finale completata e 780 test di rilascio superati, zero fallimenti e zero saltati.
+
+### Tolleranza delle superfici grafiche
+
+La migrazione 20261211220000 aggiunge la soglia alle impostazioni per orto. Il Visual Planner disponeva dei vertici in centimetri, ma il servizio di disegno scriveva la superficie in una colonna assente nello schema locale. Allineati creazione e aggiornamento alla tabella garden_zones. Il Quaderno confronta gli ettari dell’appezzamento con l’area calcolata dai vertici. Consulta soltanto la zona direttamente collegata all’appezzamento dello stesso orto.
+
+Prova in Chrome con app compilata e Supabase locale, tramite scripts/test-notebook-graphic-area.mts. Registrati tre appezzamenti di 1 ha, disegnate le zone tramite il servizio del planner e impostata una soglia del 10%.
+
+| Superficie grafica | Scostamento assoluto | Esito |
+| --- | --- | --- |
+| 0,95 ha | 5% | Entro tolleranza |
+| 1,10 ha | 10% | Entro tolleranza |
+| 1,1001 ha | 10,01% | Sopra soglia |
+
+Dopo ogni verifica sono stati riletti e confrontati gli ettari, i collegamenti alle zone, i vertici e le superfici memorizzate delle zone. Tutti identici ai valori prima del controllo. Un appezzamento senza zona è risultato non verificabile. Salvata la soglia del 5%, il campo da 1,10 ha è passato a sopra soglia ed è rimasto l’unico risultato selezionando il relativo appezzamento.
+
+Build completata. Suite di rilascio con 783 test superati e zero saltati, inclusi contorno concavo, vertici in ordine inverso, poligono intrecciato e confronti prima dell’arrotondamento. Per il rollback applicativo ripristinare il codice precedente conservando la colonna della preferenza. La migrazione non riscrive appezzamenti o zone.

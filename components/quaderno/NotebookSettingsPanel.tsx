@@ -8,6 +8,7 @@ import { FarmDispatchNotes } from './FarmDispatchNotes'
 import { primary, secondary } from './FarmProfileForm'
 
 export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onSheets}: {garden:string;gardenName:string;readOnly:boolean;onCalendar:(start:CampaignStart)=>void;onSheets:(value:boolean)=>void}) {
+  const [tolerance,setTolerance]=useState('')
   const [values,setValues] = useState<NotebookSettings>()
   const [saved,setSaved] = useState<NotebookSettings>()
   const [error,setError] = useState('')
@@ -19,24 +20,24 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     let current=true
     async function load(){
       const settings=await readNotebookSettings(planClient(),garden)
-      if(current){setValues(settings);setSaved(settings)}
+      if(current){setValues(settings);setSaved(settings);setTolerance(String(settings.graphic_area_tolerance))}
     }
     void load().catch(()=>{if(current)setError('Impossibile leggere le impostazioni del Quaderno.')})
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
     saving.current=true
     setBusy(true);setError('');setNotice('')
     try {
-      const {error}=await planClient().from('notebook_settings').upsert({garden_id:garden,...values})
+      const {error}=await planClient().from('notebook_settings').upsert({garden_id:garden,...values,graphic_area_tolerance:Number(tolerance)})
       if(error)throw error
       onSheets(values.show_treatment_sheets)
       onCalendar(values.campaign_start)
-      setSaved(values)
+      setSaved({...values,graphic_area_tolerance:Number(tolerance)})
       setNotice('Impostazioni salvate.')
     } catch {setError('Impossibile salvare le impostazioni. Riprova.')}
     finally {saving.current=false;setBusy(false)}
@@ -54,6 +55,10 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
         {Object.entries(campaignCalendars).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
+      <label className="block">Tolleranza sulle superfici grafiche (%)
+        <input type="number" min="0" max="100" step="0.01" required disabled={readOnly||busy}
+          value={tolerance} onChange={event=>{setNotice('');setTolerance(event.target.value)}}/>
+      </label>
       <label className="block">Numerazione delle unità produttive<select disabled={readOnly||busy}
         value={values.automatic_unit_codes?'automatic':'custom'}
         onChange={event=>{setNotice('');setValues({...values,automatic_unit_codes:event.target.value==='automatic'})}}>

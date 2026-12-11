@@ -75,3 +75,7 @@ Estendere le impostazioni del Quaderno e rendere facoltativa la dose di catalogo
 ### Numerazione delle unità produttive
 
 Gestire l’assegnazione nel database condiviso alla creazione del ciclo. Collegare la preferenza del Quaderno al modulo di inserimento. Eseguire il collaudo con creazioni concorrenti, duplicati manuali, retry del salvataggio, import ripetuto e cambio di modalità. Ripetere la migrazione su dati storici con codici coincidenti e mancanti.
+
+### Tolleranza delle superfici grafiche
+
+Salvare la soglia per orto. Calcolare l’area dalle coordinate e pubblicare gli esiti in Controlli con il filtro appezzamento. Verificare su Supabase locale uno scostamento sotto soglia, uno esattamente al limite e uno sopra, confrontando i dati originari prima e dopo la consultazione e il cambio della preferenza.
