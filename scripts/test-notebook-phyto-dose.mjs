@@ -53,6 +53,9 @@ try{
     await page.getByRole('button',{name:'Procedi'}).click()
     await page.getByLabel('Tipo trattamento',{exact:true}).selectOption('pest_control')
   }
+  async function waitForValue(field,value) {
+    await page.waitForFunction(([element,expected])=>element.value===expected,[await field.elementHandle(),value])
+  }
   async function check(value,units) {
     assert.equal(await dose.inputValue(),value)
     assert.equal(await unit.inputValue(),units)
@@ -64,6 +67,7 @@ try{
   const catalogue=page.locator('div.border.rounded-lg').filter({has:page.getByRole('heading',{name:'Polvere',exact:true})})
   await catalogue.getByTitle('Modifica').click()
   const catalogueRate=page.getByLabel('Dose di catalogo (facoltativa)')
+  await waitForValue(catalogueRate,'1.25')
   assert.equal(await catalogueRate.inputValue(),'1.25')
   await catalogueRate.fill('1.26')
   await page.getByRole('button',{name:'Salva',exact:true}).click()
@@ -87,6 +91,7 @@ try{
   await openPlanner({plan})
   const card=page.locator('[id="plan-'+plan+'"]')
   await card.getByTitle('Modifica').click()
+  await waitForValue(product,products[0])
   await check('0.88','kg_per_ha')
   await product.selectOption(products[1])
   await check('2.45','l_per_ha')

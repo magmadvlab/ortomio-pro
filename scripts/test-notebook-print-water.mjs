@@ -39,7 +39,7 @@ const send=()=>ok(db.rpc('register_notebook_fertilization',{p_input:input}))
 assert.deepEqual(await send(),await send())
 
 await ok(db.from('notebook_operation_records').insert({garden_id:garden,occurred_on:'2025-03-01',operation:'Irrigazioni',
-  parcel_ids:[plot],notes:'Turno primaverile',details:{method:'Goccia',waterRate:13.75,waterTotal:26.25,localized:true,until:'2025-03-07',frequency:'Settimanale'}}))
+  parcel_ids:[plot],notes:'Turno primaverile',details:{method:'Goccia',fraction:'Fascia est',bufferAreaSqm:125,waterRate:13.75,waterTotal:26.25,localized:true,until:'2025-03-07',frequency:'Settimanale'}}))
 await ok(admin.from('watering_logs').insert({garden_id:garden,field_row_id:field,completed:true,date:'2025-04-01',
   watered_at:'2025-04-01T10:00:00Z',duration_minutes:15,method:'Manual',liters_applied:1567}))
 await ok(db.from('treatment_register').insert({garden_id:garden,user_id:owner,treatment_date:'2025-04-02',crop_name:'Orzo',
@@ -106,4 +106,47 @@ try{
     assert.deepEqual(await snapshot(),original)
   }
   console.log('PASS volumi e unità con preferenza attiva, disattivata e riattivata: 21 prospetti PDF, 3 PDF delle schede, quattro registri sorgente invariati.')
+  // Two open settings pages exercise independent edits from the same starting state.
+  const second=await ctx.newPage()
+  await second.goto(url)
+  const heading=second.getByLabel(/Usa l’intestazione/)
+  await heading.waitFor()
+  const combined={
+    campaign_start:'11-01',automatic_unit_codes:false,graphic_area_tolerance:7.5,
+    stock_residue_threshold:0.25,stock_management_enabled:false,automatic_ddt_number:false,
+    show_ddt_note:true,highlight_search_filters:false,suggest_phyto_dose:false,
+    show_treatment_sheets:false,print_npk:false,print_partial_areas:true,print_areas:true,
+    print_water:false,sqnpi_sra01_heading:true,
+  }
+  await page.getByLabel('Calendario della campagna').selectOption(combined.campaign_start)
+  await page.getByLabel('Numerazione delle unità produttive').selectOption('custom')
+  await page.getByLabel(/Tolleranza sulle superfici/).fill('7.5')
+  await page.getByLabel(/Azzera le giacenze/).fill('0.25')
+  for(const [label,value] of [
+    [/Gestione magazzino attiva/,false],[/Numera automaticamente/,false],[/Mostra la nota aziendale/,true],
+    [/Evidenzia filtri/,false],[/Proponi la dose/,false],[/Mostra le schede/,false],
+    [/Includi gli apporti/,false],[/Mostra in stampa il dettaglio/,true],[/Includi i volumi/,false],
+  ])await page.getByLabel(label).setChecked(value)
+  async function save(formPage){
+    await formPage.getByRole('button',{name:'Salva impostazioni'}).click()
+    await formPage.getByText('Impostazioni salvate.').waitFor()
+  }
+  await save(page)
+  await heading.check()
+  await save(second)
+  await page.reload()
+  await toggle.waitFor()
+  const settings=await ok(db.from('notebook_settings').select('*').eq('garden_id',garden).single())
+  for(const [key,value] of Object.entries(combined))assert.equal(settings[key],value,key)
+  assert.equal(await toggle.isChecked(),false)
+  assert.equal(await page.getByLabel(/Usa l’intestazione/).isChecked(),true)
+  const params=new URLSearchParams({dataset:'campaign_notebook',profile:'sqnpi',garden_id:garden,from:'2024-11-01',to:'2025-10-31'})
+  const result=await ctx.request.get(app.origin+'/api/export/pdf?'+params)
+  assert.equal(result.status(),200)
+  const report=execFileSync('pdftotext',['-layout','-','-'],{input:await result.body(),encoding:'utf8'}).replace(/\s+/g,' ')
+  for(const value of ['SRA01 - ACA 1 - produzione integrata','125 m²','Fascia est','Superfici degli interventi','Prodotto acqua'])
+    assert.ok(report.includes(value),value)
+  for(const value of ['317 L/ha','157 L','Apporti NPK per ettaro'])assert.ok(!report.includes(value),value)
+  assert.deepEqual(await snapshot(),original)
+  console.log('PASS 15 valori aziendali dopo due salvataggi da schede indipendenti, PDF SQNPI combinato e quattro registri invariati.')
 }finally{await browser.close()}

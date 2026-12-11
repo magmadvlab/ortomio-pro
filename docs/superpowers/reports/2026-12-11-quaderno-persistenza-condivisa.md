@@ -357,3 +357,36 @@ Build locale e 784 test di rilascio superati. Rieseguite le prove su somma delle
 ### Intestazione della stampa SQNPI
 
 La preferenza aziendale era già persistente con valore iniziale disattivato. Uniformata la dicitura mostrata nelle impostazioni e nell’intestazione del PDF. Con Next.js e Supabase locali, salvata e ricaricata la preferenza in sequenza disattiva, attiva e disattiva. Confrontato il testo di ogni pagina dei tre PDF SQNPI, tenendo conto del titolo e dell’ora di generazione. Il corpo è identico, con tre interventi su due appezzamenti, 4,5 ha lavorati e 2,5 ha di terreno interessato. Verificati anche i tre PDF standard e i record sorgente. Build, 784 test di rilascio e regressione dei filtri e delle somme in stampa superati. Per ripristinare il titolo ordinario è sufficiente disattivare la preferenza.
+
+### Confronto finale con le impostazioni del Quaderno di riferimento
+
+Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. OrtoMio persiste 15 preferenze per orto. Le altre cinque funzioni hanno un comportamento contestuale. Il confronto riguarda le funzioni provate in locale.
+
+| Voce dello screenshot | Comportamento in OrtoMio |
+| --- | --- |
+| Gestione annualità | Quattro calendari selezionabili. Campagna trasversale a Capodanno, numerazione DDT per anno civile. |
+| Evidenzia filtri ricerca | Preferenza di evidenziazione. Ricerca e ordinamento indipendenti dallo stile. |
+| Numerazione unità produttive | Automatica o personalizzata. Conservazione dei codici già assegnati. |
+| Tolleranza delle superfici grafiche | Percentuale aziendale. Il controllo segnala lo scostamento oltre soglia. |
+| Gestione magazzino | Sospensione e ripresa degli scarichi con consultazione dello storico. |
+| Azzera giacenze residue | Soglia inclusiva per lotto nella sua unità. Il saldo esatto resta nello storico. |
+| Proponi dose/ha | Attivabile, usa la dose per ettaro del prodotto, modificabile. Manca il selettore del criterio «minima» mostrato nello screenshot. |
+| Direttiva nitrati | Controllo consultabile per appezzamento e campagna. Segnala le informazioni mancanti. Manca un interruttore generale. |
+| Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. Mancano i due interruttori generali. |
+| NPK sul secco, reflui liquidi | Scelta per prodotto nell’intervento secondo la base dell’analisi. Manca un’impostazione predefinita aziendale. |
+| Fasi fenologiche BBCH | Registrazione facoltativa con codice nel registro, PDF ed export. Manca un interruttore generale. |
+| Indicazione manuale superficie | Superficie effettiva inseribile nel singolo intervento. Manca un interruttore generale. |
+| Schede prescrizione e preparazione | Preferenza per mostrare le schede del trattamento salvato. |
+| Genera il numero DDT | Numerazione automatica o manuale per anno di emissione. |
+| Visualizza nota DDT | Preferenza applicata ai nuovi DDT con possibilità di modifica sul documento. |
+| Stampa volumi d’acqua | Include/esclude dai PDF i volumi registrati. |
+| Stampa somma superfici | Riepilogo filtrato di superficie lavorata e terreno interessato. |
+| Stampa dettaglio superfici parziali | Porzione e buffer zone documentate, indipendenti dal totale. |
+| Stampa totali NPK/ha | Apporti calcolati sulla superficie effettiva anche con più prodotti. |
+| Intestazione SRA01 nella stampa SQNPI | Titolo opzionale su ogni pagina, a parità di registrazioni e totali. |
+
+**Collaudo locale conclusivo.** Rieseguiti con esito positivo 17 script funzionali e i 784 test della suite di rilascio. Il primo avvio completo dello stack locale si è interrotto per il timeout di Studio e Storage. Le prove interessate sono state ripetute con i servizi richiesti disponibili. Il test della dose ora attende il caricamento del prodotto e del piano prima di leggere i valori.
+
+Su un unico orto fittizio sono stati confrontati tutti i 15 valori salvati dopo modifiche da due schede aperte contemporaneamente. Il PDF SQNPI ha incluso il titolo SRA01, il riepilogo, la fascia e i 125 m² registrati, omettendo i volumi e il riepilogo NPK secondo le scelte salvate. I quattro registri sorgente erano identici. Le prove dedicate hanno verificato anche la ristampa dei DDT emessi, il cambio di anno e la numerazione manuale e automatica.
+
+**Chiusura.** Le funzioni concordate superano il collaudo locale. Per la parità puntuale con la schermata mancano il criterio di dose minima e le preferenze generali indicate nella tabella. Inoltre le preferenze di OrtoMio sono salvate per orto; le schede di prescrizione sono attive di default, mentre lo screenshot le mostra disattivate. Il collaudo non attesta un rilascio.

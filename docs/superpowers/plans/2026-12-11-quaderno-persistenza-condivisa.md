@@ -115,3 +115,7 @@ Collaudare in locale una lavorazione parziale e un trattamento integrato con una
 ### Intestazione della stampa SQNPI
 
 Salvare e ricaricare la preferenza aziendale. Confrontare il testo estratto dai PDF SQNPI prima, durante e dopo l’attivazione, verificando ogni pagina, gli interventi, i due totali e il PDF standard.
+
+### Controllo finale delle impostazioni
+
+Completato il confronto delle 20 voci, il salvataggio combinato da due schede e il collaudo dei flussi in ambiente isolato. La matrice funzionale e gli scostamenti sono riportati nel verbale conclusivo.

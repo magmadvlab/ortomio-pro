@@ -125,3 +125,7 @@ La preferenza aziendale per il dettaglio delle superfici parziali è inizialment
 ### Intestazione della stampa SQNPI
 
 La preferenza aziendale, inizialmente disattivata, sostituisce il titolo di ogni pagina SQNPI con «SRA01 - ACA 1 - produzione integrata». Il contenuto e i totali sono indipendenti dal titolo.
+
+### Compatibilità delle preferenze
+
+Le preferenze indipendenti modificate da due schede dello stesso orto si conservano dopo la ricarica. Il PDF applica congiuntamente le scelte di intestazione, superfici, acqua e apporti NPK. Le funzioni contestuali e le differenze rispetto allo screenshot di riferimento sono elencate nella matrice finale del REPORT.
