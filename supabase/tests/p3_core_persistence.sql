@@ -1,4 +1,5 @@
 \set ON_ERROR_STOP on
+BEGIN;
 INSERT INTO auth.users(id) VALUES ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
 INSERT INTO public.gardens(id, user_id, name) VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', 'A'), ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '22222222-2222-2222-2222-222222222222', 'B');
 
@@ -24,8 +25,8 @@ DO $$ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 
-INSERT INTO public.treatment_register(user_id,garden_id,product_name,treatment_date,dosage,dosage_unit,pre_harvest_interval_days)
-VALUES ('11111111-1111-1111-1111-111111111111','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Rame','2026-07-17',20,'g',7);
+INSERT INTO public.treatment_register(user_id,garden_id,crop_name,product_name,treatment_date,dosage,dosage_unit,pre_harvest_interval_days)
+VALUES ('11111111-1111-1111-1111-111111111111','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Pomodoro','Rame','2026-07-17',20,'g',7);
 DO $$ BEGIN
   BEGIN
     UPDATE public.treatment_register SET dosage=25;
@@ -36,3 +37,4 @@ DO $$ BEGIN
 END $$;
 
 RESET ROLE;
+ROLLBACK;

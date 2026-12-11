@@ -1,5 +1,7 @@
 # M07 - Backup, restore e rollback
 
+Per lo stato aggiornato e la procedura di dicembre consultare il [verbale di ricostruzione](./2026-12-11-ricostruzione-piattaforma.md). Il testo seguente documenta la verifica di luglio.
+
 ## Stato
 
 Preparazione locale completata; drill remoto non eseguito per assenza di un database staging isolato.

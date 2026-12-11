@@ -52,7 +52,9 @@ test('backup and restore require explicit database targets and restore authoriza
   const backup = readFileSync('scripts/backup-database.sh', 'utf8')
   const restore = readFileSync('scripts/restore-database.sh', 'utf8')
   assert.match(backup, /DATABASE_URL/)
-  assert.match(backup, /PG_RESTORE_BIN --list/)
+  assert.match(backup, /PG_RESTORE_BIN" --list/)
+  assert.doesNotMatch(backup + restore, /--no-acl|--no-owner|--clean/)
+  assert.match(restore, /--single-transaction/)
   assert.match(backup, /shasum -a 256/)
   assert.doesNotMatch(backup + restore, /DB_PASSWORD="postgres"|127\.0\.0\.1|54324/)
   assert.match(restore, /ALLOW_RESTORE/)
@@ -62,7 +64,7 @@ test('backup and restore require explicit database targets and restore authoriza
 })
 
 test('P8 migration provides audited rollouts and append-only release audit', () => {
-  const sql = readFileSync('supabase/migrations/20260717060000_p8_rollout_observability.sql', 'utf8')
+  const sql = readFileSync('supabase/migrations_archive/2026-12-11/20260717060000_p8_rollout_observability.sql', 'utf8')
   assert.match(sql, /release_capability_rollouts/)
   assert.match(sql, /release_observability_events/)
   assert.match(sql, /set_release_capability_rollout/)

@@ -1,5 +1,8 @@
 # OrtoMio Pro - Piano master di completamento
 
+**Aggiornamento dell’11 dicembre 2026.** Il [verbale di ricostruzione](../2026-12-11-ricostruzione-piattaforma.md) registra la riconciliazione locale M06, il ripristino PostgreSQL con ACL per M07 e la correzione della lettura Nutrizione/Irrigazione O63. Le verifiche commerciali e dei provider hanno criteri e prove propri.
+
+
 - **Versione:** 1.4
 - **Piano correttivo app autenticata:** §5.2, 18 novembre 2026; in esecuzione locale, senza chiusura dei gate remoti. Copre audit corrente e residui funzionali storici; landing esclusa dall'intervento richiesto.
 - **Ultima verifica locale:** 18 novembre 2026; audit e manuale nel branch `codex/manuale-audit-locale`, non pubblicati.

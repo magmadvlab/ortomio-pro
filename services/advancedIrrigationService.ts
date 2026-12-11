@@ -102,6 +102,7 @@ interface RawIrrigationSystemRow {
   garden_id?: string
   zone_id?: string
   name?: string
+  status?: string
   system_type?: IrrigationSystem['systemType']
   type?: IrrigationSystem['type']
   water_source?: IrrigationSystem['waterSource']
@@ -331,6 +332,7 @@ class AdvancedIrrigationService {
               .from('irrigation_systems')
               .select('*')
               .in('id', legacySystemIds)
+              .eq('garden_id', gardenId)
 
             systems = legacySystemsQuery.data
           } else {
@@ -1676,7 +1678,7 @@ class AdvancedIrrigationService {
       },
       efficiencyPercentage: data.efficiency_percentage ?? 85,
       uniformityCoefficient: data.uniformity_coefficient,
-      isActive: data.is_active ?? true,
+      isActive: data.is_active ?? (data.status == null || data.status === 'active'),
       lastMaintenanceDate: data.last_maintenance_date,
       nextMaintenanceDate: data.next_maintenance_date,
       maintenanceIntervalDays: data.maintenance_interval_days ?? 90,

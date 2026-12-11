@@ -1,5 +1,7 @@
 # M06 - Runbook di riconciliazione migrazioni
 
+Per lo stato aggiornato e la procedura di dicembre consultare il [verbale di ricostruzione](./2026-12-11-ricostruzione-piattaforma.md). Il testo seguente documenta la verifica di luglio.
+
 ## Stato
 
 Riconciliazione inventariata ma applicazione bloccata. Il database collegato non deve ricevere `db push` finche' i conflitti di history non sono risolti e non esiste un target staging con snapshot recuperabile.

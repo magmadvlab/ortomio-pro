@@ -21,7 +21,7 @@ import { getSupabaseClient } from '@/config/supabase'
 import { createStorageProvider } from '@/packages/core/storage/factory'
 import { resolveIrrigationWaterQualityProfile } from '@/services/irrigationWaterQualityService'
 import { calculateSoilHydraulicProfile, getLatestSoilAnalysis } from '@/services/soilAnalysisService'
-import type { IrrigationSystem, IrrigationZone } from '@/types/irrigation'
+import { advancedIrrigationService } from '@/services/advancedIrrigationService'
 import {
   buildAgronomicNutritionLearningAdjustment,
   buildAgronomicQualityLearningAdjustment,
@@ -1149,13 +1149,7 @@ class AdvancedNutritionService {
       (treatment) => treatment.application_method === 'fertigation' || treatment.applicationMethod === 'fertigation'
     )
 
-    const { data: zones } = await supabase
-      .from('irrigation_zones')
-      .select('id, drainage_quality, water_retention, slope_percentage, soil_type')
-      .eq('garden_id', gardenId)
-      .eq('is_active', true)
-
-    const zoneList = zones || []
+    const zoneList = await advancedIrrigationService.getIrrigationZones(gardenId)
     if (zoneList.length === 0) {
       return fertigationExposure
         ? {
@@ -1171,32 +1165,13 @@ class AdvancedNutritionService {
         : undefined
     }
 
-    const { data: systems } = await supabase
-      .from('irrigation_systems')
-      .select('zone_id, water_source')
-      .eq('garden_id', gardenId)
-      .eq('is_active', true)
-
-    const systemsByZone = new Map<string, IrrigationSystem[]>()
-    ;(systems || []).forEach((system: { zone_id: string; water_source?: IrrigationSystem['waterSource'] }) => {
-      const zoneSystems = systemsByZone.get(system.zone_id) || []
-      zoneSystems.push({
-        id: `${system.zone_id || 'system'}:${system.water_source || 'unknown'}`,
-        zoneId: system.zone_id || undefined,
-        waterSource: system.water_source || undefined,
-        createdAt: '',
-        updatedAt: '',
-      })
-      systemsByZone.set(system.zone_id, zoneSystems)
-    })
-
     const zoneProfiles = await Promise.all(
-      zoneList.map(async (zone: { id: string }) => ({
+      zoneList.map(async (zone) => ({
         zoneId: zone.id,
         profile: await resolveIrrigationWaterQualityProfile({
           gardenId,
           zoneId: zone.id,
-          systems: systemsByZone.get(zone.id) || [],
+          systems: zone.systems?.filter(system => system.isActive !== false),
         }),
       }))
     )
@@ -1223,22 +1198,16 @@ class AdvancedNutritionService {
     const worstProfile = sortedProfiles[0]
     const soilProfiles = (
       await Promise.all(
-        zoneList.map(async (zone: {
-          id: string
-          soil_type?: IrrigationZone['soilType']
-          slope_percentage?: IrrigationZone['slopePercentage']
-          drainage_quality?: IrrigationZone['drainageQuality']
-          water_retention?: IrrigationZone['waterRetention']
-        }) => {
+        zoneList.map(async (zone) => {
           const waterQualityProfile =
             zoneProfiles.find((entry) => entry.zoneId === zone.id)?.profile || null
           const latestSoilAnalysis = await getLatestSoilAnalysis(supabase, zone.id, gardenId)
           return calculateSoilHydraulicProfile(latestSoilAnalysis, {
             zone: {
-              soilType: zone.soil_type || 'mixed',
-              slopePercentage: zone.slope_percentage || 0,
-              drainageQuality: zone.drainage_quality || 'good',
-              waterRetention: zone.water_retention || 'medium',
+              soilType: zone.soilType || 'mixed',
+              slopePercentage: zone.slopePercentage || 0,
+              drainageQuality: zone.drainageQuality || 'good',
+              waterRetention: zone.waterRetention || 'medium',
             },
             waterQualityProfile,
           })

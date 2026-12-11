@@ -111,6 +111,6 @@ test('phyto inventory uses provider-backed upsert and is readable after recreati
 })
 
 test('P3 migration contains idempotency, durable memory and regulatory guards', () => {
-  const sql = readFileSync('supabase/migrations/20260717010000_p3_core_persistence.sql', 'utf8')
+  const sql = readFileSync('supabase/migrations_archive/2026-12-11/20260717010000_p3_core_persistence.sql', 'utf8')
   for (const marker of ['agronomic_memory_events', 'diary_event_revisions', 'idempotency_key', 'protect_treatment_regulatory_fields', "status IN ('active','voided')"]) assert.match(sql, new RegExp(marker.replace(/[()]/g, '\\$&')))
 })
