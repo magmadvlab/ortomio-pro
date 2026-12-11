@@ -1,5 +1,6 @@
 import { detailOf, totalApplied } from './notebookChecks'
 import type { NotebookRow } from './campaignNotebookService'
+import type { SlurryDryAnalysis } from './notebookFertilizationService'
 import { measuredAreas } from './notebookAreaReport'
 
 const elements = ['N','P','K'] as const
@@ -7,12 +8,21 @@ const fields = {N:'nitrogen',P:'phosphorus',K:'potassium'} as const
 const columns = {N:'appliedNitrogenKg',P:'appliedPhosphorusKg',K:'appliedPotassiumKg'} as const
 const elementalP = (2 * 30.974) / (2 * 30.974 + 5 * 15.999)
 
-export function nutrientMasses(products:(NotebookRow|undefined)[], area:NotebookRow['area_applied']) {
+export function nutrientMasses(products:(NotebookRow|undefined)[], area:NotebookRow['area_applied'], analyses:(SlurryDryAnalysis|undefined)[] = []) {
   function kilograms(element:typeof elements[number]) {
     let sum = 0
-    for (const product of products) {
+    for (const [index,product] of products.entries()) {
       if (!product) return null
       const mass = totalApplied({...product,area_applied:area})
+      const analysis=analyses[index]
+      if (analysis) {
+        const grade=analysis[fields[element]]
+        const wetKg=mass?.unit==='kg' ? mass.value :
+          mass?.unit==='L' && analysis.densityKgL ? mass.value*analysis.densityKgL : null
+        if (wetKg===null || analysis.dryPercent==null || grade==null) return null
+        sum += wetKg * (analysis.dryPercent/100) * (grade/100)
+        continue
+      }
       const evidence = products.length===1 ? detailOf({book_detail:product.book_detail}) : {}
       const detail = detailOf({...product,book_detail:null})
       const name = fields[element]
@@ -32,7 +42,7 @@ export function nutrientMasses(products:(NotebookRow|undefined)[], area:Notebook
 }
 
 type ReportRow = Parameters<typeof measuredAreas>[0][number] & {
-  date?:unknown; parcel?:unknown; outsideSelection?:boolean
+  slurryNote?:unknown; date?:unknown; parcel?:unknown; outsideSelection?:boolean
   appliedNitrogenKg?:unknown; appliedPhosphorusKg?:unknown; appliedPotassiumKg?:unknown
 }
 const format = (n:number)=>n.toLocaleString('it-IT',{maximumFractionDigits:4})
@@ -59,7 +69,7 @@ export function notebookNutrientReport(rows:ReportRow[]) {
   const areaOf=(row:ReportRow)=>!row.outsideSelection && typeof row.areaSqm==='number' && row.areaSqm>0 ? row.areaSqm : null
   const lines=applications.map(row=>{
     const area=areaOf(row)
-    return [String(row.date??''),String(row.parcel??''),'Concimazione',rates([row],area)+(area?' · '+format(area)+' m²':'')]
+    return [String(row.date??''),String(row.parcel??''),'Concimazione',rates([row],area)+(area?' · '+format(area)+' m²':'')+(row.slurryNote?' · '+row.slurryNote:'')]
   })
   const measured=measuredAreas(applications)
   const union=applications.length===1 ? areaOf(applications[0]) :

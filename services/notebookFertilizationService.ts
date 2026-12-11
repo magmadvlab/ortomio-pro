@@ -4,9 +4,15 @@ import { fertilizerUnits } from './notebookFertilizers'
 import { calendarDate } from './qdcaCompliance'
 
 export const fertilizerApplicationMethods = ['broadcast', 'band', 'foliar', 'fertigation', 'manual', 'incorporated', 'surface'] as const
+const percentage=z.number().min(0).max(100).optional()
+const slurryDryAnalysis=z.strictObject({
+  dryPercent:percentage,densityKgL:z.number().positive().optional(),
+  nitrogen:percentage,phosphorus:percentage,potassium:percentage,
+})
+export type SlurryDryAnalysis=z.infer<typeof slurryDryAnalysis>
 const product = z.object({
   inventoryId: z.uuid(), movementId: z.uuid(), quantity: z.number().positive().max(99999999.99).multipleOf(0.01),
-  unit: z.enum(fertilizerUnits),
+  unit: z.enum(fertilizerUnits), slurryDryAnalysis:slurryDryAnalysis.optional(),
 })
 const text = z.string().trim().nullable().optional()
 const selection = z.array(z.uuid())

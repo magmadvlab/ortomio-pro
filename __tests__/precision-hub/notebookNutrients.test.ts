@@ -34,3 +34,22 @@ test('Titolo da anidride fosforica e massa documentata per un liquido',()=>{
   delete product.book_detail.basis
   assert.equal(nutrientMasses([product],5000).appliedPhosphorusKg,null)
 })
+
+test('Refluo pesato e miscela con fertilizzante ordinario sulla stessa area',()=>{
+  const analysis={dryPercent:10,nitrogen:5,phosphorus:3,potassium:0}
+  const slurry={dosage:200000,dosage_unit:'g'}
+  const result=nutrientMasses([first,slurry],5000,[undefined,analysis])
+  assert.deepEqual(result,{appliedNitrogenKg:5,appliedPhosphorusKg:2.6,appliedPotassiumKg:8})
+  assert.match(total([{...row,...result}])!,/N 10 kg\/ha · P 5,2 kg\/ha · K 16 kg\/ha/)
+})
+test('Refluo volumetrico, densità assente, titolo mancante e sostanza secca nulla o zero',()=>{
+  const liquid={...first,dosage:100000,dosage_unit:'ml'}
+  const dry={dryPercent:10,nitrogen:5,densityKgL:1.2}
+  const mass=nutrientMasses([liquid],5000,[dry])
+  assert.ok(Math.abs(mass.appliedNitrogenKg!-0.6)<1e-12)
+  assert.equal(mass.appliedPhosphorusKg,null)
+  assert.equal(mass.appliedPotassiumKg,null)
+  for(const unknown of [{...dry,densityKgL:undefined},{...dry,dryPercent:undefined}])
+    assert.equal(nutrientMasses([liquid],5000,[unknown]).appliedNitrogenKg,null)
+  assert.equal(nutrientMasses([liquid],5000,[{...dry,dryPercent:0}]).appliedNitrogenKg,0)
+})

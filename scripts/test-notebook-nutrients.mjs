@@ -38,8 +38,8 @@ const movements=await ok(db.from('fertilizer_application_logs').select('area_app
 assert.equal(movements.length,2)
 assert.equal(movements.reduce((total,row)=>total+Number(row.area_applied),0),5000)
 await ok(admin.from('fertilizer_inventory').update({nitrogen_n:80}).in('id',stock))
-async function pdf(profile){
-  const params=new URLSearchParams({dataset:'campaign_notebook',garden_id:garden,from:'2025-01-01',to:'2025-12-31'})
+async function pdf(profile,from='2025-01-01',to='2025-12-31'){
+  const params=new URLSearchParams({dataset:'campaign_notebook',garden_id:garden,from,to})
   if(profile){params.set('profile',profile);for(const id of cycles)params.append('cycle',id)}
   const path=profile==='zip'?'/api/export/zip?garden_id='+garden:'/api/export/pdf?'+params
   const response=await fetch(new URL(path,app),{headers:{cookie:'sb-access-token='+auth.session.access_token}})
@@ -66,3 +66,35 @@ assert.ok(partials.includes('Superficie unica non determinabile'),partials)
 assert.match(partials,/Totale del periodo N n\.d\. · P n\.d\. · K n\.d\./)
 assert.ok(partials.includes('N 16 kg/ha · P 1 kg/ha · K 4 kg/ha'),partials)
 console.log('PASS PDF Quaderno, Piemonte, Lombardia e ZIP, due prodotti e due cicli sovrapposti, replay, titoli storici, preferenza e sovrapposizione incerta.')
+
+const slurry=randomUUID()
+await ok(admin.from('fertilizer_inventory').insert({
+  id:slurry,garden_id:garden,user_id:owner,product_id:slurry,fertilizer_name:'Refluo di prova',fertilizer_type:'organic',
+  quantity:6000,quantity_unit:'L',purchase_date:'2025-01-01',nitrogen_n:50,phosphorus_p:50,potassium_k:50,
+}))
+const analysis={densityKgL:1.05,nitrogen:4,phosphorus:2,potassium:1}
+for(const [date,ss] of [['2025-05-03',8],['2025-05-04',undefined]]){
+  const id=randomUUID()
+  const slurryDryAnalysis=ss===undefined ? analysis : {...analysis,dryPercent:ss}
+  const products=[{inventoryId:slurry,movementId:id,unit:'L',quantity:2000,slurryDryAnalysis}]
+  const save=()=>ok(db.rpc('register_notebook_fertilization',{p_input:{...input,date,operationId:id,products}}))
+  assert.deepEqual(await save(),await save())
+  const rows=await ok(db.from('fertilizer_application_logs').select('area_applied,notebook_details').eq('id',id))
+  assert.equal(rows[0].area_applied,5000)
+  assert.deepEqual(rows[0].notebook_details.products[0].slurryDryAnalysis,slurryDryAnalysis)
+  for(const profile of ['', 'piemonte-sra24','lombardia']){
+    const report=await pdf(profile,date,date)
+    const expected=ss===undefined?'N n.d. · P n.d. · K n.d.':'N 13,44 kg/ha · P 6,72 kg/ha · K 3,36 kg/ha'
+    assert.equal(report.split(expected).length-1,2,report)
+    assert.ok(report.includes(ss===undefined?'Sostanza secca mancante':'8% di sostanza secca'),report)
+  }
+}
+const archive=await pdf('zip')
+assert.ok(archive.includes('Sostanza secca mancante'))
+assert.ok(archive.includes('N 13,44 kg/ha · P 6,72 kg/ha · K 3,36 kg/ha'))
+const invalidId=randomUUID()
+const invalid=await db.rpc('register_notebook_fertilization',{p_input:{...input,operationId:invalidId,
+  products:[{movementId:invalidId,inventoryId:slurry,quantity:1,unit:'L',slurryDryAnalysis:{dryPercent:101}}]}})
+assert.equal(invalid.error?.message,'invalid_slurry_analysis')
+assert.equal((await ok(db.from('fertilizer_inventory').select('quantity').eq('id',slurry)))[0].quantity,2000)
+console.log('PASS refluo su 0,5 ha, analisi con e senza sostanza secca, PDF e ZIP, validazione atomica e replay.')

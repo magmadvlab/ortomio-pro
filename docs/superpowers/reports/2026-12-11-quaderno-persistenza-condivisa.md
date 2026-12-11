@@ -181,3 +181,13 @@ Su un appezzamento da 1 ha, distribuiti 40 kg al 10/5/20 e 10 kg al 20/10/0 su 5
 Con una seconda applicazione parziale sullo stesso appezzamento il PDF conserva i risultati dei singoli interventi e rende indeterminato il totale per ettaro quando la sovrapposizione è sconosciuta. Test di regressione anche per titoli mancanti, zero, conversione di P₂O₅, massa dichiarata, grammi, kg/ha e passaggi su un appezzamento concimato per intero.
 
 Rollback funzionale tramite **Impostazioni → Stampe**, disattivando gli apporti. Per ripristinare il codice precedente, applicare il revert del commit della funzionalità e conservare la colonna additiva. La migrazione riguarda solo la preferenza di stampa.
+
+## Reflui liquidi con analisi sul secco
+
+Build completata, 772 test di rilascio superati e collaudo con app e Supabase locali. La migrazione 20261211170000 è stata applicata al database isolato. Con lo script `scripts/test-notebook-nutrients.mjs` sono stati registrati 2.000 L a 1,05 kg/L, con titoli sul secco N 4%, P 2%, K 1% e superficie effettiva 5.000 m² su un appezzamento da 1 ha.
+
+- Con sostanza secca all’8% la massa secca è 168 kg. PDF Quaderno, Piemonte, Lombardia e PDF dello ZIP riportano 13,44 kg N/ha, 6,72 kg P/ha e 3,36 kg K/ha.
+- Ripetendo l’intervento in un’altra data con la percentuale assente, i tre PDF riportano «Sostanza secca mancante» e «n.d.» per intervento e periodo selezionato. Verificata la segnalazione anche nel PDF dello ZIP.
+- Ripetere l’invio di ciascuna registrazione conserva la ricevuta e la giacenza. Una percentuale del 101% viene rifiutata. I test unitari coprono anche un refluo pesato insieme a un prodotto ordinario, la densità assente, un titolo mancante e la distinzione tra zero e dato assente.
+
+Rollback funzionale tramite disattivazione degli apporti per ettaro nelle impostazioni di stampa. Per il ritorno al codice precedente, disattivare prima il riepilogo negli orti con analisi sul secco e conservare migrazione, dati e storico. Le versioni precedenti del calcolo non interpretano queste analisi.

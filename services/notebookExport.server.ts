@@ -25,7 +25,7 @@ const rowSchema = z.strictObject({
   activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
   waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
   appliedNitrogenKg:amount.optional(),appliedPhosphorusKg:amount.optional(),appliedPotassiumKg:amount.optional(),
-  fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
+  slurryNote:nullableText.optional(),fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   wholeParcel:z.boolean().optional(), areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
@@ -158,6 +158,13 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     }
     const total=kind==='Trattamento'||kind==='Concimazione'?totalApplied(d):null
     const fertilizerExport = fertilization ? {
+      ...(fertilization.products.some(p=>p.slurryDryAnalysis) ? {slurryNote:fertilization.products.flatMap(p=>{
+        const a=p.slurryDryAnalysis
+        if (!a) return []
+        const volume=p.unit==='L'||p.unit==='ml'
+        return [p.name+' · '+(a.dryPercent==null?'Sostanza secca mancante':a.dryPercent+'% di sostanza secca')+
+          (volume ? (a.densityKgL==null?' · Densità mancante':' · '+a.densityKgL+' kg/L') : '')]
+      }).join('; ')} : {}),
       fertilizerProducts:fertilization.products.map(p => `${p.name} · ${p.quantity} ${p.unit}`).join('; '),
       operator:fertilization.operators.map(p => p.name).join(', ') || null,
       equipment:fertilization.equipment.map(p => p.name).join(', ') || null,
@@ -182,7 +189,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       ...(kind==='Concimazione' ? nutrientMasses(fertilization ? fertilization.products.map(p=>{
         const row=movements.get(p.movementId)
         return row?.notebook_operation_id===sourceId ? row : undefined
-      }) : [d],d.area_applied) : {}),
+      }) : [d],d.area_applied,fertilization?.products.map(p=>p.slurryDryAnalysis)) : {}),
       ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
     })
     if(ctx.origin==='legacy'||detail.medium==='carta'||detail.medium==='ignoto'||!!detail.firstNote){

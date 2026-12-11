@@ -57,3 +57,7 @@ Ogni orto sceglie fra anno solare e annate con inizio il 1 novembre, l’11 nove
 ## Apporti NPK per ettaro
 
 La preferenza di stampa per orto abilita gli apporti di N, P e K elementari in kg/ha per intervento e periodo. Il denominatore è la superficie effettiva. Ogni prodotto contribuisce alla massa e ciascun terreno entra una sola volta nel totale. Una sovrapposizione incerta rende indeterminato il totale per ettaro.
+
+## Reflui liquidi con analisi sul secco
+
+La base secca è dichiarata per singolo refluo liquido. I kg/ha derivano da massa distribuita, percentuale di sostanza secca, titolo elementare sul secco e superficie effettiva. Se manca la percentuale di sostanza secca gli apporti del refluo e i totali che lo comprendono sono indeterminati.

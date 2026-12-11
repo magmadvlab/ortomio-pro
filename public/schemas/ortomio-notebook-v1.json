@@ -261,6 +261,12 @@
               "null"
             ]
           },
+          "slurryNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "fertilizerProducts": {
             "type": [
               "string",

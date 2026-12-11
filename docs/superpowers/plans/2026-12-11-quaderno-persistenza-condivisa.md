@@ -47,3 +47,7 @@ Verificare le quattro decorrenze anche nell’anno bisestile. In un orto isolato
 ## Apporti NPK per ettaro
 
 Implementati i calcoli sui movimenti storici, il riepilogo del periodo e la preferenza di stampa. Collaudo ripetibile con la suite di rilascio e con `scripts/test-notebook-nutrients.mjs` su app e Supabase locali.
+
+## Reflui liquidi con analisi sul secco
+
+Estesi maschera di fertilizzazione, validazione, storico prodotto e stampe. Verifica ripetibile tramite la suite di rilascio e lo script locale test-notebook-nutrients.mjs.

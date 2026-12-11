@@ -20,7 +20,7 @@ export const fertilizerMethods: Record<typeof fertilizerApplicationMethods[numbe
 }
 
 type Named = {id: string; name: string}
-type ProductLine = {inventoryId: string; movementId: string; quantity: string}
+type ProductLine = {inventoryId: string; movementId: string; quantity: string; slurry?:boolean}
 
 function ResourceChoices({ title, rows, selected, onChange }: {
   title: string; rows: DirectoryRow[]; selected: string[]; onChange: (ids: string[]) => void
@@ -108,7 +108,13 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
           const unit = fertilizerUnits.find(value => value === row?.quantity_unit)
           if (!unit || store.data!.blocked.has(line.inventoryId)) throw Error('Verifica la voce di magazzino selezionata.')
           return {inventoryId: line.inventoryId, movementId: index === 0 ? operationId.current : line.movementId,
-            quantity: Number(line.quantity), unit}
+            quantity: Number(line.quantity), unit,
+            ...(line.slurry ? {slurryDryAnalysis:Object.fromEntries(
+              ['dryPercent','densityKgL','nitrogen','phosphorus','potassium'].flatMap(key=>{
+                const value=values.get(key+'-'+line.inventoryId)
+                return typeof value==='string' && value!=='' ? [[key,Number(value)]] : []
+              })
+            )} : {})}
         }),
         ...(values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
         applicationMethod: String(values.get('method') ?? '') || null,
@@ -162,6 +168,18 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
                         setProducts(previous => previous.map(p => p.inventoryId === row.id ? {...p, quantity} : p))
                       }} />
                   </label>}
+                  {line && <label className="block"><input type="checkbox" checked={!!line.slurry}
+                    onChange={event=>{const slurry=event.target.checked
+                      setProducts(previous=>previous.map(p=>p===line?{...p,slurry}:p))}}/>
+                    {' '}Refluo liquido con titoli NPK sulla sostanza secca</label>}
+                  {line?.slurry && <fieldset className="grid gap-2 sm:grid-cols-2"><legend>Analisi di {row.fertilizer_name}</legend>
+                    {[['dryPercent','Sostanza secca sul tal quale (%)'],
+                      ...(['L','ml'].includes(row.quantity_unit)?[['densityKgL','Densità del refluo (kg/L)']]:[]),
+                      ['nitrogen','N sul secco (%)'],['phosphorus','P elementare sul secco (%)'],['potassium','K elementare sul secco (%)']
+                    ].map(([key,label])=><label key={key}>{label}<input className={control} name={key+'-'+row.id}
+                      type="number" step="any" min="0" max={key==='densityKgL'?undefined:100}/></label>)}
+                    <p className="text-sm">Lascia vuoti i dati che mancano nell’analisi. In stampa gli apporti non determinabili riportano «n.d.».</p>
+                  </fieldset>}
                 </div>
               })}
               <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
