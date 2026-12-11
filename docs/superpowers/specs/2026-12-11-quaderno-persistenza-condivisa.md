@@ -26,3 +26,5 @@ Il registro condiviso conserva particelle, assegnazioni, cicli, sedi, rotazioni 
 Una delega richiede un membro attivo, un ruolo nella stessa organizzazione, un’assegnazione esplicita e i permessi sulla risorsa. Il fascicolo aziendale richiede un collegamento esplicito al profilo azienda e l’accesso agli orti interessati. Il titolare può recuperare gli archivi di ciascuna postazione da Controlli. I conflitti conservano i byte originali e impediscono l’attivazione del magazzino interessato.
 
 Il prospetto PDF e le esportazioni con registri includono le fonti condivise. Il catasto è indicato come attuale. Le rotazioni riportano la campagna storica. La copia ZIP privata conserva anche dati strutturati e copie di recupero. Il collaudo interessa i prerequisiti del Quaderno, come concordato l’11 dicembre. Il verbale registra l’esito distinto della ricostruzione dell’intera piattaforma.
+
+Consegna P9 completata nella [PR draft #186](https://github.com/magmadvlab/ortomio-pro/pull/186).

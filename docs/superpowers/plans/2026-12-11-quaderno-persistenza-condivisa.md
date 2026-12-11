@@ -11,7 +11,7 @@ Branch dedicato; nessun merge su main o intervento produzione.
 - [x] P6. Magazzini: analisi per categoria, riconciliazione movimenti e inventario, migrazione controllata dei flag, test saldi e collegamenti operazioni.
 - [x] P7. Integrare stampe, export e controlli; verificare documenti multi-orto e storico campagne; test browser multipli.
 - [x] P8. Eseguire suite unitari, SQL locale, typecheck, build e test end-to-end con dati sintetici. Registrare comandi, esiti, SHA e difetti; correggere e ripetere fino a gate verde.
-- [ ] P9. PR dedicata con report, procedura rollback e checklist rilascio; lasciare produzione intatta. Non dichiarare completato senza evidenze.
+- [x] P9. PR dedicata con report, procedura rollback e checklist rilascio; lasciare produzione intatta. Non dichiarare completato senza evidenze.
 ## Tracciamento
 Ogni fase: commit separato, aggiornamento checklist solo dopo test, evidenze nel report. Blocchi espliciti, nessuna cancellazione legacy, nessun reset DB remoto. Rollback applicativo preserva dati importati e snapshot; eventuali correzioni schema additive.
 
@@ -19,4 +19,4 @@ Il verbale P0 identifica ruoli, assegnazioni e titolarità già presenti. L’ac
 
 La prova SQL parte da fixture minime in un cluster nuovo e da una copia del solo schema Supabase locale per l’upgrade. Il ripristino di un backup viene verificato su un database distinto. I test di regressione della landing seguono il design attuale su richiesta esplicita. Il blocco storico esterno al Quaderno è riportato nel verbale.
 
-P0–P8 hanno evidenze nel verbale. La PR draft di P9 richiede la verifica dell’impostazione Automatic branching dell’integrazione Supabase. Il check del branch dichiara che una PR può creare una preview. Il divieto di deploy automatico resta vincolante.
+P0–P9 verificati. La [PR draft #186](https://github.com/magmadvlab/ortomio-pro/pull/186) contiene verbale, esiti dei test e procedura di rollback.

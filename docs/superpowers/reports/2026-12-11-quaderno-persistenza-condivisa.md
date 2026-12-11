@@ -93,6 +93,6 @@ Gli estratti delle esecuzioni sono in [Risultati di collaudo](2026-12-11-quadern
 
 ## P9 · Stato della PR
 
-Branch `codex/quaderno-2027-persistenza-condivisa`. La configurazione Vercel disattiva il deploy Git per questo branch. Il check Supabase Preview segnala che l’apertura di una PR può creare un ambiente. L’impostazione Automatic branching dell’integrazione GitHub di Supabase è ancora da verificare. Restano da effettuare l’apertura della PR e i relativi check su GitHub. L’intervento non comprende accessi al database di produzione, merge o rilascio.
+La [PR draft #186](https://github.com/magmadvlab/ortomio-pro/pull/186) è aperta verso main con verbale, risultati e rollback. La configurazione mostrata dal responsabile del progetto conferma il piano Free e il requisito Pro per le preview automatiche. Dopo l’apertura GitHub riporta Supabase Preview saltato e auto-merge disattivato. La configurazione Vercel esclude il branch dal deploy Git.
 
 Push verificato su GitHub al commit `89348617`. GitHub ha riportato zero deployment per questo SHA, zero esecuzioni Actions e il check [Supabase Preview saltato](https://github.com/magmadvlab/ortomio-pro/runs/149817229706). Il check indica che la creazione di una PR può avviare un branch Supabase. Il confronto con il remoto conferma main a `3cbeb36b`. Gli stack dedicati e il server Next locale sono stati fermati.
