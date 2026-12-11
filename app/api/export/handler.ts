@@ -59,6 +59,11 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
       envelope.registers=await readRegisterReport(supabase,garden.id,from,to)
       envelope.sourceTables=[...new Set([...envelope.sourceTables,...registerSources])].sort()
     }
+    // These profiles print the operation records in dedicated sections.
+    if (isBasilicataPrintProfile(profile) || profile==='tracciatura-operazioni') {
+      envelope.rows=envelope.rows.filter(row=>row.sourceTable!=='notebook_operation_records' ||
+        (isBasilicataPrintProfile(profile) && row.title==='Smaltimento rifiuti'))
+    }
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
     const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     if (report && profile==='sqnpi' && settings?.sqnpi_sra01_heading) {

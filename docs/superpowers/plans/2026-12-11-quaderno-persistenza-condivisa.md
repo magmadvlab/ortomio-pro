@@ -24,3 +24,7 @@ P0–P9 verificati. La [PR draft #186](https://github.com/magmadvlab/ortomio-pro
 ## Consolidamento con le produzioni in ingresso e le elaborazioni
 
 Completato il consolidamento di `9df48f90` (#185) sul branch della #186. Risolti i tre conflitti nel Catasto e nelle esportazioni, verificato lo schema pilota e quello normalizzato, ripetuti i test di release, SQL e browser. Gli esiti sono nel verbale di collaudo. La #182 riguarda la campagna commerciale.
+
+## Operazioni esportate e raccolte per il DDT
+
+Verificare su due database sintetici separati PDF, CSV, JSON, ZIP, SRA01, salvataggio ripetuto del DDT e rilettura di 7 kg residui su 12 kg dopo una spedizione di 5 kg.

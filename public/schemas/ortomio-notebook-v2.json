@@ -115,7 +115,8 @@
               "Concimazione",
               "Irrigazione",
               "Lavorazione",
-              "Raccolta"
+              "Raccolta",
+              "Operazione"
             ]
           },
           "title": {
@@ -325,6 +326,12 @@
               "string",
               "null"
             ]
+          },
+          "operationDetails": {
+            "type": "string"
+          },
+          "operationWaterDetails": {
+            "type": "string"
           },
           "quantity": {
             "type": [

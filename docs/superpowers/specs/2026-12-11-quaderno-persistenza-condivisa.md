@@ -32,3 +32,7 @@ Consegna P9 completata nella [PR draft #186](https://github.com/magmadvlab/ortom
 ## Consolidamento con le produzioni in ingresso e le elaborazioni
 
 La PR #186 comprende le produzioni in ingresso, gli import CSV del piano, le impostazioni, le elaborazioni e i profili di stampa della #185. La stampa Catasto usa particelle e assegnazioni canoniche e include le rotazioni salvate. I prospetti regionali restano circoscritti alle unità selezionate. La copia ZIP comprende anche partite in ingresso, storico importazioni e impostazioni dell’orto.
+
+## Operazioni esportate e raccolte per il DDT
+
+Le operazioni devono comparire una volta nei documenti standard e nella copia ZIP dell’orto. Una raccolta con quantità e unità diventa origine del DDT. Le raccolte storiche incomplete richiedono completamento esplicito.

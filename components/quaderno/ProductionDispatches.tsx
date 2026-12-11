@@ -9,12 +9,13 @@ import { planClient } from './PlanList'
 import { control, primary, secondary } from './FarmProfileForm'
 
 type Harvest = {
+  parcel_ids: string[] | null
   id: string; harvest_date: string; plant_name: string; variety: string | null; quantity: number
   unit: string; field_row_id: string | null; zone_id: string | null
 }
 type Plot = { id: string; name: string; field_row_id?: string | null; zone_id?: string | null }
 type Line = {
-  dispatch_id: string; harvest_id: string; product: string; variety: string | null; harvest_on: string
+  dispatch_id: string; source_key: string; operation_id: string | null; harvest_id: string | null; product: string; variety: string | null; harvest_on: string
   unit: string; quantity: number; packages: number | null; intended_use: string; parcel_ids: string[]; parcel_names: string[]
 }
 type Dispatch = {
@@ -43,7 +44,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
     async function load() {
       const db = planClient()
       const [harvests, dispatches, lines, siteRows] = await Promise.all([
-        planPages(offset => db.from('harvest_logs').select('id,harvest_date,plant_name,variety,quantity,unit,field_row_id,zone_id')
+        planPages(offset => db.from('notebook_dispatch_sources').select('id,harvest_date,plant_name,variety,quantity,unit,field_row_id,zone_id,parcel_ids')
           .eq('garden_id',garden).order('harvest_date',{ascending:false}).order('id').range(offset,offset+99)),
         planPages(offset => db.from('notebook_production_dispatches').select('id,dispatched_on,ddt_number,ddt_year,other_document,destination,qualification,notes,share_notes')
           .eq('garden_id',garden).order('dispatched_on',{ascending:false}).order('ddt_number',{ascending:false}).order('id').range(offset,offset+99)),
@@ -63,14 +64,14 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
   const used = new Map<string,number>()
   const byDispatch = new Map<string,Line[]>()
   for (const line of lines) {
-    used.set(line.harvest_id,(used.get(line.harvest_id)??0)+Number(line.quantity))
+    used.set(line.source_key,(used.get(line.source_key)??0)+Number(line.quantity))
     const group = byDispatch.get(line.dispatch_id) ?? []
     group.push(line)
     byDispatch.set(line.dispatch_id,group)
   }
   const remaining = (row: Harvest) => Math.round((Number(row.quantity)-(used.get(row.id)??0))*1e9)/1e9
   const sources = (row: Harvest) => plots.filter(plot =>
-    row.field_row_id ? plot.field_row_id===row.field_row_id : !!row.zone_id && plot.zone_id===row.zone_id)
+    row.parcel_ids ? row.parcel_ids.includes(plot.id) : row.field_row_id ? plot.field_row_id===row.field_row_id : !!row.zone_id && plot.zone_id===row.zone_id)
   const available = harvests.filter(row => row.harvest_date<=date && remaining(row)>0)
   const products = [...new Set([...harvests.map(row=>row.plant_name),...lines.map(row=>row.product)])].sort()
   const years = [...new Set([String(year),...harvests.map(row=>row.harvest_date.slice(0,4)),...dispatches.map(row=>String(row.ddt_year))])].sort()
@@ -180,10 +181,10 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
           <details>
             <summary>{row.dispatched_on} · DDT {row.ddt_number}/{row.ddt_year} · {row.destination}</summary>
             <p>{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
-            <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.harvest_id}>
+            <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.source_key}>
               {line.product} · {line.quantity} {line.unit}{line.packages ? ` · ${line.packages} colli` : ''}
               <p>{[line.intended_use,line.variety,...line.parcel_names].filter(Boolean).join(' · ')}</p>
-              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:Number(line.harvest_on.slice(0,4)),parcel:'',detail:'harvest_logs:'+line.harvest_id+':Raccolta'})}>
+              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:Number(line.harvest_on.slice(0,4)),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
                 Raccolta di origine · {line.harvest_on}
               </Link>
             </li>)}</ul>

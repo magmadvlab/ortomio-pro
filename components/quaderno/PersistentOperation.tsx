@@ -22,8 +22,8 @@ function Choices({ name, label, rows }: { name: string; label: string; rows: Cho
   </fieldset>
 }
 
-export function PersistentOperation({ operation, garden, year, parcel, plots, today, readOnly }: {
-  operation: string; garden: string; year: number; parcel: string; plots: Choice[]; today: string; readOnly: boolean
+export function PersistentOperation({ operation, garden, year, parcel, plots, today, readOnly, selectedId }: {
+  operation: string; garden: string; year: number; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string
 }) {
   const definition = notebookOperationForms[operation]
   const calculator = operation === 'Calcola botte'
@@ -77,6 +77,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
         if (type === 'number' && (!Number.isFinite(amount) || amount < 0)) throw Error('Verifica '+label+'.')
         details[key] = type === 'number' ? amount : value
       }
+      if (operation==='Raccolte' && Number(details.quantity)<=0) throw Error('Indica una quantità raccolta positiva.')
       if (operation === 'Irrigazioni' && localized &&
         (typeof details.until !== 'string' || details.until < date || !details.frequency))
         throw Error('Indica data di fine e frequenza dell’irrigazione localizzata.')
@@ -130,8 +131,28 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
     </form> : <PlanList key={revision} title={calculator ? 'Calcoli salvati' : 'Registrazioni'} load={load}
       empty={calculator ? 'Nessun calcolo salvato.' : 'Nessuna registrazione per la campagna selezionata.'}>{rows =>
         <ul className="divide-y">{rows.map(row => <li key={row.id} className="py-2">
-          <details>
+          <details open={row.id===selectedId || undefined}>
             <summary>{row.occurred_on.split('-').reverse().join('/')} · {String(row.details.product ?? row.details.method ?? operation)}</summary>
+            {operation==='Raccolte' && !readOnly && !(row.details.product && Number(row.details.quantity)>0 && row.details.unit) &&
+              <form className="space-y-2" onSubmit={async event=>{
+                event.preventDefault()
+                if(pending.current)return
+                const values=new FormData(event.currentTarget)
+                pending.current=true;setBusy(true);setError('')
+                try {
+                  const {error}=await planClient().rpc('complete_notebook_harvest',{p_garden:garden,p_id:row.id,
+                    p_product:String(values.get('product')).trim(),p_quantity:Number(values.get('quantity')),p_unit:String(values.get('unit')).trim()})
+                  if(error)throw error
+                  refresh(value=>value+1)
+                } catch {setError('Completamento del lotto non riuscito. Rileggi la raccolta prima di riprovare.')}
+                finally {pending.current=false;setBusy(false)}
+              }}>
+                <p>Completa il lotto per rendere disponibile la raccolta nelle produzioni in uscita.</p>
+                <label>Prodotto raccolto<input className={control} name="product" required maxLength={200} readOnly={typeof row.details.product==='string' && !!row.details.product.trim()} defaultValue={String(row.details.product??'')}/></label>
+                <label>Quantità raccolta<input className={control} name="quantity" required type="number" step="any" min="0" readOnly={typeof row.details.quantity==='number' && row.details.quantity>0} defaultValue={String(row.details.quantity??'')}/></label>
+                <label>Unità di misura<input className={control} name="unit" required maxLength={25} readOnly={typeof row.details.unit==='string' && !!row.details.unit.trim()} defaultValue={String(row.details.unit??'')}/></label>
+                <button className={primary} disabled={busy}>Completa lotto</button>
+              </form>}
             <dl className="space-y-1 py-2">
               {definition.fields.map(([key,label]) => row.details[key] === undefined ? null :
                 <div key={key}><dt className="inline font-medium">{label}</dt> <dd className="inline">{typeof row.details[key] === 'boolean' ? row.details[key] ? 'Sì' : 'No' : row.details[key]}</dd></div>)}

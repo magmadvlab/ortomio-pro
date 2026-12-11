@@ -25,7 +25,7 @@ export const notebookOperationForms: Readonly<Record<string, OperationForm>> = {
     ['waterTotal', 'Quantità acqua totale (m³)', 'number'], ['localized', 'Irrigazione localizzata', 'boolean'],
     ['until', 'Fino al', 'date', true], ['frequency', 'Frequenza media', undefined, true]] },
   Lavorazioni: { units: true, equipment: true, fields: [['method', 'Tipologia di operazione']] },
-  Raccolte: { units: true, equipment: true, fields: [['method', 'Tipo di raccolta'], ['workers', 'Numero operai', 'number'],
+  Raccolte: { units: true, equipment: true, fields: [['product', 'Prodotto raccolto'], ['quantity', 'Quantità raccolta', 'number'], ['unit', 'Unità di misura'], ['method', 'Tipo di raccolta'], ['workers', 'Numero operai', 'number'],
     ['babo', 'Grado Babo', 'number', true], ['malic', 'Acido malico', 'number', true], ['tartaric', 'Acido tartarico', 'number', true],
     ['ph', 'pH', 'number', true], ['anthocyanins', 'Antociani totali', 'number', true], ['polyphenols', 'Polifenoli totali', 'number', true],
     ['acidity', 'Acidità totale', 'number', true], ['quality', 'Parametro qualitativo principale', undefined, true],
