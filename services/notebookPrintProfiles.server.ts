@@ -1,3 +1,4 @@
+import {partialAreaText} from './notebookPartialAreas'
 import {bbchCode} from './notebookBbch'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -14,7 +15,7 @@ import type { ProductionCycle } from './productionCycleRegister'
 const join = (...values: unknown[]) => values.filter(value => value != null && value !== '').join(' · ')
 const text = (value: unknown) => String(value ?? '')
 
-export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: ExportEnvelope, profile: NotebookPrintProfile, printWater=true, printAreas=true) {
+export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: ExportEnvelope, profile: NotebookPrintProfile, printWater=true, printAreas=true, printPartialAreas=false) {
   const sources: string[] = []
   const sections: NotebookPdfSection[] = []
   const { gardenId, period } = envelope
@@ -156,7 +157,7 @@ export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: Exp
           const value = row.details?.[key]
           if ((!printWater && isOperationWaterField(key)) || value == null || value === '') return []
           return [label + ' ' + (typeof value === 'boolean' ? value ? 'Sì' : 'No' : value)]
-        }),row.details?.effectiveAreaSqm!=null ? 'Superficie effettiva '+row.details.effectiveAreaSqm+' m²' : '',bbchCode(row.details?.bbchStage) && 'BBCH '+bbchCode(row.details?.bbchStage),row.notes),
+        }),printPartialAreas ? partialAreaText(row.details??{}) : '',row.details?.effectiveAreaSqm!=null ? 'Superficie effettiva '+row.details.effectiveAreaSqm+' m²' : '',bbchCode(row.details?.bbchStage) && 'BBCH '+bbchCode(row.details?.bbchStage),row.notes),
       ]) })
     }
   }

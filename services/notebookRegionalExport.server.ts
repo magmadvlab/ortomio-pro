@@ -16,7 +16,7 @@ export function selectedRegionalCycles(values: string[]) {
 }
 
 export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: ExportEnvelope,
-  owner: string, profile: RegionalNotebookPrintProfile, ids: string[], printWater = true, printAreas = true, printNpk = true) {
+  owner: string, profile: RegionalNotebookPrintProfile, ids: string[], printWater = true, printAreas = true, printNpk = true, printPartialAreas=false) {
   const { gardenId, period } = envelope
   const [rows, records, operations] = await Promise.all([
     planPages(offset=>db.from('notebook_production_cycles').select('id,parcel_id,cultivated_ha,fields')
@@ -36,7 +36,7 @@ export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: E
     const inScope=(entry.productionUnits??[]).every(unit=>cycles.some(c=>c.parcel_id===unit.id && c.fields.start<=entry.date && c.fields.end>=entry.date))
     const source=exported.get(JSON.stringify([entry.sourceTable,entry.sourceId,entry.kind]))
     const areaSqm=inScope && d.use_type!=='sementi' && d.use_type!=='ambiente_chiuso' ? source?.areaSqm??d.area_treated??d.area_applied??d.area_m2 : null
-    return {...source,...entry,areaSqm,outsideSelection:!inScope,wholeParcel:source?.wholeParcel===true||d.wholeParcel===true||entry.fertilization?.wholeParcel===true}
+    return {...source,...entry,partialAreaDetails:source?.partialAreaDetails,areaSqm,outsideSelection:!inScope,wholeParcel:source?.wholeParcel===true||d.wholeParcel===true||entry.fertilization?.wholeParcel===true}
   })
   const nutrients=printNpk?notebookNutrientReport(areaEntries):null
   const summary=printAreas?notebookAreaReport(areaEntries):null
@@ -58,6 +58,7 @@ export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: E
       { title:'Operazioni registrate', rows:areaEntries.map(entry=>[
         entry.date, entry.productionUnits?.map(unit=>unit.name).join(', ') || entry.parcel, entry.kind,
         [entry.crop,bbchCode(entry.details.bbch_stage) && 'BBCH '+bbchCode(entry.details.bbch_stage),entry.sourceTable === 'watering_logs' ? '' : entry.title, entry.details.operationDetails ? null : entry.details.method,entry.details.operator_name,
+          printPartialAreas && !entry.outsideSelection ? entry.partialAreaDetails : '',
           entry.areaSqm!=null ? 'Superficie effettiva '+entry.areaSqm+' m²' : entry.outsideSelection ? 'Superficie non ripartita sui cicli selezionati' : '',
           entry.details.dosage != null ? [entry.details.dosage, entry.details.dosage_unit].filter(Boolean).join(' ') : '',
           entry.sourceTable === 'notebook_operation_records' ? entry.details.notes : '',entry.details.operationDetails,

@@ -239,3 +239,7 @@ In **Quaderno → Impostazioni**, la voce **Includi i volumi d’acqua nel regis
 ### Somma delle superfici visualizzate in stampa
 
 In **Quaderno → Impostazioni → Stampe**, seleziona **Includi il riepilogo delle superfici nelle stampe del Quaderno**. Nei registri delle operazioni, la superficie lavorata somma i passaggi misurati. Il terreno interessato conta una volta sola ciascun appezzamento interamente lavorato. Se due interventi parziali potrebbero sovrapporsi e manca la ripartizione, la stampa indica che il terreno complessivo non è determinabile. Nei prospetti Piemonte e Lombardia vengono inclusi i cicli selezionati visibili con i filtri correnti. Nel prospetto Catasto il totale delle particelle registrate esclude le relative righe di assegnazione.
+
+### Dettaglio delle superfici parziali in stampa
+
+In **Quaderno → Impostazioni**, attiva **Mostra in stampa il dettaglio delle superfici parziali** per riportare sui PDF la porzione interessata e i metri quadrati della buffer zone esclusa, se registrati. La preferenza aziendale è inizialmente disattivata ed è indipendente dalla somma delle superfici. Indica la superficie effettivamente lavorata già al netto della fascia. Il Quaderno usa questa superficie nei totali anche quando il dettaglio è nascosto.

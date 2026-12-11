@@ -1,10 +1,11 @@
 import type {NutritionTreatment} from '@/types/nutrition'
 import type {NotebookEntry,NotebookRow} from './campaignNotebookService'
 import {bbchCode} from './notebookBbch'
-import {totalApplied} from './notebookChecks'
+import {partialAreaText} from './notebookPartialAreas'
+import {detailOf,totalApplied} from './notebookChecks'
 import {treatmentWaterModes,type TreatmentWaterMode} from './treatmentWater'
 
-type Sheet = {title:string; rows:[label:string,value:string,water?:boolean][]}
+type Sheet = {title:string; rows:[label:string,value:string,preference?:'water'|'partialAreas'][]}
 export type TreatmentSheets = {id:string; source:string; sections:Sheet[]}
 
 const units:Record<string,string>={g_per_sqm:'g/m²',ml_per_liter:'ml/L',g_per_liter:'g/L',kg_per_ha:'kg/ha',l_per_ha:'L/ha'}
@@ -30,10 +31,12 @@ function sheets(id:string,source:string,row:NotebookRow,where:string):TreatmentS
   const preparation:Sheet={title:'Scheda di preparazione',rows:[
     product,['Dose',dose],['Lotto prodotto',text(row.product_lot_code)],
     ['Quantità di prodotto calcolata',total?quantity(total.value,total.unit):'Non determinabile'],
-    ['Modalità acqua',waterMode,true],['Acqua per ettaro',quantity(row.water_volume_hl_per_ha,'hL/ha'),true],
-    ['Acqua totale',quantity(row.total_water_hl,'hL'),true],['Miscela totale',quantity(row.mixture_liters,'L'),true],
+    ['Modalità acqua',waterMode,'water'],['Acqua per ettaro',quantity(row.water_volume_hl_per_ha,'hL/ha'),'water'],
+    ['Acqua totale',quantity(row.total_water_hl,'hL'),'water'],['Miscela totale',quantity(row.mixture_liters,'L'),'water'],
   ]}
   if (row.area_treated!=null && (!row.use_type||row.use_type==='superfici'))preparation.rows.push(['Superficie trattata',quantity(row.area_treated,'m²')])
+  const partial=partialAreaText(detailOf(row))
+  if(partial)preparation.rows.push(['Dettaglio superfici',partial,'partialAreas'])
   if(row.mixing_instructions)preparation.rows.push(['Istruzioni registrate',text(row.mixing_instructions)])
   return {id,source,sections:[prescription,preparation]}
 }

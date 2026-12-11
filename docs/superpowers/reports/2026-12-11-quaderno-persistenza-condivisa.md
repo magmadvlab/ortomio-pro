@@ -345,3 +345,11 @@ Riutilizzata la preferenza per orto `print_areas`. Il riepilogo delle operazioni
 **Filtri e conteggi.** In aprile, due passaggi su Nord (2 ha) e uno su Sud (0,5 ha) hanno restituito 4,5 ha lavorati e 2,5 ha di terreno. Ricercando Nord dopo aver selezionato tutti e tre i cicli, i due cicli sovrapposti di Nord hanno restituito 4 ha lavorati e 2 ha di terreno. Una ricerca senza corrispondenze ha disabilitato la generazione. Limitando il periodo a maggio, due interventi parziali da 0,4 ha hanno restituito 0,8 ha lavorati e terreno non determinabile.
 
 Verificati Quaderno, tracciatura, Basilicata SRA01, SQNPI, Piemonte, Lombardia, registro fitosanitario (0,3 ha) e Catasto (2 ha con due assegnazioni da 1 ha). Build e 784 test di rilascio superati. Rieseguita anche la regressione degli apporti NPK con più prodotti e cicli sovrapposti. Il rollback richiede solo il ripristino del codice precedente.
+
+### Dettaglio delle superfici parziali e delle buffer zone
+
+Collaudo su Next.js e Supabase locali con due appezzamenti fittizi. Una lavorazione registrata dal modulo su 8.000 m² riporta «Settore argine» e una fascia esclusa di 125 m². Un trattamento su 4.000 m², integrato con revisione, riporta «Filari centrali» e 325 m² esclusi.
+
+La preferenza aziendale, provata spenta, accesa e nuovamente spenta dopo il salvataggio, ha governato entrambe le descrizioni e le fasce. Il testo estratto da 21 prospetti PDF (standard, due Basilicata, tracciatura, Piemonte, Lombardia e PDF nello ZIP) ha restituito in ogni caso due interventi, 1,2 ha lavorati e 1,2 ha di terreno interessato. I tre PDF delle schede di trattamento hanno mantenuto prodotto e dose. Confrontati anche i dati sorgente prima e dopo.
+
+Build locale e 784 test di rilascio superati. Rieseguite le prove su somma delle superfici con filtri, volumi d’acqua e schede fitosanitarie. Per il rollback della visualizzazione disattivare la preferenza. Il frontend precedente può essere ripristinato conservando la migrazione additiva e le annotazioni registrate.

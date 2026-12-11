@@ -50,11 +50,11 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
     const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     const report = isBasilicataPrintProfile(profile) ? {
-      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile,settings?.print_water),
+      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile,settings?.print_water,settings?.print_partial_areas),
       title:basilicataPrintProfiles[profile].title,
       irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
-    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile,settings?.print_water,settings?.print_areas)
-      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles,settings?.print_water,settings?.print_areas,settings?.print_npk) : null
+    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile,settings?.print_water,settings?.print_areas,settings?.print_partial_areas)
+      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles,settings?.print_water,settings?.print_areas,settings?.print_npk,settings?.print_partial_areas) : null
     if (regional && !report) return NextResponse.json({error:'export_cycles_not_available'},{status:422})
     if(!(report && 'sectionsOnly' in report && report.sectionsOnly) && dataset==='campaign_notebook'&&(format==='pdf'||request.nextUrl.searchParams.get('registers')==='1')){
       envelope.registers=await readRegisterReport(supabase,garden.id,from,to)
@@ -70,7 +70,7 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     if (report && profile==='sqnpi' && settings?.sqnpi_sra01_heading) {
       report.title = 'SQNPI - SRA01 / ACA01 - Produzione integrata'
     }
-    const content = settings ? notebookPdf(envelope,report??undefined,settings.print_water,settings.print_areas,settings.print_npk,printedOperationRows) : render[format](envelope)
+    const content = settings ? notebookPdf(envelope,report??undefined,settings.print_water,settings.print_areas,settings.print_npk,printedOperationRows,settings.print_partial_areas) : render[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await supabase.from('export_audit_log').insert({
       user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,

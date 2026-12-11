@@ -117,3 +117,7 @@ Usare la preferenza condivisa print_water, attiva per default, anche nei prospet
 ### Somma delle superfici visualizzate in stampa
 
 Il riepilogo dei registri delle operazioni usa gli stessi interventi del prospetto, compresi quelli rappresentati nelle sue sezioni dedicate. Ogni registrazione contribuisce una volta alla superficie lavorata. Il terreno interessato resta distinto dai passaggi. Nei PDF regionali si applicano periodo, appezzamento e selezione delle unità visibili dopo la ricerca. Nel prospetto catastale si sommano le particelle registrate visualizzate, a prescindere dal numero di assegnazioni.
+
+### Dettaglio delle superfici parziali
+
+La preferenza aziendale per il dettaglio delle superfici parziali è inizialmente disattivata. Mostra nei PDF la porzione e la fascia esclusa documentate. La superficie effettiva registrata alimenta i totali indipendentemente da questa preferenza.

@@ -1,3 +1,4 @@
+import {partialAreaText} from './notebookPartialAreas'
 import {bbchCode} from './notebookBbch'
 import 'server-only'
 import { z } from 'zod'
@@ -28,7 +29,7 @@ const rowSchema = z.strictObject({
   appliedNitrogenKg:amount.optional(),appliedPhosphorusKg:amount.optional(),appliedPotassiumKg:amount.optional(),
   slurryNote:nullableText.optional(),fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
-  wholeParcel:z.boolean().optional(), areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
+  partialAreaDetails:z.string().optional(), wholeParcel:z.boolean().optional(), areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
   operationDetails:z.string().optional(),operationWaterDetails:z.string().optional(),
   quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
@@ -172,7 +173,9 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       equipment:fertilization.equipment.map(p => p.name).join(', ') || null,
       declaredWaterVolume:fertilization.waterVolume, declaredTotalWater:fertilization.totalWater,
     } : undefined
+    const partial=partialAreaText(sourceTable==='notebook_operation_records'?d:detail)
     const base=rowSchema.parse({
+      ...(!period.sharedIds && partial ? {partialAreaDetails:partial} : {}),
       date,kind,title,sourceTable,sourceId,parcelId,parcel:productionUnits ? exportUnitLabel(productionUnits) : parcel,crop,cuaa,farm:farmName,
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
       time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
@@ -214,7 +217,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
 }
 
 const columns:Record<string,string>={
-  operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
+  partialAreaDetails:'Dettaglio superfici',operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
   historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',
   firstNote:'Prima annotazione',medium:'Supporto',converted:'Conversione',cropHa:'Coltura (ha)',fraction:'Porzione',
   latitude:'Lat.',longitude:'Lon.',reference:'Riferimento',labelVersion:'Etichetta',fertilizerKind:'Tipo concime',
@@ -241,7 +244,7 @@ export type NotebookPdfSection = { title: string; rows: string[][] }
 
 const pdfWaterColumns = new Set(['sprayVolume','operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true, printNpk = true, areaRows=envelope.rows) {
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true, printNpk = true, areaRows=envelope.rows, printPartialAreas=envelope.schemaVersion===notebookV2) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -300,7 +303,8 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     if (!rows.length && (kind==='Operazione' || !profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
     sectionRows((profile?(measureSections[kind]??kind):kind)+' ('+rows.length+')',rows.map(row=>[
       String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),row.sourceTable==='watering_logs' ? 'Irrigazione' : String(row.title),
-      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='' &&
+      Object.entries(columns).filter(([key])=>(key!=='partialAreaDetails' || printPartialAreas) &&
+        (key!=='fraction' || (printPartialAreas && !row.partialAreaDetails)) && row[key]!=null && row[key]!=='' &&
         !(row.kind==='Irrigazione' && row.sourceTable==='notebook_operation_records' && row.operationWaterDetails && (key==='quantity'||key==='unit')) &&
         (printWater || (!pdfWaterColumns.has(key) && !(row.kind==='Irrigazione' && (key==='quantity'||key==='unit')))))
         .map(([key,label])=>label+' '+exportPdfValue(key,row[key])).join('  |  '),

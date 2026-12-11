@@ -107,3 +107,7 @@ Collaudare da browser la preferenza esistente nei due stati e dopo la riattivazi
 ### Somma delle superfici visualizzate in stampa
 
 Collaudare attivazione, disattivazione e riattivazione da browser, due appezzamenti, passaggi ripetuti, cicli sovrapposti, restrizione per nome e data, sovrapposizione parziale ignota e totale catastale con più assegnazioni.
+
+### Dettaglio delle superfici parziali
+
+Collaudare in locale una lavorazione parziale e un trattamento integrato con una fascia esclusa. Alternare la preferenza aziendale e confrontare il testo dei PDF, le somme e i dati sorgente per entrambe le operazioni.

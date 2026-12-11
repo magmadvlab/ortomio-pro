@@ -297,6 +297,9 @@
               "null"
             ]
           },
+          "partialAreaDetails": {
+            "type": "string"
+          },
           "wholeParcel": {
             "type": "boolean"
           },

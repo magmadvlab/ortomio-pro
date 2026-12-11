@@ -27,7 +27,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.show_ddt_note!==saved.show_ddt_note || values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.print_partial_areas!==saved.print_partial_areas || values.show_ddt_note!==saved.show_ddt_note || values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -101,6 +101,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
         <label className="block"><input type="checkbox" checked={values.print_npk}
           onChange={event=>{setNotice('');setValues({...values,print_npk:event.target.checked})}}/>
           {' '}Includi gli apporti di azoto, fosforo e potassio per ettaro nelle stampe delle concimazioni</label>
+        <label className="block"><input type="checkbox" checked={values.print_partial_areas}
+          onChange={event=>{setNotice('');setValues({...values,print_partial_areas:event.target.checked})}}/>
+          {' '}Mostra in stampa il dettaglio delle superfici parziali e delle buffer zone</label>
         <label className="block"><input type="checkbox" checked={values.print_areas}
           onChange={event=>{setNotice('');setValues({...values,print_areas:event.target.checked})}}/>
           {' '}Includi il riepilogo delle superfici nelle stampe del Quaderno</label>

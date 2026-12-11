@@ -35,7 +35,7 @@ export function operationEntries(data:NotebookData): ElaborationEntry[] {
     return {date:row.occurred_on,kind,title:row.operation,
       sourceTable:'notebook_operation_records',sourceId:row.id,parcelId:units.length===1?units[0].id:'',
       parcel:exportUnitLabel(units),productionUnits:units,crop:'',warnings:[] as string[],fertilization:undefined,
-      details:{bbch_stage:typeof d.bbchStage==='number'?d.bbchStage:null,area_m2:typeof d.effectiveAreaSqm==='number'?d.effectiveAreaSqm:null,wholeParcel:d.wholeParcel===true,notes:row.notes,operationDetails:description(false),operationWaterDetails:description(true),product_name:typeof d.product==='string'?d.product:null,method:typeof d.method==='string'?d.method:null,
+      details:{fraction:d.fraction,bufferAreaSqm:d.bufferAreaSqm,bbch_stage:typeof d.bbchStage==='number'?d.bbchStage:null,area_m2:typeof d.effectiveAreaSqm==='number'?d.effectiveAreaSqm:null,wholeParcel:d.wholeParcel===true,notes:row.notes,operationDetails:description(false),operationWaterDetails:description(true),product_name:typeof d.product==='string'?d.product:null,method:typeof d.method==='string'?d.method:null,
         quantity:typeof quantity==='number'?quantity:null,unit:typeof unit==='string'?unit:null,
         operator_name:row.operator_ids?.join(', ')||null,equipment_name:row.equipment_ids?.join(', ')||null} as NotebookEntry['details']}
   })

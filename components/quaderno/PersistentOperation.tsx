@@ -1,5 +1,6 @@
 'use client'
 
+import {partialAreaText} from '@/services/notebookPartialAreas'
 import {NotebookBbchField} from './NotebookBbchField'
 import {readBbch,bbchCode} from '@/services/notebookBbch'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -86,6 +87,15 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
         if (!Number.isFinite(area)||area<=0) throw Error('Indica una superficie effettiva positiva.')
         details.effectiveAreaSqm=area
       }
+      if(definition.units){
+        const portion=String(form.get('fraction')??'').trim()
+        if(portion) details.fraction=portion
+        if(form.get('bufferAreaSqm')){
+          const buffer=Number(form.get('bufferAreaSqm'))
+          if(!Number.isFinite(buffer)||buffer<=0)throw Error('Indica una superficie positiva per la fascia esclusa.')
+          details.bufferAreaSqm=buffer
+        }
+      }
       if (operation==='Raccolte' && Number(details.quantity)<=0) throw Error('Indica una quantità raccolta positiva.')
       if (operation === 'Irrigazioni' && localized &&
         (typeof details.until !== 'string' || details.until < date || !details.frequency))
@@ -122,6 +132,11 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
         max={period.to<today ? period.to : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
       {definition.units && <NotebookBbchField/>}
+      {definition.units && <details><summary>Dettaglio delle superfici parziali</summary>
+        <label>Porzione interessata<input name="fraction" className={control} maxLength={500}/></label>
+        <label>Buffer zone esclusa (m²)<input name="bufferAreaSqm" className={control} type="number" step="any" min="0"/></label>
+        <p>Indica la superficie effettiva già al netto della fascia esclusa.</p>
+      </details>}
       {definition.units && <label>Superficie effettiva complessiva (m²)<input name="effectiveAreaSqm" className={control} type="number" step="any" min="0"/></label>}
       <div className="grid gap-3 sm:grid-cols-2">
         {definition.fields.map(([key,label,type,optional]) => {
@@ -171,6 +186,7 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
                 <div key={key}><dt className="inline font-medium">{label}</dt> <dd className="inline">{typeof row.details[key] === 'boolean' ? row.details[key] ? 'Sì' : 'No' : row.details[key]}</dd></div>)}
               {bbchCode(row.details.bbchStage) && <div>BBCH {bbchCode(row.details.bbchStage)}</div>}
               {row.details.effectiveAreaSqm!=null&&<div>Superficie effettiva · {row.details.effectiveAreaSqm} m²</div>}
+              {partialAreaText(row.details) && <div>{partialAreaText(row.details)}</div>}
               {calculator && <><div>Acqua totale · {Number(row.details.waterLitres).toLocaleString('it-IT')} L</div>
                 <div>Botti · {row.details.tanks}</div><div>Durata · {Number(row.details.minutes).toLocaleString('it-IT')} min</div></>}
               {([[row.parcel_ids, plots, 'Unità produttive'], [row.operator_ids, resources?.operators, 'Operatori'],

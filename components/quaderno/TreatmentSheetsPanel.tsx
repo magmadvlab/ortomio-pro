@@ -25,8 +25,10 @@ export function TreatmentSheetsPanel({sheets,garden}:{sheets:TreatmentSheets;gar
           y+=2
         }
         line(section.title,16);line(sheets.source,11);line('ID '+sheets.id,9)
-        for(const [label,value,water] of section.rows){
-          if(!water || settings.print_water)line(label+' · '+value,11)
+        for(const [label,value,preference] of section.rows){
+          if(preference==='water' && !settings.print_water)continue
+          if(preference==='partialAreas' && !settings.print_partial_areas)continue
+          line(label+' · '+value,11)
         }
       }
       pdf.save('schede-trattamento-'+sheets.id+'.pdf')
