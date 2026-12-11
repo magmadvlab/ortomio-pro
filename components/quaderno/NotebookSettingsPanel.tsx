@@ -28,7 +28,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.print_partial_areas!==saved.print_partial_areas || values.show_ddt_note!==saved.show_ddt_note || values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.print_partial_areas!==saved.print_partial_areas || values.show_ddt_note!==saved.show_ddt_note || values.automatic_ddt_number!==saved.automatic_ddt_number || values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.use_minimum_phyto_dose!==saved.use_minimum_phyto_dose || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -94,6 +94,11 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
       <label className="block"><input type="checkbox" checked={values.suggest_phyto_dose} disabled={readOnly||busy}
         onChange={event=>{setNotice('');setValues({...values,suggest_phyto_dose:event.target.checked})}}/>
         {' '}Proponi la dose per ettaro registrata nel prodotto fitosanitario</label>
+      <label className="block">Criterio della dose proposta<select disabled={readOnly||busy||!values.suggest_phyto_dose}
+        value={values.use_minimum_phyto_dose?'minimum':'catalogue'}
+        onChange={event=>{setNotice('');setValues({...values,use_minimum_phyto_dose:event.target.value==='minimum'})}}>
+        <option value="catalogue">Dose di catalogo</option><option value="minimum">Dose minima per ettaro</option>
+      </select></label>
       <fieldset className="space-y-3 rounded-xl border p-4" disabled={readOnly||busy}>
         <legend className="px-1 font-semibold">Stampe</legend>
         <label className="block"><input type="checkbox" checked={values.show_treatment_sheets}

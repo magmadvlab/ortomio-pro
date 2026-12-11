@@ -129,3 +129,7 @@ La preferenza aziendale, inizialmente disattivata, sostituisce il titolo di ogni
 ### Compatibilità delle preferenze
 
 Le preferenze indipendenti modificate da due schede dello stesso orto si conservano dopo la ricarica. Il PDF applica congiuntamente le scelte di intestazione, superfici, acqua e apporti NPK. Le funzioni contestuali e le differenze rispetto allo screenshot di riferimento sono elencate nella matrice finale del REPORT.
+
+### Criterio della dose minima per ettaro
+
+La minima è un dato facoltativo del prodotto con unità propria (kg/ha o L/ha). Il criterio aziendale si applica alla selezione del prodotto e conserva la dose salvata quando si riapre il trattamento. In assenza della minima dose e unità restano vuote.

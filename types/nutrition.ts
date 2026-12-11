@@ -79,6 +79,8 @@ export interface TreatmentProduct {
   concentrationUnit: 'percentage' | 'g_per_liter' | 'mg_per_liter'
   
   // Application Details
+  minimumDosage?: number | null
+  minimumDosageUnit?: 'kg_per_ha' | 'l_per_ha' | null
   recommendedDosage: number | null
   dosageUnit: 'ml_per_liter' | 'g_per_liter' | 'l_per_ha' | 'kg_per_ha'
   applicationMethod: 'spray' | 'soil_drench' | 'seed_treatment' | 'trunk_injection' | 'fumigation'

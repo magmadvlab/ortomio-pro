@@ -360,7 +360,7 @@ La preferenza aziendale era già persistente con valore iniziale disattivato. Un
 
 ### Confronto finale con le impostazioni del Quaderno di riferimento
 
-Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. OrtoMio persiste 15 preferenze per orto. Le altre cinque funzioni hanno un comportamento contestuale. Il confronto riguarda le funzioni provate in locale.
+Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al primo collaudo OrtoMio persisteva 15 preferenze per orto. Il criterio della dose è stato aggiunto successivamente. Le altre cinque funzioni hanno un comportamento contestuale. Il confronto riguarda le funzioni provate in locale.
 
 | Voce dello screenshot | Comportamento in OrtoMio |
 | --- | --- |
@@ -370,7 +370,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Orto
 | Tolleranza delle superfici grafiche | Percentuale aziendale. Il controllo segnala lo scostamento oltre soglia. |
 | Gestione magazzino | Sospensione e ripresa degli scarichi con consultazione dello storico. |
 | Azzera giacenze residue | Soglia inclusiva per lotto nella sua unità. Il saldo esatto resta nello storico. |
-| Proponi dose/ha | Attivabile, usa la dose per ettaro del prodotto, modificabile. Manca il selettore del criterio «minima» mostrato nello screenshot. |
+| Proponi dose/ha | Attivabile, usa la dose per ettaro del prodotto, modificabile. Il selettore consente anche la minima esplicita per ettaro, con unità propria. |
 | Direttiva nitrati | Controllo consultabile per appezzamento e campagna. Segnala le informazioni mancanti. Manca un interruttore generale. |
 | Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. Mancano i due interruttori generali. |
 | NPK sul secco, reflui liquidi | Scelta per prodotto nell’intervento secondo la base dell’analisi. Manca un’impostazione predefinita aziendale. |
@@ -389,4 +389,8 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Orto
 
 Su un unico orto fittizio sono stati confrontati tutti i 15 valori salvati dopo modifiche da due schede aperte contemporaneamente. Il PDF SQNPI ha incluso il titolo SRA01, il riepilogo, la fascia e i 125 m² registrati, omettendo i volumi e il riepilogo NPK secondo le scelte salvate. I quattro registri sorgente erano identici. Le prove dedicate hanno verificato anche la ristampa dei DDT emessi, il cambio di anno e la numerazione manuale e automatica.
 
-**Chiusura.** Le funzioni concordate superano il collaudo locale. Per la parità puntuale con la schermata mancano il criterio di dose minima e le preferenze generali indicate nella tabella. Inoltre le preferenze di OrtoMio sono salvate per orto; le schede di prescrizione sono attive di default, mentre lo screenshot le mostra disattivate. Il collaudo non attesta un rilascio.
+**Chiusura.** Le funzioni concordate superano il collaudo locale. Per la parità puntuale con la schermata restano le preferenze generali indicate nella tabella. Inoltre le preferenze di OrtoMio sono salvate per orto; le schede di prescrizione sono attive di default, mentre lo screenshot le mostra disattivate. Il collaudo non attesta un rilascio.
+
+### Criterio della dose minima per ettaro
+
+Migrazione applicata esclusivamente al database isolato. In Chrome locale, un prodotto con dose ordinaria 1,26 kg/ha e minima 0,45 kg/ha ha proposto 0,45 kg/ha. Il trattamento ha salvato la modifica manuale a 0,62 kg/ha. Un secondo prodotto con dose ordinaria per litro e minima esplicita di 0,27 L/ha ha proposto 0,27 L/ha. Un prodotto con sola dose ordinaria di 2,45 L/ha ha lasciato vuote dose e unità con il criterio minimo. La riapertura di un piano ha conservato il valore già salvato di 1,37 L/ha. Verificate anche la proposta ordinaria e la disattivazione. Build locale e 784 test di rilascio superati. Per ripristinare il comportamento precedente selezionare «Dose di catalogo», mantenendo le minime archiviate.

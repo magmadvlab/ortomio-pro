@@ -836,23 +836,27 @@ function TreatmentModal({
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
-  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; stockEnabled:boolean}>()
+  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; minimum:boolean; stockEnabled:boolean}>()
   useEffect(() => {
     let current = true
     const db = getSupabaseClient()
     const preference = db && storageProvider.persistenceKind === 'cloud'
-      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,stockEnabled:true}))
-      : Promise.resolve({enabled:true,stockEnabled:true})
+      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,minimum:settings.use_minimum_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,minimum:false,stockEnabled:true}))
+      : Promise.resolve({enabled:true,minimum:false,stockEnabled:true})
     void preference.then(options => { if (current) setDosePreference({garden: garden.id, ...options}) })
     return () => { current = false }
   }, [garden.id, storageProvider.persistenceKind])
 
   function productDose(product?: FertilizerProduct | TreatmentProduct) {
     if (!product) return {dosage: undefined, dosageUnit: ''}
-    if ('treatmentType' in product && (!dosePreference?.enabled ||
-        !['kg_per_ha', 'l_per_ha'].includes(product.dosageUnit) ||
-        !Number.isFinite(product.recommendedDosage) || Number(product.recommendedDosage) <= 0)) {
-      return {dosage: undefined, dosageUnit: ''}
+    if ('treatmentType' in product) {
+      const rate = dosePreference?.minimum ? product.minimumDosage : product.recommendedDosage
+      const unit = dosePreference?.minimum ? product.minimumDosageUnit : product.dosageUnit
+      if (!dosePreference?.enabled || (unit !== 'kg_per_ha' && unit !== 'l_per_ha') ||
+          typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return {dosage: undefined, dosageUnit: ''}
+      }
+      return {dosage: rate, dosageUnit: unit}
     }
     return {dosage: product.recommendedDosage ?? undefined, dosageUnit: product.dosageUnit}
   }

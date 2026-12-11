@@ -119,3 +119,7 @@ Salvare e ricaricare la preferenza aziendale. Confrontare il testo estratto dai 
 ### Controllo finale delle impostazioni
 
 Completato il confronto delle 20 voci, il salvataggio combinato da due schede e il collaudo dei flussi in ambiente isolato. La matrice funzionale e gli scostamenti sono riportati nel verbale conclusivo.
+
+### Criterio della dose minima per ettaro
+
+Applicare la migrazione additiva nel database isolato. Collaudare dal catalogo al trattamento entrambi i criteri, minima esplicita, prodotto senza minima, cambio prodotto, modifica salvata e spegnimento della proposta.
