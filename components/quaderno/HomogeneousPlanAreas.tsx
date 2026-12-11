@@ -1,10 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useState,useEffect,useCallback,useSyncExternalStore,useRef } from 'react'
+import { useState,useEffect,useRef } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
-import { productionCycleKey,type ProductionCycle } from '@/services/productionCycleRegister'
-import { readFertilizationAreas,validateFertilizationArea,type FertilizationArea, type AreaKind } from '@/services/fertilizationAreas'
+import { type ProductionCycle } from '@/services/productionCycleRegister'
+import { validateFertilizationArea,type FertilizationArea, type AreaKind } from '@/services/fertilizationAreas'
 import { notebookHref,type NotebookLocation } from '@/services/workspaceNavigation'
 import { asIrrigationArea,saveIrrigationArea } from '@/services/notebookIrrigationAreas'
 import { loadProductionCycles } from '@/services/productionCycleStorage'
@@ -13,11 +13,8 @@ import { planPages } from '@/services/cultivationPlan'
 import { planClient } from './PlanList'
 import { control,primary,secondary } from './FarmProfileForm'
 
-const changed='ortomio-fertilization-areas'
-function subscribe(listener:()=>void){
-  for(const event of [changed,'storage','ortomio-production-cycles'])window.addEventListener(event,listener)
-  return ()=>{for(const event of [changed,'storage','ortomio-production-cycles'])window.removeEventListener(event,listener)}
-}
+import { saveRegister } from '@/services/notebookSharedRegister'
+import { useSharedRegister } from './useSharedRegister'
 const empty:FertilizationArea={id:'',name:'',soil:'',irrigation:'',planId:'',unitIds:[]}
 
 export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilization'}:{
@@ -25,13 +22,9 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
 }){
   const irrigating=kind==='irrigation'
   const {user}=useAuth()
-  const cycleKey=user?.id&&productionCycleKey(user.id,location.garden)
-  const key=cycleKey&&cycleKey+':'+kind+'-areas:'+location.year
-  const read=useCallback(()=>{
-    try{return key?localStorage.getItem(key):null}
-    catch{return 'invalid'}
-  },[key])
-  const raw=useSyncExternalStore(subscribe,read,()=>null)
+  const key=user?.id
+  const shared=useSharedRegister<FertilizationArea>('notebook_fertilization_register',irrigating?undefined:key,location.garden,location.year)
+  const [draftRevision,setDraftRevision]=useState(0)
   const [remote,setRemote]=useState<{status:'loading'|'unavailable'|'ready'|'error';areas:ReturnType<typeof asIrrigationArea>[]}>(
     {status:'loading',areas:[]},
   )
@@ -68,11 +61,10 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
   const inCampaign=(unit:ProductionCycle)=>
     unit.fields.start<=location.year+'-12-31'&&unit.fields.end>=location.year+'-01-01'
   try {
-    const localAreas=readFertilizationAreas(raw,kind)
     const remoteById=new Map(remote.areas.map(area=>[area.id,area]))
-    const areas=[...remote.areas,...localAreas.filter(area=>!remoteById.has(area.id))]
+    const areas=irrigating?remote.areas:(shared.rows??[])
     const units=(registry.cycles??[]).filter(inCampaign)
-    const canSave=!!registry.cycles&&(!irrigating||remote.status==='ready')
+    const canSave=!!registry.cycles&&(irrigating?remote.status==='ready':!!shared.rows)
     const unitById=new Map(units.map(unit=>[unit.id,unit]))
     const visible=areas.filter(area=>!location.parcel||area.unitIds.some(id=>unitById.get(id)?.parcel===location.parcel))
     const planById=new Map(plans.map(plan=>[plan.id,plan]))
@@ -81,16 +73,18 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
       <nav className="flex flex-wrap gap-2" aria-label="Gestione aree omogenee">
         <button type="button" className={secondary} onClick={()=>{setDraft(undefined);setError('')}}>Elenco</button>
         {!readOnly&&key&&<button type="button" className={primary} onClick={()=>{
-          setDraft({...empty,id:crypto.randomUUID()});setNotice('');setError('')
+          setDraftRevision(0);setDraft({...empty,id:crypto.randomUUID()});setNotice('');setError('')
         }}>Nuova area omogenea</button>}
       </nav>
-      {irrigating&&remote.status==='unavailable'&&<p role="status">Registro condiviso in attesa della migrazione. Le schede locali si possono trasferire riaprendole e salvandole dopo l’aggiornamento.</p>}
+      {irrigating&&remote.status==='unavailable'&&<p role="status">Registro condiviso in attesa della migrazione. I dati locali restano disponibili per il recupero.</p>}
       {irrigating&&remote.status==='error'&&<p role="alert">Registro condiviso non disponibile. <button type="button" className="underline" onClick={()=>setRevision(n=>n+1)}>Riprova</button></p>}
       {irrigating&&remote.status==='loading'&&<p role="status">Caricamento del registro condiviso…</p>}
+      {!irrigating&&shared.error&&<p role="alert">{shared.error} <button onClick={shared.refresh}>Riprova</button></p>}
+      {!irrigating&&!shared.error&&!shared.rows&&<p role="status">Caricamento delle aree omogenee…</p>}
       {registry.error&&<p role="alert">Lettura dei cicli non riuscita. <button onClick={registry.refresh}>Riprova</button></p>}
       {notice&&<p role="status">{notice}</p>}
       {error&&<p role="alert">{error}</p>}
-      {draft&&!readOnly&&key&&cycleKey ? <form onSubmit={async event=>{
+      {draft&&!readOnly&&key ? <form onSubmit={async event=>{
         event.preventDefault()
         if(pending.current||!canSave)return
         const values=new FormData(event.currentTarget)
@@ -101,22 +95,17 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
             waterPeriod:period==='intervento'||period==='campagna'?period:undefined}:{})}
         pending.current=true;setBusy(true);setError('')
         try {
-          if(!navigator.locks)throw Error('Apri il Quaderno su localhost o HTTPS per salvare.')
-          await navigator.locks.request(cycleKey,async()=>{
-            const current=readFertilizationAreas(localStorage.getItem(key),kind)
-            const latestUnits=(await loadProductionCycles(location.garden)).filter(inCampaign)
-            const saved=validateFertilizationArea(candidate,[...remote.areas,...current.filter(area=>!remoteById.has(area.id))],
-              latestUnits,plans,kind,location.year)
-            if(irrigating&&remote.status==='ready'){
-              await saveIrrigationArea(planClient(),location.garden,location.year,saved,latestUnits)
-              setRevision(n=>n+1)
-            }else{
-              localStorage.setItem(key,JSON.stringify([...current.filter(area=>area.id!==saved.id),saved]))
-            }
-          })
-          window.dispatchEvent(new Event(changed))
-          setDraft(undefined);setNotice(irrigating&&remote.status==='ready'?'Area omogenea salvata nel registro condiviso.':'Area omogenea salvata in questo browser.')
-        } catch(cause){setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
+          const latestUnits=(await loadProductionCycles(location.garden)).filter(inCampaign)
+          const saved=validateFertilizationArea(candidate,areas,latestUnits,plans,kind,location.year)
+          if(irrigating){
+            await saveIrrigationArea(planClient(),location.garden,location.year,saved,latestUnits,draftRevision)
+            setRevision(n=>n+1)
+          }else{
+            await saveRegister('save_notebook_fertilization_area',{p_garden:location.garden,p_campaign:location.year,p_area:saved},draftRevision)
+            shared.refresh()
+          }
+          setDraft(undefined);setNotice('Area omogenea salvata nel registro condiviso.')
+        } catch(cause){if(irrigating)setRevision(n=>n+1);else shared.refresh();setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
         finally{pending.current=false;setBusy(false)}
       }}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2" key={draft.id}>
@@ -160,9 +149,9 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
               {unit.fields.name} · {unit.fields.crop}
             </Link>:remoteById.get(area.id)?.units.find(item=>item.id===id)?.name??'Unità produttiva non disponibile'}</li>
           })}</ul>
-          {!readOnly&&key&&<button className={secondary} type="button" onClick={()=>{setError('');setNotice('');setDraft(area)}}>{irrigating&&remote.status==='ready'&&!remoteById.has(area.id)?'Rivedi e trasferisci':'Modifica area'}</button>}
+          {!readOnly&&key&&<button className={secondary} type="button" onClick={()=>{setError('');setNotice('');setDraftRevision(remoteById.get(area.id)?.revision??shared.rows?.find(item=>item.id===area.id)?.revision??0);setDraft(area)}}>Modifica area</button>}
         </li>)}</ul>
       </>}
     </section>
-  } catch{return <p role="alert">Il registro locale delle aree omogenee o delle unità produttive non è leggibile.</p>}
+  } catch{return <p role="alert">Il registro delle aree omogenee o delle unità produttive non è leggibile.</p>}
 }

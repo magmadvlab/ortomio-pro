@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { planPages } from '@/services/cultivationPlan'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
+import { ProductionReceipts } from './ProductionReceipts'
 import { planClient } from './PlanList'
 import { control, primary, secondary } from './FarmProfileForm'
 
@@ -25,7 +26,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
   location: NotebookLocation; today: string; readOnly: boolean; plots: Plot[]
 }) {
   const { garden, year } = location
-  const [view, setView] = useState<'farm' | 'out' | 'new'>('farm')
+  const [view, setView] = useState<'farm' | 'in' | 'out' | 'new'>('farm')
   const [data, setData] = useState<{harvests: Harvest[]; dispatches: Dispatch[]; lines: Line[]; sites: string[]}>()
   const [revision, refresh] = useState(0)
   const [error, setError] = useState('')
@@ -119,9 +120,11 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
     <h2 className="text-xl font-semibold">Partite di produzione</h2>
     <nav aria-label="Viste delle partite di produzione" className="flex flex-wrap gap-2">
       <button type="button" className={view==='farm'?primary:secondary} disabled={busy} onClick={()=>setView('farm')}>Produzioni aziendali</button>
+      <button type="button" className={view==='in'?primary:secondary} disabled={busy} onClick={()=>setView('in')}>Produzioni in ingresso</button>
       <button type="button" className={view==='out'?primary:secondary} disabled={busy} onClick={()=>setView('out')}>Produzioni in uscita</button>
       {!readOnly && <button type="button" className={view==='new'?primary:secondary} disabled={busy} onClick={()=>{setSaved('');setView('new')}}>Nuova partita di produzione</button>}
     </nav>
+    {view==='in' ? <ProductionReceipts garden={garden} year={year} today={today} readOnly={readOnly}/> : <>
     {saved && <p role="status">{saved}</p>}
     {error && <p role="alert">{error} <button type="button" className="underline" onClick={()=>{setError('');refresh(value=>value+1)}}>Riprova la lettura</button></p>}
     {!data && !error && <p role="status">Caricamento delle partite…</p>}
@@ -188,6 +191,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
         </li>)}
       </ul>}
       {!(view==='farm'?farmRows:outRows).length && <p>Nessuna partita trovata per i criteri impostati.</p>}
+    </>}
     </>}
   </section>
 }

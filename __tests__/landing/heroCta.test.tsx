@@ -6,14 +6,13 @@ import reactDomServer from 'react-dom/server'
 const { renderToStaticMarkup } = reactDomServer
 
 test('the hero CTA leads to the guided-trial section', async (context) => {
-  context.mock.module('next/image', {
-    exports: {
-      default: ({ fill: _fill, priority: _priority, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & {
-        fill?: boolean
-        priority?: boolean
-      }) => <img {...props} />,
-    },
-  })
+  const Image = ({ fill: _fill, priority: _priority, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & {
+    fill?: boolean
+    priority?: boolean
+  }) => <img {...props} />
+  // Node 22 accepts defaultExport. Newer test runners accept the exports object.
+  const imageModule = { defaultExport: Image, exports: { default: Image } }
+  context.mock.module('next/image', imageModule)
 
   const [{ default: Hero }, { default: FinalCta }] = await Promise.all([
     import('../../components/landing/sections/Hero'),

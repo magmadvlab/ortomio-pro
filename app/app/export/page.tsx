@@ -143,6 +143,7 @@ export default function ExportPage() {
   const startExport = () => {
     if (!gardenId) return
     const params = new URLSearchParams({ garden_id: gardenId, dataset })
+    if(dataset==='campaign_notebook') params.set('registers','1')
     if (notebook && v2) params.set('schema','v2')
     if (notebook && includeVoided) params.set('includeVoided','true')
     if (from) params.set('from', from)

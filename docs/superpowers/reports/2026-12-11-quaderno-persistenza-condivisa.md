@@ -1,0 +1,106 @@
+# Verbale di collaudo del Quaderno 2027
+
+Base di intervento `1c084d58344a1429eed05ff0e89a8123dbbc2ebe`. Worktree dedicato su NETAC. La PR #184 è stata integrata il 9 dicembre. Le verifiche descritte nei documenti precedenti sono storico.
+
+## P0 · Inventario alla base
+
+Le chiavi iniziano con `ortomio:qdc:`, versione `v1`, seguita dalla coppia JSON [utente, orto]. Le sottochiavi di campagna dipendono dalla chiave dei cicli. La preferenza di navigazione `ortoLastUsedGardenId` non contiene registrazioni.
+
+| Registro e chiave | Letture, scritture e dipendenze alla base |
+| --- | --- |
+| cycles, :delivery-sites | `services/productionCycleRegister.ts:7`, `components/quaderno/ProductionUnitCycles.tsx:78`, `services/productionCycleStorage.ts:12`. Upsert dei cicli, sedi per nome, trigger da destinazione. Rischio di divergenza ignorata sullo stesso UUID. |
+| cycles → :cadastre | `components/quaderno/NotebookCadastre.tsx:32`. CRUD locale, unione in lettura con farm_parcels, superfici da production cycles. SQL 20261211100000. |
+| cycles → :cadastral-rotations | `components/quaderno/CycleReferences.tsx:29`. Lettura e sostituzione di un prospetto per campagna, appezzamento e criterio. Alla base il raggruppamento usa farm_parcels. SQL 20261211101000. |
+| cycles → :fertilization-areas:anno, :irrigation-areas:anno | `components/quaderno/HomogeneousPlanAreas.tsx:30`. Aree fertilizzazione locali, irrigazione mista. Cicli e programmi collegati. SQL 20261209233000 e 20261211102000. |
+| monitoraggi | `components/quaderno/useNotebookMonitoring.ts:51`. Import automatico per ID, append con sequenza, dipendenza dai lotti trappole. SQL 20261209235000. |
+| materiali | `components/quaderno/useNotebookMaterials.ts:20`. Lotti e uscite, RPC di carico/scarico. Flag NEXT_PUBLIC_NOTEBOOK_MATERIAL_STORAGE. SQL 20261209130000. |
+| sementi, piantine | `components/quaderno/useSeedStock.ts:17`, `useSeedlingStock.ts:17`. Saldi seed_inventory e seedling_batches, movimenti collegati a semina o trapianto. Flag NEXT_PUBLIC_NOTEBOOK_SEED_STORAGE e SEEDLING_STORAGE. SQL 20261209150000/160000. |
+| fertilizzanti | `components/quaderno/useFertilizerStock.ts:18`, `services/localFertilizationLedger.ts:29`. Operazioni, movimenti e inventario, collegamento allo scarico per applicazione. Flag NEXT_PUBLIC_NOTEBOOK_FERTILIZER_STORAGE, cloud predefinito. SQL 20261209140000/220000. |
+| Controlli, stampe, storico | `app/app/quaderno/page.tsx:137`, `services/campaignNotebookService.ts:63`, `services/basilicataMeasure10.server.ts`, `components/quaderno/StockStatement.tsx`. Aggregati del Quaderno, endpoint export, filtro per orto/campagna. |
+| Documenti | `components/quaderno/NotebookDossier.tsx`, SQL 20261209231000. Fascicolo con file per orto, anagrafiche azienda collegate tramite farm_parcels. |
+
+`farm_profiles.user_id` identifica il proprietario dell’anagrafica. Il legame azienda-orto passa per `farm_parcels(farm_id,garden_id)`. La membership è in `organization_members`, i permessi in `roles.permissions`, le assegnazioni in `garden_assignments`. La policy delle assegnazioni autorizza il proprietario dell’organizzazione. Per delegare accesso al Quaderno occorre verificare anche la titolarità dell’orto, l’organizzazione del ruolo e del membro, lo stato attivo e i permessi. Vedi migrazioni 20260116040000, 20260717000000, 20261208180000 e `services/organizationService.ts:796`.
+
+## Ambiente
+
+PostgreSQL 18 dedicato, socket Unix in directory privata, ascolto TCP disabilitato. Dipendenze installate dal lockfile. Nessuna credenziale di esercizio richiesta. Sul commit di partenza GitHub riporta Vercel success con deploy eseguito e Supabase Preview skipped con creazione possibile all’apertura di PR.
+
+## Rollback
+
+1. Sospendere scritture e importazioni sul solo ambiente interessato. Annotare la revisione applicativa, l’orto, l’ultima campagna e le categorie attivate. Conservare gli archivi browser di ogni postazione.
+2. Acquisire un backup consistente del database e degli oggetti privati. Conservare anche la copia ZIP aziendale, che contiene i dati strutturati e le impronte dei documenti. Gli originali PDF risiedono nel bucket privato. Verificare le impronte dei file tramite l’indice.
+3. Ripristinare il backup in una nuova istanza isolata. Confrontare `notebook_register_report`, il numero di assegnazioni, le fasi delle rotazioni, i saldi per prodotto/unità e gli SHA-256 degli snapshot. Verificare le autorizzazioni di un titolare e di un lettore. Il runner SQL esercita dump e restore e confronta i prospetti sui dati sintetici.
+4. Per ritirare il client, riportarlo alla versione approvata mantenendo sospese le scritture. Le tabelle, le copie originali, i ledger e le revisioni restano disponibili. Il client precedente alla condivisione scriveva in locale e richiede consultazione controllata durante il rollback.
+5. Correggere con una migrazione additiva. Ripetere anteprima, rilettura e confronto dei saldi prima di riaprire le scritture. Il rollback provato in questo intervento ha interessato solo database di test.
+
+
+## P1 · Primo collaudo delle deleghe
+
+Su PostgreSQL 18, eseguiti fixture notebook_shared.sql, migrazione notebook_access.sql e test notebook_access.sql con ON_ERROR_STOP. Esito DO/ROLLBACK. Verificati titolare, delegato abilitato, sola lettura, estraneo, secondo orto, archiviazione e privilegi diretti. La navigazione ai dati delegati richiede anche il collegamento al selettore del Quaderno.
+
+## P2–P4 · Catasto, rotazioni e fertilizzazione
+
+Migrazioni correttive successive alle tre predisposte. Le viste con privilegi dell’invocante leggono ciascun aggregato nella stessa query. La revisione del modulo viene mantenuta fino al salvataggio. La rotazione conserva una copia delle fasi al momento della conferma. La RPC di fertilizzazione verifica cicli e piano, senza accessi al magazzino. Eseguito notebook_registers.sql con ON_ERROR_STOP su schema sintetico. Replay triplo, conflitti, FK, dati storici e cancellazione dell’orto con vincoli differiti verificati. La prima prova di cancellazione ha rilevato una FK della fixture difforme dallo schema reale. Corretta la fixture. Superati 14 test TypeScript mirati su catasto, raggruppamento, aree e classificatore.
+
+## P5 · Recupero per postazione
+
+Controlli → Recupera i registri di questo browser salva il contenuto originale e ne verifica SHA-256 anche sul server. L’anteprima esegue il tentativo in una sottotransazione annullata. Il trasferimento usa la copia salvata, registra l’ID canonico e confronta i dati riletti. SQL notebook_recovery.sql superato su PostgreSQL 18 con ID locale non UUID, anteprima senza scritture di dominio, tre replay, divergenza, JSON illeggibile e seconda azienda. Le aperture dei pannelli cicli e monitoraggi non avviano più importazioni implicite.
+
+## P6 · Magazzini
+
+La scrittura ordinaria richiede l’attivazione per orto e categoria. L’import usa le RPC transazionali esistenti, con lo storico della postazione e rilettura. Il prospetto delle giacenze usa i saldi del database. Con notebook_stock_recovery.sql su PostgreSQL 18 verificati tre replay per ciascuna categoria, rifiuto prima dell’attivazione, semina già contabilizzata con saldo 90, lotto piantine con saldo 5, carico fertilizzante di 7 kg e saldo trappole di 2 pezzi. Il collaudo usa dati sintetici.
+
+## P7 · Consultazioni e upgrade
+
+Il selettore del Quaderno elenca le deleghe verificate. I registri, i controlli e le stampe interrogano le viste e le RPC per orto. I PDF aziendali collegati esplicitamente al profilo sono visibili negli orti dello stesso profilo autorizzati al download. Il test notebook_company_report.sql, eseguito sullo stack Supabase locale dedicato, verifica il documento con e senza collegamento, la seconda azienda, le assegnazioni di campagna, le aree e il periodo storico.
+
+La copia del solo schema dell’istanza locale di audit aveva una versione diversa del catasto, con colonna parcel_data. L’upgrade ne conserva la tabella e revoca la vecchia RPC di scrittura. Il recupero confronta i dati originali prima del trasferimento. Sullo stack isolato sono state applicate le due dipendenze precedenti del magazzino sementi/piantine assenti nella copia e le migrazioni del branch. I dati dei test sono sintetici. Nessuna riga aziendale è stata copiata.
+
+## P8 · Regressione iniziale
+
+La suite completa ha individuato un collegamento rotto del manuale Quaderno. Corretto il frammento di destinazione e sincronizzata la copia pubblica. La suite commerciale test:landing ha 13 insuccessi su 30 anche su un archivio pulito del commit di partenza. Tra le attese compare BenefitsList.tsx, assente in quel commit. Il risultato della suite commerciale resta registrato a parte.
+
+## P8 · Correzioni emerse dal collaudo
+
+- La suite del commit iniziale falliva 13 test della landing. Dopo il riallineamento autorizzato in `8edb2845`, tutti i 30 test commerciali passano. Le verifiche coprono CTA, percorso pubblico, contenuto, contrasto, focus e sitemap. La pagina Come funziona dichiara `noindex`.
+- Verificati in Chromium titolare, delegato abilitato, ruolo in sola lettura e seconda azienda con sessioni indipendenti. Il retry dopo interruzione, il conflitto di revisione, le rotazioni condivise, le aree omogenee e tre riletture della stessa sede sono stati collaudati con un server Next e Supabase locali. I byte dei PDF sono stati estratti con `pdftotext` e confrontati con le registrazioni.
+- Il collaudo ha fatto emergere una condizione di doppio scarico, un archivio fertilizzanti che poteva contenere operazioni senza movimenti e il rischio di perdere lo storico cancellando un orto ancora popolato. Il database ora verifica i collegamenti, invalida l’attivazione quando arriva un nuovo snapshot e richiede l’archiviazione degli orti con registrazioni. La chiusura account conserva la semantica preesistente.
+- La prima copia di schema per i test aveva permessi di default dell’istanza locale sovrapposti agli ACL del dump. Una seconda installazione isolata ha ripristinato lo schema con i privilegi corretti prima dell’upgrade. Su questa seconda installazione passano i cinque file SQL del Quaderno e i dieci file di regressione SQL notebook di precision-hub.
+- Il comando Supabase su un’ulteriore istanza vuota con tutta la cronologia si arresta a `20260111000000_integrate_plant_row_tracking.sql` con SQLSTATE 42P01. La migrazione precedente crea `garden_plants`; manca la definizione iniziale di `individual_plants`. Su indicazione del committente la ricostruzione di gennaio esula dal collaudo del Quaderno.
+
+### Esecuzione riproducibile
+
+| Verifica | Comando o punto di ingresso | Esito |
+| --- | --- | --- |
+| Test applicativi e landing | `npm ci`, `npm run test:release` | 715 applicativi e 31 commerciali superati, zero falliti e zero saltati |
+| Migrazioni su prerequisiti minimi | `python3 scripts/test-notebook-registers.py` con i tool PostgreSQL 18 nel PATH e TMPDIR privato | Registro azienda, cinque suite del Quaderno, due sessioni concorrenti, dump e ripristino su database distinto superati |
+| Upgrade del solo schema Supabase locale | PostgreSQL 17.6, installazione dedicata. Prima ripristinare ACL, schema e dipendenze di dicembre, poi applicare in ordine le migrazioni `20261211*` | Completato anche in presenza del vecchio catasto `parcel_data` |
+| Regressioni SQL su Supabase | `supabase/tests/notebook_*.sql` e `__tests__/precision-hub/notebook*.sql`, con `psql -X -v ON_ERROR_STOP=1` | 5 + 10 file conclusi con ROLLBACK |
+| Verifica statica | `npm run lint` | 0 errori. ESLint segnala 635 avvisi |
+| Interfaccia e servizi | `node scripts/test-notebook-browser.mjs`, Chromium tramite Playwright, Next, Auth, REST e Storage su loopback | Esiti finali riportati nella sezione di consegna |
+
+Il runner PostgreSQL crea un cluster temporaneo privato e chiude il processo anche in caso di errore. Per ripetere il browser, preparare uno stack Supabase locale dedicato con i prerequisiti del Quaderno e il bucket privato `notebook-private`. Caricare solo le chiavi del simulatore, impostare `NEXT_PUBLIC_SUPABASE_URL` sul relativo indirizzo 127.0.0.1 e `NEXT_PUBLIC_STORAGE_PROVIDER=supabase`. Su uno stack vuoto eseguire `node scripts/seed-notebook-browser.mjs` e applicare `supabase/tests/fixtures/notebook_browser.sql` alla stessa istanza. Costruire e avviare Next su 127.0.0.1:54830 con lo stesso ambiente. Il test richiede Chrome e `pdftotext`. `CHROME_PATH` permette di indicare l’eseguibile su Linux. Durante il collaudo le connessioni applicative in uscita erano limitate al loopback.
+
+I registri dei browser reali restano sulle postazioni di origine. Per il recupero operativo occorrerà aprire Controlli da ciascuna postazione, verificare gli snapshot e confermare i saldi dopo la riconciliazione.
+
+## Consegna tecnica P0–P8
+
+Base `1c084d58`, main di riferimento `3cbeb36b`, revisione tecnica `12fa1821`. I commit di P1–P7 sono `6012569d`, `4fb49355`, `73185866`, `e75e5a64`, `65a39c07`, `53ea1362` e `2f3b9495`. Le correzioni successive comprendono irrigazione con revisione, archivio ZIP, controllo dei consumi già collegati e conservazione dello storico. Il test SSR della CTA, prima escluso dallo script della landing, è entrato nella suite con `f22a13e1`.
+
+La release ha superato 746 test. La build Next.js 16.4.6 ha generato 186 pagine statiche. TypeScript e il controllo del diff Git sono passati. La prova in browser ha interrotto una richiesta prima della scrittura e una seconda risposta dopo il commit. Il retry ha confermato la stessa particella. Si è verificato l’accesso tramite quattro sessioni autenticate e una anonima, compreso il caricamento di un PDF, il collegamento al profilo aziendale, lo scaricamento identico dal secondo orto e il rifiuto all’altra azienda. Sono stati letti i file del ZIP e verificate le impronte del suo indice. Per le due pagine commerciali è stata esercitata la navigazione dei passaggi del Quaderno fino al modulo di richiesta prova.
+
+Gli estratti delle esecuzioni sono in [Risultati di collaudo](2026-12-11-quaderno-persistenza-collaudo.txt).
+
+## P9 · Stato della PR
+
+La [PR draft #186](https://github.com/magmadvlab/ortomio-pro/pull/186) è aperta verso main con verbale, risultati e rollback. La configurazione mostrata dal responsabile del progetto conferma il piano Free e il requisito Pro per le preview automatiche. Dopo l’apertura GitHub riporta Supabase Preview saltato e auto-merge disattivato. La configurazione Vercel esclude il branch dal deploy Git.
+
+Push verificato su GitHub al commit `89348617`. GitHub ha riportato zero deployment per questo SHA, zero esecuzioni Actions e il check [Supabase Preview saltato](https://github.com/magmadvlab/ortomio-pro/runs/149817229706). Il check indica che la creazione di una PR può avviare un branch Supabase. Il confronto con il remoto conferma main a `3cbeb36b`. Gli stack dedicati e il server Next locale sono stati fermati.
+
+## Consolidamento con le produzioni in ingresso e le elaborazioni
+
+Il commit di integrazione conserva il ramo della #185 come secondo genitore. Il registro catastale condiviso gestisce le scritture e il recupero dal browser. La stampa legge le assegnazioni canoniche e le rotazioni salvate. La copia privata include partite in ingresso, importazioni CSV e impostazioni. Il database protegge anche gli orti con uno storico di partite o importazioni dalla cancellazione accidentale.
+
+Sul codice consolidato sono passati 758 test di release (727 applicativi e 31 commerciali), TypeScript, build e il collaudo Chromium. ESLint ha riportato 0 errori e 635 avvisi. Su PostgreSQL 17 sono passati 16 script transazionali, più la prova separata delle produzioni in ingresso con due sessioni. Verificati su un database nuovo entrambi i file dello schema pilota e la loro applicazione su un database già normalizzato. Su PostgreSQL 18 sono passati anche concorrenza e ripristino del backup. Chromium ha verificato il PDF catastale con assegnazioni e rotazioni salvate, il modulo contoterzisti e i due prospetti regionali.
+
+Per annullare il consolidamento prima del rilascio, ripristinare il client del primo genitore del merge su un branch di lavoro. Conservare tabelle, storico, snapshot e ledger. Per un ambiente che ha già eseguito le migrazioni, applicare la procedura di backup e ripristino isolato descritta sopra e verificare anche partite, importazioni e impostazioni prima di riaprire le scritture. Lombardia e Piemonte producono prospetti di supporto. L’accettazione da parte dei portali regionali resta fuori dal collaudo.

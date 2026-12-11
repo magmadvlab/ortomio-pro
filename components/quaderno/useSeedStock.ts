@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
-import { buildEntries, type NotebookEntry } from '@/services/campaignNotebookService'
+import { type NotebookEntry } from '@/services/campaignNotebookService'
 import { planPages } from '@/services/cultivationPlan'
 import {
   readSeedMovements,
@@ -12,9 +12,10 @@ import {
   type SeedMovement,
   type SeedPacketRow,
 } from '@/services/notebookSeeds'
+import { requireStockActivation,recoverStock } from '@/services/notebookBrowserRecovery'
 import { planClient } from './PlanList'
 
-const cloud = process.env.NEXT_PUBLIC_NOTEBOOK_SEED_STORAGE === 'supabase'
+const cloud = true
 const eventName = 'ortomio-seed-movements'
 function readPackets(garden: string): Promise<SeedPacketRow[]> {
   return planPages((offset) =>
@@ -28,10 +29,6 @@ function readPackets(garden: string): Promise<SeedPacketRow[]> {
 }
 async function snapshot(garden: string, key: string) {
   const base = await readPackets(garden)
-  if (!cloud) {
-    const movements = readSeedMovements(localStorage.getItem(key))
-    return { ...seedBalances(base, movements), movements, pending: [] as SeedMovement[], localWarning: '' }
-  }
   const history = await planPages((offset) =>
     planClient()
       .from('notebook_seed_movements')
@@ -95,43 +92,16 @@ export function useSeedStock(garden: string) {
   const active = result?.key === key ? result : undefined
   async function save(move: SeedMovement, today: string, sowings: NotebookEntry[]) {
     if (!active?.data || !key) throw Error('Seleziona un orto disponibile.')
-    if (cloud) {
-      if (!active.data.movements.some((m) => m.id === move.id))
-        validateSeedMove(active.data.packets, active.data.movements, move, today, sowings)
-      await post(garden, [move])
-    } else {
-      if (!navigator.locks) throw Error('Per salvare usa un browser compatibile su localhost o HTTPS.')
-      await navigator.locks.request(key, async () => {
-        const base = await readPackets(garden)
-        const movements = readSeedMovements(localStorage.getItem(key))
-        const previous = movements.find((m) => m.id === move.id)
-        if (previous && JSON.stringify(previous) === JSON.stringify(seedMovement.parse(move))) return
-        if (previous) throw Error('Identificativo movimento già presente.')
-        const { packets, conflicts } = seedBalances(base, movements)
-        if (conflicts.has(move.packetId)) throw Error('Verifica il saldo della bustina.')
-        let currentSowings = sowings
-        if (move.sowing) {
-          const { table, id } = move.sowing
-          const { data, error } = await planClient()
-            .from(table)
-            .select('*')
-            .eq('garden_id', garden)
-            .eq('id', id)
-            .limit(1)
-          if (error) throw Error('Verifica della semina non riuscita. Riprova.')
-          currentSowings = buildEntries({ [table]: data ?? [] })
-        }
-        movements.push(validateSeedMove(packets, movements, move, today, currentSowings))
-        localStorage.setItem(key, JSON.stringify({ version: 1, movements }))
-      })
-    }
+    await requireStockActivation(planClient(),garden,'sementi')
+    if(active.data.pending.length||active.data.localWarning)throw Error('Verifica prima il registro locale in Controlli.')
+    if (!active.data.movements.some((m) => m.id === move.id))
+      validateSeedMove(active.data.packets, active.data.movements, move, today, sowings)
+    await post(garden, [move])
     window.dispatchEvent(new Event(eventName))
   }
   async function transfer() {
-    if (cloud && active?.data?.pending.length) {
-      await post(garden, active.data.pending)
-      refresh()
-    }
+    if(!user?.id)throw Error('Account non disponibile.')
+    try { await recoverStock(planClient(),user.id,garden,'sementi') } finally { refresh() }
   }
   return {
     data: active?.data,

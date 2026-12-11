@@ -1,4 +1,5 @@
 {
+  "git": {"deploymentEnabled": {"codex/quaderno-2027-persistenza-condivisa": false}},
   "buildCommand": "next build --webpack",
   "devCommand": "npm run dev:next",
   "installCommand": "npm install",

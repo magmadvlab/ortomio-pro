@@ -2,19 +2,17 @@
 
 import Link from 'next/link'
 import { useProductionCycles } from './useProductionCycles'
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
-import { cyclesForDate, productionCycleKey } from '@/services/productionCycleRegister'
+import { cyclesForDate } from '@/services/productionCycleRegister'
 import type { NotebookRow } from '@/services/campaignNotebookService'
-import { groupCadastralRotations, saveRotationSelection, type SavedCadastralRotations } from '@/services/cadastralRotations'
+import { groupRotationPhases, previewAssignedRotations, type SharedRotation } from '@/services/cadastralRotations'
 import { control, primary, secondary } from './FarmProfileForm'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 
-function subscribe(listener:()=>void) {
-  window.addEventListener('ortomio-production-cycles',listener)
-  window.addEventListener('storage',listener)
-  return ()=>{window.removeEventListener('ortomio-production-cycles',listener);window.removeEventListener('storage',listener)}
-}
+import { useSharedRegister } from './useSharedRegister'
+import type { CadastralParcel } from '@/services/notebookCadastre'
+import { saveRegister } from '@/services/notebookSharedRegister'
 
 export function CycleReferences({location,date,parcels,cadastralParcels,readOnly=false}:{
   location:Pick<NotebookLocation,'garden'|'year'|'parcel'>;date?:string;parcels?:string[];cadastralParcels?:NotebookRow[];readOnly?:boolean
@@ -26,17 +24,18 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
   const [busy,setBusy]=useState(false)
   const {user}=useAuth()
   const registry=useProductionCycles(location.garden,user?.id)
-  const rotationKey=user?.id&&productionCycleKey(user.id,location.garden)+':cadastral-rotations'
-  const readSaved=useCallback(()=>{
-    try{return rotationKey?localStorage.getItem(rotationKey):null}catch{return ''}
-  },[rotationKey])
-  const savedRaw=useSyncExternalStore(subscribe,readSaved,()=>null)
+  const account=cadastralParcels ? user?.id : undefined
+  const year=filters.year||String(location.year)
+  const shared=useSharedRegister<SharedRotation>('notebook_rotation_register',account,location.garden,Number(year))
+  const cadastre=useSharedRegister<CadastralParcel>('notebook_cadastre_register',account,location.garden)
+  const [target,setTarget]=useState<{id:string;revision:number}>()
   try {
     if(registry.error)return <p role="alert">Lettura dei cicli non riuscita. <button onClick={registry.refresh}>Riprova</button></p>
     if(!registry.cycles)return <p role="status">Caricamento dei cicli…</p>
     const cycles=registry.cycles
     if(cadastralParcels){
-      const year=filters.year||String(location.year)
+      if(shared.error||cadastre.error)return <p role="alert">Lettura del catasto o delle rotazioni non riuscita. <button onClick={()=>{shared.refresh();cadastre.refresh()}}>Riprova</button></p>
+      if(!shared.rows||!cadastre.rows)return <p role="status">Caricamento delle rotazioni…</p>
       const candidates=cycles.filter(cycle=>!location.parcel||cycle.parcel===location.parcel)
       const matching=candidates.filter(cycle=>
         cycle.fields.start<=year+'-12-31'&&cycle.fields.end>=year+'-01-01'&&
@@ -44,35 +43,28 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
         (!filters.crop||cycle.fields.crop===filters.crop)&&(!filters.confirmed||cycle.fields.confirmed===filters.confirmed)&&
         (!filters.from||cycle.fields.end>=filters.from)&&(!filters.until||cycle.fields.start<=filters.until))
         .sort((a,b)=>a.fields.start.localeCompare(b.fields.start))
-      const {rotations,unmatched}=groupCadastralRotations(matching,cadastralParcels,preview??ignoreParts)
-      let saved:SavedCadastralRotations[]=[]
-      let unavailable=false
-      try {
-        saved=JSON.parse(savedRaw??'[]')
-        if(!Array.isArray(saved)||saved.some(row=>!row||!Array.isArray(row.rotations)))throw Error()
-      } catch { saved=[];unavailable=true }
-      const current=saved.filter(row=>row.year===year&&row.parcel===location.parcel)
+      const {rotations,unmatched,links}=previewAssignedRotations(matching,cadastre.rows,preview??ignoreParts)
+      const current=shared.rows.filter(row=>row.parcel===location.parcel)
+      function generate(){
+        const previous=current.find(row=>!row.legacy&&row.ignoreParts===ignoreParts)
+        setTarget({id:previous?.id??crypto.randomUUID(),revision:previous?.revision??0})
+        setPreview(ignoreParts)
+      }
       async function save(){
-        if(!rotationKey||preview===null||readOnly||busy||unavailable||!rotations.length)return
+        if(!account||!target||preview===null||readOnly||busy||!rotations.length)return
         setBusy(true);setNotice('')
         try {
-          if(!navigator.locks)throw Error('Apri il Quaderno su localhost o HTTPS per salvare.')
-          await navigator.locks.request(rotationKey,()=>{
-            const previous:SavedCadastralRotations[]=JSON.parse(localStorage.getItem(rotationKey)??'[]')
-            if(!Array.isArray(previous))throw Error('Le rotazioni salvate non sono leggibili.')
-            const next=saveRotationSelection(previous,{year,parcel:location.parcel,ignoreParts:preview,filters,rotations})
-            localStorage.setItem(rotationKey,JSON.stringify(next))
-          })
-          window.dispatchEvent(new Event('ortomio-production-cycles'))
-          setNotice('Rotazioni da catasto salvate in questo browser.')
+          await saveRegister('save_notebook_cadastral_rotation',{p_garden:location.garden,p_id:target.id,
+            p_campaign:Number(year),p_scope:location.parcel,p_ignore_parts:preview,p_filters:filters,p_links:links},target.revision)
+          setPreview(null);setNotice('Rotazioni catastali salvate nel registro condiviso.')
         } catch(cause){setNotice(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
-        finally{setBusy(false)}
+        finally{shared.refresh();setBusy(false)}
       }
       const start=Date.parse(year+'-01-01'), end=Date.parse(Number(year)+1+'-01-01')
       const day=86400000
       return <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className={secondary} onClick={()=>setPreview(ignoreParts)}>Genera rotazioni da catasto</button>
+          <button type="button" className={secondary} onClick={generate}>Genera rotazioni da catasto</button>
           <label><input type="checkbox" checked={ignoreParts} onChange={event=>setIgnoreParts(event.target.checked)}/> Ignora sezione e subalterno</label>
         </div>
         {preview!==null&&<section aria-label="Anteprima rotazioni">
@@ -81,15 +73,14 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
           {!!unmatched.length&&<p>Cicli senza riferimenti catastali completi · {unmatched.join(', ')}</p>}
           {!readOnly&&current.some(selection=>selection.ignoreParts===preview)&&
             <p>Il salvataggio aggiorna la rotazione già salvata per questa campagna e questo criterio.</p>}
-          {!readOnly&&!!rotationKey&&<button type="button" className={primary} disabled={busy||unavailable||!rotations.length} onClick={()=>void save()}>Salva rotazioni</button>}
+          {!readOnly&&!!account&&<button type="button" className={primary} disabled={busy||!rotations.length} onClick={()=>void save()}>Salva rotazioni</button>}
         </section>}
-        {unavailable&&<p role="alert">Le rotazioni salvate in questo browser non sono leggibili.</p>}
         {notice&&<p role="status">{notice}</p>}
         {!!current.length&&<section aria-label="Rotazioni salvate">
           <h4 className="font-semibold">Rotazioni salvate · {year}</h4>
-          {current.map(selection=><div key={String(selection.ignoreParts)}>
-            <p>{selection.ignoreParts?'Foglio e particella':'Foglio, particella, sezione e subalterno'}</p>
-            <ul>{selection.rotations.map(rotation=><li key={rotation.key}>
+          {current.map(selection=><div key={selection.id}>
+            <p>{selection.legacy?'Storico del browser · ':''}{selection.ignoreParts?'Foglio e particella':'Foglio, particella, sezione e subalterno'}</p>
+            <ul>{(selection.rotations??groupRotationPhases(selection.phases,selection.ignoreParts)).map(rotation=><li key={rotation.key}>
               <strong>{rotation.label}</strong>
               <ol>{rotation.phases.map(phase=><li key={phase.id}>
                 <Link className="underline" href={notebookHref({...location,tab:'Piano di coltivazione',parcel:phase.parcel,year:phase.year,detail:'unita:'+phase.id})}>{phase.name} · {phase.crop}</Link>
@@ -101,7 +92,7 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
         <form className="flex flex-wrap items-end gap-3" onSubmit={event=>{
           event.preventDefault()
           const fields=Object.fromEntries(Array.from(new FormData(event.currentTarget),([key,value])=>[key,String(value).trim()]))
-          setFilters(fields)
+          setPreview(null);setFilters(fields)
         }}>
           <label>Unità produttiva / codice<input className={control} name="query"/></label>
           <label>Coltura<select className={control} name="crop"><option value="">Qualsiasi</option>
@@ -140,5 +131,5 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
         </Link> · {cycle.fields.start} – {cycle.fields.end}
       </li>)}</ul>
     </section>
-  } catch {return <p role="alert">Il registro locale delle unità produttive non è leggibile.</p>}
+  } catch {return <p role="alert">Il registro condiviso delle unità produttive non è leggibile.</p>}
 }

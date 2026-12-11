@@ -16,6 +16,7 @@ export function notebookBundle(envelope:ExportEnvelope,records:Record<string,unk
     if(!Array.isArray(rows))throw new Error('incomplete_copy')
     files[name+'.json']=strToU8(JSON.stringify(rows,null,2))
   }
+  if (records.shared) files['registri-condivisi.json']=strToU8(JSON.stringify(records.shared,null,2))
   files['indice.json']=strToU8(JSON.stringify({
     gardenId:envelope.gardenId,generatedAt:envelope.generatedAt,schema:envelope.schemaVersion,rows:envelope.rows.length,
     period:'Tutte le campagne',

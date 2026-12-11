@@ -74,12 +74,12 @@ const normalizeQuantityByArea = (
   const safeAmount = Math.max(0, amount)
   const safeAreaSqm = typeof areaSqm === 'number' && areaSqm > 0 ? areaSqm : null
 
-  if (normalizedUnit === 'kg/ha') {
+  if (normalizedUnit === 'kg/ha' || normalizedUnit === 'kg_per_ha') {
     const quantity = safeAreaSqm ? safeAmount * (safeAreaSqm / 10000) : safeAmount
     return { quantity, unit: 'kg' }
   }
 
-  if (normalizedUnit === 'l/ha') {
+  if (normalizedUnit === 'l/ha' || normalizedUnit === 'l_per_ha') {
     const quantity = safeAreaSqm ? safeAmount * (safeAreaSqm / 10000) : safeAmount
     return { quantity, unit: 'l' }
   }

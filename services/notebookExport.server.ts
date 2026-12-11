@@ -6,6 +6,7 @@ import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campa
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
+import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
 import { contextOf, detailOf, totalApplied } from './notebookChecks'
 export const notebookV2='ortomio-notebook-v2'
@@ -36,7 +37,7 @@ export const notebookSchema = z.strictObject({
   schemaVersion:z.literal(notebookVersion), generatedAt:z.iso.datetime(), timezone:z.literal('Europe/Rome'),
   gardenId:z.string().min(1), gardenName:z.string(), dataset:z.enum(['campaign_notebook','phyto_register_eu']),
   period:z.strictObject({from:z.iso.date().nullable(), to:z.iso.date().nullable()}),
-  sourceTables:z.array(z.string()), rows:z.array(rowSchema),
+  registers:registerSections.optional(),sourceTables:z.array(z.string()), rows:z.array(rowSchema),
 })
 const extraSchema = {
   sourceVersion:amount, historyOrigin:nullableText, totalProduct:amount, totalProductUnit:nullableText,
@@ -215,7 +216,9 @@ const columns:Record<string,string>={
 
 export type NotebookPdfSection = { title: string; rows: string[][] }
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string}) {
+const pdfWaterColumns = new Set(['mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
+
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -254,17 +257,20 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     }
   }
   for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
-  if (!profile && !envelope.rows.length) header('Nessuna registrazione nel periodo')
+  if (profile?.sectionsOnly) return new Uint8Array(pdf.output('arraybuffer'))
+  for (const section of envelope.registers??[]) sectionRows(section.title,section.rows)
+  if (!profile && !envelope.rows.length && !envelope.registers?.length) header('Nessuna registrazione nel periodo')
   const measureSections: Record<string,string> = {
     Semina:'Semine',Trapianto:'Trapianti',Trattamento:'Difesa fitosanitaria',
     Concimazione:'Fertilizzazioni',Irrigazione:profile?.irrigationSection??'Irrigazioni',Lavorazione:'Lavorazioni del suolo',Raccolta:'Raccolte',
   }
   for(const kind of kinds) {
     const rows=envelope.rows.filter(row=>row.kind===kind)
-    if(!profile&&!rows.length)continue
+    if (!rows.length && (!profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
     sectionRows((profile?measureSections[kind]:kind)+' ('+rows.length+')',rows.map(row=>[
       String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
-      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='')
+      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='' &&
+        (printWater || (!pdfWaterColumns.has(key) && !(row.kind==='Irrigazione' && (key==='quantity'||key==='unit')))))
         .map(([key,label])=>label+' '+exportPdfValue(key,row[key])).join('  |  '),
     ]))
   }

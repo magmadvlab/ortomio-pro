@@ -1,5 +1,5 @@
 export type ProductionCycle = {
-  id:string; parcel:string; year:number; area:number
+  revision?:number; id:string; parcel:string; year:number; area:number
   fields:Record<string,string>; flags:string[]
   protocolChanges?:{date:string;description:string}[]
 }

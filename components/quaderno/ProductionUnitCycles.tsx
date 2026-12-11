@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import type { PlanContext } from '@/services/cultivationPlan'
 import { entryKey, notebookHref } from '@/services/workspaceNavigation'
-import { deliverySites, productionCycleKey, readProductionCycles, type ProductionCycle as Cycle } from '@/services/productionCycleRegister'
+import { deliverySites, productionCycleKey, type ProductionCycle as Cycle } from '@/services/productionCycleRegister'
 import { loadDeliverySites, loadProductionCycles, saveProductionCycles } from '@/services/productionCycleStorage'
 import { earliestCycleHarvest } from '@/services/productionCycleHarvest'
 import { matchesNotebookParcel, type NotebookEntry } from '@/services/campaignNotebookService'
@@ -33,11 +33,6 @@ const flags = [
   'SRA19 / ACA19 – Azione 1', 'SRA19 / ACA19 – Azione 2', 'Zona vulnerabile ai prodotti fitosanitari',
   'Area di interesse ecologico (EFA)', 'RAMSAR', 'Direttiva Habitat', 'Direttiva nitrati', 'Gestione Natura 2000',
 ]
-function readSites(key:string) {
-  const saved:unknown=JSON.parse(localStorage.getItem(key)??'[]')
-  return Array.isArray(saved)?saved.filter((value):value is string=>typeof value==='string'):[]
-}
-
 export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: PlanContext & {readOnly:boolean;farmHref:string;entries:NotebookEntry[]}) {
   const {user}=useAuth()
   const key=user?.id && productionCycleKey(user.id,location.garden)
@@ -74,16 +69,6 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     setLoadError('')
     async function load(){
       const garden=location.garden
-      if(!readOnly && key){
-        const legacy=readProductionCycles(localStorage.getItem(key))
-        await saveProductionCycles(garden,legacy,true)
-        const legacySites=deliverySites(legacy,readSites(key+':delivery-sites'))
-        if(legacySites.length){
-          const {error}=await planClient().from('notebook_delivery_sites').upsert(
-            legacySites.map(name=>({garden_id:garden,name})),{ignoreDuplicates:true})
-          if(error)throw Error(error.message)
-        }
-      }
       const [cycles,sites]=await Promise.all([loadProductionCycles(garden),loadDeliverySites(garden)])
       if(active&&key)setRegistry({key,cycles,sites})
     }
@@ -118,13 +103,13 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     setError('')
     try {
       const garden=location.garden
-      const current=await loadProductionCycles(garden)
+      const current=registry?.cycles??[]
       const originals=new Map(current.map(cycle=>[cycle.id,cycle]))
       await saveProductionCycles(garden,update(current).filter(cycle=>originals.get(cycle.id)!==cycle))
       const [cycles,sites]=await Promise.all([loadProductionCycles(garden),loadDeliverySites(garden)])
       setRegistry({key,cycles,sites})
       open('list')
-    } catch(cause) {setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
+    } catch(cause) {setRevision(n=>n+1);setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
     finally {saving.current=false;setBusy(false)}
   }
 
@@ -149,7 +134,7 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     if(variations.some(change=>!change.date||!change.description.trim()||change.date<fields.start||change.date>fields.end)) {
       setError('Completa le variazioni di protocollo con una data nel periodo di coltivazione e una descrizione.');return
     }
-    const cycle={id:editing?.id??crypto.randomUUID(),parcel,year:editing?.year??location.year,
+    const cycle={revision:editing?.revision??0,id:editing?.id??crypto.randomUUID(),parcel,year:editing?.year??location.year,
       area:hectares,fields,flags:activeFlags,protocolChanges:variations}
     void persist(current=>[...current.filter(row=>row.id!==cycle.id),cycle])
   }
@@ -161,7 +146,7 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
       <button type="button" className={secondary} onClick={()=>open('bulk')}>Modifica più unità produttive</button></>}
     </nav>
     <p>La prima data utile considera i trattamenti registrati sullo stesso appezzamento nel periodo del ciclo.</p>
-    <p>Registro dei cicli salvato in questo browser. Ogni ciclo è associato a un appezzamento.</p>
+    <p>Registro dei cicli condiviso. Ogni ciclo è associato a un appezzamento.</p>
     {!readOnly&&<Link className="underline" href={farmHref}>Gestisci appezzamenti e dati catastali</Link>}
     {loadError&&<p role="alert">{loadError} <button type="button" onClick={()=>setRevision(value=>value+1)}>Riprova</button></p>}
     {key&&registry?.key!==key&&!loadError&&<p role="status">Caricamento delle unità produttive…</p>}

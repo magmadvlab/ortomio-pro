@@ -18,6 +18,7 @@ export type ExportEnvelope = {
   dataset: ExportDataset
   period: { from: string | null; to: string | null }
   sourceTables: string[]
+  registers?: {title:string;rows:string[][]}[]
   rows: Array<Record<string, string | number | boolean | null>>
 }
 
@@ -198,6 +199,10 @@ export function renderExportCsv(envelope: ExportEnvelope): Uint8Array {
   ].map(([key, value]) => `${csvCell(key)},${csvCell(value)}`)
   const headers = [...new Set(envelope.rows.flatMap(row => Object.keys(row)))]
   const body = envelope.rows.map(row => headers.map(header => csvCell(row[header])).join(','))
+  for(const section of envelope.registers??[]){
+    body.push('',[section.title,'Data','Appezzamento','Voce','Dettagli'].map(csvCell).join(','))
+    for(const row of section.rows)body.push(['',...row].map(csvCell).join(','))
+  }
   const csv = ['sep=,', ...metadata, '', headers.map(csvCell).join(','), ...body].join('\r\n')
   return new TextEncoder().encode(`\uFEFF${csv}`)
 }

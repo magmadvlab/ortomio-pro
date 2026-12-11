@@ -11,7 +11,7 @@ declare
   trap uuid := gen_random_uuid();
   reading uuid := gen_random_uuid();
   day date := '2026-03-01';
-  base jsonb;
+  base jsonb; snapshot_id uuid; raw text; attempts integer;
 begin
   insert into auth.users(id,email,raw_user_meta_data,raw_app_meta_data)
     select id,id::text||'@example.invalid','{"first_name":"Test","last_name":"Monitoraggi"}','{}'
@@ -42,6 +42,10 @@ begin
   exception when raise_exception then
     if sqlerrm<>'monitoring_register_changed' then raise; end if;
   end;
+  raw:=jsonb_build_object('version',1,'records',jsonb_build_array(base||jsonb_build_object('id',gen_random_uuid(),'kind','posa','code','T2')))::text;
+  snapshot_id:=public.capture_notebook_legacy(garden,'ortomio:qdc:monitoraggi:v1:["'||owner_id||'","'||garden||'"]',raw,encode(sha256(convert_to(raw,'UTF8')),'hex'));
+  for attempts in 1..3 loop assert public.reconcile_notebook_item(snapshot_id,0,true)->>'outcome'='verified'; end loop;
+  assert (select count(*)=8 from public.notebook_monitoring_register where garden_id=garden);
   execute 'reset role';
   perform set_config('request.jwt.claim.sub',other_id::text,true);
   execute 'set local role authenticated';

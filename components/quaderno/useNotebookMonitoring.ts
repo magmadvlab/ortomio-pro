@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import { planPages } from '@/services/cultivationPlan'
 import { addMonitoring, monitoringKey, readMonitoring, type MonitorRecord } from '@/services/notebookMonitoring'
-import { materialArchiveKey, readMaterialLots } from '@/services/notebookMaterials'
-import { postCloudMaterial } from '@/services/notebookMaterialsCloud'
 import { planClient } from './PlanList'
 
 async function readRegister(garden: string) {
@@ -29,12 +27,7 @@ async function append(garden: string, user: string, revision: number, records: M
     const existing = new Set(data.map(row => row.id))
     const missing = lotIds.filter(id => !existing.has(id))
     if (missing.length) {
-      const local = readMaterialLots(localStorage.getItem(materialArchiveKey(user, garden)))
-      for (const id of missing) {
-        const lot = local.find(item => item.id === id && item.category === 'trappole')
-        if (!lot) throw Error('Il lotto della trappola non è disponibile nel magazzino di questo orto.')
-        await postCloudMaterial(db, garden, lot, lot.exits)
-      }
+      throw Error('Riconcilia prima i lotti delle trappole in Controlli.')
     }
   }
   const {error} = await db.rpc('append_notebook_monitoring', {
@@ -57,11 +50,7 @@ export function useNotebookMonitoring(garden: string, readOnly = false) {
     let current = true
     async function load() {
       const remote = await readRegister(garden)
-      const legacy = readOnly ? [] : readMonitoring(localStorage.getItem(key))
-      const existing = new Set(remote.records.map(row => row.id))
-      const missing = legacy.filter(row => !existing.has(row.id))
-      if (missing.length && userId) await append(garden, userId, remote.revision, missing)
-      const records = missing.length ? (await readRegister(garden)).records : remote.records
+      const records = remote.records
       if (current) setResult({key, records, error: ''})
     }
     void load().catch(cause => {

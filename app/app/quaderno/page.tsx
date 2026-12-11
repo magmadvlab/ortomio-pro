@@ -14,6 +14,10 @@ import { NotebookDirectory } from '@/components/quaderno/NotebookDirectory'
 import { RecordDocuments } from '@/components/quaderno/DocumentLinks'
 import { directoryTab, operationTarget } from '@/services/notebookDirectory'
 import { NotebookDossier } from '@/components/quaderno/NotebookDossier'
+import { AssignedNotebook } from '@/components/quaderno/AssignedNotebook'
+import { useAuth } from '@/packages/core/hooks/useAuth'
+import { NotebookRegisterChecks } from '@/components/quaderno/NotebookRegisterChecks'
+import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRecovery'
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
 import { NotebookEvidence } from '@/components/quaderno/NotebookEvidence'
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
@@ -21,18 +25,21 @@ import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { notebookMacroSections, notebookSectionFor, operationMenu, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
-import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
+import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout, Settings } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
 import { FarmResources } from '@/components/quaderno/FarmResources'
-import { useLocalFertilizationRows } from '@/components/quaderno/useFertilizerStock'
 import { FertilizationForm, fertilizerMethods } from '@/components/quaderno/FertilizationForm'
 import { PersistentOperation } from '@/components/quaderno/PersistentOperation'
 import { notebookOperationForms } from '@/services/notebookOperationForms'
 import { NotebookCompany, companySections } from '@/components/quaderno/NotebookCompany'
 import { ProductionDispatches } from '@/components/quaderno/ProductionDispatches'
+import { NotebookRegionalExports } from '@/components/quaderno/NotebookRegionalExports'
+import { NotebookCropPlanImport } from '@/components/quaderno/NotebookCropPlanImport'
+import { NotebookCropCosts } from '@/components/quaderno/NotebookCropCosts'
 import { NotebookStatistics } from '@/components/quaderno/NotebookStatistics'
+import { NotebookSettingsPanel } from '@/components/quaderno/NotebookSettingsPanel'
 import { NotebookReports } from '@/components/quaderno/NotebookReports'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, matchesNotebookParcel, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
@@ -107,7 +114,8 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
 }
 
 export default function NotebookPage() {
-  return <Suspense fallback={<p>Caricamento del quaderno…</p>}><Notebook/></Suspense>
+  const {user}=useAuth()
+  return <Suspense fallback={<p>Caricamento del quaderno…</p>}><Notebook key={user?.id??'anon'}/></Suspense>
 }
 
 function Notebook() {
@@ -124,24 +132,17 @@ function Notebook() {
 
   const {storageProvider:storage,isInitialized}=useStorage()
   const [gardens,setGardens]=useState<Garden[]>([])
+  const [delegated,setDelegated]=useState<string[]>([])
   const archived=!!gardens.find(g=>g.id===garden)?.archivedAt
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
-  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
+  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab===directoryTab ? (patch.garden ? detail.split(':')[0] : detail) : tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
   const [loadedGarden,setLoadedGarden]=useState('')
   const [mode,setMode]=useState<NotebookMode>('extended')
   const legacy=mode!=='extended'
   const basic=mode==='basic'
   const [records,setRecords]=useState<NotebookData>()
-  const storedData=loadedGarden===garden?records:undefined
-  const localFertilizations=useLocalFertilizationRows(garden)
-  const data=useMemo(()=>{
-    if (!storedData || !localFertilizations.rows.length) return storedData
-    const logged=storedData.fertilizer_application_logs??[]
-    const existing=new Set(logged.map(row=>row.id))
-    const localRows = localFertilizations.rows.filter(row => !existing.has(row.id)).map(row => ({...row, browser_only: true}))
-    return {...storedData,fertilizer_application_logs:[...logged,...localRows]}
-  },[storedData,localFertilizations])
+  const data=loadedGarden===garden?records:undefined
   const today=useRegistrationDay()
   const [plans,setPlans]=useState<ExecutionPlan[] | null>([])
   const [inventory,setInventory]=useState<PhytoInventoryItemDB[]>([])
@@ -156,9 +157,13 @@ function Notebook() {
     const load=async()=>{
       const db=getSupabaseClient()
       if(!db) throw new Error('Connessione non disponibile.')
-      const list=await storage.getGardens({includeArchived:true})
+      const [owned,assigned]=await Promise.all([storage.getGardens({includeArchived:true}),db.rpc('notebook_assigned_gardens')])
+      if(assigned.error&&assigned.error.code!=='PGRST202')throw assigned.error
+      const shares=(assigned.data??[]) as {id:string;name:string;archived_at:string|null}[]
+      const list=[...owned,...shares.map(row=>({id:row.id,name:row.name,archivedAt:row.archived_at??undefined,sizeSqMeters:0,createdAt:''}))]
+
       if(!current)return
-      setGardens(list)
+      setGardens(list);setDelegated(shares.map(row=>row.id))
       if(!list.length){setLoadedGarden(garden);setRecords({});return}
       if(!garden){
         const params=new URLSearchParams(window.location.search)
@@ -169,6 +174,7 @@ function Notebook() {
         return
       }
       if(!list.some(g=>g.id===garden)){setError('Orto non disponibile.');return}
+      if(shares.some(row=>row.id===garden)){setLoadedGarden(garden);setRecords({});return}
       const readOnly=!!list.find(g=>g.id===garden)?.archivedAt
       const [records,items,executionPlans]=await Promise.all([
         readNotebookForDisplay(db,garden),
@@ -204,6 +210,11 @@ function Notebook() {
   const creatingFertilization = tab === 'Concimazioni' && detail === 'nuova' && !archived
   const section=notebookSectionFor(tab)
   const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && detail!=='piantine' && !detail.startsWith('piantine:') && detail!=='sementi' && !detail.startsWith('sementi:') && !['carichi','scarichi','anno','campo'].includes(detail))
+  if(delegated.includes(garden))return <div className="workspace space-y-4"><h1 className="text-2xl font-semibold">Quaderno di campagna</h1>
+    <label>Orto <select className={control} value={garden} onChange={e=>navigate({garden:e.target.value,parcel:'',detail:''})}><GardenOptions gardens={gardens}/></select></label>
+    <label>Campagna <input key={year} type="number" className={control} defaultValue={year} min={1900} max={2200}
+      onBlur={e=>{const y=e.target.valueAsNumber;if(Number.isInteger(y)&&y>=1900&&y<=2200)navigate({year:y})}}/></label>
+    <AssignedNotebook key={[garden,year,detail].join(':')} location={location}/></div>
   return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>
@@ -243,8 +254,8 @@ function Notebook() {
               {t==='Azienda' && section===t && tab!=='Azienda' && <ul aria-label="Voci di Azienda" className="ml-4 border-l pl-2">
                 {companySections.map(item=><li key={item.detail}><Link
                   href={notebookHref({...location,tab:directoryTab,detail:item.detail})}
-                  aria-current={tab===directoryTab&&detail===item.detail?'page':undefined}
-                  className={'block rounded px-2 py-2 text-sm '+(detail===item.detail?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
+                  aria-current={tab===directoryTab&&detail.split(':')[0]===item.detail?'page':undefined}
+                  className={'block rounded px-2 py-2 text-sm '+(detail.split(':')[0]===item.detail?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
                 >{item.title}</Link></li>)}
               </ul>}
               {t==='Operazioni' && section===t && <ul aria-label="Tipi di operazione" className="ml-4 border-l pl-2">
@@ -255,12 +266,15 @@ function Notebook() {
                 >{item.label}</Link></li>)}
               </ul>}</div>
           })}
+          <Link className="col-span-full flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-gray-50"
+            aria-current={tab==='Impostazioni'?'page':undefined} href={notebookHref({...location,tab:'Impostazioni',detail:''})}>
+            <Settings size={18}/>Impostazioni
+          </Link>
         </nav>
         <div className="min-w-0 space-y-5">
       {tab!==section && <Link className="inline-block text-sm underline" href={notebookHref({...location,tab:section,detail:''})}>
         Torna a {section}
       </Link>}
-      {localFertilizations.error&&<p role="alert">{localFertilizations.error}</p>}
       {legacy&&<p role="alert" className="rounded-xl bg-amber-50 p-4">{basic?'Registro trattamenti in modalità di consultazione. Puoi leggere le operazioni registrate. Per inserire o rettificare trattamenti ed esportare il Quaderno occorre aggiornare il database.':'Vista base. Lo storico esteso e i dati integrativi saranno disponibili dopo l’aggiornamento del database.'} <button className="underline" onClick={refresh}>Riprova</button></p>}
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
         Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>
@@ -291,12 +305,26 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Azienda' ? <NotebookCompany location={location}/> :
+        {tab==='Impostazioni' ? <NotebookSettingsPanel key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
+          tab==='Azienda' ? <NotebookCompany location={location}/> :
           tab==='Rintracciabilità'&&detail==='partite' ? <ProductionDispatches key={[garden,year,parcel].join(':')}
             location={location} today={today} readOnly={archived} plots={(data.farm_parcels??[]).map(row=>({
               id:String(row.id),name:String(row.name),field_row_id:typeof row.field_row_id==='string'?row.field_row_id:null,
               zone_id:typeof row.zone_id==='string'?row.zone_id:null,
             }))}/> :
+          tab==='Elaborazioni'&&detail==='regione' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookRegionalExports key={[garden,year,parcel].join(':')} garden={garden} year={year} parcel={parcel}/>
+          </> :
+          tab==='Elaborazioni'&&detail==='importa-piano' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookCropPlanImport key={garden} garden={garden} readOnly={archived}
+              plots={(data.farm_parcels??[]).map(row=>({id:String(row.id),name:String(row.name)}))}/>
+          </> :
+          tab==='Elaborazioni'&&detail==='costi' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookCropCosts key={[garden,year,parcel].join(':')} year={year} parcel={parcel} entries={entries} inventory={inventory}/>
+          </> :
           tab==='Elaborazioni'&&detail==='statistiche' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
             <NotebookStatistics key={[garden,year,parcel,revision].join(':')} garden={garden} year={year} parcel={parcel}
@@ -319,6 +347,8 @@ function Notebook() {
           onSaved={(detail,date)=>{navigate({detail,year:Number(date.slice(0,4))});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
+          <NotebookRegisterChecks key={'controlli:'+garden+':'+year} garden={garden} year={year}/>
+          {!archived&&<NotebookBrowserRecovery garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
           <details className="mb-4 rounded-xl border p-4 text-sm">
             <summary className="cursor-pointer font-semibold">Dati disponibili per il CAA</summary>
