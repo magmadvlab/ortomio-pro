@@ -273,6 +273,9 @@
               "null"
             ]
           },
+          "wholeParcel": {
+            "type": "boolean"
+          },
           "areaSqm": {
             "type": [
               "number",

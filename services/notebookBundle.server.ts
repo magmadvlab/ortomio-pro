@@ -1,15 +1,17 @@
 import 'server-only'
 import { strToU8, zipSync } from 'fflate'
 import type { ExportEnvelope } from './regulatoryExportService.server'
-import { renderExportCsv, renderExportJson, renderExportPdf, sha256Hex } from './regulatoryExportService.server'
-import { notebookV2 } from './notebookExport.server'
+import { renderExportCsv, renderExportJson, sha256Hex } from './regulatoryExportService.server'
+import { notebookPdf, notebookV2 } from './notebookExport.server'
 
 export const attachments=['history','revisions','imports','cases','documents'] as const
 export function notebookBundle(envelope:ExportEnvelope,records:Record<string,unknown>){
   if(envelope.schemaVersion!==notebookV2 || envelope.dataset!=='campaign_notebook' || envelope.period.from || envelope.period.to)
     throw new Error('incomplete_copy')
+  const shared=records.shared as {notebook_settings?:{print_water?:boolean;print_areas?:boolean}[]}|undefined
+  const settings=shared?.notebook_settings?.[0]
   const files:Record<string,Uint8Array>={
-    'quaderno.json':renderExportJson(envelope),'quaderno.csv':renderExportCsv(envelope),'quaderno.pdf':renderExportPdf(envelope),
+    'quaderno.json':renderExportJson(envelope),'quaderno.csv':renderExportCsv(envelope),'quaderno.pdf':notebookPdf(envelope,undefined,settings?.print_water,settings?.print_areas),
   }
   for(const name of attachments){
     const rows=records[name]

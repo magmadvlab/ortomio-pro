@@ -24,7 +24,7 @@ begin
   perform public.activate_notebook_stock(g,'fertilizzanti');
   req:=jsonb_build_object('gardenId',g,'operationId',op,'date','2020-03-03',
     'productionUnitIds',array[p1,p2],'operatorIds',array[operator1,operator2],'equipmentIds',array[eq1,eq2],
-    'applicationMethod','fertigation','waterVolume','0,7 hL/ha','totalWater','35 L','notes','Nota',
+    'effectiveAreaSqm',1250,'applicationMethod','fertigation','waterVolume','0,7 hL/ha','totalWater','35 L','notes','Nota',
     'products',jsonb_build_array(jsonb_build_object('movementId',op,'inventoryId',a,'unit','kg','quantity',0.07),
       jsonb_build_object('movementId',second_move,'inventoryId',b,'unit','L','quantity',1.01)));
   begin
@@ -39,7 +39,13 @@ begin
     'operators',jsonb_build_object(operator1::text,'Operatore storico',operator2::text,'B'),
     'equipment',jsonb_build_object(eq1::text,'Mezzo storico',eq2::text,'Mezzo B'),
     'products',jsonb_build_object(a::text,'Prodotto storico',b::text,'Secondo'));
+  begin
+    perform public.register_notebook_fertilization(req||'{"effectiveAreaSqm":40000}',labels);
+    raise exception 'superficie eccessiva accettata';
+  exception when raise_exception then if sqlerrm<>'Verifica la superficie e gli appezzamenti selezionati.' then raise; end if; end;
   received:=public.register_notebook_fertilization(req,labels);
+  assert (select sum(area_applied)=1250 from public.fertilizer_application_logs where notebook_operation_id=op);
+  assert (select area_applied=1250 from public.fertilizer_application_logs where id=op);
   assert received=jsonb_build_object('operationId',op,'logIds',array[op,second_move]);
   assert received=public.register_notebook_fertilization(req,labels);
   assert exists(select from public.fertilizer_application_logs where id=op and fertilizer_name='Prodotto storico'

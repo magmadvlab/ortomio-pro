@@ -8,6 +8,7 @@ import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, r
 
 import { exportUnitLabel, loadOperationRecords, operationEntries } from './notebookOperationEntries'
 export { exportUnitLabel } from './notebookOperationEntries'
+import { notebookAreaReport } from './notebookAreaReport'
 import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
 import { contextOf, detailOf, totalApplied } from './notebookChecks'
@@ -24,7 +25,7 @@ const rowSchema = z.strictObject({
   waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
   fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
-  areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
+  wholeParcel:z.boolean().optional(), areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
   operationDetails:z.string().optional(),operationWaterDetails:z.string().optional(),
   quantity:amount, unit:nullableText, durationMinutes:amount, variety:nullableText, plants:amount,
@@ -164,7 +165,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       fieldRowId:d.field_row_id??null,bedRowId:d.bed_row_id??null,zoneId:d.zone_id??null,
       time:d.application_time??null,eppo:d.eppo_code??null,bbch:d.bbch_stage??null,product:d.product_name??d.fertilizer_name??null,
       registrationNumber:d.registration_number??null,activeIngredient:d.active_ingredient??null,lot:d.product_lot_code??null,
-      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.use_type==='sementi'||d.use_type==='ambiente_chiuso'?null:d.area_treated??d.area_applied??d.area_m2??null,
+      targetPest:d.target_pest??null,dose:d.dosage??null,doseUnit:d.dosage_unit??null,areaSqm:d.use_type==='sementi'||d.use_type==='ambiente_chiuso'?null:d.area_treated??d.area_applied??d.area_m2??(kind==='Irrigazione' && Number(detail.waterArea)>0 ? Number(detail.waterArea) : null),
       mixtureLiters:d.mixture_liters??null,method:d.method??d.application_method??null,intervalDays:d.pre_harvest_interval_days??null,
       operator:d.operator_name??null,license:d.license_number??null,licenseExpiry:d.license_expiry??null,
       equipment:d.equipment_name??d.equipment_type??null,serial:d.equipment_serial??null,quantity:d.quantity??d.liters_applied??null,
@@ -172,6 +173,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...(sourceTable==='notebook_operation_records'?{operationDetails:d.operationDetails,operationWaterDetails:d.operationWaterDetails}:{}),
+      ...(d.wholeParcel===true || fertilization?.wholeParcel===true || (sourceTable==='treatment_register' && typeof d.registered_parcel_sqm==='number' && d.registered_parcel_sqm===d.area_treated) ? {wholeParcel:true}:{}),
       ...qdcaColumns(sourceTable,date,d),
       ...fertilizerExport,
       ...(sourceTable === 'treatment_register' ? treatmentWaterColumns(d) : {}),
@@ -223,7 +225,7 @@ export type NotebookPdfSection = { title: string; rows: string[][] }
 
 const pdfWaterColumns = new Set(['operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true) {
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -263,6 +265,10 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
   }
   for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
   if (profile?.sectionsOnly) return new Uint8Array(pdf.output('arraybuffer'))
+  if (!profile && printAreas && envelope.dataset==='campaign_notebook') {
+    const areas=notebookAreaReport(envelope.rows)
+    if(areas)sectionRows(areas.title,areas.rows)
+  }
   for (const section of envelope.registers??[]) sectionRows(section.title,section.rows)
   if (!profile && !envelope.rows.length && !envelope.registers?.length) header('Nessuna registrazione nel periodo')
   const measureSections: Record<string,string> = {

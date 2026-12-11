@@ -77,6 +77,11 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
         if (type === 'number' && (!Number.isFinite(amount) || amount < 0)) throw Error('Verifica '+label+'.')
         details[key] = type === 'number' ? amount : value
       }
+      if (definition.units && form.get('effectiveAreaSqm')) {
+        const area=Number(form.get('effectiveAreaSqm'))
+        if (!Number.isFinite(area)||area<=0) throw Error('Indica una superficie effettiva positiva.')
+        details.effectiveAreaSqm=area
+      }
       if (operation==='Raccolte' && Number(details.quantity)<=0) throw Error('Indica una quantità raccolta positiva.')
       if (operation === 'Irrigazioni' && localized &&
         (typeof details.until !== 'string' || details.until < date || !details.frequency))
@@ -111,6 +116,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
       <label className="block">Data<input name="date" type="date" required min={year+'-01-01'}
         max={year+'-12-31'<today ? year+'-12-31' : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
+      {definition.units && <label>Superficie effettiva complessiva (m²)<input name="effectiveAreaSqm" className={control} type="number" step="any" min="0"/></label>}
       <div className="grid gap-3 sm:grid-cols-2">
         {definition.fields.map(([key,label,type,optional]) => {
           const conditional = operation === 'Irrigazioni' && (key === 'until' || key === 'frequency')
@@ -156,6 +162,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
             <dl className="space-y-1 py-2">
               {definition.fields.map(([key,label]) => row.details[key] === undefined ? null :
                 <div key={key}><dt className="inline font-medium">{label}</dt> <dd className="inline">{typeof row.details[key] === 'boolean' ? row.details[key] ? 'Sì' : 'No' : row.details[key]}</dd></div>)}
+              {row.details.effectiveAreaSqm!=null&&<div>Superficie effettiva · {row.details.effectiveAreaSqm} m²</div>}
               {calculator && <><div>Acqua totale · {Number(row.details.waterLitres).toLocaleString('it-IT')} L</div>
                 <div>Botti · {row.details.tanks}</div><div>Durata · {Number(row.details.minutes).toLocaleString('it-IT')} min</div></>}
               {([[row.parcel_ids, plots, 'Unità produttive'], [row.operator_ids, resources?.operators, 'Operatori'],

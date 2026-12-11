@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { readFarmNotes,type FarmNote } from '@/services/notebookFarmNotes'
 import { planPages } from '@/services/cultivationPlan'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 import { ProductionReceipts } from './ProductionReceipts'
@@ -30,6 +31,9 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
   const [view, setView] = useState<'farm' | 'in' | 'out' | 'new'>('farm')
   const [data, setData] = useState<{harvests: Harvest[]; dispatches: Dispatch[]; lines: Line[]; sites: string[]}>()
   const [revision, refresh] = useState(0)
+  const [farms,setFarms]=useState<FarmNote[]>([])
+  const [note,setNote]=useState('')
+  const [shareNote,setShareNote]=useState(false)
   const [error, setError] = useState('')
   const [date, setDate] = useState(today)
   const [selected, setSelected] = useState<string[]>([])
@@ -83,6 +87,19 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
     && (byDispatch.get(row.id)??[]).some(line=>(!filters.product||line.product===filters.product)
       && (!filters.plot||line.parcel_ids.includes(filters.plot))))
 
+  async function newDispatch() {
+    if (busy || readOnly || view==='new') return
+    setBusy(true);setError('');setSaved('')
+    try {
+      const current=await readFarmNotes(planClient(),garden)
+      setFarms(current)
+      setNote(current.length===1 ? current[0].ddt_default_note : '')
+      setShareNote(false)
+      setView('new')
+    } catch {setError('Lettura della nota aziendale non riuscita. Riprova ad aprire una nuova partita.')}
+    finally {setBusy(false)}
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending.current || readOnly) return
@@ -123,7 +140,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
       <button type="button" className={view==='farm'?primary:secondary} disabled={busy} onClick={()=>setView('farm')}>Produzioni aziendali</button>
       <button type="button" className={view==='in'?primary:secondary} disabled={busy} onClick={()=>setView('in')}>Produzioni in ingresso</button>
       <button type="button" className={view==='out'?primary:secondary} disabled={busy} onClick={()=>setView('out')}>Produzioni in uscita</button>
-      {!readOnly && <button type="button" className={view==='new'?primary:secondary} disabled={busy} onClick={()=>{setSaved('');setView('new')}}>Nuova partita di produzione</button>}
+      {!readOnly && <button type="button" className={view==='new'?primary:secondary} disabled={busy||!data} onClick={newDispatch}>Nuova partita di produzione</button>}
     </nav>
     {view==='in' ? <ProductionReceipts garden={garden} year={year} today={today} readOnly={readOnly}/> : <>
     {saved && <p role="status">{saved}</p>}
@@ -140,9 +157,14 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
         <label>Produzione conferita a<input className={control} name="destination" list="dispatch-sites" required maxLength={200} defaultValue="Vendita diretta / altro"/>
           <datalist id="dispatch-sites">{data.sites.map(name=><option key={name} value={name}/>)}</datalist></label>
         <label>Qualifica<input className={control} name="qualification" required maxLength={200} defaultValue="AA - Altro"/></label>
-        <label>Descrizione / note<textarea className={control} name="notes" maxLength={4000}/></label>
+        {farms.length>1&&<label>Carica nota aziendale<select defaultValue="" className={control}
+          onChange={event=>{const farm=farms.find(row=>row.id===event.target.value);if(farm)setNote(farm.ddt_default_note)}}>
+          <option value="">Scegli azienda</option>{farms.map(farm=><option key={farm.id} value={farm.id}>{farm.legal_name}</option>)}</select></label>}
+        <label>Descrizione / note<textarea className={control} name="notes" maxLength={4000}
+          value={note} onChange={event=>setNote(event.target.value)}/></label>
       </div>
-      <label className="block"><input type="checkbox" name="shareNotes"/> Indica la nota come condivisibile</label>
+      <label className="block"><input type="checkbox" name="shareNotes" checked={shareNote} onChange={event=>setShareNote(event.target.checked)}/> Indica la nota come condivisibile</label>
+      <p>Anteprima nota destinatario · {shareNote && note.trim() ? note.trim() : 'Nessuna nota condivisa'}</p>
       <fieldset className="space-y-3">
         <legend className="font-semibold">Raccolte / Produzioni aziendali</legend>
         {!available.length && <p>Nessuna raccolta disponibile alla data indicata. <Link className="underline" href={notebookHref({...location,tab:'Raccolte',detail:''})}>Apri Raccolte</Link></p>}

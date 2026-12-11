@@ -110,6 +110,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
           return {inventoryId: line.inventoryId, movementId: index === 0 ? operationId.current : line.movementId,
             quantity: Number(line.quantity), unit}
         }),
+        ...(values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
         applicationMethod: String(values.get('method') ?? '') || null,
         waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
         totalWater: readWater(values, 'totalWater', 'Totale acqua utilizzata'),
@@ -166,6 +167,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
               <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
             </>}
         </fieldset>
+        <label>Superficie effettiva complessiva (m²)<input className={control} name="effectiveAreaSqm" type="number" step="any" min="0"/></label>
         <WaterAmount name="waterVolume" label="Volume d’acqua impiegato" />
         <WaterAmount name="totalWater" label="Totale acqua utilizzata" />
         <label className="block">Modalità di applicazione<select name="method" className={control}>

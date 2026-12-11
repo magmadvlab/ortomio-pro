@@ -13,13 +13,13 @@ const selection = z.array(z.uuid())
 const form = z.object({
   operationId: z.uuid(), gardenId: z.uuid(), date: z.iso.date(), productionUnitIds: selection.min(1),
   products: z.array(product).min(1), operatorIds: selection, equipmentIds: selection,
-  applicationMethod: text, notes: text, waterVolume: text, totalWater: text,
+  effectiveAreaSqm:z.number().positive().optional(), applicationMethod: text, notes: text, waterVolume: text, totalWater: text,
 })
 export type NotebookFertilizationInput = z.infer<typeof form>
 
 const named = z.object({ id: z.uuid(), name: z.string().min(1) })
 const details = z.object({
-  productionUnits: z.array(named).min(1), products: z.array(product.extend({ name: z.string().min(1) })).min(1),
+  wholeParcel:z.boolean().optional(), productionUnits: z.array(named).min(1), products: z.array(product.extend({ name: z.string().min(1) })).min(1),
   labelSource: z.enum(['local_transfer', 'directory']).optional(),
   operators: z.array(named), equipment: z.array(named), waterVolume: z.string().nullable(), totalWater: z.string().nullable(),
 })

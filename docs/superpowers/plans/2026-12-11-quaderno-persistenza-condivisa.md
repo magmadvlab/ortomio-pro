@@ -35,3 +35,7 @@ Verificare su due database sintetici separati PDF, CSV, JSON, ZIP, SRA01, salvat
 ## Collaudo locale delle elaborazioni
 
 Registrare un’irrigazione con nota univoca, riaprire i costi e controllare volume e stima dell’acqua. Importare due volte lo stesso CSV con due cicli sovrapposti, confrontando in banca dati le righe e i loro identificativi. Selezionare entrambi i cicli nei PDF Piemonte e Lombardia e contare nel testo estratto la nota dell’irrigazione.
+
+## Verifiche sulle superfici e sui DDT
+
+Confrontare passaggi, terreno interessato e selezioni di cicli sovrapposti nei PDF. Provare gli interventi parziali, gli annullamenti e la registrazione di una concimazione con più prodotti. Modificare la nota nel profilo aziendale, personalizzarla in emissione e confrontare testate e righe storiche dopo una seconda modifica della preferenza. Provare due orti della stessa azienda e l’isolamento rispetto a un altro proprietario.

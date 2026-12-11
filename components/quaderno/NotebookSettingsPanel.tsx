@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { readNotebookSettings, type NotebookSettings } from '@/services/notebookSettings'
 import { planClient } from './PlanList'
+import { FarmDispatchNotes } from './FarmDispatchNotes'
 import { primary, secondary } from './FarmProfileForm'
 
 export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:string;gardenName:string;readOnly:boolean}) {
@@ -23,7 +24,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:stri
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -47,6 +48,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:stri
     {values&&<form className="space-y-4" onSubmit={event=>{event.preventDefault();void save()}}>
       <fieldset className="space-y-3 rounded-xl border p-4" disabled={readOnly||busy}>
         <legend className="px-1 font-semibold">Stampe</legend>
+        <label className="block"><input type="checkbox" checked={values.print_areas}
+          onChange={event=>{setNotice('');setValues({...values,print_areas:event.target.checked})}}/>
+          {' '}Includi il riepilogo delle superfici nel PDF del Quaderno e nei prospetti Piemonte e Lombardia</label>
         <label className="block"><input type="checkbox" checked={values.print_water}
           onChange={event=>{setNotice('');setValues({...values,print_water:event.target.checked})}}/>
           {' '}Includi i volumi d’acqua nel registro delle operazioni nei PDF</label>
@@ -56,5 +60,6 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:stri
       </fieldset>
       {!readOnly&&<button className={primary} disabled={busy||!changed}>Salva impostazioni</button>}
     </form>}
+    <FarmDispatchNotes garden={garden} readOnly={readOnly}/>
   </section>
 }

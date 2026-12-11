@@ -147,3 +147,16 @@ Base `e225bb31`. App Next.js compilata, Chromium e Supabase locale con dati fitt
 | Regressioni | Build Next.js con TypeScript riuscita. Suite release 760 superati, 0 falliti, 0 saltati. Il test di stampa verifica anche i volumi disattivati su irrigazioni storiche e del Quaderno. Prove browser superate anche su PDF/CSV/JSON/ZIP, SRA01, raccolta e DDT con residuo di 7 kg dopo una spedizione di 5 kg su 12 kg. |
 
 Le correzioni usano i dati e le migrazioni già disponibili. Per il rollback ripristinare il codice applicativo della base indicata, conservando le registrazioni, i cicli e lo storico delle importazioni. Il collaudo ha usato esclusivamente servizi su loopback.
+
+## Superfici e nota aziendale DDT · 11 dicembre 2026
+
+Collaudo su Supabase locale con dati sintetici e app Next.js compilata. La migrazione additiva `20261211140000` introduce il modello di nota sul profilo aziendale, la preferenza di stampa e la registrazione delle superfici. I documenti emessi mantengono le proprie note.
+
+- Nel PDF standard finale, sei interventi misurati sullo stesso appezzamento da 2 ha riportano 12 ha lavorati e 2 ha di terreno interessato. Nei PDF Piemonte e Lombardia selezionare due cicli sovrapposti conserva i totali. La preferenza disattivata rimuove il riepilogo dai tre PDF. Gli interventi senza misura sono esclusi dal calcolo.
+- Le prove automatiche verificano anche registrazioni ripetute, annullamenti, appezzamenti distinti e sovrapposizioni non ricostruibili. Una superficie aggregata su più appezzamenti resta a livello di intervento. Nei prospetti regionali un intervento che ricade solo in parte nella selezione segnala la mancata ripartizione.
+- La prova SQL di fertilizzazione registra 1.250 m² su due prodotti, ripete la richiesta e verifica che la somma persistita sia 1.250 m². Una superficie oltre l’estensione delle unità selezionate viene respinta.
+- Nel browser, la nota del profilo viene proposta sul nuovo DDT, personalizzata e mostrata nell’anteprima di condivisione. Dopo l’emissione è stato cambiato il testo aziendale. Il nuovo modulo propone il nuovo testo. Il confronto integrale di tutte e quattro le testate e delle quattro righe già emesse è identico prima e dopo il cambio.
+- La prova SQL su due orti della stessa azienda verifica il modello comune e l’isolamento rispetto a un altro proprietario. Entrambe le prove SQL sono transazionali e terminano con rollback.
+- Build con TypeScript riuscita. Suite release con 762 test superati e zero saltati. Prova browser completa superata (`scripts/test-notebook-operation-flows.mjs`). SQL eseguito con `ON_ERROR_STOP=1` sui file `__tests__/precision-hub/notebookFertilization.sql` e `supabase/tests/notebook_farm_note.sql`.
+
+Rollback applicativo: ripristinare il client al commit base `6ff24ca6` e mantenere le colonne e i dati additivi. Conservare le superfici registrate, le note dei profili e le testate e righe DDT. L’intervento è rimasto nel checkout e nel database di collaudo locali.
