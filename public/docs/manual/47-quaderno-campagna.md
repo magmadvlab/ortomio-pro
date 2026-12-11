@@ -82,7 +82,7 @@ Le partite e le quantità residue sono consultabili anche da una nuova sessione 
 
 ## Stampe
 
-Apri **Quaderno → Stampe** per il registro fitosanitario, il Quaderno e il prospetto del magazzino. **Misura 10 – Produzione integrata (Basilicata)** e **SRA01 – Produzione integrata (Basilicata)** scaricano ciascuna il proprio prospetto PDF dell’orto e della campagna selezionati. [Controllare le sezioni del PDF](./23-export-system.md#misura-1011--produzione-integrata-basilicata)
+Apri **Quaderno → Stampe** per il registro fitosanitario, il Quaderno e il prospetto del magazzino. **Misura 10 – Produzione integrata (Basilicata)** e **SRA01 – Produzione integrata (Basilicata)** scaricano ciascuna il proprio prospetto PDF dell’orto e della campagna selezionati. [Controllare le sezioni del PDF](./23-export-system.md#misura-1011-produzione-integrata-basilicata)
 
 In **Numeri utili e Centri Antiveleni** trovi i pulsanti per aprire il telefono del dispositivo con il 112 o il numero del Centro Antiveleni Niguarda. La stessa scheda rimanda all’elenco dei centri dell’Istituto Superiore di Sanità.
 
