@@ -175,7 +175,7 @@ export function NotebookStock({
             <>
               <StockHistory garden={garden} today={today}/>
               <h4 className="font-semibold">Giacenze attuali</h4>
-              <label className="block">
+              <label data-notebook-filters className="block">
                 Cerca prodotto, lotto, sostanza attiva o settore
                 <input
                   className={control}
@@ -184,7 +184,7 @@ export function NotebookStock({
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
-              <label className="flex gap-2">
+              <label data-notebook-filters className="flex gap-2">
                 <input
                   type="checkbox"
                   checked={includeEmpty}

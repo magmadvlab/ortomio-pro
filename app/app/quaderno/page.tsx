@@ -154,6 +154,7 @@ function Notebook() {
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
   const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab===directoryTab ? (patch.garden ? detail.split(':')[0] : detail) : tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
+  const [highlightFilters,setHighlightFilters]=useState(true)
   const [stockEnabled,setStockEnabled]=useState(true)
   const [stockThreshold,setStockThreshold]=useState(0)
   const [showSheets,setShowSheets]=useState(true)
@@ -202,7 +203,7 @@ function Notebook() {
         readOnly ? [] : loadExecutionPlans(db,garden).catch(()=>null),
         readNotebookSettings(db,garden,true),
       ])
-      if(current){setStockEnabled(settings.stock_management_enabled);setStockThreshold(settings.stock_residue_threshold);setShowSheets(settings.show_treatment_sheets);setCalendar({garden,start:settings.campaign_start});setLoadedGarden(garden);setRecords(records.rows);setMode(records.mode);setInventory(items);setPlans(executionPlans)}
+      if(current){setHighlightFilters(settings.highlight_search_filters);setStockEnabled(settings.stock_management_enabled);setStockThreshold(settings.stock_residue_threshold);setShowSheets(settings.show_treatment_sheets);setCalendar({garden,start:settings.campaign_start});setLoadedGarden(garden);setRecords(records.rows);setMode(records.mode);setInventory(items);setPlans(executionPlans)}
     }
     load().catch(e=>{if(current)setError(registryError(e))})
     return ()=>{current=false}
@@ -243,7 +244,7 @@ function Notebook() {
     <label>Campagna <input key={year} type="number" className={control} defaultValue={year} min={1900} max={2200}
       onBlur={e=>{const y=e.target.valueAsNumber;if(Number.isInteger(y)&&y>=1900&&y<=2200)navigate({year:y})}}/></label>
     <AssignedNotebook key={[garden,year,detail].join(':')} location={location}/></div>
-  return <div className="workspace space-y-5">
+  return <div data-highlight-filters={highlightFilters} className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>
       <div className="flex flex-wrap gap-2">
@@ -259,7 +260,7 @@ function Notebook() {
     !gardens.length ? <Link className="underline" href="/app/settings?section=gardens">Crea il tuo primo orto</Link> :
     <>
       {archived && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Orto archiviato · Puoi consultare lo storico ed esportare le registrazioni.</p>}
-      <div className="grid grid-cols-[minmax(0,1fr)_105px] gap-3 text-sm font-medium sm:grid-cols-3">
+      <div data-notebook-filters className="grid grid-cols-[minmax(0,1fr)_105px] gap-3 text-sm font-medium sm:grid-cols-3">
         <label className="min-w-0">Orto<select className={control} value={garden} onChange={e=>{filter({garden:e.target.value,parcel:''})}}><GardenOptions gardens={gardens}/></select></label>
         {!isRegistry && <><label>Campagna{(tab==='Piano di coltivazione' || tab==='Magazzino' || tab==='Monitoraggi')?<input key={year} className={control} aria-label="Campagna" type="number" defaultValue={year} min="1900" max="2200"
           onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} onBlur={e=>{
@@ -334,7 +335,7 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Impostazioni' ? <NotebookSettingsPanel onStockEnabled={setStockEnabled} onStockThreshold={setStockThreshold} onSheets={setShowSheets} onCalendar={start=>setCalendar({garden,start})} key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
+        {tab==='Impostazioni' ? <NotebookSettingsPanel onHighlightFilters={setHighlightFilters} onStockEnabled={setStockEnabled} onStockThreshold={setStockThreshold} onSheets={setShowSheets} onCalendar={start=>setCalendar({garden,start})} key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
           tab==='Azienda' ? <NotebookCompany location={location}/> :
           tab==='Rintracciabilità'&&detail==='partite' ? <ProductionDispatches campaignStart={start} key={[garden,year,parcel].join(':')}
             location={location} today={today} readOnly={archived} plots={(data.farm_parcels??[]).map(row=>({

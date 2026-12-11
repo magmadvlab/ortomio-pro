@@ -293,3 +293,13 @@ Applicata in Supabase locale la migrazione 20261211233000. La riconciliazione es
 Build e 784 test di rilascio superati. Rieseguite con esito positivo le prove locali su soglia residui, schede di trattamento e apporti NPK.
 
 **Rollback.** Riattivare la gestione negli orti sospesi prima di ripristinare il frontend precedente. Conservare colonna e migrazione additive per mantenere la compatibilità e i dati storici. Non ricostruire gli scarichi del periodo di sospensione.
+
+### Evidenziazione dei filtri di ricerca
+
+Applicata la migrazione 20261211234500 a Supabase locale. La preferenza usa la riga delle impostazioni dell’orto. Il frontend la applica tramite CSS ai soli controlli contrassegnati come filtri, su schermo.
+
+**Verifica evidenziazione.** Con l’app compilata e tre lotti fittizi, lo script `scripts/test-notebook-filter-highlight.mjs` ha verificato il contorno calcolato sul campo di ricerca del magazzino e sul selettore dell’orto. Disattivazione e riattivazione da Impostazioni hanno avuto effetto anche dopo ricarica. Il controllo della preferenza stessa ha mantenuto il suo stile.
+
+**Confronto dei risultati.** In tutti e tre gli stati, ricerca vuota, ricerca parziale, codice lotto e ricerca senza corrispondenze hanno restituito rispettivamente 3, 2, 1 e 0 righe. Testo completo e ordine coincidevano. Build completata e 784 test di rilascio superati.
+
+Per togliere il contorno deselezionare la preferenza. Per il rollback applicativo si può ripristinare il frontend precedente conservando la colonna aggiuntiva nel database.

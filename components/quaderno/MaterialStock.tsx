@@ -257,7 +257,7 @@ function MaterialRegister({
         </details>
       )}
       <h4 className="font-semibold">Giacenze attuali</h4>
-      <label className="flex gap-2">
+      <label data-notebook-filters className="flex gap-2">
         <input type="checkbox" checked={includeEmpty} onChange={(e) => setIncludeEmpty(e.target.checked)} />
         Includi giacenze a zero
       </label>

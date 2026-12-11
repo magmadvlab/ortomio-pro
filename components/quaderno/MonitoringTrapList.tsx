@@ -61,7 +61,7 @@ export function MonitoringTrapList({
   return (
     <section className="space-y-3">
       <h4 className="font-semibold">Elenco trappole e rilievi visivi · {year}</h4>
-      <div className="flex flex-wrap gap-2">
+      <div data-notebook-filters className="flex flex-wrap gap-2">
         <label>
           Unità produttiva o codice
           <input className={control} value={code} onChange={(e) => setCode(e.target.value)} />

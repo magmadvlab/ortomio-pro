@@ -49,7 +49,7 @@ export function MinistryCatalog({onCopy}:{onCopy:(product:OfficialProduct)=>void
   const [term,setTerm]=useState('')
   const {items,message}=useProducts(term)
   return <section className="space-y-2 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm">
-    <label className="block font-semibold text-teal-950">Cerca nel catalogo ministeriale
+    <label data-notebook-filters className="block font-semibold text-teal-950">Cerca nel catalogo ministeriale
       <input className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-normal" type="search"
         placeholder="Nome o numero di registrazione" maxLength={100} value={term} onChange={e=>setTerm(e.target.value)}/>
     </label>

@@ -227,7 +227,7 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
       </fieldset>
       <button className={primary} disabled={busy}>Salva unità produttiva</button>
     </form>:<>
-      <form className="flex flex-wrap items-end gap-3" onSubmit={event=>{
+      <form data-notebook-filters className="flex flex-wrap items-end gap-3" onSubmit={event=>{
         event.preventDefault();setFilters(Object.fromEntries(Array.from(new FormData(event.currentTarget),([name,value])=>[name,String(value).trim()])))
       }}>
         <label>Unità produttiva / codice<input name="query" className={control}/></label>

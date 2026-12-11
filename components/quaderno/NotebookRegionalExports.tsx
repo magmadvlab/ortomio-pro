@@ -27,7 +27,7 @@ export function NotebookRegionalExports({garden,period,parcel}: {garden:string;p
   return <section className="space-y-4">
     <h2 className="text-xl font-semibold">Esportazioni Regione</h2>
     <p>Genera un prospetto di supporto con i cicli selezionati e le operazioni registrate nel periodo.</p>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div data-notebook-filters className="grid gap-3 sm:grid-cols-3">
       <label>Regione<select className={control} value={region}
         onChange={event=>setRegion(event.target.value as RegionalNotebookPrintProfile)}>
         {Object.entries(regionalNotebookPrintProfiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -39,7 +39,7 @@ export function NotebookRegionalExports({garden,period,parcel}: {garden:string;p
     {!valid && <p role="alert">Indica un periodo valido.</p>}
     {registry.error ? <p role="alert">Lettura delle unità produttive non riuscita. <button className={secondary} onClick={registry.refresh}>Riprova</button></p>
       : !registry.cycles ? <p role="status">Caricamento delle unità produttive…</p> : valid && <>
-        <label className="block max-w-sm">Nome, codice, coltura o varietà<input className={control}
+        <label data-notebook-filters className="block max-w-sm">Nome, codice, coltura o varietà<input className={control}
           type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
         <fieldset className="space-y-2">
           <legend className="font-semibold">Unità produttive da includere</legend>

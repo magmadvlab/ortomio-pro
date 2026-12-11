@@ -89,7 +89,7 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
             </li>)}</ul>
           </div>)}
         </section>}
-        <form className="flex flex-wrap items-end gap-3" onSubmit={event=>{
+        <form data-notebook-filters className="flex flex-wrap items-end gap-3" onSubmit={event=>{
           event.preventDefault()
           const fields=Object.fromEntries(Array.from(new FormData(event.currentTarget),([key,value])=>[key,String(value).trim()]))
           setPreview(null);setFilters(fields)

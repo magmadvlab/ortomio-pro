@@ -184,7 +184,7 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
       <button className={primary} disabled={busy||!selected.length}>Salva partita</button>
     </form>}
     {data && view!=='new' && <>
-      <form className="flex flex-wrap items-end gap-3" key={JSON.stringify(filters)} onSubmit={event=>{
+      <form data-notebook-filters className="flex flex-wrap items-end gap-3" key={JSON.stringify(filters)} onSubmit={event=>{
         event.preventDefault()
         const form=new FormData(event.currentTarget)
         setFilters({ddt:String(form.get('ddt')??'').trim(),product:String(form.get('product')),plot:String(form.get('plot')),year:String(form.get('year'))})

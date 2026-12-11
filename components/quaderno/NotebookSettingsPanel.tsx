@@ -7,7 +7,7 @@ import { planClient } from './PlanList'
 import { FarmDispatchNotes } from './FarmDispatchNotes'
 import { primary, secondary } from './FarmProfileForm'
 
-export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onSheets,onStockThreshold,onStockEnabled}: {garden:string;gardenName:string;readOnly:boolean;onStockEnabled:(enabled:boolean)=>void;onStockThreshold:(threshold:number)=>void;onCalendar:(start:CampaignStart)=>void;onSheets:(value:boolean)=>void}) {
+export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onSheets,onStockThreshold,onStockEnabled,onHighlightFilters}: {garden:string;gardenName:string;readOnly:boolean;onHighlightFilters:(enabled:boolean)=>void;onStockEnabled:(enabled:boolean)=>void;onStockThreshold:(threshold:number)=>void;onCalendar:(start:CampaignStart)=>void;onSheets:(value:boolean)=>void}) {
   const [tolerance,setTolerance]=useState('')
   const [residue,setResidue]=useState('')
   const [values,setValues] = useState<NotebookSettings>()
@@ -27,7 +27,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.highlight_search_filters!==saved.highlight_search_filters || values.stock_management_enabled!==saved.stock_management_enabled || Number(residue)!==saved.stock_residue_threshold || Number(tolerance)!==saved.graphic_area_tolerance || values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -39,6 +39,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
       const {data,error}=await planClient().from('notebook_settings').upsert({garden_id:garden,...changes}).select('*').single()
       if(error)throw error
       const settings=Object.fromEntries(Object.keys(next).map(key=>[key,data[key]])) as NotebookSettings
+      onHighlightFilters(settings.highlight_search_filters)
       onStockEnabled(settings.stock_management_enabled)
       onStockThreshold(settings.stock_residue_threshold)
       onSheets(settings.show_treatment_sheets)
@@ -62,6 +63,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
         {Object.entries(campaignCalendars).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
+      <label className="block"><input type="checkbox" checked={values.highlight_search_filters} disabled={readOnly||busy}
+        onChange={event=>{setNotice('');setValues({...values,highlight_search_filters:event.target.checked})}}/>
+        {' '}Evidenzia filtri di ricerca</label>
       <label className="block"><input type="checkbox" checked={values.stock_management_enabled} disabled={readOnly||busy}
         onChange={event=>{setNotice('');setValues({...values,stock_management_enabled:event.target.checked})}}/>
         {' '}Gestione magazzino attiva</label>

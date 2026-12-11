@@ -97,3 +97,7 @@ Impostazione numerica non negativa per orto, inizialmente zero. Nei saldi corren
 ### Gestione magazzino per orto
 
 La gestione è attiva per impostazione predefinita. La sospensione protegge inventari, movimenti e riconciliazioni anche da sessioni già aperte. Le letture restano disponibili. Trattamenti e concimazioni registrati durante la sospensione mantengono i dati agronomici senza consumi di magazzino. La riattivazione conserva lo stato delle categorie e ha effetto sui nuovi movimenti.
+
+### Evidenziazione dei filtri di ricerca
+
+La preferenza per orto evidenzia sullo schermo i controlli di filtro globali e delle sezioni. Si applica anche ai filtri ancora vuoti, per renderli riconoscibili prima della ricerca. Il valore predefinito è attivo. I criteri di selezione e ordinamento sono indipendenti dalla preferenza.

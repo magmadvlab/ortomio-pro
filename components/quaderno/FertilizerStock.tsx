@@ -249,7 +249,7 @@ export function FertilizerStock({ enabled, threshold, garden, today, year }: { e
       )}
       </>}
       <h4 className="font-semibold">Giacenze fertilizzanti</h4>
-      <label className="flex gap-2">
+      <label data-notebook-filters className="flex gap-2">
         <input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} />
         Includi giacenze a zero
       </label>

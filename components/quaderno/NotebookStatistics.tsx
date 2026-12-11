@@ -103,7 +103,7 @@ function StatisticsTable({ section, year, period, columns, rows }: {
 
   return <>
     {section === 'Esportazioni per la sostenibilità' && <p className="text-sm">Dati registrati di irrigazioni, concimazioni e raccolte.</p>}
-    <form className="space-y-4" onSubmit={event => {
+    <form data-notebook-filters className="space-y-4" onSubmit={event => {
       event.preventDefault()
       if (!invalidRange) setApplied(filters)
     }}>

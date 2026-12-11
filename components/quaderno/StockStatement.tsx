@@ -188,7 +188,7 @@ export function StockStatement({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
-        <label className="flex gap-2">
+        <label data-notebook-filters className="flex gap-2">
           <input type="checkbox" checked={includeEmpty} onChange={(e) => setIncludeEmpty(e.target.checked)} />
           Includi giacenze a zero
         </label>

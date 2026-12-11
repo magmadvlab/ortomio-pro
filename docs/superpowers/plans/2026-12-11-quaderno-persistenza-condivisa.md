@@ -87,3 +87,7 @@ Integrare la preferenza con gli archivi di magazzino, i settori e la stampa. Usa
 ### Gestione magazzino
 
 Completate in locale la preferenza per orto, la protezione SQL delle scritture e la consultazione delle giacenze con gestione sospesa. Collaudati salvataggio, ricaricamento, sospensione, registrazione di interventi, riattivazione e ripetizione di uno scarico. Risultati nel verbale.
+
+### Evidenziazione dei filtri di ricerca
+
+Aggiunta la preferenza ai dati condivisi del Quaderno. Il collaudo da browser confronta lo stile calcolato e le righe complete, in ordine, con ricerca vuota, parziale, puntuale e senza corrispondenze.

@@ -219,3 +219,7 @@ Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente all
 ### Attivare o sospendere il magazzino
 
 In **Quaderno → Impostazioni**, seleziona l’orto, modifica **Gestione magazzino attiva** e salva. La gestione è attiva per impostazione predefinita. Durante la sospensione puoi consultare i lotti e lo storico e registrare trattamenti e concimazioni senza scaricare prodotti. Riattivando la gestione riparti dalle giacenze precedenti. Gli interventi registrati durante la sospensione non generano scarichi retroattivi.
+
+### Evidenziazione dei filtri di ricerca
+
+In **Quaderno → Impostazioni**, usa **Evidenzia filtri di ricerca** per mostrare o nascondere il contorno dei campi di ricerca e selezione. La preferenza è attiva per impostazione predefinita e si salva per orto. A parità di criteri, le righe visualizzate e il loro ordine restano gli stessi.
