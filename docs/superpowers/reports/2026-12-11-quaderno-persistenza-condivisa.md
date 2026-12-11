@@ -44,3 +44,13 @@ Controlli → Recupera i registri di questo browser salva il contenuto originale
 ## P6 · Magazzini
 
 La scrittura ordinaria richiede l’attivazione per orto e categoria. L’import usa le RPC transazionali esistenti, con lo storico della postazione e rilettura. Il prospetto delle giacenze usa i saldi del database. Con notebook_stock_recovery.sql su PostgreSQL 18 verificati tre replay per ciascuna categoria, rifiuto prima dell’attivazione, semina già contabilizzata con saldo 90, lotto piantine con saldo 5, carico fertilizzante di 7 kg e saldo trappole di 2 pezzi. Il collaudo usa dati sintetici.
+
+## P7 · Consultazioni e upgrade
+
+Il selettore del Quaderno elenca le deleghe verificate. I registri, i controlli e le stampe interrogano le viste e le RPC per orto. I PDF aziendali collegati esplicitamente al profilo sono visibili negli orti dello stesso profilo autorizzati al download. Il test notebook_company_report.sql, eseguito sullo stack Supabase locale dedicato, verifica il documento con e senza collegamento, la seconda azienda, le assegnazioni di campagna, le aree e il periodo storico.
+
+La copia del solo schema dell’istanza locale di audit aveva una versione diversa del catasto, con colonna parcel_data. L’upgrade ne conserva la tabella e revoca la vecchia RPC di scrittura. Il recupero confronta i dati originali prima del trasferimento. Sullo stack isolato sono state applicate le due dipendenze precedenti del magazzino sementi/piantine assenti nella copia e le migrazioni del branch. I dati dei test sono sintetici. Nessuna riga aziendale è stata copiata.
+
+## P8 · Regressione iniziale
+
+La suite completa ha individuato un collegamento rotto del manuale Quaderno. Corretto il frammento di destinazione e sincronizzata la copia pubblica. La suite commerciale test:landing ha 13 insuccessi su 30 anche su un archivio pulito del commit di partenza. Tra le attese compare BenefitsList.tsx, assente in quel commit. Il risultato della suite commerciale resta registrato a parte.

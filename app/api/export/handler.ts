@@ -1,5 +1,6 @@
 import { basilicataPrintProfiles, isBasilicataPrintProfile } from '@/services/basilicataPrintProfiles'
 import { loadBasilicataPrintSections } from '@/services/basilicataMeasure10.server'
+import { registerSources,readRegisterReport } from '@/services/notebookRegisterReport'
 import { notebookPdf } from '@/services/notebookExport.server'
 import { NextRequest, NextResponse } from 'next/server'
 import { accessErrorResponse, getSupabaseClient, requireGardenAccess } from '@/lib/auth.server'
@@ -40,12 +41,16 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
       title:basilicataPrintProfiles[profile].title,
       irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
     } : null
+    if(dataset==='campaign_notebook'&&(format==='pdf'||request.nextUrl.searchParams.get('registers')==='1')){
+      envelope.registers=await readRegisterReport(supabase,garden.id,from,to)
+      envelope.sourceTables=[...new Set([...envelope.sourceTables,...registerSources])].sort()
+    }
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
     const content = report ? notebookPdf(envelope,report) : render[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await supabase.from('export_audit_log').insert({
       user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,
-      period_from: from, period_to: to, row_count: envelope.rows.length + (report?.sections.slice(1).reduce((sum,section)=>sum+section.rows.length,0)??0), content_sha256: checksum,
+      period_from: from, period_to: to, row_count: envelope.rows.length + (envelope.registers?.reduce((sum,s)=>sum+s.rows.length,0)??0) + (report?.sections.slice(1).reduce((sum,section)=>sum+section.rows.length,0)??0), content_sha256: checksum,
       timezone: EXPORT_TIMEZONE, source_tables: envelope.sourceTables,
     })
     if (auditError) throw new Error(`export_audit_failed:${auditError.message}`)

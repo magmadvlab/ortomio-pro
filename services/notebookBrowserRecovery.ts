@@ -42,6 +42,13 @@ export async function inspectBrowserArchives(db:SupabaseClient, user:string, gar
     if(error||typeof snapshot!=='string') throw Error('Copia del registro '+archive.kind+' non confermata.')
     for(const position of archive.positions) result.push(await reconcileBrowserItem(db,{snapshot,kind:archive.kind,position},false))
   }
+  if(!onlyKind){
+    const {data,error}=await db.rpc('capture_notebook_cadastre_archive',{p_garden:garden})
+    if(error)throw Error('Verifica del catasto preesistente non riuscita.')
+    if(data)for(let position=0;position<data.count;position++){
+      result.push(await reconcileBrowserItem(db,{snapshot:data.snapshot,kind:'Catasto preesistente',position},false))
+    }
+  }
   return result
 }
 

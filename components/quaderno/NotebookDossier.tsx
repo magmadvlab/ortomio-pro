@@ -8,7 +8,7 @@ import { getSupabaseClient } from '@/config/supabase'
 import { documentKinds,reviewDossier,type Dossier } from '@/services/notebookDossier'
 import { control,primary } from './FarmProfileForm'
 
-type Doc={valid_from?:string|null;company_document?:boolean;id:string;campaign:number;title:string;category:string;reference:string;valid_until:string|null;sha256:string;supersedes:string|null;reason:string;created_at:string}
+type Doc={source_garden?:string;valid_from?:string|null;company_document?:boolean;id:string;campaign:number;title:string;category:string;reference:string;valid_until:string|null;sha256:string;supersedes:string|null;reason:string;created_at:string}
 type Case={id:string;case_id:string;version:number;profile:Dossier;assessment:ReturnType<typeof reviewDossier>}
 const empty:Dossier={region:'',agency:'',profile:'',intervention:'',marker:'',notice:'',deadline:'',declaredParcel:'',parcel:'',outcome:'',notes:''}
 const labels:Record<keyof Dossier,string>={
@@ -53,8 +53,8 @@ export function NotebookDossier({garden,year,readOnly,parcels,entries,allCampaig
       }
     }
     Promise.all([read('notebook_documents',allCampaigns?'*':'id,campaign,title,category,reference,valid_until,sha256,supersedes,reason,created_at','created_at'),
-      read('notebook_cases','id,case_id,version,profile,assessment','recorded_at'), allCampaigns ? read('notebook_document_links','document_id,target_table,target_id,event_kind,label','document_id') : []]).then(([files,records,links])=>{
-        if(current){setAvailable(true);setAssociations(links as unknown as DocumentAssociation[]);setDocs(files as unknown as Doc[]);setCases(records as unknown as Case[])}
+      allCampaigns ? read('notebook_company_documents','*','created_at') : [],read('notebook_cases','id,case_id,version,profile,assessment','recorded_at'), allCampaigns ? read('notebook_document_links','document_id,target_table,target_id,event_kind,label','document_id') : []]).then(([files,shared,records,links])=>{
+        if(current){setAvailable(true);setAssociations(links as unknown as DocumentAssociation[]);setDocs([...files,...shared] as unknown as Doc[]);setCases(records as unknown as Case[])}
       }).catch(()=>{if(current)setMessage('Impossibile leggere il fascicolo. Verifica la connessione e le migrazioni.')})
     return ()=>{current=false}
   },[garden,year,rev,allCampaigns])
@@ -74,7 +74,7 @@ export function NotebookDossier({garden,year,readOnly,parcels,entries,allCampaig
   }
   return <details open={allCampaigns||undefined} className="mb-4 rounded-xl border p-4 text-sm">
     <summary className="cursor-pointer font-semibold">{allCampaigns?'Documenti di tutte le campagne':'Documenti privati e pratiche PAC · '+year}</summary>
-    <p className="my-3">Documenti dell’intero orto, esclusi dai link pubblici. Puoi registrare una prova già sottoscritta. Il caricamento non appone firme.</p>
+    <p className="my-3">I PDF aziendali collegati alla scheda azienda sono consultabili dagli orti della stessa azienda a cui hai accesso. Puoi registrare una prova già sottoscritta. Il caricamento non appone firme.</p>
     {allCampaigns && <NotebookDocumentTable docs={docs} associations={associations} garden={garden} year={year}
       entries={entries} endpoint={endpoint} ready={available} create={readOnly?undefined:()=>setCreating(true)}
       actions={id=><><button type="button" className="ml-2 underline" aria-expanded={selectedDocument===id}

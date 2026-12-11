@@ -14,6 +14,9 @@ import { NotebookDirectory } from '@/components/quaderno/NotebookDirectory'
 import { RecordDocuments } from '@/components/quaderno/DocumentLinks'
 import { directoryTab, operationTarget } from '@/services/notebookDirectory'
 import { NotebookDossier } from '@/components/quaderno/NotebookDossier'
+import { AssignedNotebook } from '@/components/quaderno/AssignedNotebook'
+import { useAuth } from '@/packages/core/hooks/useAuth'
+import { NotebookRegisterChecks } from '@/components/quaderno/NotebookRegisterChecks'
 import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRecovery'
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
 import { NotebookEvidence } from '@/components/quaderno/NotebookEvidence'
@@ -107,7 +110,8 @@ function Events({garden,entries,refresh,detail,onDetail,readOnly,extended}:{gard
 }
 
 export default function NotebookPage() {
-  return <Suspense fallback={<p>Caricamento del quaderno…</p>}><Notebook/></Suspense>
+  const {user}=useAuth()
+  return <Suspense fallback={<p>Caricamento del quaderno…</p>}><Notebook key={user?.id??'anon'}/></Suspense>
 }
 
 function Notebook() {
@@ -124,6 +128,7 @@ function Notebook() {
 
   const {storageProvider:storage,isInitialized}=useStorage()
   const [gardens,setGardens]=useState<Garden[]>([])
+  const [delegated,setDelegated]=useState<string[]>([])
   const archived=!!gardens.find(g=>g.id===garden)?.archivedAt
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
@@ -148,9 +153,13 @@ function Notebook() {
     const load=async()=>{
       const db=getSupabaseClient()
       if(!db) throw new Error('Connessione non disponibile.')
-      const list=await storage.getGardens({includeArchived:true})
+      const [owned,assigned]=await Promise.all([storage.getGardens({includeArchived:true}),db.rpc('notebook_assigned_gardens')])
+      if(assigned.error&&assigned.error.code!=='PGRST202')throw assigned.error
+      const shares=(assigned.data??[]) as {id:string;name:string;archived_at:string|null}[]
+      const list=[...owned,...shares.map(row=>({id:row.id,name:row.name,archivedAt:row.archived_at??undefined,sizeSqMeters:0,createdAt:''}))]
+
       if(!current)return
-      setGardens(list)
+      setGardens(list);setDelegated(shares.map(row=>row.id))
       if(!list.length){setLoadedGarden(garden);setRecords({});return}
       if(!garden){
         const params=new URLSearchParams(window.location.search)
@@ -161,6 +170,7 @@ function Notebook() {
         return
       }
       if(!list.some(g=>g.id===garden)){setError('Orto non disponibile.');return}
+      if(shares.some(row=>row.id===garden)){setLoadedGarden(garden);setRecords({});return}
       const readOnly=!!list.find(g=>g.id===garden)?.archivedAt
       const [records,items,executionPlans]=await Promise.all([
         readNotebookForDisplay(db,garden),
@@ -196,6 +206,11 @@ function Notebook() {
   const creatingFertilization = tab === 'Concimazioni' && detail === 'nuova' && !archived
   const section=notebookSectionFor(tab)
   const isRegistry=['Operatori','Macchinari'].includes(tab) || (tab==='Magazzino' && detail!=='piantine' && !detail.startsWith('piantine:') && detail!=='sementi' && !detail.startsWith('sementi:') && !['carichi','scarichi','anno','campo'].includes(detail))
+  if(delegated.includes(garden))return <div className="workspace space-y-4"><h1 className="text-2xl font-semibold">Quaderno di campagna</h1>
+    <label>Orto <select className={control} value={garden} onChange={e=>navigate({garden:e.target.value,parcel:'',detail:''})}><GardenOptions gardens={gardens}/></select></label>
+    <label>Campagna <input key={year} type="number" className={control} defaultValue={year} min={1900} max={2200}
+      onBlur={e=>{const y=e.target.valueAsNumber;if(Number.isInteger(y)&&y>=1900&&y<=2200)navigate({year:y})}}/></label>
+    <AssignedNotebook key={[garden,year,detail].join(':')} location={location}/></div>
   return <div className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BookOpen aria-hidden className="shrink-0 text-teal-800"/>Quaderno di campagna</h1>
@@ -310,6 +325,7 @@ function Notebook() {
           onSaved={(detail,date)=>{navigate({detail,year:Number(date.slice(0,4))});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
+          <NotebookRegisterChecks key={garden+year} garden={garden} year={year}/>
           {!archived&&<NotebookBrowserRecovery garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
           <details className="mb-4 rounded-xl border p-4 text-sm">

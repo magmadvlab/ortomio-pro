@@ -7,7 +7,7 @@ import { targetHref, type DocumentTarget } from '@/services/notebookDirectory'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
 import { control, secondary } from './FarmProfileForm'
 
-type FileRow = {id:string; title:string; category:string; campaign:number; created_at:string; valid_from?:string|null; valid_until:string|null; company_document?:boolean}
+type FileRow = {source_garden?:string;id:string; title:string; category:string; campaign:number; created_at:string; valid_from?:string|null; valid_until:string|null; company_document?:boolean}
 export type DocumentAssociation = DocumentTarget & { document_id:string }
 
 export function NotebookDocumentTable({docs, associations, garden, year, entries, endpoint, actions, create, ready}: {
@@ -58,14 +58,14 @@ export function NotebookDocumentTable({docs, associations, garden, year, entries
       <tbody>{visible.map(doc=>{
         const targets = (byDocument.get(doc.id) ?? []).filter(target=>documentView(target)===view)
         return <tr key={doc.id} className="border-b align-top">
-          <td className="p-2">{doc.title}{actions(doc.id)}</td>
+          <td className="p-2">{doc.title}{doc.source_garden? <Link className="ml-2 underline" href={'/app/quaderno?garden='+doc.source_garden+'&tab=Anagrafiche+e+documenti&detail=documents:'+doc.id}>Apri fascicolo di origine</Link>:actions(doc.id)}</td>
           <td className="p-2">{targets.map(target=>target.label).join(', ') || (doc.company_document ? 'Azienda' : 'Da classificare')}</td>
           <td className="p-2">{targets.map(target=>{
             const href=targetHref(garden,year,target,entries)
             return href && <Link className="block underline" key={href} href={href}>Apri {target.label}</Link>
           })}</td>
           <td className="p-2">{doc.valid_from || '—'}</td><td className="p-2">{doc.valid_until || '—'}</td>
-          <td className="p-2"><a className="underline" href={endpoint+'&id='+doc.id} aria-label={'Scarica '+doc.title}>Scarica</a></td>
+          <td className="p-2"><a className="underline" href={(doc.source_garden?'/api/quaderno/documents?garden='+doc.source_garden:endpoint)+'&id='+doc.id} aria-label={'Scarica '+doc.title}>Scarica</a></td>
           <td className="p-2">{doc.category}</td>
         </tr>
       })}{!visible.length && <tr><td className="p-3" colSpan={7}>{ready?'Nessun documento per i filtri selezionati.':'Caricamento dei documenti…'}</td></tr>}</tbody>
@@ -73,7 +73,7 @@ export function NotebookDocumentTable({docs, associations, garden, year, entries
     {view==='company' && !!unclassified.length && <details>
       <summary>Documenti precedenti senza collegamento ({unclassified.length})</summary>
       <ul>{unclassified.map(doc=><li key={doc.id} className="p-2">
-        <a className="underline" href={endpoint+'&id='+doc.id}>{doc.title}</a>{actions(doc.id)}
+        <a className="underline" href={(doc.source_garden?'/api/quaderno/documents?garden='+doc.source_garden:endpoint)+'&id='+doc.id}>{doc.title}</a>{actions(doc.id)}
       </li>)}</ul>
     </details>}
   </section>

@@ -6,6 +6,7 @@ import { buildEntries, kinds, loadNotebookData, notebookSnapshot } from './campa
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, recordedDelay, registrationDeadline, USE_TYPES } from './qdcaCompliance'
 
+import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
 import { contextOf, detailOf, totalApplied } from './notebookChecks'
 export const notebookV2='ortomio-notebook-v2'
@@ -36,7 +37,7 @@ export const notebookSchema = z.strictObject({
   schemaVersion:z.literal(notebookVersion), generatedAt:z.iso.datetime(), timezone:z.literal('Europe/Rome'),
   gardenId:z.string().min(1), gardenName:z.string(), dataset:z.enum(['campaign_notebook','phyto_register_eu']),
   period:z.strictObject({from:z.iso.date().nullable(), to:z.iso.date().nullable()}),
-  sourceTables:z.array(z.string()), rows:z.array(rowSchema),
+  registers:registerSections.optional(),sourceTables:z.array(z.string()), rows:z.array(rowSchema),
 })
 const extraSchema = {
   sourceVersion:amount, historyOrigin:nullableText, totalProduct:amount, totalProductUnit:nullableText,
@@ -254,7 +255,8 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     }
   }
   for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
-  if (!profile && !envelope.rows.length) header('Nessuna registrazione nel periodo')
+  for (const section of envelope.registers??[]) sectionRows(section.title,section.rows)
+  if (!profile && !envelope.rows.length && !envelope.registers?.length) header('Nessuna registrazione nel periodo')
   const measureSections: Record<string,string> = {
     Semina:'Semine',Trapianto:'Trapianti',Trattamento:'Difesa fitosanitaria',
     Concimazione:'Fertilizzazioni',Irrigazione:profile?.irrigationSection??'Irrigazioni',Lavorazione:'Lavorazioni del suolo',Raccolta:'Raccolte',
