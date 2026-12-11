@@ -25,7 +25,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -54,6 +54,9 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
         {Object.entries(campaignCalendars).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
+      <label className="block"><input type="checkbox" checked={values.suggest_phyto_dose} disabled={readOnly||busy}
+        onChange={event=>{setNotice('');setValues({...values,suggest_phyto_dose:event.target.checked})}}/>
+        {' '}Proponi la dose per ettaro registrata nel prodotto fitosanitario</label>
       <fieldset className="space-y-3 rounded-xl border p-4" disabled={readOnly||busy}>
         <legend className="px-1 font-semibold">Stampe</legend>
         <label className="block"><input type="checkbox" checked={values.show_treatment_sheets}

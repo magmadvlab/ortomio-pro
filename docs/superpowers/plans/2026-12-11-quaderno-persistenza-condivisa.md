@@ -67,3 +67,7 @@ Estesi maschere, vincoli locali, registro, profili PDF e statistiche. Il collaud
 ## Schede dei trattamenti fitosanitari
 
 Collegati planner e dettaglio del registro alle due schede e al PDF del trattamento. Aggiunta preferenza per orto e acquisizione delle istruzioni alla registrazione. Collaudo tramite scripts/test-notebook-treatment-sheets.mjs e suite di rilascio locali.
+
+### Dose di catalogo per ettaro
+
+Estendere le impostazioni del Quaderno e rendere facoltativa la dose di catalogo. Esporre dose e unità nella scheda dell’agrofarmaco. Applicare la proposta alla selezione del prodotto nel trattamento e nella programmazione. Collaudare con prodotti fittizi, cambio unità, modifica manuale, dati mancanti, dose per litro e preferenza disattivata.

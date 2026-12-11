@@ -77,3 +77,7 @@ La fase BBCH è un attributo facoltativo del singolo intervento su coltura. Valo
 ## Schede dei trattamenti fitosanitari
 
 Le schede fitosanitarie riportano origine, data e identificativo. La prescrizione usa il prodotto e la dose del trattamento selezionato. La preparazione distingue quantità di prodotto calcolata, acqua in hL/ha, acqua totale in hL e miscela in L. Il PDF deve riprodurre le righe visualizzate, inclusi dati mancanti e zeri. Nel registro vale la revisione corrente.
+
+### Dose proposta per gli agrofarmaci
+
+La preferenza per orto è attiva per impostazione iniziale. Alla selezione di un agrofarmaco si propone la dose positiva del prodotto espressa in kg/ha o L/ha. Il cambio prodotto sostituisce la proposta. Con dato assente, zero storico, dose per litro o preferenza disattivata, dose e unità si compilano manualmente. Il valore confermato appartiene all’intervento anche se il catalogo cambia.

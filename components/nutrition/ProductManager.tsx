@@ -44,7 +44,7 @@ type ProductFormData = {
   category?: string
   npkRatio?: string
   activeIngredient?: string
-  recommendedDosage?: number
+  recommendedDosage?: number | null
   dosageUnit?: FertilizerProduct['dosageUnit'] | TreatmentProduct['dosageUnit']
   applicationMethod?: FertilizerProduct['applicationMethod'] | TreatmentProduct['applicationMethod']
   concentration?: number
@@ -411,8 +411,8 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
           activeIngredient: '',
           concentration: 0,
           concentrationUnit: 'percentage',
-          recommendedDosage: 0,
-          dosageUnit: 'ml_per_liter',
+          recommendedDosage: null,
+          dosageUnit: 'kg_per_ha',
           applicationMethod: 'spray',
           preharvest_interval_days: 0,
           reentry_interval_hours: 0,
@@ -429,6 +429,11 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
       if(productType==='treatment' && (!formData.concentration || formData.concentration<=0 ||
         (formData.concentrationUnit==='percentage' && formData.concentration>100))) {
         setSaveError('Inserisci la concentrazione indicata in etichetta. La percentuale deve essere maggiore di zero e al massimo 100.')
+        return
+      }
+      if (productType === 'treatment' && formData.recommendedDosage &&
+          (formData.recommendedDosage <= 0 || !/^\d+(\.\d{1,2})?$/.test(String(formData.recommendedDosage)))) {
+        setSaveError('Inserisci una dose positiva con al massimo due decimali.')
         return
       }
       setSaving(true)
@@ -486,6 +491,7 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
         <div className="p-6 space-y-6">
           {productType==='treatment' && !isReadOnly && <MinistryCatalog onCopy={item=>
             setFormData(previous=>({...previous,name:item.name,registrationNumber:item.registration_number,
+              recommendedDosage: previous.registrationNumber === item.registration_number ? previous.recommendedDosage : null,
               activeIngredient:item.active_ingredient??''}))}/>}
           {productType==='treatment' && formData.registrationNumber && <ProductStatus number={formData.registrationNumber}/>}
           {/* Basic Info */}
@@ -720,6 +726,17 @@ function TreatmentFields({ formData, setFormData, isReadOnly }: ProductFieldsPro
       </div>
 
       <div className="grid grid-cols-1 gap-4 text-sm font-medium md:grid-cols-2">
+        <label>Dose di catalogo (facoltativa)
+          <input type="number" min="0.01" step="0.01" disabled={isReadOnly} className="mt-2 block w-full rounded-lg border px-3 py-2"
+            value={formData.recommendedDosage || ''} onChange={e=>setFormData(prev=>({...prev,recommendedDosage:e.target.valueAsNumber || null}))}/>
+        </label>
+        <label>Unità della dose di catalogo
+          <select disabled={isReadOnly} className="mt-2 block w-full rounded-lg border px-3 py-2" value={formData.dosageUnit}
+            onChange={e=>setFormData(prev=>({...prev,dosageUnit:e.target.value as TreatmentProduct['dosageUnit']}))}>
+            <option value="kg_per_ha">kg/ha</option><option value="l_per_ha">L/ha</option>
+            <option value="ml_per_liter">ml/L</option><option value="g_per_liter">g/L</option>
+          </select>
+        </label>
         <label>Concentrazione in etichetta *
           <input type="number" step="any" min="0" disabled={isReadOnly} className="mt-2 block w-full rounded-lg border px-3 py-2"
             value={formData.concentration||''} onChange={e=>setFormData(prev=>({...prev,concentration:Number(e.target.value)}))}/>

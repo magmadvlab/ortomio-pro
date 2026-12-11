@@ -229,3 +229,18 @@ Applicata la migrazione 20261211190000 in Supabase locale. Build e 780 test di r
 - Verificata la preferenza di visualizzazione per orto. Le consultazioni e le stampe mantengono una sola registrazione collegata al piano e un solo scarico per l’esecuzione.
 
 Per nascondere le schede nel registro disattivare la preferenza in Impostazioni → Stampe. Il rollback applicativo si effettua tramite revert del commit, conservando colonne e dati acquisiti dalla migrazione additiva.
+
+### Dose proposta per ettaro degli agrofarmaci
+
+La scheda di catalogo espone dose e unità. La migrazione locale 20261211200000 rende facoltativa la dose di catalogo e introduce la preferenza per orto, attiva inizialmente. I prodotti storici con dose zero vengono trattati come privi di proposta. La migrazione conserva tutte le registrazioni.
+
+Collaudo con dati fittizi, Chrome e Supabase su loopback, eseguito con scripts/test-notebook-phyto-dose.mjs.
+
+- **Dati del prodotto.** Modificata la scheda di catalogo da 1,25 a 1,26 kg/ha e ritrovata la nuova dose nel trattamento. Selezionato un secondo prodotto a 2,45 L/ha e verificate entrambe le unità.
+- **Modifica manuale.** Riaperto un piano salvato a 0,88 kg/ha, cambiato prodotto e confermata una dose manuale di 1,37 L/ha. Riletti dal database prodotto, dose e unità del piano.
+- **Campo vuoto.** Verificati dose nulla, zero storico, dose esclusivamente per litro e preferenza disattivata. In ogni caso il cambio prodotto lascia vuote dose e unità. Verificata anche la cancellazione manuale del valore.
+- **Regressioni.** Ripetuta la prova delle schede di prescrizione e preparazione, comprese esecuzione, rettifica, stampa PDF e singolo scarico di magazzino.
+
+Per sospendere la proposta, disattivarla nelle impostazioni dell’orto. Per il rollback applicativo ripristinare il codice precedente conservando schema e dati. La reintroduzione del vincolo NOT NULL richiederebbe prima di verificare le dosi mancanti con l’azienda.
+
+Build finale completata. Suite di rilascio rieseguita con 780 test superati, zero fallimenti e zero test saltati.
