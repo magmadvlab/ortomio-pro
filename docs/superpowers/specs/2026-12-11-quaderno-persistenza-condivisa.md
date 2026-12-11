@@ -105,3 +105,7 @@ La preferenza per orto evidenzia sullo schermo i controlli di filtro globali e d
 ### Numerazione dei DDT nelle partite di produzione
 
 La modalità automatica è predefinita per orto. In modalità manuale l’operatore indica un progressivo intero positivo disponibile per l’anno della data del DDT. Le due modalità condividono serie, vincolo di unicità e ricevuta idempotente. Il ritorno all’automatico assegna il massimo annuale più uno. La preferenza riguarda solo le nuove emissioni.
+
+### Nota aziendale nella stampa dei DDT
+
+La visibilità predefinita della nota sui nuovi DDT è configurabile per orto. La singola partita conserva il testo e il consenso alla condivisione all’emissione. La stampa per il destinatario usa esclusivamente testata e righe emesse. Una nota vuota o interna è esclusa.

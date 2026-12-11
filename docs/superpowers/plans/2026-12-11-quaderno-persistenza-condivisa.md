@@ -95,3 +95,7 @@ Aggiunta la preferenza ai dati condivisi del Quaderno. Il collaudo da browser co
 ### Numerazione dei DDT nelle partite di produzione
 
 Aggiunta la modalità manuale nella RPC e nella nuova partita. Il collaudo comprende cambio di modalità da browser, numero obbligatorio e valido, duplicato, concorrenza, ripetizione dopo il cambio di modalità, confronto delle testate e righe storiche, indipendenza degli anni solari.
+
+### Nota aziendale nella stampa dei DDT
+
+Collegare la preferenza del Quaderno alla nuova partita e riutilizzare i campi persistenti notes e share_notes per stampa e ristampa. Verificare su PDF la nota presente e assente, la scelta sul singolo DDT e il contenuto storico dopo modifiche alla configurazione e al testo aziendale.

@@ -315,3 +315,13 @@ Applicata la migrazione 20261211235500 su Supabase locale. La modalità predefin
 Build e 784 test di rilascio superati. Rieseguito anche il collaudo della campagna 2024/25, con progressivi separati a Capodanno.
 
 **Rollback.** Riattivare la numerazione automatica per gli orti impostati in manuale prima di ripristinare il frontend precedente. Conservare la migrazione e i numeri già assegnati; il frontend precedente usa la richiesta automatica compatibile.
+
+### Nota aziendale nella stampa dei DDT
+
+Applicata in Supabase locale la migrazione 20261211235800. La nuova preferenza dell’orto è inizialmente disattivata. Il singolo DDT conserva il testo e la scelta finale nei campi già esistenti. La ristampa legge i dati emessi.
+
+**Nota in stampa.** Eseguito `scripts/test-notebook-ddt-note-print.mjs` con un’azienda di prova e quattro DDT. In Chromium è stata intercettata l’apertura del dialogo di stampa ed è stato generato il PDF con lo stesso foglio di stile. Verificati numero, prodotto, quantità, assenza della nota interna, presenza unica della nota condivisa e scelta esplicita sul singolo documento.
+
+**DDT già emessi.** Cambiati sia la preferenza sia il testo aziendale. Testate e righe dei due documenti precedenti coincidevano in tutte le colonne. Il testo completo estratto dalle due ristampe coincideva con quello dei PDF prodotti all’emissione.
+
+Build completata, 784 test di rilascio superati e regressione della numerazione DDT superata. Per il rollback applicativo si può ripristinare il frontend precedente conservando la colonna della preferenza. I DDT non richiedono conversione.

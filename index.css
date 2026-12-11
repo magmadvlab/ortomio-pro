@@ -399,3 +399,19 @@ html[data-ortomio-theme="dark"] body { color: #f3f4f6; background: #0f172a; }
     outline-offset: 3px;
   }
 }
+
+.notebook-ddt-print { display: none; }
+
+@media print {
+  body:has(> .notebook-ddt-print) > :not(.notebook-ddt-print) { display: none !important; }
+  body > .notebook-ddt-print {
+    display: block;
+    padding: 1cm;
+    color: black;
+    background: white;
+    overflow-wrap: anywhere;
+  }
+  .notebook-ddt-print h1 { font-size: 18pt; margin-bottom: 1em; }
+  .notebook-ddt-print h2 { font-size: 14pt; margin: 1em 0 .4em; }
+  .notebook-ddt-print li { margin-bottom: .5em; }
+}

@@ -227,3 +227,7 @@ In **Quaderno → Impostazioni**, usa **Evidenzia filtri di ricerca** per mostra
 ### Numerazione dei DDT nelle partite di produzione
 
 In **Quaderno → Impostazioni**, la voce **Numera automaticamente i DDT nelle partite di produzione** è attiva per impostazione predefinita. Il progressivo si riferisce all’orto e all’anno solare della data del documento. Disattiva la voce per inserire un numero intero positivo alla creazione della partita. Un numero già emesso nello stesso orto e anno viene rifiutato. Alla riattivazione il progressivo riparte dal numero più alto già emesso, compresi quelli manuali. I DDT precedenti conservano numero e contenuto.
+
+### Nota aziendale nella stampa dei DDT
+
+In **Quaderno → Impostazioni**, attiva **Mostra la nota aziendale nella stampa dei nuovi DDT** per proporre la nota al destinatario. La preferenza si salva per orto ed è inizialmente disattivata. Nella nuova partita puoi modificare la nota e la scelta **Indica la nota come condivisibile** prima di emettere il documento. In **Rintracciabilità → Partite di produzione → Produzioni in uscita**, apri il DDT e scegli **Stampa DDT**. La stampa usa il testo e la scelta salvati all’emissione.

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { DispatchPrint } from './DispatchPrint'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {campaignYear,campaignPeriod,inCampaign,type CampaignStart} from '@/services/notebookCampaign'
 import { readNotebookSettings } from '@/services/notebookSettings'
@@ -100,7 +101,7 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
       setAutomaticNumber(settings.automatic_ddt_number)
       setFarms(current)
       setNote(current.length===1 ? current[0].ddt_default_note : '')
-      setShareNote(false)
+      setShareNote(settings.show_ddt_note)
       setView('new')
     } catch {setError('Lettura delle impostazioni della partita non riuscita. Riprova ad aprire una nuova partita.')}
     finally {setBusy(false)}
@@ -211,7 +212,8 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
         {outRows.map(row=><li key={row.id} className="py-2">
           <details>
             <summary>{row.dispatched_on} · DDT {row.ddt_number}/{row.ddt_year} · {row.destination}</summary>
-            <p>{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
+            <DispatchPrint document={row} lines={byDispatch.get(row.id)??[]}/>
+            <p className="print:hidden">{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
             <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.source_key}>
               {line.product} · {line.quantity} {line.unit}{line.packages ? ` · ${line.packages} colli` : ''}
               <p>{[line.intended_use,line.variety,...line.parcel_names].filter(Boolean).join(' · ')}</p>
