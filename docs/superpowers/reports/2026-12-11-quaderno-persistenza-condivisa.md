@@ -244,3 +244,14 @@ Collaudo con dati fittizi, Chrome e Supabase su loopback, eseguito con scripts/t
 Per sospendere la proposta, disattivarla nelle impostazioni dell’orto. Per il rollback applicativo ripristinare il codice precedente conservando schema e dati. La reintroduzione del vincolo NOT NULL richiederebbe prima di verificare le dosi mancanti con l’azienda.
 
 Build finale completata. Suite di rilascio rieseguita con 780 test superati, zero fallimenti e zero test saltati.
+
+### Numerazione delle unità produttive
+
+Applicata in Supabase isolato la migrazione 20261211210000. La numerazione usa il campo identificativo già presente nel piano e una riserva transazionale per orto. Il codice assegnato è in sola lettura. La richiesta di creazione mantiene lo stesso UUID anche in caso di nuovo invio del modulo.
+
+- **Automatica.** Con UP-001 occupato, otto salvataggi simultanei hanno ricevuto da UP-002 a UP-009. Lo stesso import presentato due volte ha creato un ciclo con UP-010. La creazione da browser ha ottenuto UP-011.
+- **Personalizzata.** Salvata l’unità Serra-A da browser. Respinti il codice vuoto e una variante con spazi e maiuscole. Due salvataggi simultanei dello stesso codice hanno prodotto un solo successo.
+- **Codici già assegnati.** Respinto il tentativo di sostituire un codice tramite RPC. Dopo il ritorno alla modalità automatica il progressivo è ripartito da UP-012. Confrontati i codici con quelli precedenti al cambio. In una seconda prova di migrazione, eseguita in transazione e annullata, due codici storici equivalenti e un codice con zeri iniziali hanno mantenuto esattamente il valore originale. L’unico codice mancante ha ricevuto UP-002.
+- **Rollback.** Ripristinare il codice applicativo precedente conservando i codici assegnati e le riserve nel database. Per consentire di nuovo la modifica libera dei codici occorre una migrazione dedicata.
+
+Sull’app compilata sono passati il collaudo scripts/test-notebook-unit-numbering.mjs e la regressione PAC. Verificati anche la numerazione indipendente del secondo orto, il rifiuto del duplicato in un’altra campagna e l’annullamento integrale dell’import quando la seconda riga ha un codice occupato. Ripetuto due volte il recupero di un ciclo storico senza codice, ottenendo una sola unità. Build finale completata e 780 test di rilascio superati, zero fallimenti e zero saltati.

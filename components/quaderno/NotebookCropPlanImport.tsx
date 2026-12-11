@@ -75,7 +75,7 @@ export function NotebookCropPlanImport({garden, plots, readOnly}: {
     {creating ? <>
       <a className="underline" download="piano-colturale-ortomio.csv"
         href={'data:text/csv;charset=utf-8,'+encodeURIComponent(cropPlanColumns.join(';')+'\r\n')}>Scarica il modello CSV OrtoMio</a>
-      <p className="text-sm">Usa le date nel formato AAAA-MM-GG. I cicli verranno aggiunti alle unità produttive come da confermare.</p>
+      <p className="text-sm">In modalità automatica puoi lasciare vuota la colonna codice. In modalità personalizzata indica un codice per ogni unità. Usa le date nel formato AAAA-MM-GG. I cicli verranno aggiunti alle unità produttive come da confermare.</p>
       <details>
         <summary>Identificativi degli appezzamenti da usare nel file</summary>
         <ul>{plots.map(plot => <li key={plot.id}>{plot.name} · <code>{plot.id}</code></li>)}</ul>

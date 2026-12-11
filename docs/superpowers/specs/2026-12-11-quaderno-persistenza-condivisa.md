@@ -81,3 +81,7 @@ Le schede fitosanitarie riportano origine, data e identificativo. La prescrizion
 ### Dose proposta per gli agrofarmaci
 
 La preferenza per orto è attiva per impostazione iniziale. Alla selezione di un agrofarmaco si propone la dose positiva del prodotto espressa in kg/ha o L/ha. Il cambio prodotto sostituisce la proposta. Con dato assente, zero storico, dose per litro o preferenza disattivata, dose e unità si compilano manualmente. Il valore confermato appartiene all’intervento anche se il catalogo cambia.
+
+### Numerazione delle unità produttive
+
+Il codice identificativo del ciclo è univoco per orto nelle nuove assegnazioni, anche tra campagne. In modalità automatica il progressivo UP-001, UP-002, … salta i codici occupati. In modalità personalizzata il codice è obbligatorio. Un codice fornito nel CSV viene conservato se disponibile. Le assegnazioni storiche restano identiche, comprese grafia e spazi. Eventuali collisioni preesistenti riservano il codice e impediscono ulteriori assegnazioni. I riferimenti PCG degli appezzamenti sono indipendenti.

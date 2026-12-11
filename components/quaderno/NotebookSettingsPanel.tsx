@@ -25,7 +25,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.automatic_unit_codes!==saved.automatic_unit_codes || values.suggest_phyto_dose!==saved.suggest_phyto_dose || values.show_treatment_sheets!==saved.show_treatment_sheets || values.print_npk!==saved.print_npk || values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -54,6 +54,11 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
         {Object.entries(campaignCalendars).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
+      <label className="block">Numerazione delle unità produttive<select disabled={readOnly||busy}
+        value={values.automatic_unit_codes?'automatic':'custom'}
+        onChange={event=>{setNotice('');setValues({...values,automatic_unit_codes:event.target.value==='automatic'})}}>
+        <option value="automatic">Automatica</option><option value="custom">Personalizzata</option>
+      </select></label>
       <label className="block"><input type="checkbox" checked={values.suggest_phyto_dose} disabled={readOnly||busy}
         onChange={event=>{setNotice('');setValues({...values,suggest_phyto_dose:event.target.checked})}}/>
         {' '}Proponi la dose per ettaro registrata nel prodotto fitosanitario</label>

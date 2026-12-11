@@ -6,7 +6,7 @@ import { useAuth } from '@/packages/core/hooks/useAuth'
 import type { PlanContext } from '@/services/cultivationPlan'
 import { entryKey, notebookHref } from '@/services/workspaceNavigation'
 import { deliverySites, productionCycleKey, type ProductionCycle as Cycle } from '@/services/productionCycleRegister'
-import { loadDeliverySites, loadProductionCycles, saveProductionCycles } from '@/services/productionCycleStorage'
+import { loadAutomaticUnitCodes, loadDeliverySites, loadProductionCycles, saveProductionCycles } from '@/services/productionCycleStorage'
 import {sraChoices,ecoChoices,noSra,noEco} from '@/services/notebookPacControl'
 import { earliestCycleHarvest } from '@/services/productionCycleHarvest'
 import { matchesNotebookParcel, type NotebookEntry } from '@/services/campaignNotebookService'
@@ -37,10 +37,11 @@ const flags = [
 export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: PlanContext & {readOnly:boolean;farmHref:string;entries:NotebookEntry[]}) {
   const {user}=useAuth()
   const key=user?.id && productionCycleKey(user.id,location.garden)
-  const [registry,setRegistry]=useState<{key:string;cycles:Cycle[];sites:string[]}>()
+  const [registry,setRegistry]=useState<{key:string;cycles:Cycle[];sites:string[];automatic:boolean}>()
   const [loadError,setLoadError]=useState('')
   const [revision,setRevision]=useState(0)
   const cycles=registry?.key===key?registry?.cycles??[]:[]
+  const draftId=useRef('')
   const saving=useRef(false)
   const [busy,setBusy]=useState(false)
   const [showRequested,setShowRequested]=useState(true)
@@ -70,8 +71,8 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     setLoadError('')
     async function load(){
       const garden=location.garden
-      const [cycles,sites]=await Promise.all([loadProductionCycles(garden),loadDeliverySites(garden)])
-      if(active&&key)setRegistry({key,cycles,sites})
+      const [cycles,sites,automatic]=await Promise.all([loadProductionCycles(garden),loadDeliverySites(garden),loadAutomaticUnitCodes(garden)])
+      if(active&&key)setRegistry({key,cycles,sites,automatic})
     }
     void load().catch(cause=>{if(active)setLoadError(cause instanceof Error?cause.message:'Lettura non riuscita.')})
     return ()=>{active=false}
@@ -90,6 +91,7 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     (!filters.from||c.fields.end>=filters.from) && (!filters.until||c.fields.start<=filters.until))
 
   function open(next:typeof mode, cycle?:Cycle) {
+    if(next==='new')draftId.current=crypto.randomUUID()
     setShowRequested(false)
     setActiveFlags(cycle?.flags??[])
     setVariations(cycle?.protocolChanges??[])
@@ -107,8 +109,8 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
       const current=registry?.cycles??[]
       const originals=new Map(current.map(cycle=>[cycle.id,cycle]))
       await saveProductionCycles(garden,update(current).filter(cycle=>originals.get(cycle.id)!==cycle))
-      const [cycles,sites]=await Promise.all([loadProductionCycles(garden),loadDeliverySites(garden)])
-      setRegistry({key,cycles,sites})
+      const [cycles,sites,automatic]=await Promise.all([loadProductionCycles(garden),loadDeliverySites(garden),loadAutomaticUnitCodes(garden)])
+      setRegistry({key,cycles,sites,automatic})
       open('list')
     } catch(cause) {setRevision(n=>n+1);setError(cause instanceof Error?cause.message:'Salvataggio non riuscito.')}
     finally {saving.current=false;setBusy(false)}
@@ -139,7 +141,7 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
     if(variations.some(change=>!change.date||!change.description.trim()||change.date<fields.start||change.date>fields.end)) {
       setError('Completa le variazioni di protocollo con una data nel periodo di coltivazione e una descrizione.');return
     }
-    const cycle={revision:editing?.revision??0,id:editing?.id??crypto.randomUUID(),parcel,year:editing?.year??location.year,
+    const cycle={revision:editing?.revision??0,id:editing?.id??draftId.current,parcel,year:editing?.year??location.year,
       area:hectares,fields,flags:activeFlags,protocolChanges:variations}
     void persist(current=>[...current.filter(row=>row.id!==cycle.id),cycle])
   }
@@ -163,7 +165,9 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
       </select></label>
       {groups.map(([title,items],group)=><fieldset key={title} className="grid gap-3 sm:grid-cols-2">
         <legend className="font-semibold">{title}</legend>
-        {items.map(([name,label])=><label key={name}>{label}{choices[name] ? <select className={control} name={name}
+        {items.map(([name,label])=><label key={name}>{label}{name==='code' ? <input className={control} name={name} defaultValue={editing?.fields.code}
+          readOnly={!!editing?.fields.code || registry?.automatic} required={!registry?.automatic} maxLength={200}
+          placeholder={registry?.automatic?'Assegnato al salvataggio':undefined}/> : choices[name] ? <select className={control} name={name}
           disabled={(name==='nitrates'&&!activeFlags.includes('Direttiva nitrati'))||(name==='natura'&&!activeFlags.includes('Gestione Natura 2000'))}
           defaultValue={editing?.fields[name]??(name==='status'?'in produzione':'')}>
           <option value="">Non indicato</option>

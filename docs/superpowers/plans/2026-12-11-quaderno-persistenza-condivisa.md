@@ -71,3 +71,7 @@ Collegati planner e dettaglio del registro alle due schede e al PDF del trattame
 ### Dose di catalogo per ettaro
 
 Estendere le impostazioni del Quaderno e rendere facoltativa la dose di catalogo. Esporre dose e unità nella scheda dell’agrofarmaco. Applicare la proposta alla selezione del prodotto nel trattamento e nella programmazione. Collaudare con prodotti fittizi, cambio unità, modifica manuale, dati mancanti, dose per litro e preferenza disattivata.
+
+### Numerazione delle unità produttive
+
+Gestire l’assegnazione nel database condiviso alla creazione del ciclo. Collegare la preferenza del Quaderno al modulo di inserimento. Eseguire il collaudo con creazioni concorrenti, duplicati manuali, retry del salvataggio, import ripetuto e cambio di modalità. Ripetere la migrazione su dati storici con codici coincidenti e mancanti.
