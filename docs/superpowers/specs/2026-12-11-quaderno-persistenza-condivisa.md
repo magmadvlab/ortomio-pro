@@ -61,3 +61,7 @@ La preferenza di stampa per orto abilita gli apporti di N, P e K elementari in k
 ## Reflui liquidi con analisi sul secco
 
 La base secca è dichiarata per singolo refluo liquido. I kg/ha derivano da massa distribuita, percentuale di sostanza secca, titolo elementare sul secco e superficie effettiva. Se manca la percentuale di sostanza secca gli apporti del refluo e i totali che lo comprendono sono indeterminati.
+
+## Azoto da reflui per appezzamento
+
+Controllo per appezzamento e campagna degli apporti documentati da reflui. La superficie effettiva unica è il denominatore. Quantità incomplete o ripartizioni ignote rendono indeterminato il totale per ettaro. Il subtotale documentato resta consultabile.

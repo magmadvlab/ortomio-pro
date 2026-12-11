@@ -51,3 +51,7 @@ Implementati i calcoli sui movimenti storici, il riepilogo del periodo e la pref
 ## Reflui liquidi con analisi sul secco
 
 Estesi maschera di fertilizzazione, validazione, storico prodotto e stampe. Verifica ripetibile tramite la suite di rilascio e lo script locale test-notebook-nutrients.mjs.
+
+## Azoto da reflui per appezzamento
+
+Collegato il controllo alla selezione della campagna e dell’appezzamento in Quaderno → Controlli. Verifica nel browser locale con scripts/test-notebook-nitrates.mjs e regressioni per superfici parziali, multiparcellari e classificazioni storiche.

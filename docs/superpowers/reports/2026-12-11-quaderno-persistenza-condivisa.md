@@ -191,3 +191,11 @@ Build completata, 772 test di rilascio superati e collaudo con app e Supabase lo
 - Ripetere l’invio di ciascuna registrazione conserva la ricevuta e la giacenza. Una percentuale del 101% viene rifiutata. I test unitari coprono anche un refluo pesato insieme a un prodotto ordinario, la densità assente, un titolo mancante e la distinzione tra zero e dato assente.
 
 Rollback funzionale tramite disattivazione degli apporti per ettaro nelle impostazioni di stampa. Per il ritorno al codice precedente, disattivare prima il riepilogo negli orti con analisi sul secco e conservare migrazione, dati e storico. Le versioni precedenti del calcolo non interpretano queste analisi.
+
+## Azoto da reflui per appezzamento
+
+Il piano di coltivazione già registrava la classificazione ZO/ZVN dei cicli. La stampa NPK già calcolava gli apporti da analisi. Aggiunto il consuntivo dedicato in Controlli sui dati esistenti, senza migrazioni.
+
+Nel browser locale due interventi su un campo da 0,5 ha (primo passaggio intero, secondo da 0,25 ha) hanno fornito 5 kg N da reflui ciascuno, per 20 kg N/ha. Il test copre un prodotto minerale in miscela, invii ripetuti, il confine dell’annata e il filtro per appezzamento. Un terzo intervento privo di sostanza secca rende il totale n.d. e lascia visibili 10 kg N documentati. Il secondo campo conserva 2 kg N/ha. Verificati anche passaggi parziali a sovrapposizione incerta, analisi con zero, titolo mancante e ripartizione multiparcellare assente.
+
+Build e 775 test di rilascio superati. Collaudo aggiuntivo con scripts/test-notebook-nitrates.mjs su app e Supabase locali. Rollback tramite revert del commit applicativo. Il controllo legge i dati del Quaderno senza scrivere nuove registrazioni.

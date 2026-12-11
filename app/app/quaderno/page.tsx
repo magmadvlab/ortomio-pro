@@ -16,6 +16,7 @@ import { directoryTab, operationTarget } from '@/services/notebookDirectory'
 import { NotebookDossier } from '@/components/quaderno/NotebookDossier'
 import { AssignedNotebook } from '@/components/quaderno/AssignedNotebook'
 import { useAuth } from '@/packages/core/hooks/useAuth'
+import { NotebookNitrateControl } from '@/components/quaderno/NotebookNitrateControl'
 import { NotebookRegisterChecks } from '@/components/quaderno/NotebookRegisterChecks'
 import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRecovery'
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
@@ -363,6 +364,7 @@ function Notebook() {
           onSaved={(detail,date)=>{navigate({detail,year:campaignYear(date,start)});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
+          <NotebookNitrateControl entries={filtered} parcel={parcel} logs={data?.fertilizer_application_logs}/>
           <NotebookRegisterChecks key={'controlli:'+garden+':'+year} garden={garden} year={year}/>
           {!archived&&<NotebookBrowserRecovery garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
