@@ -325,7 +325,7 @@ function Notebook() {
           onSaved={(detail,date)=>{navigate({detail,year:Number(date.slice(0,4))});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
-          <NotebookRegisterChecks key={garden+year} garden={garden} year={year}/>
+          <NotebookRegisterChecks key={'controlli:'+garden+':'+year} garden={garden} year={year}/>
           {!archived&&<NotebookBrowserRecovery garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
           <details className="mb-4 rounded-xl border p-4 text-sm">

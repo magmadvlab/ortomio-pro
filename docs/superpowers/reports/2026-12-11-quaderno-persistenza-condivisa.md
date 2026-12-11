@@ -27,7 +27,12 @@ PostgreSQL 18 dedicato, socket Unix in directory privata, ascolto TCP disabilita
 
 ## Rollback
 
-Sospendere scritture e trasferimenti prima di cambiare versione. Conservare snapshot originali, ledger e dati canonici con backup verificato. Il ritorno a un client che scrive solo nel browser richiede la sospensione delle scritture per evitare due registri divergenti. Lasciare lo schema e lo storico in sede. Rieseguire la riconciliazione in sola lettura prima della riapertura.
+1. Sospendere scritture e importazioni sul solo ambiente interessato. Annotare la revisione applicativa, l’orto, l’ultima campagna e le categorie attivate. Conservare gli archivi browser di ogni postazione.
+2. Acquisire un backup consistente del database e degli oggetti privati. Conservare anche la copia ZIP aziendale, che contiene i dati strutturati e le impronte dei documenti. Gli originali PDF risiedono nel bucket privato. Verificare le impronte dei file tramite l’indice.
+3. Ripristinare il backup in una nuova istanza isolata. Confrontare `notebook_register_report`, il numero di assegnazioni, le fasi delle rotazioni, i saldi per prodotto/unità e gli SHA-256 degli snapshot. Verificare le autorizzazioni di un titolare e di un lettore. Il runner SQL esercita dump e restore e confronta i prospetti sui dati sintetici.
+4. Per ritirare il client, riportarlo alla versione approvata mantenendo sospese le scritture. Le tabelle, le copie originali, i ledger e le revisioni restano disponibili. Il client precedente alla condivisione scriveva in locale e richiede consultazione controllata durante il rollback.
+5. Correggere con una migrazione additiva. Ripetere anteprima, rilettura e confronto dei saldi prima di riaprire le scritture. Il rollback provato in questo intervento ha interessato solo database di test.
+
 
 ## P1 · Primo collaudo delle deleghe
 
@@ -54,3 +59,26 @@ La copia del solo schema dell’istanza locale di audit aveva una versione diver
 ## P8 · Regressione iniziale
 
 La suite completa ha individuato un collegamento rotto del manuale Quaderno. Corretto il frammento di destinazione e sincronizzata la copia pubblica. La suite commerciale test:landing ha 13 insuccessi su 30 anche su un archivio pulito del commit di partenza. Tra le attese compare BenefitsList.tsx, assente in quel commit. Il risultato della suite commerciale resta registrato a parte.
+
+## P8 · Correzioni emerse dal collaudo
+
+- La suite del commit iniziale falliva 13 test della landing. Dopo il riallineamento autorizzato in `8edb2845`, tutti i 30 test commerciali passano. Le verifiche coprono CTA, percorso pubblico, contenuto, contrasto, focus e sitemap. La pagina Come funziona dichiara `noindex`.
+- Verificati in Chromium titolare, delegato abilitato, ruolo in sola lettura e seconda azienda con sessioni indipendenti. Il retry dopo interruzione, il conflitto di revisione, le rotazioni condivise, le aree omogenee e tre riletture della stessa sede sono stati collaudati con un server Next e Supabase locali. I byte dei PDF sono stati estratti con `pdftotext` e confrontati con le registrazioni.
+- Il collaudo ha fatto emergere una condizione di doppio scarico, un archivio fertilizzanti che poteva contenere operazioni senza movimenti e il rischio di perdere lo storico cancellando un orto ancora popolato. Il database ora verifica i collegamenti, invalida l’attivazione quando arriva un nuovo snapshot e richiede l’archiviazione degli orti con registrazioni. La chiusura account conserva la semantica preesistente.
+- La prima copia di schema per i test aveva permessi di default dell’istanza locale sovrapposti agli ACL del dump. Una seconda installazione isolata ha ripristinato lo schema con i privilegi corretti prima dell’upgrade. Su questa seconda installazione passano i cinque file SQL del Quaderno e i dieci file di regressione SQL notebook di precision-hub.
+- Il comando Supabase su un’ulteriore istanza vuota con tutta la cronologia si arresta a `20260111000000_integrate_plant_row_tracking.sql` con SQLSTATE 42P01. La migrazione precedente crea `garden_plants`; manca la definizione iniziale di `individual_plants`. Su indicazione del committente la ricostruzione di gennaio esula dal collaudo del Quaderno.
+
+### Esecuzione riproducibile
+
+| Verifica | Comando o punto di ingresso | Esito |
+| --- | --- | --- |
+| Test applicativi e landing | `npm ci`, `npm run test:release` | 715 applicativi e 30 commerciali superati, zero falliti e zero saltati |
+| Migrazioni su prerequisiti minimi | `python3 scripts/test-notebook-registers.py` con i tool PostgreSQL 18 nel PATH e TMPDIR privato | Registro azienda, cinque suite del Quaderno, due sessioni concorrenti, dump e ripristino su database distinto superati |
+| Upgrade del solo schema Supabase locale | PostgreSQL 17.6, installazione dedicata. Prima ripristinare ACL, schema e dipendenze di dicembre, poi applicare in ordine le migrazioni `20261211*` | Completato anche in presenza del vecchio catasto `parcel_data` |
+| Regressioni SQL su Supabase | `supabase/tests/notebook_*.sql` e `__tests__/precision-hub/notebook*.sql`, con `psql -X -v ON_ERROR_STOP=1` | 5 + 10 file conclusi con ROLLBACK |
+| Verifica statica | `npm run lint` | 0 errori. ESLint segnala 635 avvisi |
+| Interfaccia e servizi | `node scripts/test-notebook-browser.mjs`, Chromium tramite Playwright, Next, Auth, REST e Storage su loopback | Esiti finali riportati nella sezione di consegna |
+
+Il runner PostgreSQL crea un cluster temporaneo privato e chiude il processo anche in caso di errore. Per ripetere il browser, preparare uno stack Supabase locale dedicato con i prerequisiti del Quaderno e il bucket privato `notebook-private`. Caricare solo le chiavi del simulatore, impostare `NEXT_PUBLIC_SUPABASE_URL` sul relativo indirizzo 127.0.0.1 e `NEXT_PUBLIC_STORAGE_PROVIDER=supabase`. Su uno stack vuoto eseguire `node scripts/seed-notebook-browser.mjs` e applicare `supabase/tests/fixtures/notebook_browser.sql` alla stessa istanza. Costruire e avviare Next su 127.0.0.1:54830 con lo stesso ambiente. Il test richiede Chrome e `pdftotext`. `CHROME_PATH` permette di indicare l’eseguibile su Linux. Durante il collaudo le connessioni applicative in uscita erano limitate al loopback.
+
+I registri dei browser reali restano sulle postazioni di origine. Per il recupero operativo occorrerà aprire Controlli da ciascuna postazione, verificare gli snapshot e confermare i saldi dopo la riconciliazione.

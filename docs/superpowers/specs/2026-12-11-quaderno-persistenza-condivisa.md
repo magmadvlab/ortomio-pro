@@ -1,6 +1,6 @@
 # Quaderno 2027 — Specifica persistenza condivisa
-Data: 2026-12-11. Stato: proposta da implementare. Base: PR #184, merge 3cbeb36b7b9d6841e17193d6eb2a525ca188ba96.
-## Evidenze
+Data: 2026-12-11. Stato: implementata sul branch dedicato; collaudo e consegna tracciati nel verbale. Base: PR #184, merge 3cbeb36b7b9d6841e17193d6eb2a525ca188ba96.
+## Evidenze al commit di partenza
 NotebookCadastre.tsx e CycleReferences.tsx scrivono localStorage; HomogeneousPlanAreas.tsx mantiene fertilizzazione locale e irrigazione ibrida. productionCycleStorage.ts e ProductionUnitCycles.tsx usano notebook_production_cycles e notebook_delivery_sites; useNotebookMonitoring.ts importa record legacy. useNotebookMaterials/useSeedStock/useSeedlingStock richiedono flag supabase; useFertilizerStock usa cloud salvo browser. Verificare configurazione effettiva senza accedere a produzione. Le policy delle migrazioni 20261209232000/233000/234000 sono owner-based.
 ## Requisiti
 R1 Supabase fonte autorevole per registrazioni; browser solo cache, bozze, coda e backup legacy. Errori remoti non devono produrre falsi successi locali.
@@ -18,3 +18,11 @@ Due browser e due utenti autorizzati; due aziende isolate; ruolo sola lettura; o
 docs/superpowers/plans/2026-12-09-quaderno-macrovoci.md; PR #184; componenti e migrazioni citati sopra.
 
 Il verbale P0 identifica ruoli, assegnazioni e titolarità già presenti. L’accesso condiviso richiede una delega verificata per ciascun orto.
+
+## Comportamento verificabile sul branch
+
+Il registro condiviso conserva particelle, assegnazioni, cicli, sedi, rotazioni e aree per orto. I moduli inviano la revisione aperta dall’utente. Il database confronta la versione e serializza gli aggiornamenti di superfici. Le rotazioni mantengono le fasi salvate anche quando cambiano le assegnazioni. Una modifica alla coltura del piano o alle date dei cicli deve rispettare le aree già registrate.
+
+Una delega richiede un membro attivo, un ruolo nella stessa organizzazione, un’assegnazione esplicita e i permessi sulla risorsa. Il fascicolo aziendale richiede un collegamento esplicito al profilo azienda e l’accesso agli orti interessati. Il titolare può recuperare gli archivi di ciascuna postazione da Controlli. I conflitti conservano i byte originali e impediscono l’attivazione del magazzino interessato.
+
+Il prospetto PDF e le esportazioni con registri includono le fonti condivise. Il catasto è indicato come attuale. Le rotazioni riportano la campagna storica. La copia ZIP privata conserva anche dati strutturati e copie di recupero. Il collaudo interessa i prerequisiti del Quaderno, come concordato l’11 dicembre. Il verbale registra l’esito distinto della ricostruzione dell’intera piattaforma.
