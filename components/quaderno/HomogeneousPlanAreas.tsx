@@ -98,7 +98,7 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
           const latestUnits=(await loadProductionCycles(location.garden)).filter(inCampaign)
           const saved=validateFertilizationArea(candidate,areas,latestUnits,plans,kind,location.year)
           if(irrigating){
-            await saveIrrigationArea(planClient(),location.garden,location.year,saved,latestUnits)
+            await saveIrrigationArea(planClient(),location.garden,location.year,saved,latestUnits,draftRevision)
             setRevision(n=>n+1)
           }else{
             await saveRegister('save_notebook_fertilization_area',{p_garden:location.garden,p_campaign:location.year,p_area:saved},draftRevision)
@@ -149,7 +149,7 @@ export function HomogeneousPlanAreas({location,plans,readOnly,kind='fertilizatio
               {unit.fields.name} · {unit.fields.crop}
             </Link>:remoteById.get(area.id)?.units.find(item=>item.id===id)?.name??'Unità produttiva non disponibile'}</li>
           })}</ul>
-          {!readOnly&&key&&<button className={secondary} type="button" onClick={()=>{setError('');setNotice('');setDraftRevision(shared.rows?.find(item=>item.id===area.id)?.revision??0);setDraft(area)}}>Modifica area</button>}
+          {!readOnly&&key&&<button className={secondary} type="button" onClick={()=>{setError('');setNotice('');setDraftRevision(remoteById.get(area.id)?.revision??shared.rows?.find(item=>item.id===area.id)?.revision??0);setDraft(area)}}>Modifica area</button>}
         </li>)}</ul>
       </>}
     </section>
