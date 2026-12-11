@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import {inCampaign,type CampaignPeriod} from '@/services/notebookCampaign'
 import { directoryRows, type DirectoryRow } from '@/services/notebookDirectory'
 import { notebookOperationForms, tankCalculation } from '@/services/notebookOperationForms'
 import { planPages } from '@/services/cultivationPlan'
@@ -22,8 +23,8 @@ function Choices({ name, label, rows }: { name: string; label: string; rows: Cho
   </fieldset>
 }
 
-export function PersistentOperation({ operation, garden, year, parcel, plots, today, readOnly, selectedId }: {
-  operation: string; garden: string; year: number; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string
+export function PersistentOperation({ operation, garden, period, parcel, plots, today, readOnly, selectedId, onSaved }: {
+  operation: string; garden: string; period: CampaignPeriod; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string; onSaved:()=>void
 }) {
   const definition = notebookOperationForms[operation]
   const calculator = operation === 'Calcola botte'
@@ -49,11 +50,11 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
     const db = planClient()
     return await planPages(offset => {
       let query = db.from('notebook_operation_records').select('*').eq('garden_id', garden).eq('operation', operation)
-        .gte('occurred_on', year+'-01-01').lte('occurred_on', year+'-12-31')
+        .gte('occurred_on', period.from).lte('occurred_on', period.to)
       if (parcel && definition.units) query = query.contains('parcel_ids', [parcel])
       return query.order('occurred_on', {ascending:false}).order('id').range(offset, offset+99)
     }) as RecordRow[]
-  }, [definition.units, garden, operation, parcel, year])
+  }, [definition.units, garden, operation, parcel, period])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,7 +66,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
       const form = new FormData(event.currentTarget)
       const date = String(form.get('date'))
       const parcels = form.getAll('parcel').map(String)
-      if (!date.startsWith(year+'-') || date>today) throw Error('Seleziona una data valida nella campagna.')
+      if (!inCampaign(date,period) || date>today) throw Error('Seleziona una data valida nella campagna.')
       if (definition.units && !parcels.length) throw Error('Seleziona almeno un’unità produttiva.')
       const details: Record<string, string | number | boolean> = {}
       for (const [key,label,type,optional] of definition.fields) {
@@ -99,6 +100,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
       setCreating(false)
       setLocalized(false)
       refresh(value => value + 1)
+      onSaved()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Salvataggio non riuscito.')
     } finally { pending.current = false; setBusy(false) }
@@ -113,8 +115,8 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
     </div>
     {error && <p role="alert">{error}</p>}
     {creating ? <form onSubmit={save} className="space-y-4">
-      <label className="block">Data<input name="date" type="date" required min={year+'-01-01'}
-        max={year+'-12-31'<today ? year+'-12-31' : today} className={control}/></label>
+      <label className="block">Data<input name="date" type="date" required min={period.from}
+        max={period.to<today ? period.to : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
       {definition.units && <label>Superficie effettiva complessiva (m²)<input name="effectiveAreaSqm" className={control} type="number" step="any" min="0"/></label>}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -150,6 +152,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
                     p_product:String(values.get('product')).trim(),p_quantity:Number(values.get('quantity')),p_unit:String(values.get('unit')).trim()})
                   if(error)throw error
                   refresh(value=>value+1)
+                  onSaved()
                 } catch {setError('Completamento del lotto non riuscito. Rileggi la raccolta prima di riprovare.')}
                 finally {pending.current=false;setBusy(false)}
               }}>

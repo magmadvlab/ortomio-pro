@@ -1,5 +1,8 @@
 'use client'
 
+import {getSupabaseClient} from '@/config/supabase'
+import {readNotebookSettings} from '@/services/notebookSettings'
+import {campaignPeriod,campaignYear} from '@/services/notebookCampaign'
 import { GardenOptions } from '@/components/quaderno/GardenOptions'
 
 import { NotebookBack } from '@/components/quaderno/NotebookBack'
@@ -8,7 +11,7 @@ import { useEffect, useState } from 'react'
 import { BarChart3, Calendar, Database, Download, FileText, Leaf, Package, ShieldCheck } from 'lucide-react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import type { Garden } from '@/types'
-import { authorityExportParams, authorityExportPeriod } from '@/services/qdcaCompliance'
+import { authorityExportParams, authorityExportPeriod, calendarDate } from '@/services/qdcaCompliance'
 
 type ExportFormat = 'csv' | 'pdf' | 'json'
 type ExportDataset = 'garden' | 'tasks' | 'diary' | 'treatments' | 'certification_dossier' | 'campaign_notebook' | 'phyto_register_eu'
@@ -135,6 +138,27 @@ export default function ExportPage() {
     }).catch(error => console.error('Error loading gardens for export:', error)).finally(() => setLoading(false))
   }, [storageProvider])
 
+  const [calendarGarden,setCalendarGarden]=useState('')
+  const [calendarError,setCalendarError]=useState(false)
+  const [retryCalendar,setRetryCalendar]=useState(0)
+  useEffect(()=>{
+    let current=true
+    setCalendarGarden('');setCalendarError(false)
+    if(!gardenId||!notebook)return
+    async function load(){
+      const db=getSupabaseClient()
+      if(!db)throw Error('Connessione non disponibile')
+      const settings=await readNotebookSettings(db,gardenId,true)
+      const requested=new URLSearchParams(window.location.search).get('year')
+      const today=calendarDate(new Date().toISOString())
+      const year=requested && /^[12]\d{3}$/.test(requested)?Number(requested):campaignYear(today,settings.campaign_start)
+      const range=campaignPeriod(year,settings.campaign_start)
+      if(current){setFrom(range.from);setTo(range.to);setCalendarGarden(gardenId)}
+    }
+    void load().catch(()=>{if(current)setCalendarError(true)})
+    return ()=>{current=false}
+  },[gardenId,notebook,retryCalendar])
+
   const authorityExport = (kind: 'pdf' | 'json') => {
     if (!gardenId) return
     window.location.assign(`/api/export/${kind}?${authorityExportParams(gardenId, new Date().toISOString()).toString()}`)
@@ -202,7 +226,8 @@ export default function ExportPage() {
             <button onClick={() => setFormat('pdf')} className={`p-4 border-2 rounded-lg ${format === 'pdf' ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}><BarChart3 className="mx-auto mb-2" />PDF paginato</button>
           </div>
 
-          <div className="flex justify-end"><button disabled={!gardenId || Boolean(from && to && from > to)} onClick={startExport} className="bg-green-600 disabled:opacity-50 text-white px-6 py-3 rounded-lg flex items-center gap-2"><Download size={20} />Esporta {format.toUpperCase()}</button></div>
+          {calendarError&&<p role="alert">Lettura della campagna non riuscita. <button onClick={()=>setRetryCalendar(n=>n+1)}>Riprova</button></p>}
+          <div className="flex justify-end"><button disabled={!gardenId || (notebook && calendarGarden!==gardenId) || Boolean(from && to && from > to)} onClick={startExport} className="bg-green-600 disabled:opacity-50 text-white px-6 py-3 rounded-lg flex items-center gap-2"><Download size={20} />Esporta {format.toUpperCase()}</button></div>
         </section>
 
         <section aria-labelledby="authority-export" className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-3">

@@ -1,5 +1,6 @@
 'use client'
 
+import {inCampaign,type CampaignPeriod} from '@/services/notebookCampaign'
 import { useState } from 'react'
 import type { ElaborationEntry } from '@/services/notebookOperationEntries'
 import { matchesNotebookParcel } from '@/services/campaignNotebookService'
@@ -43,11 +44,11 @@ function cost(entry: ElaborationEntry, inventory: PhytoInventoryItemDB[]) {
   }
 }
 
-export function NotebookCropCosts({ year, parcel, entries, inventory }: {
-  year: number; parcel: string; entries: ElaborationEntry[]; inventory: PhytoInventoryItemDB[]
+export function NotebookCropCosts({ year, period, parcel, entries, inventory }: {
+  year: number; period:CampaignPeriod; parcel: string; entries: ElaborationEntry[]; inventory: PhytoInventoryItemDB[]
 }) {
   const [crop,setCrop] = useState('')
-  const operations = entries.filter(entry => entry.date.startsWith(year + '-') &&
+  const operations = entries.filter(entry => inCampaign(entry.date,period) &&
     !entry.details.voided_at && (!parcel || matchesNotebookParcel(entry,parcel)))
   operations.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId))
   const crops = [...new Set(operations.map(entry => entry.crop).filter(Boolean))].sort()

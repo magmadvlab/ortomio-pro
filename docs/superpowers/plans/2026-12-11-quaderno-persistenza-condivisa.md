@@ -39,3 +39,7 @@ Registrare un’irrigazione con nota univoca, riaprire i costi e controllare vol
 ## Verifiche sulle superfici e sui DDT
 
 Confrontare passaggi, terreno interessato e selezioni di cicli sovrapposti nei PDF. Provare gli interventi parziali, gli annullamenti e la registrazione di una concimazione con più prodotti. Modificare la nota nel profilo aziendale, personalizzarla in emissione e confrontare testate e righe storiche dopo una seconda modifica della preferenza. Provare due orti della stessa azienda e l’isolamento rispetto a un altro proprietario.
+
+## Collaudo annata agraria
+
+Verificare le quattro decorrenze anche nell’anno bisestile. In un orto isolato selezionare la campagna 2024/25, registrare una semina e una raccolta sui due lati di Capodanno e inserire due controlli nelle campagne adiacenti. Controllare registro, costi, statistiche, Excel, PDF/CSV/JSON e i due PDF regionali. Emettere due DDT a dicembre e uno a gennaio ripetendo le chiamate, quindi leggere dal database gli anni e i numeri assegnati.

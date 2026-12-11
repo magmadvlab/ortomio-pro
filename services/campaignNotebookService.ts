@@ -1,3 +1,4 @@
+import {campaignPeriod,inCampaign} from './notebookCampaign'
 import { loadOperationRecords } from './notebookOperationEntries'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
@@ -271,12 +272,12 @@ export function matchesNotebookParcel(entry: Pick<NotebookEntry, 'parcelId' | 'p
   return entry.parcelId === parcelId || Boolean(entry.productionUnits?.some(unit => unit.id === parcelId))
 }
 
-export const campaignView=(rows:NotebookEntry[],year:number,parcelId='')=>rows.filter(r=>
-  r.date.startsWith(year+'-') && (!parcelId || matchesNotebookParcel(r,parcelId)))
+export const campaignView=(rows:NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year))=>rows.filter(r=>
+  inCampaign(r.date,period) && (!parcelId || matchesNotebookParcel(r,parcelId)))
 
-export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='') {
+export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year)) {
   const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at && Number(r.details.pre_harvest_interval_days)>0)
-  return campaignView(rows,year,parcelId).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
+  return campaignView(rows,year,parcelId,period).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
     const sameArea=treatment.productionUnits?.length && harvest.parcelId
       ? matchesNotebookParcel(treatment,harvest.parcelId)
       : harvest.details.field_row_id && treatment.details.field_row_id

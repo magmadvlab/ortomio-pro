@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {campaignYear,campaignPeriod,inCampaign,type CampaignStart} from '@/services/notebookCampaign'
 import { readFarmNotes,type FarmNote } from '@/services/notebookFarmNotes'
 import { planPages } from '@/services/cultivationPlan'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
@@ -24,8 +25,8 @@ type Dispatch = {
   destination: string; qualification: string; notes: string; share_notes: boolean
 }
 
-export function ProductionDispatches({ location, today, readOnly, plots }: {
-  location: NotebookLocation; today: string; readOnly: boolean; plots: Plot[]
+export function ProductionDispatches({ location, today, readOnly, plots, campaignStart }: {
+  location: NotebookLocation; campaignStart:CampaignStart; today: string; readOnly: boolean; plots: Plot[]
 }) {
   const { garden, year } = location
   const [view, setView] = useState<'farm' | 'in' | 'out' | 'new'>('farm')
@@ -78,9 +79,10 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
     row.parcel_ids ? row.parcel_ids.includes(plot.id) : row.field_row_id ? plot.field_row_id===row.field_row_id : !!row.zone_id && plot.zone_id===row.zone_id)
   const available = harvests.filter(row => row.harvest_date<=date && remaining(row)>0)
   const products = [...new Set([...harvests.map(row=>row.plant_name),...lines.map(row=>row.product)])].sort()
-  const years = [...new Set([String(year),...harvests.map(row=>row.harvest_date.slice(0,4)),...dispatches.map(row=>String(row.ddt_year))])].sort()
+  const years = [...new Set([String(year),...(view==='out'?dispatches.map(row=>String(row.ddt_year)):harvests.map(row=>String(campaignYear(row.harvest_date,campaignStart))))])].sort()
   const predicted = Math.max(0,...dispatches.filter(row=>String(row.ddt_year)===date.slice(0,4)).map(row=>row.ddt_number))+1
-  const farmRows = harvests.filter(row=>(!filters.year||row.harvest_date.startsWith(filters.year+'-'))
+  const harvestPeriod=filters.year ? campaignPeriod(Number(filters.year),campaignStart) : null
+  const farmRows = harvests.filter(row=>(!harvestPeriod||inCampaign(row.harvest_date,harvestPeriod))
     && (!filters.product||row.plant_name===filters.product) && (!filters.plot||sources(row).some(plot=>plot.id===filters.plot)))
   const outRows = dispatches.filter(row=>(!filters.year||String(row.ddt_year)===filters.year)
     && (!filters.ddt||(`${row.ddt_number}/${row.ddt_year}`).includes(filters.ddt))
@@ -190,7 +192,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
         {view==='out' && <label>DDT<input className={control} name="ddt" defaultValue={filters.ddt}/></label>}
         <label>Produzione agricola<select className={control} name="product" defaultValue={filters.product}><option value="">Qualsiasi</option>{products.map(product=><option key={product}>{product}</option>)}</select></label>
         <label>Unità produttiva<select className={control} name="plot" defaultValue={filters.plot}><option value="">Qualsiasi</option>{plots.map(plot=><option value={plot.id} key={plot.id}>{plot.name}</option>)}</select></label>
-        <label>Anno<select className={control} name="year" defaultValue={filters.year}><option value="">Qualsiasi</option>{years.map(value=><option key={value}>{value}</option>)}</select></label>
+        <label>{view==='out'?'Anno DDT':'Campagna'}<select className={control} name="year" defaultValue={filters.year}><option value="">Qualsiasi</option>{years.map(value=><option key={value}>{value}</option>)}</select></label>
         <button className={secondary}>Filtra tabella</button>
       </form>
       {view==='farm' ? <ul className="divide-y">
@@ -206,7 +208,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
             <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.source_key}>
               {line.product} · {line.quantity} {line.unit}{line.packages ? ` · ${line.packages} colli` : ''}
               <p>{[line.intended_use,line.variety,...line.parcel_names].filter(Boolean).join(' · ')}</p>
-              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:Number(line.harvest_on.slice(0,4)),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
+              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:campaignYear(line.harvest_on,campaignStart),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
                 Raccolta di origine · {line.harvest_on}
               </Link>
             </li>)}</ul>

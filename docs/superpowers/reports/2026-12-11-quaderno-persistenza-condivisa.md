@@ -160,3 +160,14 @@ Collaudo su Supabase locale con dati sintetici e app Next.js compilata. La migra
 - Build con TypeScript riuscita. Suite release con 762 test superati e zero saltati. Prova browser completa superata (`scripts/test-notebook-operation-flows.mjs`). SQL eseguito con `ON_ERROR_STOP=1` sui file `__tests__/precision-hub/notebookFertilization.sql` e `supabase/tests/notebook_farm_note.sql`.
 
 Rollback applicativo: ripristinare il client al commit base `6ff24ca6` e mantenere le colonne e i dati additivi. Conservare le superfici registrate, le note dei profili e le testate e righe DDT. L’intervento è rimasto nel checkout e nel database di collaudo locali.
+
+## Annata agraria · collaudo locale dell’11 dicembre 2026
+
+Base `9a1d7022`. La migrazione additiva `20261211150000` salva la decorrenza per orto con le autorizzazioni già applicate a `notebook_settings`. Gli orti esistenti partono dall’anno solare. Le date delle operazioni e le serie DDT conservano i valori registrati.
+
+- Prova in Chromium con app compilata e Supabase locale. In un orto sintetico, campagna 2024/25 dal 1 novembre 2024 al 31 ottobre 2025. La semina del 30 dicembre e la raccolta del 2 gennaio sono state registrate dal modulo e ritrovate insieme nel registro, nei costi, nella tabella delle statistiche e nell’Excel scaricato.
+- Verificati i file CSV, JSON, PDF standard e i prospetti PDF Piemonte SRA24 e Lombardia. Ciascuno include entrambe le operazioni una sola volta. Le righe di controllo del 31 ottobre 2024 e del 1 novembre 2025 risultano nelle rispettive campagne adiacenti.
+- La RPC di emissione ha assegnato 1/2024 e 2/2024 a dicembre, poi 1/2025 a gennaio. Ripetendo le tre richieste sono rimaste tre testate. Ripristinando l’anno solare dal pannello si separano nuovamente semina e raccolta. Le testate DDT sono risultate identiche prima e dopo il cambio.
+- Build Next.js con TypeScript riuscita. Suite release con 766 test superati e zero saltati, inclusi i limiti delle quattro decorrenze e il 29 febbraio. Superate le prove `scripts/test-notebook-campaign.mjs` e `scripts/test-notebook-operation-flows.mjs`.
+
+Rollback funzionale dal pannello scegliendo **Anno solare**. Per ripristinare il codice precedente mantenere la colonna additiva e le registrazioni. L’intervento e i test sono rimasti locali.

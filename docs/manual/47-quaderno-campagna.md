@@ -6,6 +6,8 @@ Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti e
 
 Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
 
+In **Impostazioni → Calendario della campagna** puoi mantenere l’anno solare oppure scegliere il 1 novembre, l’11 novembre o il 15 maggio come inizio dell’annata. Salva la scelta per l’orto. L’annata prende il nome dall’anno di chiusura. Ad esempio, con inizio il 1 novembre, la campagna **2024/2025** comprende le operazioni dal 1 novembre 2024 al 31 ottobre 2025 inclusi. Registro e costi usano queste date. Statistiche e stampe le propongono come periodo iniziale. Il progressivo DDT riparte a gennaio secondo la data di emissione.
+
 Le nove sezioni del Quaderno sono **Azienda**, **Piano di coltivazione**, **Magazzini**, **Monitoraggi**, **Operazioni**, **Rintracciabilità**, **Controlli**, **Stampe** ed **Elaborazioni**. **Riepilogo campagna** dà accesso ai totali dell’anno. In **Azienda** scegli la scheda da consultare o aggiornare, per esempio Operatori o Fornitori.
 
 Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.

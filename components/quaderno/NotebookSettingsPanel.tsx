@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import {campaignCalendars,type CampaignStart} from '@/services/notebookCampaign'
 import { readNotebookSettings, type NotebookSettings } from '@/services/notebookSettings'
 import { planClient } from './PlanList'
 import { FarmDispatchNotes } from './FarmDispatchNotes'
 import { primary, secondary } from './FarmProfileForm'
 
-export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:string;gardenName:string;readOnly:boolean}) {
+export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar}: {garden:string;gardenName:string;readOnly:boolean;onCalendar:(start:CampaignStart)=>void}) {
   const [values,setValues] = useState<NotebookSettings>()
   const [saved,setSaved] = useState<NotebookSettings>()
   const [error,setError] = useState('')
@@ -24,7 +25,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:stri
     return ()=>{current=false}
   },[garden,revision])
 
-  const changed=values&&saved&&(values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
+  const changed=values&&saved&&(values.campaign_start!==saved.campaign_start || values.print_areas!==saved.print_areas || values.print_water!==saved.print_water ||
     values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
   async function save(){
     if(!values||!changed||readOnly||saving.current)return
@@ -33,6 +34,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:stri
     try {
       const {error}=await planClient().from('notebook_settings').upsert({garden_id:garden,...values})
       if(error)throw error
+      onCalendar(values.campaign_start)
       setSaved(values)
       setNotice('Impostazioni salvate.')
     } catch {setError('Impossibile salvare le impostazioni. Riprova.')}
@@ -46,6 +48,11 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:stri
     {notice&&<p role="status">{notice}</p>}
     {!values&&!error&&<p role="status">Caricamento delle impostazioni…</p>}
     {values&&<form className="space-y-4" onSubmit={event=>{event.preventDefault();void save()}}>
+      <label className="block">Calendario della campagna<select disabled={readOnly||busy} value={values.campaign_start}
+        onChange={event=>{setNotice('');setValues({...values,campaign_start:event.target.value as CampaignStart})}}>
+        {Object.entries(campaignCalendars).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      </select></label>
+      <p className="text-sm">La campagna prende il nome dall’anno in cui termina. I DDT seguono l’anno della data di emissione.</p>
       <fieldset className="space-y-3 rounded-xl border p-4" disabled={readOnly||busy}>
         <legend className="px-1 font-semibold">Stampe</legend>
         <label className="block"><input type="checkbox" checked={values.print_areas}

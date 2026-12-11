@@ -49,3 +49,7 @@ Un’irrigazione registrata nel Quaderno deve comparire una volta nei costi dell
 L’operatore può dichiarare la superficie totale effettiva in metri quadrati sulle operazioni con appezzamenti e sulle concimazioni. Una concimazione con più prodotti costituisce un solo intervento. Nei PDF del Quaderno, Piemonte e Lombardia, il riepilogo opzionale distingue i passaggi lavorati dalla superficie di terreno interessato dagli interventi misurati. Le sovrapposizioni parziali indeterminate restano esplicite.
 
 La nota predefinita appartiene al profilo aziendale, condiviso fra gli orti collegati. Una nuova partita ne riceve una copia modificabile prima dell’emissione. Negli orti con più aziende il compilatore sceglie il testo da utilizzare. La nota e la scelta di condivisione vengono salvate con il DDT.
+
+## Annata agraria
+
+Ogni orto sceglie fra anno solare e annate con inizio il 1 novembre, l’11 novembre o il 15 maggio. L’anno identificativo è quello di chiusura. I due estremi del periodo sono inclusivi. Il criterio si applica alle operazioni datate, ai costi, al periodo iniziale delle statistiche e degli export. Le date salvate e i progressivi DDT restano indipendenti dalla preferenza. La copia privata continua a comprendere tutte le campagne.

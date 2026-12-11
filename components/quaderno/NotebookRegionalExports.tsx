@@ -1,17 +1,18 @@
 'use client'
 
+import type {CampaignPeriod} from '@/services/notebookCampaign'
 import { useState } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import { regionalNotebookPrintProfiles, type RegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
 import { control, primary, secondary } from './FarmProfileForm'
 import { useProductionCycles } from './useProductionCycles'
 
-export function NotebookRegionalExports({garden,year,parcel}: {garden:string;year:number;parcel:string}) {
+export function NotebookRegionalExports({garden,period,parcel}: {garden:string;period:CampaignPeriod;parcel:string}) {
   const { user } = useAuth()
   const registry = useProductionCycles(garden,user?.id)
   const [region,setRegion] = useState<RegionalNotebookPrintProfile>('piemonte-sra24')
-  const [from,setFrom] = useState(year+'-01-01')
-  const [to,setTo] = useState(year+'-12-31')
+  const [from,setFrom] = useState(period.from)
+  const [to,setTo] = useState(period.to)
   const [query,setQuery] = useState('')
   const [selected,setSelected] = useState<string[]>([])
   const valid = !!from && !!to && from <= to
