@@ -103,7 +103,7 @@ export function NotebookSettingsPanel({garden,gardenName,readOnly,onCalendar,onS
           {' '}Includi gli apporti di azoto, fosforo e potassio per ettaro nelle stampe delle concimazioni</label>
         <label className="block"><input type="checkbox" checked={values.print_areas}
           onChange={event=>{setNotice('');setValues({...values,print_areas:event.target.checked})}}/>
-          {' '}Includi il riepilogo delle superfici nel PDF del Quaderno e nei prospetti Piemonte e Lombardia</label>
+          {' '}Includi il riepilogo delle superfici nelle stampe del Quaderno</label>
         <label className="block"><input type="checkbox" checked={values.print_water}
           onChange={event=>{setNotice('');setValues({...values,print_water:event.target.checked})}}/>
           {' '}Includi i volumi d’acqua nel registro delle operazioni nei PDF</label>

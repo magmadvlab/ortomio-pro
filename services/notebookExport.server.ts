@@ -241,7 +241,7 @@ export type NotebookPdfSection = { title: string; rows: string[][] }
 
 const pdfWaterColumns = new Set(['sprayVolume','operationWaterDetails','mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true, printNpk = true) {
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true, printAreas = true, printNpk = true, areaRows=envelope.rows) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -281,8 +281,8 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
   }
   for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
   if (profile?.sectionsOnly) return new Uint8Array(pdf.output('arraybuffer'))
-  if (!profile && printAreas && envelope.dataset==='campaign_notebook') {
-    const areas=notebookAreaReport(envelope.rows)
+  if (printAreas && (envelope.dataset==='campaign_notebook' || envelope.dataset==='phyto_register_eu')) {
+    const areas=notebookAreaReport(areaRows)
     if(areas)sectionRows(areas.title,areas.rows)
   }
   if (printNpk && envelope.dataset==='campaign_notebook') {

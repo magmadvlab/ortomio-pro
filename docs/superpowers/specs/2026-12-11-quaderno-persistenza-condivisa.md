@@ -113,3 +113,7 @@ La visibilità predefinita della nota sui nuovi DDT è configurabile per orto. L
 ### Volumi d’acqua nelle stampe
 
 Usare la preferenza condivisa print_water, attiva per default, anche nei prospetti con sezioni personalizzate. Stampare i volumi nelle unità originarie. La preferenza riguarda la presentazione dei dati strutturati e mantiene visibili le operazioni, i prodotti e i dosaggi. Le note libere rimangono integrali.
+
+### Somma delle superfici visualizzate in stampa
+
+Il riepilogo dei registri delle operazioni usa gli stessi interventi del prospetto, compresi quelli rappresentati nelle sue sezioni dedicate. Ogni registrazione contribuisce una volta alla superficie lavorata. Il terreno interessato resta distinto dai passaggi. Nei PDF regionali si applicano periodo, appezzamento e selezione delle unità visibili dopo la ricerca. Nel prospetto catastale si sommano le particelle registrate visualizzate, a prescindere dal numero di assegnazioni.

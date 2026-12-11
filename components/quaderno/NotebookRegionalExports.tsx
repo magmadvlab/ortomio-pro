@@ -20,7 +20,7 @@ export function NotebookRegionalExports({garden,period,parcel}: {garden:string;p
     cycle.fields.end>=from && cycle.fields.start<=to) : []
   const visible = eligible.filter(cycle => [cycle.fields.name,cycle.fields.code,cycle.fields.crop,cycle.fields.variety]
     .some(value=>value?.toLocaleLowerCase('it').includes(query.trim().toLocaleLowerCase('it'))))
-  const ids = eligible.filter(cycle=>selected.includes(cycle.id)).map(cycle=>cycle.id)
+  const ids = visible.filter(cycle=>selected.includes(cycle.id)).map(cycle=>cycle.id)
   const params = new URLSearchParams({dataset:'campaign_notebook',profile:region,garden_id:garden,from,to})
   for (const id of ids) params.append('cycle',id)
 

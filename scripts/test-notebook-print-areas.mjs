@@ -1,0 +1,119 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
+import {createClient} from '@supabase/supabase-js'
+
+const api=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
+const app=new URL(process.env.NOTEBOOK_TEST_ORIGIN??'http://127.0.0.1:54830')
+for(const url of [api,app])assert.equal(url.hostname,'127.0.0.1')
+const db=createClient(api.origin,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+const admin=createClient(api.origin,process.env.SUPABASE_SERVICE_ROLE_KEY)
+const owner='00000000-0000-4000-8000-000000000001'
+const garden=randomUUID(), plot=randomUUID()
+const ok=async query=>{const {data,error}=await query;assert.equal(error,null);return data}
+const auth=await ok(db.auth.signInWithPassword({email:'qdc1@example.invalid',password:'isolated-test-only-2027!'}))
+assert.equal(auth.user.id,owner)
+await ok(admin.from('gardens').insert({id:garden,user_id:owner,name:'Prova somma superfici '+garden.slice(0,8)}))
+
+const south=randomUUID()
+await ok(admin.from('farm_parcels').insert([[plot,'Nord',2],[south,'Sud',0.5]].map(([id,name,area_ha])=>({
+  id,name,area_ha,garden_id:garden,farm_id:owner,source:'manual'
+}))))
+const cycles=['Nord A','Nord B','Sud A'].map((name,i)=>({id:randomUUID(),garden_id:garden,
+  parcel_id:i===2?south:plot,campaign:2025,cultivated_ha:i===2?0.5:1,
+  fields:{name,crop:'Orzo',start:'2025-01-01',end:'2025-12-31'}}))
+await ok(admin.from('notebook_production_cycles').insert(cycles))
+await ok(db.rpc('save_notebook_cadastre',{p_garden:garden,p_row:{id:randomUUID(),municipality:'Matera',
+  sheet:'9',number:'13',area:2,allocations:cycles.slice(0,2).map(c=>({cycleId:c.id,area:1}))}}))
+const passes=[
+  [plot,'2025-04-04',20000,'Passaggio Nord uno'],[plot,'2025-04-05',20000,'Passaggio Nord due'],
+  [south,'2025-04-05',5000,'Passaggio Sud'],[plot,'2025-05-01',4000,'Parziale uno'],
+  [plot,'2025-05-02',4000,'Parziale due']]
+await ok(db.from('notebook_operation_records').insert(passes.map(([parcel,date,area,note])=>({
+  garden_id:garden,occurred_on:date,operation:'Lavorazioni',parcel_ids:[parcel],notes:note,
+  details:{method:'Erpicatura',effectiveAreaSqm:area}
+}))))
+await ok(db.from('treatment_register').insert({garden_id:garden,user_id:owner,treatment_date:'2025-06-01',crop_name:'Orzo',
+  product_name:'Trattamento selezionato',parcel_id:plot,production_unit_ids:[plot],dosage:2,dosage_unit:'kg_per_ha',area_treated:3000}))
+const snapshot=()=>ok(db.from('notebook_operation_records').select('*').eq('garden_id',garden).order('id'))
+const original=await snapshot()
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
+try{
+  const ctx=await browser.newContext({serviceWorkers:'block'})
+  await ctx.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
+  await ctx.addCookies([{name:'sb-access-token',value:auth.session.access_token,url:app.origin}])
+  await ctx.addInitScript(s=>localStorage.setItem('sb-127-auth-token',JSON.stringify(s)),auth.session)
+  const page=await ctx.newPage()
+
+  const open=(tab,detail='')=>page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year:'2025',tab,detail}))
+  const toggle=page.getByLabel(/Includi il riepilogo delle superfici/)
+  const pdf=async url=>{
+    const response=await ctx.request.get(new URL(url,app).href)
+    assert.equal(response.status(),200)
+    return execFileSync('pdftotext',['-layout','-','-'],{input:await response.body(),encoding:'utf8'}).replace(/\s+/g,' ')
+  }
+  function totals(text,enabled,worked,count,unique){
+    assert.equal(text.includes('Superfici degli interventi'),enabled,text)
+    if(enabled){
+      assert.ok(text.includes(worked+' ha · '+count+' interventi con superficie registrata'),text)
+      assert.ok(text.includes('Terreno interessato dagli interventi '+unique),text)
+    }
+  }
+  await open('Impostazioni')
+  await toggle.waitFor()
+  assert.equal(await toggle.isChecked(),true)
+  for(const enabled of [true,false,true]){
+    await open('Impostazioni')
+    await toggle.waitFor()
+    if((await toggle.isChecked())!==enabled){
+      await toggle.setChecked(enabled)
+      await page.getByRole('button',{name:'Salva impostazioni'}).click()
+      await page.getByText('Impostazioni salvate.').waitFor()
+      await page.reload()
+      await toggle.waitFor()
+      assert.equal(await toggle.isChecked(),enabled)
+    }
+    const params=new URLSearchParams({dataset:'campaign_notebook',garden_id:garden,from:'2025-04-01',to:'2025-04-30'})
+    for(const profile of ['','tracciatura-operazioni','basilicata-sra01','sqnpi','catasto-rotazioni']){
+      if(profile)params.set('profile',profile)
+      const text=await pdf('/api/export/pdf?'+params)
+      if(profile==='catasto-rotazioni'){
+        assert.equal(text.includes('Riepilogo delle superfici catastali'),enabled)
+        if(enabled)assert.ok(text.includes('Superficie delle particelle registrate 2 ha'),text)
+      } else {
+        totals(text,enabled,'4,5',3,'2,5 ha')
+        assert.ok(text.includes('Passaggio Sud')&&!text.includes('Parziale uno'),text)
+      }
+    }
+    const phyto=await pdf('/api/export/pdf?'+new URLSearchParams({dataset:'phyto_register_eu',garden_id:garden,from:'2025-06-01',to:'2025-06-01'}))
+    totals(phyto,enabled,'0,3',1,'0,3 ha')
+    assert.ok(phyto.includes('Trattamento selezionato'),phyto)
+    await open('Elaborazioni','regione')
+    const form=page.locator('section').filter({has:page.getByRole('heading',{name:'Esportazioni Regione',exact:true})}).last()
+    const from=form.getByLabel('Dal',{exact:true}), to=form.getByLabel('Al',{exact:true})
+    await from.fill('2025-04-01')
+    await to.fill('2025-04-30')
+    for(const c of cycles)await form.getByLabel(new RegExp(c.fields.name)).check()
+    const link=form.getByRole('link',{name:'Genera prospetto PDF'})
+    const search=form.getByRole('searchbox')
+    for(const region of ['piemonte-sra24','lombardia']){
+      await form.getByRole('combobox',{name:/^Regione/}).selectOption(region)
+      await search.fill('')
+      totals(await pdf(await link.getAttribute('href')),enabled,'4,5',3,'2,5 ha')
+      await search.fill('Nord')
+      const filtered=await pdf(await link.getAttribute('href'))
+      totals(filtered,enabled,'4',2,'2 ha')
+      assert.ok(!filtered.includes('Passaggio Sud')&&filtered.includes('Passaggio Nord due'),filtered)
+    }
+    await to.fill('2025-05-02')
+    await from.fill('2025-05-01')
+    const partial=await pdf(await link.getAttribute('href'))
+    totals(partial,enabled,'0,8',2,'Non determinabile')
+    assert.ok(!partial.includes('Passaggio Nord uno')&&partial.includes('Parziale due'),partial)
+    await search.fill('inesistente')
+    assert.equal(await link.count(),0)
+    assert.deepEqual(await snapshot(),original)
+  }
+  console.log('PASS preferenza accesa/spenta/riaccesa, intervalli e ricerca, due cicli sovrapposti, due appezzamenti, sovrapposizione incerta e totale catastale.')
+}finally{await browser.close()}

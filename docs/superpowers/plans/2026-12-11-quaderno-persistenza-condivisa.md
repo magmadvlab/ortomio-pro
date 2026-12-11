@@ -103,3 +103,7 @@ Collegare la preferenza del Quaderno alla nuova partita e riutilizzare i campi p
 ### Volumi d’acqua nelle stampe
 
 Collaudare da browser la preferenza esistente nei due stati e dopo la riattivazione. Confrontare PDF standard, regionali, tracciatura e PDF incluso nello ZIP con irrigazioni, trattamenti e concimazioni registrati. Verificare anche la stampa delle schede di trattamento.
+
+### Somma delle superfici visualizzate in stampa
+
+Collaudare attivazione, disattivazione e riattivazione da browser, due appezzamenti, passaggi ripetuti, cicli sovrapposti, restrizione per nome e data, sovrapposizione parziale ignota e totale catastale con più assegnazioni.

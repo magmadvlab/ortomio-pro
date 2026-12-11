@@ -74,6 +74,8 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       (!sra01 || row.operation!=='Irrigazioni') && within(row.occurred_on,period)).map(row=>[
       text(row.occurred_on),Array.isArray(row.parcel_ids)?row.parcel_ids.map(id=>plotNames.get(id)??id).join(', '):'',text(row.operation),
       join(...Object.entries((row.details??{}) as Row).flatMap(([field,value])=>{
+        if(field==='effectiveAreaSqm')return ['Superficie effettiva '+value+' m²']
+        if(field==='wholeParcel')return []
         if(isOperationWaterField(field)){
           if(!printWater || value==null)return []
           const label=notebookOperationForms[String(row.operation)]?.fields.find(([key])=>key===field)?.[1]
@@ -133,6 +135,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       return [text(row.occurred_on),Array.isArray(row.parcel_ids) ? row.parcel_ids.map(id => plotNames.get(id) ?? id).join(', ') : '',
         text(details.method || row.operation),join(
           bbchCode(details.bbchStage) && 'BBCH '+bbchCode(details.bbchStage),
+          details.effectiveAreaSqm!=null && 'Superficie effettiva '+details.effectiveAreaSqm+' m²',
           printWater && details.waterRate != null && `${details.waterRate} m³/ha`,
           printWater && details.waterTotal != null && `${details.waterTotal} m³`,
           details.localized && 'Irrigazione localizzata',

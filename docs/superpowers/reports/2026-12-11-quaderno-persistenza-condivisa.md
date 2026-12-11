@@ -335,3 +335,13 @@ Riutilizzata la preferenza per orto `print_water`. Corrette le sezioni personali
 **Confronto con i dati registrati.** Controllati valore e unità: irrigazione 13,75 m³/ha e 26,25 m³ totali, storico 1567 L, trattamento 8,25 hL/ha e 1,65 hL totali con 171 L di miscela, concimazione 317 L/ha e 157 L totali. Le informazioni strutturate sui volumi erano assenti a preferenza spenta e tornavano corrette alla riattivazione. Verificata la permanenza delle operazioni nei PDF e confrontate tutte le colonne delle righe nei quattro registri sorgente.
 
 Build e 784 test di rilascio superati. Rieseguito anche il collaudo delle schede prima e dopo rettifica, inclusa la distinzione tra volume zero e dato assente. Per il rollback è sufficiente ripristinare il codice precedente. Nessuna migrazione o conversione dei dati.
+
+### Somma delle superfici visualizzate in stampa
+
+Riutilizzata la preferenza per orto `print_areas`. Il riepilogo delle operazioni considera anche le registrazioni stampate in sezioni dedicate. Nei prospetti regionali la ricerca restringe i cicli inclusi nel PDF. Nel prospetto catastale il totale somma ciascuna particella registrata una volta.
+
+**Attivazione e disattivazione.** Eseguito `scripts/test-notebook-print-areas.mjs` nell’app compilata con Supabase locale. Verificati stato iniziale attivo, disattivazione e riattivazione da browser, persistenza dopo ricarica, presenza delle operazioni con riepilogo spento e identità delle righe di origine.
+
+**Filtri e conteggi.** In aprile, due passaggi su Nord (2 ha) e uno su Sud (0,5 ha) hanno restituito 4,5 ha lavorati e 2,5 ha di terreno. Ricercando Nord dopo aver selezionato tutti e tre i cicli, i due cicli sovrapposti di Nord hanno restituito 4 ha lavorati e 2 ha di terreno. Una ricerca senza corrispondenze ha disabilitato la generazione. Limitando il periodo a maggio, due interventi parziali da 0,4 ha hanno restituito 0,8 ha lavorati e terreno non determinabile.
+
+Verificati Quaderno, tracciatura, Basilicata SRA01, SQNPI, Piemonte, Lombardia, registro fitosanitario (0,3 ha) e Catasto (2 ha con due assegnazioni da 1 ha). Build e 784 test di rilascio superati. Rieseguita anche la regressione degli apporti NPK con più prodotti e cicli sovrapposti. Il rollback richiede solo il ripristino del codice precedente.

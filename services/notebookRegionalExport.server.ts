@@ -40,6 +40,9 @@ export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: E
   })
   const nutrients=printNpk?notebookNutrientReport(areaEntries):null
   const summary=printAreas?notebookAreaReport(areaEntries):null
+  if(summary && areaEntries.some(entry=>entry.outsideSelection)){
+    summary.rows.push(['','','Limite del totale','Sono esclusi gli interventi con superficie non ripartita sui cicli selezionati.'])
+  }
   return {
     title: 'Prospetto OrtoMio per ' + regionalNotebookPrintProfiles[profile],
     sectionsOnly: true,
