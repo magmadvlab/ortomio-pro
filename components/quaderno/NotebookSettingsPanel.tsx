@@ -1,0 +1,60 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { readNotebookSettings, type NotebookSettings } from '@/services/notebookSettings'
+import { planClient } from './PlanList'
+import { primary, secondary } from './FarmProfileForm'
+
+export function NotebookSettingsPanel({garden,gardenName,readOnly}: {garden:string;gardenName:string;readOnly:boolean}) {
+  const [values,setValues] = useState<NotebookSettings>()
+  const [saved,setSaved] = useState<NotebookSettings>()
+  const [error,setError] = useState('')
+  const [notice,setNotice] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [revision,retry] = useState(0)
+  const saving = useRef(false)
+  useEffect(()=>{
+    let current=true
+    async function load(){
+      const settings=await readNotebookSettings(planClient(),garden)
+      if(current){setValues(settings);setSaved(settings)}
+    }
+    void load().catch(()=>{if(current)setError('Impossibile leggere le impostazioni del Quaderno.')})
+    return ()=>{current=false}
+  },[garden,revision])
+
+  const changed=values&&saved&&(values.print_water!==saved.print_water ||
+    values.sqnpi_sra01_heading!==saved.sqnpi_sra01_heading)
+  async function save(){
+    if(!values||!changed||readOnly||saving.current)return
+    saving.current=true
+    setBusy(true);setError('');setNotice('')
+    try {
+      const {error}=await planClient().from('notebook_settings').upsert({garden_id:garden,...values})
+      if(error)throw error
+      setSaved(values)
+      setNotice('Impostazioni salvate.')
+    } catch {setError('Impossibile salvare le impostazioni. Riprova.')}
+    finally {saving.current=false;setBusy(false)}
+  }
+  return <section className="space-y-4">
+    <h2 className="text-xl font-semibold">Impostazioni del Quaderno</h2>
+    <p className="text-sm">Orto selezionato · {gardenName}</p>
+    {readOnly&&<p className="text-sm">Orto archiviato. Le impostazioni sono consultabili.</p>}
+    {error&&<p role="alert">{error} {!values&&<button className={secondary} onClick={()=>{setError('');retry(n=>n+1)}}>Riprova</button>}</p>}
+    {notice&&<p role="status">{notice}</p>}
+    {!values&&!error&&<p role="status">Caricamento delle impostazioni…</p>}
+    {values&&<form className="space-y-4" onSubmit={event=>{event.preventDefault();void save()}}>
+      <fieldset className="space-y-3 rounded-xl border p-4" disabled={readOnly||busy}>
+        <legend className="px-1 font-semibold">Stampe</legend>
+        <label className="block"><input type="checkbox" checked={values.print_water}
+          onChange={event=>{setNotice('');setValues({...values,print_water:event.target.checked})}}/>
+          {' '}Includi i volumi d’acqua nel registro delle operazioni nei PDF</label>
+        <label className="block"><input type="checkbox" checked={values.sqnpi_sra01_heading}
+          onChange={event=>{setNotice('');setValues({...values,sqnpi_sra01_heading:event.target.checked})}}/>
+          {' '}Aggiungi l’intestazione SRA01 / ACA01 – Produzione integrata al prospetto SQNPI</label>
+      </fieldset>
+      {!readOnly&&<button className={primary} disabled={busy||!changed}>Salva impostazioni</button>}
+    </form>}
+  </section>
+}

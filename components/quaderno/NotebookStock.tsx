@@ -16,16 +16,19 @@ import { productUsage, stockAlerts, visibleLots } from '@/services/notebookStock
 import type { PhytoInventoryItemDB } from '@/types'
 import { control, primary, secondary } from './FarmProfileForm'
 import { StockLedger, WithdrawStock } from './StockMovements'
+import { StockHistory } from './StockHistory'
 import { StockReceipt } from './StockReceipt'
 import { PlanList, planClient } from './PlanList'
 
 const tabs = {
-  agrofarmaci: 'Giacenze agrofarmaci',
-  carichi: 'Carichi',
-  scarichi: 'Scarichi manuali',
-  scadenze: 'Revoche e scadenze',
-  anno: 'Impieghi per anno',
-  campo: 'Impieghi per unità produttiva',
+  carichi: 'Elenco carichi',
+  'nuovo-carico': 'Nuovo carico in magazzino',
+  scarichi: 'Elenco scarichi',
+  'nuovo-scarico': 'Nuovo scarico da magazzino',
+  agrofarmaci: 'Visualizza giacenze agrofarmaci',
+  scadenze: 'Giacenze revocate o scadute',
+  anno: 'Quantitativi impiegati per anno',
+  campo: 'Quantitativi per unità produttiva',
 } as const
 
 export function NotebookStock({
@@ -137,7 +140,7 @@ export function NotebookStock({
         <FertilizerStock garden={garden} today={today} year={year} />
       ) : (
         <>
-          <h3 className="font-semibold">Magazzino fitosanitari</h3>
+          <h3 className="font-semibold">Magazzino agrofarmaci</h3>
           <nav aria-label="Operazioni agrofarmaci" className="flex flex-wrap gap-2">
             {Object.entries(tabs).map(([id, title]) => (
               <Link
@@ -150,7 +153,7 @@ export function NotebookStock({
               </Link>
             ))}
           </nav>
-          {(section === 'agrofarmaci' || section === 'carichi') && (
+          {section === 'nuovo-carico' && (
             <>
               <Link
                 className="underline"
@@ -163,6 +166,8 @@ export function NotebookStock({
           )}
           {section === 'agrofarmaci' && (
             <>
+              <StockHistory garden={garden} today={today}/>
+              <h4 className="font-semibold">Giacenze attuali</h4>
               <label className="block">
                 Cerca prodotto, lotto, sostanza attiva o settore
                 <input
@@ -204,14 +209,16 @@ export function NotebookStock({
             </>
           )}
           {section === 'carichi' && <StockLedger garden={garden} year={year} receipts />}
-          {section === 'scarichi' && (
-            <>
+          {section === 'nuovo-scarico' && (
               <WithdrawStock
                 garden={garden}
                 items={items}
                 today={today}
                 onSaved={(date) => onSaved('scarichi', date)}
               />
+          )}
+          {section === 'scarichi' && (
+            <>
               <StockLedger garden={garden} year={year} receipts={false} />
               <Link
                 href={notebookHref({ ...location, tab: 'Trattamenti', detail: '' })}

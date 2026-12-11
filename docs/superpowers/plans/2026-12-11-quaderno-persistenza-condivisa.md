@@ -20,3 +20,7 @@ Il verbale P0 identifica ruoli, assegnazioni e titolarità già presenti. L’ac
 La prova SQL parte da fixture minime in un cluster nuovo e da una copia del solo schema Supabase locale per l’upgrade. Il ripristino di un backup viene verificato su un database distinto. I test di regressione della landing seguono il design attuale su richiesta esplicita. Il blocco storico esterno al Quaderno è riportato nel verbale.
 
 P0–P9 verificati. La [PR draft #186](https://github.com/magmadvlab/ortomio-pro/pull/186) contiene verbale, esiti dei test e procedura di rollback.
+
+## Consolidamento con le produzioni in ingresso e le elaborazioni
+
+Completato il consolidamento di `9df48f90` (#185) sul branch della #186. Risolti i tre conflitti nel Catasto e nelle esportazioni, verificato lo schema pilota e quello normalizzato, ripetuti i test di release, SQL e browser. Gli esiti sono nel verbale di collaudo. La #182 riguarda la campagna commerciale.

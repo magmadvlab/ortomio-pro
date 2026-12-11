@@ -81,3 +81,16 @@ Prova distinta della cronologia integrale su uno stack vuoto
 Applying migration 20260111000000_integrate_plant_row_tracking.sql...
 ERROR: relation "individual_plants" does not exist (SQLSTATE 42P01)
 Il collaudo concordato parte dai prerequisiti del Quaderno.
+
+Consolidamento della PR #185 (9df48f90) nella #186, 11 dicembre 2026
+npm run test:release               758 pass, 0 fail, 0 skipped
+npm run type-check                 exit 0
+npm run build                      exit 0, 186 pagine statiche generate
+npm run lint                       exit 0, 0 errori, 635 avvisi
+PostgreSQL 18                      PASS test-notebook-registers.py, concorrenza, backup/ripristino
+Supabase PostgreSQL 17             PASS sei supabase/tests/notebook_*.sql e dieci regressioni transazionali precision-hub
+Database separato PG17             PASS notebookProductionReceipts.sql, migrazioni pilota 245000 e 245500
+Schema già normalizzato PG17       PASS entrambe le migrazioni pilota con conservazione del registro condiviso
+notebook_production_copy.sql       DO / ROLLBACK su PG17 e PG18, replay partite e CSV, tenant, ZIP
+Chromium, build locale             PASS script test-notebook-browser.mjs su quattro account e landing anonima
+Profili PDF via HTTP/pdftotext     PASS catasto-rotazioni, contoterzisti, piemonte-sra24, lombardia

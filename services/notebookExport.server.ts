@@ -216,7 +216,9 @@ const columns:Record<string,string>={
 
 export type NotebookPdfSection = { title: string; rows: string[][] }
 
-export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string}) {
+const pdfWaterColumns = new Set(['mixtureLiters','waterApplicationMode','waterVolumeHlPerHa','totalWaterHl','declaredWaterVolume','declaredTotalWater'])
+
+export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sections:NotebookPdfSection[];irrigationSection?:string;sectionsOnly?:boolean}, printWater = true) {
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'})
   const widths=[27,52,54,140]
   let y=0
@@ -255,6 +257,7 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
     }
   }
   for (const section of profile?.sections ?? []) sectionRows(section.title,section.rows)
+  if (profile?.sectionsOnly) return new Uint8Array(pdf.output('arraybuffer'))
   for (const section of envelope.registers??[]) sectionRows(section.title,section.rows)
   if (!profile && !envelope.rows.length && !envelope.registers?.length) header('Nessuna registrazione nel periodo')
   const measureSections: Record<string,string> = {
@@ -263,10 +266,11 @@ export function notebookPdf(envelope:ExportEnvelope, profile?: {title:string;sec
   }
   for(const kind of kinds) {
     const rows=envelope.rows.filter(row=>row.kind===kind)
-    if(!profile&&!rows.length)continue
+    if (!rows.length && (!profile || (kind === 'Irrigazione' && profile.irrigationSection))) continue
     sectionRows((profile?measureSections[kind]:kind)+' ('+rows.length+')',rows.map(row=>[
       String(row.date),[row.parcel,row.crop].filter(Boolean).join(' / '),String(row.title),
-      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='')
+      Object.entries(columns).filter(([key])=>row[key]!=null && row[key]!=='' &&
+        (printWater || (!pdfWaterColumns.has(key) && !(row.kind==='Irrigazione' && (key==='quantity'||key==='unit')))))
         .map(([key,label])=>label+' '+exportPdfValue(key,row[key])).join('  |  '),
     ]))
   }

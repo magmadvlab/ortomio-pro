@@ -29,6 +29,9 @@ def test_cluster(directory):
         if query("select current_setting('data_directory') where inet_server_addr() is null") != str(data):
             raise RuntimeError("Unexpected database")
         files = [ROOT / "supabase/tests/fixtures" / name for name in ("notebook_shared.sql", "notebook_stock_base.sql", "notebook_planning_base.sql")]
+        files += [ROOT / "supabase/migrations" / name for name in (
+            "20261209243000_notebook_production_receipts.sql", "20261209244000_notebook_crop_plan_imports.sql",
+            "20261209251000_notebook_settings.sql")]
         files += sorted(p for p in (ROOT / "supabase/migrations").glob("20261211*.sql") if p.name[:14] >= "20261211103000")
         files += sorted((ROOT / "supabase/tests").glob("notebook_*.sql"))
         subprocess.run([*psql, '-f', ROOT / '__tests__/precision-hub/farmRegistry.sql'], env=ENV, check=True)

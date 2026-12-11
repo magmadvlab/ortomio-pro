@@ -133,6 +133,18 @@ try {
     assert.ok(printed.includes('Rotazioni catastali'),format+' rotations')
     assert.ok(printed.includes('Aree omogenee di fertilizzazione'),format+' fertilization')
   }
+  for (const profile of ['catasto-rotazioni','contoterzisti','piemonte-sra24','lombardia']) {
+    const params=new URLSearchParams({dataset:'campaign_notebook',garden_id:garden(1),from:'2027-01-01',to:'2027-12-31',profile})
+    if (['piemonte-sra24','lombardia'].includes(profile)) params.set('cycle',garden(1))
+    const response=await owner.context.request.get(app.origin+'/api/export/pdf?'+params)
+    assert.equal(response.status(),200,profile)
+    const printed=execFileSync('pdftotext',['-layout','-','-'],{input:await response.body(),encoding:'utf8'})
+    if (profile==='catasto-rotazioni') {
+      assert.ok(printed.includes(marker) && printed.includes('ha assegnati') && printed.includes('Rotazioni catastali'))
+    } else {
+      assert.ok(!printed.includes(marker),profile+' contains an unrelated register')
+    }
+  }
   const backup=await owner.context.request.get(app.origin+'/api/export/zip?garden_id='+garden(1))
   assert.equal(backup.status(),200)
   const files=unzipSync(await backup.body())

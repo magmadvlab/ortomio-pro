@@ -28,3 +28,7 @@ Una delega richiede un membro attivo, un ruolo nella stessa organizzazione, un�
 Il prospetto PDF e le esportazioni con registri includono le fonti condivise. Il catasto è indicato come attuale. Le rotazioni riportano la campagna storica. La copia ZIP privata conserva anche dati strutturati e copie di recupero. Il collaudo interessa i prerequisiti del Quaderno, come concordato l’11 dicembre. Il verbale registra l’esito distinto della ricostruzione dell’intera piattaforma.
 
 Consegna P9 completata nella [PR draft #186](https://github.com/magmadvlab/ortomio-pro/pull/186).
+
+## Consolidamento con le produzioni in ingresso e le elaborazioni
+
+La PR #186 comprende le produzioni in ingresso, gli import CSV del piano, le impostazioni, le elaborazioni e i profili di stampa della #185. La stampa Catasto usa particelle e assegnazioni canoniche e include le rotazioni salvate. I prospetti regionali restano circoscritti alle unità selezionate. La copia ZIP comprende anche partite in ingresso, storico importazioni e impostazioni dell’orto.

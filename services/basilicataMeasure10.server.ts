@@ -1,5 +1,6 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { isNotebookFertilizationDetails } from './notebookFertilizationService'
 import { planPages } from './cultivationPlan'
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import type { NotebookPdfSection } from './notebookExport.server'
@@ -32,7 +33,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     return values
   }
 
-  const [plots,farms,cycles,equipment,stock,fertilizerStock,phytoMoves,fertilizerMoves,operations,documents] = await Promise.all([
+  const [plots,farms,cycles,equipment,stock,fertilizerStock,phytoMoves,fertilizerMoves,operations,documents,fertilizations] = await Promise.all([
     rows('farm_parcels','id,farm_id,name,cadastral_municipality,sheet,parcel,subparcel,area_ha'),
     rows('farm_profiles','id,legal_name,cuaa','user_id'),
     rows('notebook_production_cycles','id,parcel_id,cultivated_ha,fields,protocol_changes'),
@@ -43,6 +44,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     rows('notebook_fertilizer_movements','id,inventory_id,payload', 'garden_id', true),
     rows('notebook_operation_records','id,operation,occurred_on,parcel_ids,details,notes'),
     sra01 ? rows('notebook_documents','id,title,category,campaign,valid_from,valid_until') : Promise.resolve([]),
+    sra01 ? rows('fertilizer_application_logs','id,application_date,fertilizer_name,dosage,dosage_unit,nitrogen_n,phosphorus_p,potassium_k,area_applied,notebook_details') : Promise.resolve([]),
   ])
   const plotNames = new Map(plots?.map(plot=>[plot.id,plot.name]))
   const farmIds = new Set(plots?.map(plot=>plot.farm_id))
@@ -66,7 +68,8 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       return [[text(fields.start),text(plotNames.get(cycle.parcel_id)),join(fields.crop,fields.variety),
         join(fields.end&&'Fine '+fields.end,fields.planting&&'Impianto '+fields.planting,cycle.cultivated_ha+' ha',sra01&&fields.protocol&&'Protocollo '+fields.protocol)]]
     })},
-    { title: 'Operazioni colturali integrative', rows:(operations??[]).filter(row=>row.operation!=='Calcola botte' && row.operation!=='Smaltimento rifiuti' && within(row.occurred_on,period)).map(row=>[
+    { title: 'Operazioni colturali integrative', rows:(operations??[]).filter(row=>row.operation!=='Calcola botte' && row.operation!=='Smaltimento rifiuti' &&
+      (!sra01 || row.operation!=='Irrigazioni') && within(row.occurred_on,period)).map(row=>[
       text(row.occurred_on),Array.isArray(row.parcel_ids)?row.parcel_ids.map(id=>plotNames.get(id)??id).join(', '):'',text(row.operation),
       join(...Object.entries((row.details??{}) as Row).map(([field,value])=>field+': '+String(value)),row.notes),
     ])},
@@ -86,6 +89,49 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       text(row.last_calibration_date),'',text(row.name),join(row.type,row.plate_or_serial,row.calibration_months&&row.calibration_months+' mesi'),
     ])},
   ]
+  if (sra01) sections.push({
+    title: 'Registro delle fertilizzazioni - dettaglio per prodotto',
+    rows: (fertilizations ?? []).filter(row => within(row.application_date, period)).map(row => {
+      const units = isNotebookFertilizationDetails(row.notebook_details) ? row.notebook_details.productionUnits : []
+      const areas = units.map(unit => {
+        const active = (cycles ?? []).filter(cycle => {
+          const fields = cycle.fields as Row | null
+          return cycle.parcel_id === unit.id && fields &&
+            typeof fields.start === 'string' && fields.start <= text(row.application_date) &&
+            (!fields.end || text(fields.end) >= text(row.application_date))
+        })
+        if (active.length === 1) return active[0].cultivated_ha
+        if (active.length === 0) return plots?.find(plot => plot.id === unit.id)?.area_ha
+        return null
+      })
+      const hectares = typeof row.area_applied === 'number' && row.area_applied > 0
+        ? row.area_applied / 10000
+        : areas.length && areas.every(area => typeof area === 'number' && Number.isFinite(area) && area > 0)
+          ? areas.reduce<number>((total, area) => total + Number(area), 0)
+          : null
+      const quantity = typeof row.dosage === 'number' && row.dosage_unit === 'g'
+        ? `${row.dosage / 1000} kg` : [row.dosage,row.dosage_unit].filter(value => value != null).join(' ')
+      const title = (label: string, value: unknown) => value == null ? label + ' non registrato' : label + ' ' + value + '%'
+      return [text(row.application_date), units.map(unit => unit.name).join(', '), text(row.fertilizer_name),
+        join(title('N', row.nitrogen_n), title('P', row.phosphorus_p), title('K', row.potassium_k),
+          quantity, hectares == null ? 'Superficie non disponibile' : hectares + ' ha' + (row.area_applied ? '' : ' (unità produttive)'))]
+    }),
+  })
+  if (sra01) sections.push({
+    title: 'Acqua e irrigazione - operazioni registrate',
+    rows: (operations ?? []).filter(row => row.operation === 'Irrigazioni' && within(row.occurred_on,period)).map(row => {
+      const details = (row.details ?? {}) as Row
+      return [text(row.occurred_on),Array.isArray(row.parcel_ids) ? row.parcel_ids.map(id => plotNames.get(id) ?? id).join(', ') : '',
+        text(details.method || row.operation),join(
+          details.waterRate != null && `${details.waterRate} m³/ha`,
+          details.waterTotal != null && `${details.waterTotal} m³`,
+          details.localized && 'Irrigazione localizzata',
+          details.until && 'Fino al ' + details.until,
+          details.frequency && 'Frequenza media ' + details.frequency,
+          row.notes,
+        )]
+    }),
+  })
   if (sra01) sections.splice(1,0,{
     title:'SQNPI e riferimenti documentali',
     rows:(documents??[]).filter(row=>/\bSQNPI\b/i.test(join(row.title,row.category)) &&

@@ -25,7 +25,7 @@ import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { notebookMacroSections, notebookSectionFor, operationMenu, operationLabels as labels, entryKey, readNotebook, notebookHref, type NotebookTab, type NotebookLocation } from '@/services/workspaceNavigation'
-import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout } from 'lucide-react'
+import { LayoutDashboard, ListChecks, Route, Warehouse, ScanEye, Printer, ChartColumn, ClipboardCheck, BookOpen, Download, Plus, RefreshCw, FolderOpen, Sprout, Settings } from 'lucide-react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { control, primary, secondary, registryError } from '@/components/quaderno/FarmProfileForm'
@@ -35,7 +35,11 @@ import { PersistentOperation } from '@/components/quaderno/PersistentOperation'
 import { notebookOperationForms } from '@/services/notebookOperationForms'
 import { NotebookCompany, companySections } from '@/components/quaderno/NotebookCompany'
 import { ProductionDispatches } from '@/components/quaderno/ProductionDispatches'
+import { NotebookRegionalExports } from '@/components/quaderno/NotebookRegionalExports'
+import { NotebookCropPlanImport } from '@/components/quaderno/NotebookCropPlanImport'
+import { NotebookCropCosts } from '@/components/quaderno/NotebookCropCosts'
 import { NotebookStatistics } from '@/components/quaderno/NotebookStatistics'
+import { NotebookSettingsPanel } from '@/components/quaderno/NotebookSettingsPanel'
 import { NotebookReports } from '@/components/quaderno/NotebookReports'
 import { NotebookStock } from '@/components/quaderno/NotebookStock'
 import { buildEntries, campaignView, harvestWarnings, matchesNotebookParcel, kinds, readNotebookForDisplay, type NotebookMode, type NotebookData, type NotebookEntry } from '@/services/campaignNotebookService'
@@ -132,7 +136,7 @@ function Notebook() {
   const archived=!!gardens.find(g=>g.id===garden)?.archivedAt
   const hidden=(section:string)=>archived && ['Magazzino','Operatori','Macchinari'].includes(section)
   const tab=hidden(location.tab)?'Riepilogo':location.tab
-  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
+  const filter=(patch:Partial<NotebookLocation>)=>navigate({...patch,detail:tab===directoryTab ? (patch.garden ? detail.split(':')[0] : detail) : tab==='Piano di coltivazione'||tab==='Magazzino'||tab==='Monitoraggi'||tab==='Rintracciabilità'||tab==='Elaborazioni'?detail:''})
   const [loadedGarden,setLoadedGarden]=useState('')
   const [mode,setMode]=useState<NotebookMode>('extended')
   const legacy=mode!=='extended'
@@ -250,8 +254,8 @@ function Notebook() {
               {t==='Azienda' && section===t && tab!=='Azienda' && <ul aria-label="Voci di Azienda" className="ml-4 border-l pl-2">
                 {companySections.map(item=><li key={item.detail}><Link
                   href={notebookHref({...location,tab:directoryTab,detail:item.detail})}
-                  aria-current={tab===directoryTab&&detail===item.detail?'page':undefined}
-                  className={'block rounded px-2 py-2 text-sm '+(detail===item.detail?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
+                  aria-current={tab===directoryTab&&detail.split(':')[0]===item.detail?'page':undefined}
+                  className={'block rounded px-2 py-2 text-sm '+(detail.split(':')[0]===item.detail?'bg-emerald-50 font-semibold':'hover:bg-gray-50')}
                 >{item.title}</Link></li>)}
               </ul>}
               {t==='Operazioni' && section===t && <ul aria-label="Tipi di operazione" className="ml-4 border-l pl-2">
@@ -262,6 +266,10 @@ function Notebook() {
                 >{item.label}</Link></li>)}
               </ul>}</div>
           })}
+          <Link className="col-span-full flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-gray-50"
+            aria-current={tab==='Impostazioni'?'page':undefined} href={notebookHref({...location,tab:'Impostazioni',detail:''})}>
+            <Settings size={18}/>Impostazioni
+          </Link>
         </nav>
         <div className="min-w-0 space-y-5">
       {tab!==section && <Link className="inline-block text-sm underline" href={notebookHref({...location,tab:section,detail:''})}>
@@ -297,12 +305,26 @@ function Notebook() {
         <button className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-amber-950" onClick={()=>setTab('Controlli')}><span className="block text-sm">Da verificare</span><strong className="text-2xl">{issueCount}</strong></button></div>
       </section>}
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        {tab==='Azienda' ? <NotebookCompany location={location}/> :
+        {tab==='Impostazioni' ? <NotebookSettingsPanel key={garden} garden={garden} gardenName={gardens.find(item=>item.id===garden)?.name??garden} readOnly={archived}/> :
+          tab==='Azienda' ? <NotebookCompany location={location}/> :
           tab==='Rintracciabilità'&&detail==='partite' ? <ProductionDispatches key={[garden,year,parcel].join(':')}
             location={location} today={today} readOnly={archived} plots={(data.farm_parcels??[]).map(row=>({
               id:String(row.id),name:String(row.name),field_row_id:typeof row.field_row_id==='string'?row.field_row_id:null,
               zone_id:typeof row.zone_id==='string'?row.zone_id:null,
             }))}/> :
+          tab==='Elaborazioni'&&detail==='regione' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookRegionalExports key={[garden,year,parcel].join(':')} garden={garden} year={year} parcel={parcel}/>
+          </> :
+          tab==='Elaborazioni'&&detail==='importa-piano' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookCropPlanImport key={garden} garden={garden} readOnly={archived}
+              plots={(data.farm_parcels??[]).map(row=>({id:String(row.id),name:String(row.name)}))}/>
+          </> :
+          tab==='Elaborazioni'&&detail==='costi' ? <>
+            <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+            <NotebookCropCosts key={[garden,year,parcel].join(':')} year={year} parcel={parcel} entries={entries} inventory={inventory}/>
+          </> :
           tab==='Elaborazioni'&&detail==='statistiche' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
             <NotebookStatistics key={[garden,year,parcel,revision].join(':')} garden={garden} year={year} parcel={parcel}

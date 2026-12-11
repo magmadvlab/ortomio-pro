@@ -3,13 +3,14 @@ import type { NotebookEntry } from './campaignNotebookService'
 import { entryKey, notebookHref } from './workspaceNavigation'
 
 export const directorySections = {
-  farm_profiles: 'Aziende', farm_estates: 'Poderi', farm_parcels: 'Unità produttive e appezzamenti',
+  farm_profiles: 'Anagrafica azienda', farm_estates: 'Isole aziendali / Poderi / Lotti', farm_parcels: 'Unità produttive e appezzamenti',
   farm_operators: 'Operatori', contractors: 'Contoterzisti', farm_equipment: 'Macchine e attrezzi',
   certified_suppliers: 'Fornitori',
 } as const
 export type DirectorySection = keyof typeof directorySections
+export const estateKinds = {isola_aziendale:'Isola aziendale',podere:'Podere',lotto:'Lotto'} as const
 export type DirectoryRow = {
-  id:string; name:string; farm_id?:string; estate_id?:string; cuaa?:string; area_ha?:number
+  id:string; name:string; kind?:keyof typeof estateKinds; farm_id?:string; estate_id?:string; cuaa?:string; area_ha?:number
   license_number?:string; license_expiry?:string; type?:string; plate_or_serial?:string
   last_calibration_date?:string; status?:string; is_contractor?:boolean
 }

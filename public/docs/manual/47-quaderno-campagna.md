@@ -16,7 +16,7 @@ Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campag
 
 1. **Unità produttive**. Controlla superficie e colture registrate. Seleziona il nome del campo per aprire la scheda. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
 2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Le semine e i trapianti completati compaiono con la data effettiva, se registrata. Il filtro del campo utilizza il filare o la zona associata. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
-3. **Catasto**. Verifica comune catastale, foglio, particella e subalterno. Apri la scheda del campo per controllare i riferimenti. Un trattino indica un dato mancante.
+3. **Catasto**. Apri la particella per verificare comune, foglio, numero e subalterno. Indica separatamente superficie catastale e superficie assegnata a ciascun ciclo. Le particelle salvate sono consultabili dopo un nuovo accesso. Se avevi già salvato particelle in un browser, apri **Controlli → Recupera i registri di questo browser** sul dispositivo di origine. Verifica l’anteprima, trasferisci i dati e controlla l’esito della rilettura.
 4. **Piani di fertilizzazione**. Controlla le programmazioni e gli apporti previsti per data e prodotto. Usa **Apri il planner di fertilizzazione** per gestire un lavoro e torna al Quaderno per confrontarlo con gli interventi eseguiti.
 5. **Piani di irrigazione**. Con **Tutti** puoi consultare i programmi delle zone irrigue. Per un programma indica zona, data di inizio, frequenza, ora e durata. Se vuoi attivarlo, spunta **Attiva il programma alla data di inizio**. Puoi anche pianificare un singolo intervento.
 6. **Piogge**. Confronta il meteo giornaliero e le previsioni archiviate con le letture del pluviometro. Inserisci data e millimetri. Per attribuire la misura a una zona, seleziona un appezzamento collegato a quella zona. Una lettura di zero millimetri indica che hai effettuato la misura.
@@ -146,6 +146,26 @@ Per una verifica AMS registra la comunicazione, l’organismo e la corrispondenz
 In **Operazioni → Trattamenti fitosanitari** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.
+
+## Registrare produzioni in ingresso
+
+Apri **Quaderno → Rintracciabilità → Partite di produzione → Produzioni in ingresso** e scegli **Nuova partita in ingresso**. Indica data, fornitore, produzione, lotto del fornitore, quantità e unità di misura. Puoi aggiungere il DDT, la varietà, l’impiego e le note. Dopo il salvataggio, filtra per anno oppure cerca per prodotto, fornitore, lotto o DDT. Espandi la riga per consultare i riferimenti. Le partite in ingresso sono consultabili nelle altre sessioni dello stesso account.
+
+## Stampare prospetti aziendali
+
+In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale include le particelle e le superfici assegnate salvate sul server, gli appezzamenti e le successioni ricavate dai cicli. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
+
+## Elaborare il piano colturale
+
+In **Elaborazioni → Calcolo costi colturali** filtra le operazioni registrate per coltura. Il totale somma le stime disponibili per trattamenti, irrigazioni e lavorazioni. Le righe prive dei dati necessari restano visibili con la dicitura **Costo non stimato**.
+
+In **Elaborazioni → Importa piano colturale** scarica il modello CSV OrtoMio, seleziona gli identificativi degli appezzamenti esistenti e compila le date in formato AAAA-MM-GG. Verifica l’anteprima e conferma l’importazione. I cicli aggiunti sono visibili in **Unità produttive** come da confermare. Il registro conserva file, data e numero di cicli importati.
+
+In **Elaborazioni → Esportazioni Regione** scegli Piemonte SRA24 o Lombardia, imposta il periodo e seleziona le unità produttive. Il PDF è un prospetto di supporto alla pratica. Per gli invii usa il modello o il tracciato dell’ente. [Modelli ufficiali SRA24 Piemonte](https://www.regione.piemonte.it/web/temi/fondi-progetti-europei/sviluppo-rurale-piemonte/complemento-regionale-per-sviluppo-rurale-2023-2027-csr/sra24-aca24-pratiche-agricoltura-precisione)
+
+## Impostazioni del Quaderno
+
+Apri **Quaderno → Impostazioni**. Le preferenze si salvano per l’orto selezionato. In **Stampe** puoi includere o escludere i volumi idrici dal registro delle operazioni nei PDF e scegliere l’intestazione del prospetto SQNPI. Premi **Salva impostazioni** per applicare le modifiche.
 
 ## Consultare ed esportare le statistiche
 

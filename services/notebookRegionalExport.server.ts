@@ -1,0 +1,46 @@
+import 'server-only'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { buildEntries, loadNotebookData, matchesNotebookParcel } from './campaignNotebookService'
+import { planPages } from './cultivationPlan'
+import { regionalNotebookPrintProfiles, type RegionalNotebookPrintProfile } from './notebookPrintProfiles'
+import type { ExportEnvelope } from './regulatoryExportService.server'
+
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
+
+export function selectedRegionalCycles(values: string[]) {
+  return values.length >= 1 && values.length <= 100 && values.every(value=>uuid.test(value)) && new Set(values).size === values.length
+}
+
+export async function loadNotebookRegionalExport(db: SupabaseClient, envelope: ExportEnvelope,
+  owner: string, profile: RegionalNotebookPrintProfile, ids: string[]) {
+  const { gardenId, period } = envelope
+  const [rows, records] = await Promise.all([
+    planPages(offset=>db.from('notebook_production_cycles').select('id,parcel_id,cultivated_ha,fields')
+      .eq('garden_id',gardenId).in('id',ids).order('id').range(offset,offset+99)),
+    loadNotebookData(db,gardenId,owner),
+  ])
+  const cycles = rows.filter(row=>row.fields?.start && row.fields?.end &&
+    (!period.from || row.fields.end >= period.from) && (!period.to || row.fields.start <= period.to))
+  if (cycles.length !== ids.length) return null
+  const entries = buildEntries(records).filter(entry => (!period.from || entry.date >= period.from) &&
+    (!period.to || entry.date <= period.to) && cycles.some(cycle => entry.date >= cycle.fields.start &&
+      entry.date <= cycle.fields.end && matchesNotebookParcel(entry,cycle.parcel_id)))
+  return {
+    title: 'Prospetto OrtoMio per ' + regionalNotebookPrintProfiles[profile],
+    sectionsOnly: true,
+    sources: ['notebook_production_cycles', ...new Set(entries.map(entry=>entry.sourceTable))],
+    sections: [
+      { title:'Perimetro del prospetto', rows:[['','','Uso del documento',
+        'Riepilogo delle registrazioni selezionate, a supporto della preparazione della pratica. Usare il tracciato o il modello richiesto dall’ente.']] },
+      { title:'Unità produttive selezionate', rows:cycles.map(row=>[
+        row.fields.start, row.fields.name, row.fields.crop, `Fine ${row.fields.end} · ${row.cultivated_ha} ha`,
+      ]) },
+      { title:'Operazioni registrate', rows:entries.map(entry=>[
+        entry.date, entry.productionUnits?.map(unit=>unit.name).join(', ') || entry.parcel, entry.kind,
+        [entry.crop,entry.title, entry.details.method,entry.details.operator_name,
+          entry.details.dosage != null ? [entry.details.dosage, entry.details.dosage_unit].filter(Boolean).join(' ') : '',
+          entry.details.liters_applied != null ? entry.details.liters_applied+' L' : ''].filter(Boolean).join(' · '),
+      ]) },
+    ],
+  }
+}
