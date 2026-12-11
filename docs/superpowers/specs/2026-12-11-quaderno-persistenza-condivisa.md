@@ -133,3 +133,7 @@ Le preferenze indipendenti modificate da due schede dello stesso orto si conserv
 ### Criterio della dose minima per ettaro
 
 La minima è un dato facoltativo del prodotto con unità propria (kg/ha o L/ha). Il criterio aziendale si applica alla selezione del prodotto e conserva la dose salvata quando si riapre il trattamento. In assenza della minima dose e unità restano vuote.
+
+### Attivazione del controllo nitrati
+
+La preferenza per orto è attiva per impostazione iniziale. La disattivazione sospende il calcolo dei nitrati. La riattivazione riprende il calcolo dalle registrazioni correnti, mantenendo i filtri di appezzamento e campagna applicabili.

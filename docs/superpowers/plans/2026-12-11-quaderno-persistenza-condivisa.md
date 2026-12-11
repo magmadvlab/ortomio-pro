@@ -123,3 +123,7 @@ Completato il confronto delle 20 voci, il salvataggio combinato da due schede e 
 ### Criterio della dose minima per ettaro
 
 Applicare la migrazione additiva nel database isolato. Collaudare dal catalogo al trattamento entrambi i criteri, minima esplicita, prodotto senza minima, cambio prodotto, modifica salvata e spegnimento della proposta.
+
+### Attivazione del controllo nitrati
+
+Confrontare prima e dopo due cicli di disattivazione e riattivazione sia un totale calcolabile sia una selezione con analisi incompleta. Verificare persistenza dopo ricarica, dettaglio delle segnalazioni e integrità del registro delle fertilizzazioni.

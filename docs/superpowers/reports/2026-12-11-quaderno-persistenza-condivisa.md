@@ -371,7 +371,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al p
 | Gestione magazzino | Sospensione e ripresa degli scarichi con consultazione dello storico. |
 | Azzera giacenze residue | Soglia inclusiva per lotto nella sua unità. Il saldo esatto resta nello storico. |
 | Proponi dose/ha | Attivabile, usa la dose per ettaro del prodotto, modificabile. Il selettore consente anche la minima esplicita per ettaro, con unità propria. |
-| Direttiva nitrati | Controllo consultabile per appezzamento e campagna. Segnala le informazioni mancanti. Manca un interruttore generale. |
+| Direttiva nitrati | Controllo attivabile per orto, consultabile per appezzamento e campagna. Segnala le informazioni mancanti. |
 | Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. Mancano i due interruttori generali. |
 | NPK sul secco, reflui liquidi | Scelta per prodotto nell’intervento secondo la base dell’analisi. Manca un’impostazione predefinita aziendale. |
 | Fasi fenologiche BBCH | Registrazione facoltativa con codice nel registro, PDF ed export. Manca un interruttore generale. |
@@ -394,3 +394,9 @@ Su un unico orto fittizio sono stati confrontati tutti i 15 valori salvati dopo 
 ### Criterio della dose minima per ettaro
 
 Migrazione applicata esclusivamente al database isolato. In Chrome locale, un prodotto con dose ordinaria 1,26 kg/ha e minima 0,45 kg/ha ha proposto 0,45 kg/ha. Il trattamento ha salvato la modifica manuale a 0,62 kg/ha. Un secondo prodotto con dose ordinaria per litro e minima esplicita di 0,27 L/ha ha proposto 0,27 L/ha. Un prodotto con sola dose ordinaria di 2,45 L/ha ha lasciato vuote dose e unità con il criterio minimo. La riapertura di un piano ha conservato il valore già salvato di 1,37 L/ha. Verificate anche la proposta ordinaria e la disattivazione. Build locale e 784 test di rilascio superati. Per ripristinare il comportamento precedente selezionare «Dose di catalogo», mantenendo le minime archiviate.
+
+### Attivazione del controllo nitrati
+
+Applicata la migrazione additiva nel database isolato. Con Next.js e Chrome locali sono stati eseguiti due cicli di disattivazione e riattivazione, ricaricando ogni volta la preferenza salvata. A controllo spento il pannello numerico era assente e il controllo degli intervalli di carenza restava consultabile.
+
+Con due interventi il risultato prima e dopo era 20 kg N/ha su 0,5 ha. Ripetendo la prova dopo l’aggiunta di un terzo intervento privo di percentuale di sostanza secca, il risultato era «n.d.» con 10 kg N documentati e la stessa segnalazione sul passaggio incompleto. Confrontati l’intero testo del pannello con i dettagli aperti e tutte le righe del registro fertilizzazioni. Un secondo appezzamento ha restituito 2 kg N/ha. Build locale e 784 test di rilascio superati. Per ripristinare il comportamento precedente riattivare la preferenza.
