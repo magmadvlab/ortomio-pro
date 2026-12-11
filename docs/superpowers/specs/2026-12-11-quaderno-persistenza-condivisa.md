@@ -145,3 +145,7 @@ Le preferenze SRA ed ecoschemi sono indipendenti per orto, entrambe attive per i
 ### Base predefinita per i reflui liquidi
 
 La preferenza per orto propone la base secca per una nuova riga identificata come refluo liquido. I titoli restano modificabili per intervento. Le stampe calcolano gli apporti usando la base e i dati salvati con ogni prodotto.
+
+### Attivazione delle fasi BBCH
+
+La preferenza per orto governa inserimento, rettifica e proposta del codice BBCH negli interventi. È inizialmente attiva. Le viste storiche, le stampe e gli export leggono i valori registrati indipendentemente da questa preferenza.

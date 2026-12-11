@@ -374,7 +374,7 @@ Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al p
 | Direttiva nitrati | Controllo attivabile per orto, consultabile per appezzamento e campagna. Segnala le informazioni mancanti. |
 | Controlli PAC | Adesioni SRA ed ecoschemi distinte per ciclo e verifiche documentali per campo/campagna. SRA ed ecoschemi possono essere disattivati e riattivati separatamente per orto. |
 | NPK sul secco, reflui liquidi | Preferenza iniziale per orto, modificabile per singolo refluo nell’intervento secondo la base dell’analisi. |
-| Fasi fenologiche BBCH | Registrazione facoltativa con codice nel registro, PDF ed export. Manca un interruttore generale. |
+| Fasi fenologiche BBCH | Registrazione facoltativa con interruttore per orto. I codici storici restano nel registro, nei PDF e negli export. |
 | Indicazione manuale superficie | Superficie effettiva inseribile nel singolo intervento. Manca un interruttore generale. |
 | Schede prescrizione e preparazione | Preferenza per mostrare le schede del trattamento salvato. |
 | Genera il numero DDT | Numerazione automatica o manuale per anno di emissione. |
@@ -410,3 +410,9 @@ Verificate nel browser locale tutte e quattro le combinazioni degli interruttori
 Calcolo e analisi sul secco erano già disponibili per singolo prodotto. Aggiunta la preferenza iniziale per orto, disattivata per compatibilità. In Chrome locale sono state salvate e ricaricate entrambe le configurazioni e registrati due nuovi interventi. Verificate la proposta sul solo prodotto indicato come refluo liquido e la modifica manuale della base.
 
 Per gli interventi precedenti sono stati confrontati tutti i campi delle registrazioni e il testo del PDF sullo stesso periodo, normalizzando l’ora di esportazione. Sul refluo con analisi completa distribuito su 0,5 ha sono rimasti 13,44 kg N/ha, 6,72 kg P/ha e 3,36 kg K/ha. Sul refluo con sostanza secca mancante sono rimasti i tre valori n.d. Build, 785 test di rilascio e regressione locale del controllo nitrati superati. Per ripristinare la proposta iniziale disattivare la preferenza.
+
+### Attivazione delle fasi BBCH
+
+In ambiente locale, salvata e ricaricata la preferenza disattiva e poi attiva. Provate le maschere di semina, fertilizzazione e trattamento, inclusa la disponibilità del campo nella rettifica. A gestione spenta una nuova semina è stata registrata senza codice. A gestione riattivata una nuova fertilizzazione ha salvato 99.
+
+Durante entrambe le configurazioni, la semina storica 00, la fertilizzazione multiprodotto 07 e il trattamento 61 hanno conservato i codici nel registro, nei PDF standard, Piemonte, Lombardia, Basilicata SRA01 e tracciatura, nel CSV, nei JSON v1/v2, nel foglio XLSX e nella copia ZIP. Verificata anche la distinzione tra codice 00 e dato assente. Build e 785 test di rilascio superati. Per ripristinare il comportamento precedente riattivare la preferenza.

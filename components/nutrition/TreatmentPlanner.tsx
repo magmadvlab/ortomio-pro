@@ -836,16 +836,18 @@ function TreatmentModal({
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
-  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; minimum:boolean; stockEnabled:boolean}>()
+  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; minimum:boolean; bbch:boolean; stockEnabled:boolean}>()
   useEffect(() => {
     let current = true
     const db = getSupabaseClient()
     const preference = db && storageProvider.persistenceKind === 'cloud'
-      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,minimum:settings.use_minimum_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,minimum:false,stockEnabled:true}))
-      : Promise.resolve({enabled:true,minimum:false,stockEnabled:true})
+      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,bbch:settings.bbch_enabled,minimum:settings.use_minimum_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,bbch:false,minimum:false,stockEnabled:true}))
+      : Promise.resolve({enabled:true,bbch:true,minimum:false,stockEnabled:true})
     void preference.then(options => { if (current) setDosePreference({garden: garden.id, ...options}) })
     return () => { current = false }
   }, [garden.id, storageProvider.persistenceKind])
+
+  const bbchEnabled=dosePreference?.garden===garden.id && dosePreference.bbch
 
   function productDose(product?: FertilizerProduct | TreatmentProduct) {
     if (!product) return {dosage: undefined, dosageUnit: ''}
@@ -1002,7 +1004,7 @@ function TreatmentModal({
           fieldRowId: formData.fieldRowId,
           targetPest: formData.targetPest?.trim() || null,
           eppoCode: formData.eppoCode ?? null,
-          bbchStage: formData.bbchStage ?? null,
+          bbchStage: (bbchEnabled ? formData.bbchStage : (item as NutritionTreatment | undefined)?.bbchStage) ?? null,
           farmOperatorId: formData.farmOperatorId,
           equipmentId: formData.equipmentId,
           inventoryId: formData.inventoryId,
@@ -1411,7 +1413,7 @@ function TreatmentModal({
                   <input
                     type="date"
                     value={formData.scheduledDate || ''}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduledDate: e.target.value, bbchStage: undefined }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduledDate: e.target.value, ...(bbchEnabled ? {bbchStage:undefined} : {}) }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
@@ -1421,7 +1423,7 @@ function TreatmentModal({
                     Data effettiva del trattamento
                     <input type="date" required max={today} value={formData.actualApplicationDate || ''}
                       disabled={isReadOnly} className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2"
-                      onChange={e => setFormData(prev => ({ ...prev, actualApplicationDate: e.target.value, bbchStage: undefined }))} />
+                      onChange={e => setFormData(prev => ({ ...prev, actualApplicationDate: e.target.value, ...(bbchEnabled ? {bbchStage:undefined} : {}) }))} />
                     {fieldError('treatment_date')}
                   </label>
                 )}
@@ -1457,7 +1459,7 @@ function TreatmentModal({
               </div>
 
               {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
-                <TreatmentFields stockEnabled={dosePreference?.stockEnabled??true} gardenId={garden.id} form={formData} disabled={isReadOnly}
+                <TreatmentFields bbchEnabled={bbchEnabled} stockEnabled={dosePreference?.stockEnabled??true} gardenId={garden.id} form={formData} disabled={isReadOnly}
                   fieldError={fieldError}
                   product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
                   change={patch=>setFormData(prev=>({...prev,...patch}))} />

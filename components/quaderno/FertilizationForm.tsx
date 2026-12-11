@@ -57,8 +57,8 @@ function readWater(form: FormData, name: string, label: string) {
   return value + ' ' + unit
 }
 
-export function FertilizationForm({ garden, today, stockEnabled, slurryDryDefault, onSaved, onCancel }: {
-  slurryDryDefault:boolean; stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
+export function FertilizationForm({ bbchEnabled, garden, today, stockEnabled, slurryDryDefault, onSaved, onCancel }: {
+  bbchEnabled:boolean; slurryDryDefault:boolean; stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
 }) {
   const store = useFertilizerStock(garden)
   const [choosingUnits, setChoosingUnits] = useState(true)
@@ -119,7 +119,7 @@ export function FertilizationForm({ garden, today, stockEnabled, slurryDryDefaul
               })
             )} : {})}
         }),
-        ...readBbch(values),
+        ...(bbchEnabled ? readBbch(values) : {}),
         ...(values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
         applicationMethod: String(values.get('method') ?? '') || null,
         waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
@@ -194,7 +194,7 @@ export function FertilizationForm({ garden, today, stockEnabled, slurryDryDefaul
               <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
             </>}
         </fieldset>
-        <NotebookBbchField/>
+        {bbchEnabled && <NotebookBbchField/>}
         <label>Superficie effettiva complessiva (m²)<input className={control} name="effectiveAreaSqm" type="number" step="any" min="0"/></label>
         <WaterAmount name="waterVolume" label="Volume d’acqua impiegato" />
         <WaterAmount name="totalWater" label="Totale acqua utilizzata" />

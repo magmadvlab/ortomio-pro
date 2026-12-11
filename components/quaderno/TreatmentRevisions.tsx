@@ -34,11 +34,12 @@ function historyValue(key: string, value: unknown) {
     ? options[key][value] : String(value ?? '—')
 }
 
-export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
+export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled}:{bbchEnabled:boolean;readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
   const [mode,setMode]=useState<'edit'|'void'|'history'>()
   const [history,setHistory]=useState<Revision[]>([])
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
+  const editableFields=bbchEnabled ? fields : fields.filter(([key])=>key!=='bbch_stage')
   const row=entry.details
   async function view() {
     setError(''); setBusy(true)
@@ -61,7 +62,7 @@ export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;e
       if(mode==='void') await service.voidTreatment(entry.sourceId,reason)
       else {
         const patch:Record<string,string|number|null>={}
-        for(const [key,,type] of fields) {
+        for(const [key,,type] of editableFields) {
           const value=String(form.get(key)??'').trim()
           if(value===String(row[key]??'') || (type==='time' && value+':00'===row[key])) continue
           patch[key]=!value?null:type==='number'?Number(value):key==='eppo_code'?value.toUpperCase():value
@@ -83,7 +84,7 @@ export function TreatmentRevisions({entry,refresh,readOnly}:{readOnly?:boolean;e
       {[...labels].map(([key,title])=>(h.before[key]??null)!==(h.after[key]??null) && <p key={key}>{title} · {historyValue(key,h.before[key])} → {historyValue(key,h.after[key])}</p>)}
     </li>)}</ol>}
     {!readOnly && (mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
-      {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key,label,type])=>
+      {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{editableFields.map(([key,label,type])=>
         <label key={key} className="min-w-0">{label}{type==='select'
           ? <select className={control} name={key} defaultValue={String(row[key]??'')}><option value="">Non indicato</option>
               {row[key] != null && row[key] !== '' && !Object.hasOwn(options[key], String(row[key])) && <option value={String(row[key])}>{String(row[key])}</option>}

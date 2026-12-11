@@ -26,8 +26,8 @@ function Choices({ name, label, rows }: { name: string; label: string; rows: Cho
   </fieldset>
 }
 
-export function PersistentOperation({ operation, garden, period, parcel, plots, today, readOnly, selectedId, onSaved }: {
-  operation: string; garden: string; period: CampaignPeriod; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string; onSaved:()=>void
+export function PersistentOperation({ bbchEnabled, operation, garden, period, parcel, plots, today, readOnly, selectedId, onSaved }: {
+  bbchEnabled:boolean; operation: string; garden: string; period: CampaignPeriod; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string; onSaved:()=>void
 }) {
   const definition = notebookOperationForms[operation]
   const calculator = operation === 'Calcola botte'
@@ -81,7 +81,7 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
         if (type === 'number' && (!Number.isFinite(amount) || amount < 0)) throw Error('Verifica '+label+'.')
         details[key] = type === 'number' ? amount : value
       }
-      if (definition.units) Object.assign(details,readBbch(form))
+      if (definition.units && bbchEnabled) Object.assign(details,readBbch(form))
       if (definition.units && form.get('effectiveAreaSqm')) {
         const area=Number(form.get('effectiveAreaSqm'))
         if (!Number.isFinite(area)||area<=0) throw Error('Indica una superficie effettiva positiva.')
@@ -131,7 +131,7 @@ export function PersistentOperation({ operation, garden, period, parcel, plots, 
       <label className="block">Data<input name="date" type="date" required min={period.from}
         max={period.to<today ? period.to : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
-      {definition.units && <NotebookBbchField/>}
+      {definition.units && bbchEnabled && <NotebookBbchField/>}
       {definition.units && <details><summary>Dettaglio delle superfici parziali</summary>
         <label>Porzione interessata<input name="fraction" className={control} maxLength={500}/></label>
         <label>Buffer zone esclusa (m²)<input name="bufferAreaSqm" className={control} type="number" step="any" min="0"/></label>

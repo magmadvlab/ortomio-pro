@@ -17,8 +17,8 @@ import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatme
 import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
-export function TreatmentFields({ stockEnabled, gardenId, form, product, change, disabled, fieldError }: {
-  stockEnabled:boolean; gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
+export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, product, change, disabled, fieldError }: {
+  bbchEnabled:boolean; stockEnabled:boolean; gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
   change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean; fieldError?:(key:import('@/services/treatmentCompletenessService').TreatmentRequiredField)=>React.ReactNode
 }) {
   const { storageProvider: storage } = useStorage()
@@ -36,8 +36,8 @@ export function TreatmentFields({ stockEnabled, gardenId, form, product, change,
     if (!disabled && guess && form.eppoCode === undefined) change({eppoCode:guess})
   },[guess,disabled,form.eppoCode,change])
   useEffect(()=>{
-    if (!disabled && suggested !== undefined && form.bbchStage === undefined) change({bbchStage:suggested})
-  },[suggested,disabled,form.bbchStage,change])
+    if (bbchEnabled && !disabled && suggested !== undefined && form.bbchStage === undefined) change({bbchStage:suggested})
+  },[bbchEnabled,suggested,disabled,form.bbchStage,change])
   useEffect(()=>{
     let active=true
     Promise.all([storage.getFieldRows(gardenId),storage.getPhytoInventory(gardenId)]).then(([r,i])=>{
@@ -48,7 +48,7 @@ export function TreatmentFields({ stockEnabled, gardenId, form, product, change,
   useEffect(()=>{
     let active=true
     setObservation(undefined)
-    if (form.fieldRowId || plants) {
+    if (bbchEnabled && (form.fieldRowId || plants)) {
       const ids=plants.split(',').filter(Boolean)
       const scopes = [...(form.fieldRowId ? [{fieldRowId:form.fieldRowId}] : []),...ids.map(plantId=>({plantId}))]
       Promise.all(scopes.map(scope=>storage.getPhenologyObservations?.(gardenId,scope) ?? [])).then(groups=>{
@@ -56,7 +56,7 @@ export function TreatmentFields({ stockEnabled, gardenId, form, product, change,
       }).catch(()=>{if(active)setError('Osservazioni BBCH non disponibili.')})
     }
     return ()=>{active=false}
-  },[storage,gardenId,form.fieldRowId,plants,date,scope])
+  },[bbchEnabled,storage,gardenId,form.fieldRowId,plants,date,scope])
   const registration = product?.registrationNumber?.trim()
   const productName = product?.name.trim().toLowerCase()
   const matchingLots = inventory.filter(lot => {
@@ -77,7 +77,7 @@ export function TreatmentFields({ stockEnabled, gardenId, form, product, change,
     {product?.registrationNumber && <ProductStatus number={product.registrationNumber}/>}
     {!form.productionUnitIds?.length && <label>Filare<select className={control} value={form.fieldRowId ?? ''} onChange={e=>{
       const row=rows.find(r=>r.id===e.target.value)
-      change({fieldRowId:row?.id ?? '',zoneId:row?.zoneId ?? '',eppoCode:undefined,bbchStage:undefined})
+      change({fieldRowId:row?.id ?? '',zoneId:row?.zoneId ?? '',eppoCode:undefined,...(bbchEnabled?{bbchStage:undefined}:{})})
     }}><option value="">Nessun filare</option>{rows.map(r=><option key={r.id} value={r.id}>{r.name} {r.cultivar}</option>)}</select></label>}
     <label>Coltura EPPO<select name="eppo" className={control} value={form.eppoCode ?? ''} onChange={e=>change({eppoCode:e.target.value || null})}>
       <option value="">{eppoCandidates(crop).length>1 ? 'Più colture possibili, scegli' : 'Seleziona coltura'}</option>
@@ -85,8 +85,8 @@ export function TreatmentFields({ stockEnabled, gardenId, form, product, change,
     </select>{fieldError?.('eppo_code')}</label>
     <label>Avversità bersaglio<input className={control} list="target-pests" value={form.targetPest ?? ''} onChange={e=>change({targetPest:e.target.value})}/>
       <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist>{fieldError?.('target_pest')}</label>
-    <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
-      {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>
+    {bbchEnabled && <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
+      {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>}
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={(farmOperatorId,operatorName)=>change({farmOperatorId,operatorName})} disabled={disabled}/>
     <label>Nome dell’operatore<input className={control} value={form.operatorName??''}
       readOnly={!!form.farmOperatorId&&!!form.operatorName}

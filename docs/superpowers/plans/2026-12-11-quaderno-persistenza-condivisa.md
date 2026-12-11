@@ -135,3 +135,7 @@ Provare le quattro combinazioni su un ciclo con SRA19 documentato ed ECO 5 incom
 ### Base predefinita per i reflui liquidi
 
 Alternare la preferenza predefinita dopo avere registrato concimazioni ordinarie e reflui con analisi completa e incompleta. Confrontare dati e apporti in stampa e verificare la proposta modificabile sui nuovi reflui.
+
+### Attivazione delle fasi BBCH
+
+Disattivare e riattivare BBCH in un orto con trattamento, semina e fertilizzazione già registrati. Verificare i moduli, una nuova semina senza fase, i codici storici e il valore assente in registro, PDF, CSV, JSON, XLSX e ZIP.
