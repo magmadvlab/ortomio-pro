@@ -14,3 +14,5 @@ Branch dedicato; nessun merge su main o intervento produzione.
 - [ ] P9. PR dedicata con report, procedura rollback e checklist rilascio; lasciare produzione intatta. Non dichiarare completato senza evidenze.
 ## Tracciamento
 Ogni fase: commit separato, aggiornamento checklist solo dopo test, evidenze nel report. Blocchi espliciti, nessuna cancellazione legacy, nessun reset DB remoto. Rollback applicativo preserva dati importati e snapshot; eventuali correzioni schema additive.
+
+Il verbale P0 identifica ruoli, assegnazioni e titolarità già presenti. L’accesso condiviso richiede una delega verificata per ciascun orto.

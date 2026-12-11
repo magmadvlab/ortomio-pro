@@ -16,3 +16,5 @@ R9 Concorrenza: vincoli DB, idempotency key stabile, revisioni o confronto versi
 Due browser e due utenti autorizzati; due aziende isolate; ruolo sola lettura; orto archiviato; replay 3 volte; rete interrotta; conflitto UUID e identità naturale; FK cross-tenant; superfici concorrenti; saldi invariati; PDF coerenti; campagne storiche preservate. Test SQL su PostgreSQL/Supabase isolato, unitari e build. Nessun accesso o modifica DB produzione, nessun merge/deploy automatico. Eventuale staging solo se esplicitamente isolato.
 ## Fonti
 docs/superpowers/plans/2026-12-09-quaderno-macrovoci.md; PR #184; componenti e migrazioni citati sopra.
+
+Il verbale P0 identifica ruoli, assegnazioni e titolarità già presenti. L’accesso condiviso richiede una delega verificata per ciascun orto.

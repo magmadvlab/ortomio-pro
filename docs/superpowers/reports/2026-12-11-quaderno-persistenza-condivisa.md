@@ -1,7 +1,30 @@
-# Verbale esecuzione
+# Verbale di collaudo del Quaderno 2027
 
-- Branch dedicato creato da main.
-- Specifica e piano versionati.
-- Audit statico iniziale: tre registri locali e magazzini condizionati da flag.
-- Implementazione, inventario completo e test ancora da eseguire.
-- Nessun accesso al database di produzione.
+Base di intervento `1c084d58344a1429eed05ff0e89a8123dbbc2ebe`. Worktree dedicato su NETAC. La PR #184 è stata integrata il 9 dicembre. Le verifiche descritte nei documenti precedenti sono storico.
+
+## P0 · Inventario alla base
+
+Le chiavi iniziano con `ortomio:qdc:`, versione `v1`, seguita dalla coppia JSON [utente, orto]. Le sottochiavi di campagna dipendono dalla chiave dei cicli. La preferenza di navigazione `ortoLastUsedGardenId` non contiene registrazioni.
+
+| Registro e chiave | Letture, scritture e dipendenze alla base |
+| --- | --- |
+| cycles, :delivery-sites | `services/productionCycleRegister.ts:7`, `components/quaderno/ProductionUnitCycles.tsx:78`, `services/productionCycleStorage.ts:12`. Upsert dei cicli, sedi per nome, trigger da destinazione. Rischio di divergenza ignorata sullo stesso UUID. |
+| cycles → :cadastre | `components/quaderno/NotebookCadastre.tsx:32`. CRUD locale, unione in lettura con farm_parcels, superfici da production cycles. SQL 20261211100000. |
+| cycles → :cadastral-rotations | `components/quaderno/CycleReferences.tsx:29`. Lettura e sostituzione di un prospetto per campagna, appezzamento e criterio. Alla base il raggruppamento usa farm_parcels. SQL 20261211101000. |
+| cycles → :fertilization-areas:anno, :irrigation-areas:anno | `components/quaderno/HomogeneousPlanAreas.tsx:30`. Aree fertilizzazione locali, irrigazione mista. Cicli e programmi collegati. SQL 20261209233000 e 20261211102000. |
+| monitoraggi | `components/quaderno/useNotebookMonitoring.ts:51`. Import automatico per ID, append con sequenza, dipendenza dai lotti trappole. SQL 20261209235000. |
+| materiali | `components/quaderno/useNotebookMaterials.ts:20`. Lotti e uscite, RPC di carico/scarico. Flag NEXT_PUBLIC_NOTEBOOK_MATERIAL_STORAGE. SQL 20261209130000. |
+| sementi, piantine | `components/quaderno/useSeedStock.ts:17`, `useSeedlingStock.ts:17`. Saldi seed_inventory e seedling_batches, movimenti collegati a semina o trapianto. Flag NEXT_PUBLIC_NOTEBOOK_SEED_STORAGE e SEEDLING_STORAGE. SQL 20261209150000/160000. |
+| fertilizzanti | `components/quaderno/useFertilizerStock.ts:18`, `services/localFertilizationLedger.ts:29`. Operazioni, movimenti e inventario, collegamento allo scarico per applicazione. Flag NEXT_PUBLIC_NOTEBOOK_FERTILIZER_STORAGE, cloud predefinito. SQL 20261209140000/220000. |
+| Controlli, stampe, storico | `app/app/quaderno/page.tsx:137`, `services/campaignNotebookService.ts:63`, `services/basilicataMeasure10.server.ts`, `components/quaderno/StockStatement.tsx`. Aggregati del Quaderno, endpoint export, filtro per orto/campagna. |
+| Documenti | `components/quaderno/NotebookDossier.tsx`, SQL 20261209231000. Fascicolo con file per orto, anagrafiche azienda collegate tramite farm_parcels. |
+
+`farm_profiles.user_id` identifica il proprietario dell’anagrafica. Il legame azienda-orto passa per `farm_parcels(farm_id,garden_id)`. La membership è in `organization_members`, i permessi in `roles.permissions`, le assegnazioni in `garden_assignments`. La policy delle assegnazioni autorizza il proprietario dell’organizzazione. Per delegare accesso al Quaderno occorre verificare anche la titolarità dell’orto, l’organizzazione del ruolo e del membro, lo stato attivo e i permessi. Vedi migrazioni 20260116040000, 20260717000000, 20261208180000 e `services/organizationService.ts:796`.
+
+## Ambiente
+
+PostgreSQL 18 dedicato, socket Unix in directory privata, ascolto TCP disabilitato. Dipendenze installate dal lockfile. Nessuna credenziale di esercizio richiesta. Sul commit di partenza GitHub riporta Vercel success con deploy eseguito e Supabase Preview skipped con creazione possibile all’apertura di PR.
+
+## Rollback
+
+Sospendere scritture e trasferimenti prima di cambiare versione. Conservare snapshot originali, ledger e dati canonici con backup verificato. Il ritorno a un client che scrive solo nel browser richiede la sospensione delle scritture per evitare due registri divergenti. Lasciare lo schema e lo storico in sede. Rieseguire la riconciliazione in sola lettura prima della riapertura.
