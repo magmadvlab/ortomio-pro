@@ -58,3 +58,12 @@ test('Intervallo oltre campagna, al limite, altra fila, annullamento',()=>{
     {...h,id:'b',field_row_id:'B'},{...h,id:'c',harvest_date:'2027-01-04'}]},true)
   assert.deepEqual(harvestWarnings(rows,2027).map(w=>w.harvest.sourceId),['h'])
 })
+
+import {availableBalance} from '../../services/seasonMemory'
+test('La disponibilità richiede un coefficiente esplicito, non riporta il totale lordo',()=>{
+  const b={initial:3,supplied:10,removed:2,losses:1,fraction:50,demand:8}
+  assert.deepEqual(availableBalance(b),{balance:5,gap:3})
+  assert.equal(availableBalance({...b,supplied:null}),null)
+  assert.equal(availableBalance({...b,fraction:101}),null)
+  assert.equal(availableBalance({...b,removed:NaN}),null)
+})

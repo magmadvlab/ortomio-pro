@@ -84,3 +84,15 @@ export function evidenceText(s:ReturnType<typeof seasonSummary>){
   if(s.treatments)tips.push('Controlla esito, avversità e vincoli dei trattamenti prima di pianificare la successione.')
   return tips
 }
+
+// Values are in kg of the same element on the same area, never kg of product.
+// An estimate is allowed only with an operator-supplied analysis and coefficient.
+export function availableBalance(input:{
+  initial:number; supplied:number|null; fraction:number; removed:number; losses:number; demand:number
+}){
+  const {initial,supplied,fraction,removed,losses,demand}=input
+  if(supplied==null||fraction>100||
+     ![initial,supplied,fraction,removed,losses,demand].every(n=>Number.isFinite(n)&&n>=0))return null
+  const balance=initial+supplied*fraction/100-removed-losses
+  return {balance,gap:Math.max(0,demand-Math.max(0,balance))}
+}

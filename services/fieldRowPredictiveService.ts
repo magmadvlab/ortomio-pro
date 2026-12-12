@@ -149,8 +149,6 @@ type FieldRowContext = {
  */
 export class FieldRowPredictiveService {
   private storageProvider: IStorageProvider
-  private cache: Map<string, FieldRowPrediction> = new Map()
-  private cacheExpiry: Map<string, number> = new Map()
 
 
   constructor(storageProvider: IStorageProvider) {
@@ -204,7 +202,7 @@ export class FieldRowPredictiveService {
     const rowPlants = context.individualPlants.filter(p => p.fieldRowId === fieldRow.id)
     const rowContext = this.buildFieldRowContext(fieldRow, context)
     const rowOperations = cycleOperations(context.recentOperations,rowContext.plantedDate).filter(op =>
-      op.fieldRowId === fieldRow.id || rowPlants.some(p => p.id === op.plantId)
+      op.fieldRowId ? op.fieldRowId === fieldRow.id : rowPlants.some(p => p.id === op.plantId && (!p.plantingDate || p.plantingDate.slice(0,10)<=(op.date||op.application_date||op.harvest_date||'').slice(0,10)))
     )
 
     // Master data per la coltura
@@ -609,7 +607,7 @@ export class FieldRowPredictiveService {
   }
 
   private buildFieldRowContext(fieldRow: FieldRowSource, context: FieldRowAnalysisContext): FieldRowContext {
-    const plantedDate = fieldRow.planted_date || fieldRow.plantedDate || context.tasks.find(task => task.rowId === fieldRow.id)?.date
+    const plantedDate = fieldRow.planted_date || fieldRow.plantedDate
     const plantingAgeDays = plantedDate ? this.daysSince(plantedDate) : undefined
 
     return {
@@ -829,28 +827,10 @@ export class FieldRowPredictiveService {
     }
   }
 
-  /**
-   * Invalida cache per un field row
-   */
-  invalidateCache(fieldRowId?: string) {
-    if (fieldRowId) {
-      this.cache.delete(fieldRowId)
-      this.cacheExpiry.delete(fieldRowId)
-    } else {
-      this.cache.clear()
-      this.cacheExpiry.clear()
-    }
-  }
-
-  /**
-   * Ottiene statistiche cache
-   */
-  getCacheStats() {
-    return {
-      cached: this.cache.size,
-      expired: Array.from(this.cacheExpiry.values()).filter((expiry) => Date.now() >= expiry).length
-    }
-  }
+  // Backwards-compatible API. A row ID alone cannot distinguish crop cycles,
+  // membership changes or amendments. Each analysis now loads fresh evidence.
+  invalidateCache(_fieldRowId?: string) {}
+  getCacheStats() { return {cached:0,expired:0} }
 }
 
 /**

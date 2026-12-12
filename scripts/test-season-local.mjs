@@ -71,6 +71,23 @@ for(const [i,type] of ['OpenField','Orchard','OliveGrove','Vineyard'].entries())
   assert.equal((await ok(db.from('season_observations').select('id').eq('garden_id',garden))).length,1)
   assert.ok((await other.db.from('season_observations').insert({garden_id:garden,source_table:'watering_logs',source_id:water,
     proposal:'X',decision:'accettata',outcome:'X'})).error)
+  if(i===0){
+    const plot=randomUUID()
+    await ok(admin.from('farm_parcels').insert({id:plot,garden_id:garden,farm_id:user.id,name:'Est',area_ha:1,source:'manual'}))
+    for(const year of [2024,2025]){
+      await ok(admin.from('notebook_production_cycles').insert({garden_id:garden,parcel_id:plot,campaign:year,cultivated_ha:1,
+        fields:{name:'Ciclo '+year,crop:'Pomodoro',variety:'A',start:year+'-01-01',end:year+'-12-31'}}))
+      await ok(admin.from('notebook_operation_records').insert({garden_id:garden,occurred_on:year+'-04-04',operation:'Irrigazioni',
+        parcel_ids:[plot],details:{method:'Goccia',localized:false,waterRate:year===2025?30:20,waterTotal:year===2025?30:20,bbchStage:61}}))
+    }
+    await page.goto(app+'/app/quaderno?'+new URLSearchParams({garden,year:'2025',tab:'Elaborazioni',detail:'statistiche'}))
+    await page.getByText('Confronta campagne e cicli colturali',{exact:true}).click()
+    await page.getByLabel('Periodo principale').selectOption({label:'Ciclo 2025 · Pomodoro · 2025-01-01'})
+    await page.getByLabel('Confronta con',{exact:false}).first().selectOption({label:'Ciclo 2024 · Pomodoro · 2024-01-01'})
+    await page.getByLabel('Fase BBCH').first().selectOption('61')
+    await page.getByText('Acqua su ciclo (mm) · differenza dal ciclo precedente 1',{exact:true}).waitFor()
+    console.log('PASS confronto di due cicli alla stessa fase, differenza 1 mm')
+  }
   console.log('PASS',type,'desktop, mobile, JSON, osservazione, isolamento')
 }
 }catch(error){console.log(failures.slice(-5), (await page.locator('details').allInnerTexts()).join(' ').slice(0,250));throw error}

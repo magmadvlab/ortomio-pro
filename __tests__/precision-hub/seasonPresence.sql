@@ -38,13 +38,28 @@ begin
   shares:=jsonb_set(shares,'{0,operationDate}',to_jsonb(d));
   ids:=public.save_plant_shares(g,'watering_logs',parent,shares);
   assert cardinality(ids)=1 and ids=public.save_plant_shares(g,'watering_logs',parent,shares);
+  assert exists(select from public.season_coverage where id=parent and kind='watering_logs' and state='riconciliata' and assigned=20);
+  assert not exists(select from public.season_share_versions where share_id=ids[1]);
+  insert into public.season_observations(garden_id,source_table,source_id,proposal,decision,outcome)
+    values(g,'watering_logs',parent,'Controllo','verificare','Prova');
+  begin
+    insert into public.season_observations(garden_id,source_table,source_id,proposal,decision,outcome)
+      values(g,'watering_logs',parent,'Controllo','verificare','Prova');
+    raise exception 'Osservazione duplicata';
+  exception when unique_violation then null;end;
   reset role;
+  update public.field_rows set length_meters=12 where id=a;
+  assert (select count(distinct field_context->>'length')=2 from public.season_presence where entity=a);
   update public.garden_plants set field_row_id=b where id=plant;
   assert (select count(*)=2 from public.season_presence where entity=plant);
   assert (select recorded_field_row_id=a from public.individual_plant_operations where id=ids[1]);
   perform set_config('request.jwt.claim.sub',other_owner::text,true);
   set local role authenticated;
   assert not exists(select from public.season_presence where garden_id=g);
+  assert not exists(select from public.season_observations where garden_id=g);
+  assert not exists(select from public.season_coverage where garden_id=g);
+  assert not exists(select from public.season_share_review where garden_id=g);
+  assert not exists(select from public.season_evidence where garden_id=g);
   begin
     perform public.save_plant_shares(g,'watering_logs',parent,shares);
     raise exception 'Accesso esterno';

@@ -35,6 +35,7 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
     let live=true
     const db=getSupabaseClient()
     if(!db)return
+    setSource(undefined)
     const today=localDay()
     const yesterday=new Date(Date.parse(today)-86400000).toISOString().slice(0,10)
     async function read(){
@@ -42,14 +43,15 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
       const water=await db.from('watering_logs').select('liters_applied,date').eq('garden_id',garden.id)
         .eq('field_row_id',row.id).eq('completed',true).gte('date',yesterday).lte('date',today).limit(501)
       if(water.error || water.data.length>500)throw Error()
+      if(water.data.some(r=>r.liters_applied==null))throw Error()
       const liters=water.data.reduce((sum,r)=>sum+Number(r.liters_applied),0)
       if(zone){
         const req=await db.from('water_requirements').select('irrigation_need_mm,created_at')
           .eq('zone_id',zone.id).eq('calculation_date',today).order('created_at',{ascending:false}).limit(1).maybeSingle()
         if(req.data?.irrigation_need_mm!=null){
           const applied=await db.from('watering_logs').select('liters_applied').eq('garden_id',garden.id)
-            .eq('field_row_id',row.id).eq('completed',true).gte('watered_at',req.data.created_at)
-          if(applied.error)throw Error()
+            .eq('field_row_id',row.id).eq('completed',true).gte('watered_at',req.data.created_at).lte('watered_at',new Date().toISOString()).limit(501)
+          if(applied.error||applied.data.length>500||applied.data.some(r=>r.liters_applied==null))throw Error()
           return {need:Number(req.data.irrigation_need_mm),liters:applied.data.reduce((n,r)=>n+Number(r.liters_applied),0),label:'Fabbisogno della zona calcolato oggi'}
         }
       }
@@ -107,7 +109,7 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
       <label>Portata del filare (L/h)<input type="number" className={input} min="0" value={flow} placeholder={rate?fmt(rate.lph):'Da misurare'} onChange={e=>{setFlow(e.target.value);setMinutes('')}}/></label>
       {diameter>0&&<label>Velocità nel tubo (m/s)<input className={input} type="number" min="0" step="0.01" value={velocity} onChange={e=>{setVelocity(e.target.value);setMinutes('')}}/></label>}
     </div>
-    <p className="text-slate-600">Verifica la superficie e l’efficienza. Kc 1 indica la coltura di riferimento, 100% esclude le perdite. Il bilancio di ieri considera la quota efficace della pioggia e sottrae i litri del filare di ieri e oggi. Il valore manuale sostituisce il bilancio.</p>
+    <p className="text-slate-600">Verifica superficie, efficienza e apporti territoriali. Una riserva già comprensiva delle irrigazioni del periodo le conterebbe due volte. Kc 1 indica la coltura di riferimento, 100% esclude le perdite. Il bilancio di ieri considera la quota efficace della pioggia e sottrae i litri del filare di ieri e oggi. Il valore manuale sostituisce il bilancio.</p>
     <p>{rate?rate.source+' · '+fmt(rate.lph)+' L/h':'Manca la portata. Misura i litri erogati in un minuto e moltiplica per 60. Il solo diametro non basta.'}</p>
     {plan&&<div className="rounded-xl bg-sky-50 p-4">
       <strong className="text-base">{plan.target>0?'Stima '+fmt(plan.target)+' L'+(plan.minutes?' · irriga per circa '+plan.minutes+' min':''):'Nessuna integrazione proposta'}</strong>
