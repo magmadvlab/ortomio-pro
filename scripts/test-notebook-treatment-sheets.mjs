@@ -22,6 +22,9 @@ await ok(admin.from('farm_parcels').insert({id:plot,garden_id:garden,farm_id:own
 const field=randomUUID(),plant=randomUUID()
 await ok(admin.from('field_rows').insert({id:field,garden_id:garden,name:'Filare prova',row_number:1,length_meters:10}))
 await ok(admin.from('garden_plants').insert({id:plant,garden_id:garden,plant_code:'P1',plant_name:'Pomodoro',position_in_row:1,field_row_id:field}))
+// The historical test represents a plant already documented in the 2025 campaign.
+await ok(admin.from('season_presence').update({observed_at:'2025-01-01T10:00:00Z',planted:'2025-01-01'})
+  .eq('garden_id',garden).eq('entity',plant))
 const product=randomUUID(),plan=randomUUID(),stock=randomUUID()
 const name='Prodotto prova A'
 await ok(admin.from('treatment_products').insert({id:product,garden_id:garden,name,treatment_type:'fungicide',active_ingredient:'Campione',

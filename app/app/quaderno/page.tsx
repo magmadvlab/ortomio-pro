@@ -218,7 +218,9 @@ function Notebook() {
   const entries=useMemo(()=>all.filter(e=>!e.details.voided_at),[all])
   const voided=campaignView(all,year,parcel,period).filter(e=>e.details.voided_at)
   const filtered=useMemo(()=>campaignView(entries,year,parcel,period),[entries,year,parcel,period])
-  const warnings=useMemo(()=>harvestWarnings(entries,year,parcel,period),[entries,year,parcel,period])
+  const registered=useMemo(()=>operationEntries(data??{}),[data])
+  const warnings=useMemo(()=>harvestWarnings([...entries,...registered.flatMap(e=>
+    e.kind==='Raccolta'?[{...e,kind:'Raccolta' as const}]:[])],year,parcel,period),[entries,registered,year,parcel,period])
   const issues=filtered.filter(e=>e.warnings.length)
   const reminders=useMemo(()=>data && plans && !archived
     ? registrationReminders(plans,data,garden,today,true) : [],[plans,data,garden,today,archived])
@@ -230,7 +232,6 @@ function Notebook() {
     if (entry.parcelId && !parcels.has(entry.parcelId)) parcels.set(entry.parcelId, entry.parcel)
     for (const unit of entry.productionUnits ?? []) if (!parcels.has(unit.id)) parcels.set(unit.id, unit.name)
   }
-  const registered=useMemo(()=>operationEntries(data??{}),[data])
   const campaignOperations=registered.filter(row=>inCampaign(row.date,period)&&(!parcel||matchesNotebookParcel(row,parcel)))
   const ordered=(tab==='Operazioni'||tab==='Riepilogo') ? [
     ...filtered.map(entry=>({date:entry.date,entry,record:undefined})),
@@ -402,7 +403,7 @@ function Notebook() {
           <h2 className="font-semibold">Intervalli di carenza da verificare</h2>
           <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con intervallo registrato e posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
-          {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni. {treatment.crop && harvest.crop && treatment.crop===harvest.crop
+          {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceTable+harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni. {treatment.crop && harvest.crop && treatment.crop===harvest.crop
               ? 'Verifica il ciclo interessato.' : 'Avviso territoriale. Verifica coltura, ciclo e vincoli di successione. L’esposizione della raccolta non è accertata.'}</p>)}
           <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>

@@ -279,7 +279,9 @@ export const campaignView=(rows:NotebookEntry[],year:number,parcelId='',period=c
 export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year)) {
   const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at && Number(r.details.pre_harvest_interval_days)>0)
   return campaignView(rows,year,parcelId,period).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
-    const sameArea=treatment.productionUnits?.length && harvest.parcelId
+    const sameArea=harvest.productionUnits?.length
+      ? harvest.productionUnits.some(unit=>(!parcelId||parcelId===unit.id)&&matchesNotebookParcel(treatment,unit.id))
+      : treatment.productionUnits?.length && harvest.parcelId
       ? matchesNotebookParcel(treatment,harvest.parcelId)
       : harvest.details.field_row_id && treatment.details.field_row_id
       ? harvest.details.field_row_id===treatment.details.field_row_id

@@ -5,7 +5,7 @@ import {localDay} from '@/services/rowAdvice'
 import {useState,useEffect} from 'react'
 import {plantBalance,type BalanceEntry} from '@/services/plantBalance'
 
-export function PlantBalance({entries,garden}:{entries:BalanceEntry[];garden?:string}) {
+export function PlantBalance({entries,garden,campaignStart}:{entries:BalanceEntry[];garden?:string;campaignStart?:CampaignStart}) {
   const [calendar,setCalendar]=useState<{garden:string;start:CampaignStart}>()
   useEffect(()=>{
     let live=true
@@ -15,7 +15,7 @@ export function PlantBalance({entries,garden}:{entries:BalanceEntry[];garden?:st
     }).catch(()=>{if(live)setCalendar(undefined)})
     return ()=>{live=false}
   },[garden,entries.length>0])
-  const start=calendar&&calendar.garden===garden?calendar.start:undefined
+  const start=campaignStart??(calendar&&calendar.garden===garden?calendar.start:undefined)
   const years=start?Array.from(new Set([campaignYear(localDay(),start),...entries.flatMap(e=>{
     const d=e.operationDate||e.date
     return d&&!e.isFieldRowOperation?[campaignYear(d,start)]:[]

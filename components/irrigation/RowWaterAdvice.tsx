@@ -40,19 +40,29 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
     const yesterday=new Date(Date.parse(today)-86400000).toISOString().slice(0,10)
     async function read(){
       if(!db)return
-      const water=await db.from('watering_logs').select('liters_applied,date').eq('garden_id',garden.id)
-        .eq('field_row_id',row.id).eq('completed',true).gte('date',yesterday).lte('date',today).limit(501)
-      if(water.error || water.data.length>500)throw Error()
-      if(water.data.some(r=>r.liters_applied==null))throw Error()
-      const liters=water.data.reduce((sum,r)=>sum+Number(r.liters_applied),0)
+      const [water,territorial]=await Promise.all([
+        db.from('watering_logs').select('liters_applied,date,watered_at,field_row_id,zone_id')
+          .eq('garden_id',garden.id).eq('completed',true).gte('date',yesterday).lte('date',today).limit(501),
+        db.from('notebook_operation_records').select('id').eq('garden_id',garden.id)
+          .eq('operation','Irrigazioni').gte('occurred_on',yesterday).lte('occurred_on',today).limit(1)
+      ])
+      if(water.error||water.data.length>500||territorial.error)throw Error()
+      const dedicated=zone?.rowIds?.length===1&&zone.rowIds[0]===row.id
+      const events=water.data.filter(r=>r.field_row_id===row.id||
+        (!r.field_row_id&&dedicated&&r.zone_id===zone?.id))
+      const uncertain=water.data.some(r=>!r.field_row_id&&!events.includes(r)&&
+        (!r.zone_id||!zone||r.zone_id===zone.id))
+      if(uncertain||territorial.data.length)return {liters:0,label:'Irrigazione territoriale senza quota certa per questa fila. Verifica le superfici e indica i millimetri residui.'}
+      if(events.some(r=>r.liters_applied==null||Number(r.liters_applied)<0))throw Error()
+      const liters=events.reduce((sum,r)=>sum+Number(r.liters_applied),0)
       if(zone){
         const req=await db.from('water_requirements').select('irrigation_need_mm,created_at')
           .eq('zone_id',zone.id).eq('calculation_date',today).order('created_at',{ascending:false}).limit(1).maybeSingle()
         if(req.data?.irrigation_need_mm!=null){
-          const applied=await db.from('watering_logs').select('liters_applied').eq('garden_id',garden.id)
-            .eq('field_row_id',row.id).eq('completed',true).gte('watered_at',req.data.created_at).lte('watered_at',new Date().toISOString()).limit(501)
-          if(applied.error||applied.data.length>500||applied.data.some(r=>r.liters_applied==null))throw Error()
-          return {need:Number(req.data.irrigation_need_mm),liters:applied.data.reduce((n,r)=>n+Number(r.liters_applied),0),label:'Fabbisogno della zona calcolato oggi'}
+          const since=Date.parse(req.data.created_at)
+          if(!Number.isFinite(since))throw Error()
+          const applied=events.filter(r=>Date.parse(r.watered_at)>=since)
+          return {need:Number(req.data.irrigation_need_mm),liters:applied.reduce((n,r)=>n+Number(r.liters_applied),0),label:'Fabbisogno della zona calcolato oggi'}
         }
       }
       const weather=await db.from('daily_weather_log').select('eto_mm,precipitation_mm').eq('garden_id',garden.id)

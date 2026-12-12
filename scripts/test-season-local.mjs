@@ -60,6 +60,14 @@ for(const [i,type] of ['OpenField','Orchard','OliveGrove','Vineyard'].entries())
     await page.locator('summary').filter({hasText:'Irrigazione · 16 L'}).click()
     if(width===1240){
       await page.getByRole('textbox',{name:'Esito osservato o motivo'}).fill('Verificato in campo')
+      if(i===0){
+        const path='**/rest/v1/season_observations*'
+        await page.route(path,r=>r.abort('internetdisconnected'))
+        await button('Salva osservazione').click()
+        await page.getByText(/Salvataggio non verificato|Verifica la connessione e riapri/).first().waitFor()
+        await page.unroute(path)
+        assert.equal((await ok(db.from('season_observations').select('id').eq('garden_id',garden))).length,0)
+      }
       await button('Salva osservazione').click()
       await page.getByText('Osservazione salvata.').waitFor()
     }else{
@@ -80,12 +88,36 @@ for(const [i,type] of ['OpenField','Orchard','OliveGrove','Vineyard'].entries())
       await ok(admin.from('notebook_operation_records').insert({garden_id:garden,occurred_on:year+'-04-04',operation:'Irrigazioni',
         parcel_ids:[plot],details:{method:'Goccia',localized:false,waterRate:year===2025?30:20,waterTotal:year===2025?30:20,bbchStage:61}}))
     }
+    await page.goto(app+'/app/irrigation?garden='+garden)
+    await ok(admin.from('notebook_operation_records').insert({garden_id:garden,occurred_on:day,operation:'Irrigazioni',
+      parcel_ids:[plot],details:{method:'Goccia',localized:false,waterRate:1,waterTotal:1}}))
+    await page.getByLabel('Filare da irrigare').selectOption(row)
+    await page.getByText(/Irrigazione territoriale senza quota certa/).waitFor()
+    assert.equal(await button('Avvia timer').count(),0)
+    const inventoryId=randomUUID(),operationId=randomUUID()
+    await ok(admin.from('fertilizer_inventory').insert({id:inventoryId,garden_id:garden,user_id:user.id,product_id:inventoryId,
+      fertilizer_name:'Minerale prova',fertilizer_type:'mineral',quantity:200,quantity_unit:'kg',purchase_date:'2024-01-01',nitrogen_n:10}))
+    await ok(db.rpc('activate_notebook_stock',{p_garden:garden,p_kind:'fertilizzanti'}))
+    const payload={p_input:{gardenId:garden,operationId,date:'2025-03-01',productionUnitIds:[plot],operatorIds:[],equipmentIds:[],
+      products:[{inventoryId,movementId:operationId,unit:'kg',quantity:100}],effectiveAreaSqm:10000}}
+    const post=()=>ok(db.rpc('register_notebook_fertilization',payload))
+    assert.deepEqual(await post(),await post())
     await page.goto(app+'/app/quaderno?'+new URLSearchParams({garden,year:'2025',tab:'Elaborazioni',detail:'statistiche'}))
     await page.getByText('Confronta campagne e cicli colturali',{exact:true}).click()
     await page.getByLabel('Periodo principale').selectOption({label:'Ciclo 2025 · Pomodoro · 2025-01-01'})
     await page.getByLabel('Confronta con',{exact:false}).first().selectOption({label:'Ciclo 2024 · Pomodoro · 2024-01-01'})
     await page.getByLabel('Fase BBCH').first().selectOption('61')
     await page.getByText('Acqua su ciclo (mm) · differenza dal ciclo precedente 1',{exact:true}).waitFor()
+    await page.getByLabel('Fase BBCH').first().selectOption('')
+    await page.getByText('Simula la disponibilità per il ciclo successivo').click()
+    await page.getByText('Apporti registrati · 10 kg di N').waitFor()
+    const inputs=page.locator('details').filter({has:page.locator('summary',{hasText:'Simula la disponibilità'})})
+    const budget=inputs.last()
+    for(const [index,value] of ['Analisi A','2025-01-01','30','3','50','2','1','8'].entries())
+      await budget.locator('input').nth(index).fill(value)
+    await page.getByText(/Saldo stimato 5 kg · fabbisogno ancora da coprire 3 kg/).waitFor()
+    assert.equal((await ok(db.from('fertilizer_application_logs').select('id').eq('garden_id',garden).eq('notebook_operation_id',operationId))).length,1)
+    console.log('PASS saldo su N, registro invariato, doppio invio')
     console.log('PASS confronto di due cicli alla stessa fase, differenza 1 mm')
   }
   console.log('PASS',type,'desktop, mobile, JSON, osservazione, isolamento')

@@ -67,3 +67,12 @@ test('La disponibilità richiede un coefficiente esplicito, non riporta il total
   assert.equal(availableBalance({...b,fraction:101}),null)
   assert.equal(availableBalance({...b,removed:NaN}),null)
 })
+test('Raccolta multiparcella del Quaderno, controllo limitato alla particella coincidente',()=>{
+  const t={id:'a',treatment_date:day,production_unit_ids:['A'],pre_harvest_interval_days:6}
+  const facts=seasonFacts({treatment_register:[t],notebook_operation_records:[{
+    id:'h',operation:'Raccolte',occurred_on:'2027-01-02',parcel_ids:['A','B'],details:{quantity:2,unit:'kg'}
+  }]})
+  const entries=facts.map(f=>f.entry)
+  assert.equal(harvestWarnings(entries,2027,'A').length,1)
+  assert.equal(harvestWarnings(entries,2027,'B').length,0)
+})
