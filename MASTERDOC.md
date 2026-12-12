@@ -67,6 +67,10 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 4. dove l'utente vede il risultato;
 5. dove il sistema lo salva o lo riusa.
 
+## 0.3 Riuso tra colture e campagne · pianificato
+
+[Diagnosi locale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) e [piano di correzione P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md). La prima priorità è impedire attribuzioni antecedenti all’impianto e distinguere gli apporti al suolo dalle operazioni ricevute dalla coltura.
+
 ## 0.2 Centro operativo e consigli per filare · 12 dicembre 2026
 
 **Oggi** apre l’agenda. **Centro operativo** ordina le priorità dei terreni. [Verifica e moduli Beta](docs/superpowers/reports/2026-12-12-centro-operativo-beta.md).
