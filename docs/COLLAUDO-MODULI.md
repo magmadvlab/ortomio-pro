@@ -99,3 +99,20 @@ Confronto di contenuto su Supabase locale. I bandi consultati non forniscono un 
 - Tutte le schede V e R richiedono un ambiente di preview isolato. Il controllo Supabase Preview è saltato e il valore NEXT_PUBLIC_SUPABASE_URL risulta configurato insieme per Production, Preview e Development. L’accesso anonimo alla preview reindirizza a Vercel SSO. Non sono state eseguite scritture di prova sulla preview.
 - 08–10 richiedono client Copernicus di collaudo revocabile, scena georiferita con campione di confronto, periodo nuvoloso e poligono senza dati. Le due revisioni della mappa locale non derivano da Sentinel.
 - 03.5 e 11.2–11.4 richiedono un banco Smart Hub isolato con sensore e valvola e riscontro fisico di comandi, disconnessione e riconnessione.
+
+## PR #193 · 12 dicembre 2026 · preparazione della preview · 75d5ca26
+
+Supabase ha rifiutato la creazione di pr-193 per codex/collaudo-moduli con HTTP 402, entitlement_required, branching_limit. L’elenco remoto contiene solo main. Nessun aggiornamento dello schema remoto o delle variabili Vercel. Tutti i casi V restano aperti.
+
+### Ripetizione locale da zero
+
+Usata la [procedura di ricostruzione](reports/2026-12-11-ricostruzione-piattaforma.md) in un nuovo progetto Docker ortomio-pr193-75d5. Prima delle prove, zero utenti. Il registro coincide con i 36 file preparati, baseline verificata 20261211124000, catalogo 20261211124001 e 34 migrazioni successive fino a 20261212173000. Il replay storico integrale non equivale a questa procedura.
+
+- [Preflight in sola lettura](../supabase/tests/module_preview_preflight.sql) superato. 25 tabelle con RLS e almeno una policy, quattro funzioni eseguibili da authenticated e bucket notebook-private privato. La presenza delle policy non prova l’isolamento applicativo.
+- Con due utenti sintetici, due terreni e una lavorazione di prova sono passati manual_zone_plans.sql, planner_batch_retry.sql e mechanical_campaign_locks.sql. Tutti e tre hanno terminato con rollback.
+
+### Ripresa dopo abilitazione del branching
+
+1. Controllare se la PR ha già un branch automatico. Se assente creare pr-193 associato a codex/collaudo-moduli senza copiare i dati.
+2. Verificare che il riferimento sia diverso da main e controllare il registro delle migrazioni del branch. Se lo schema è vuoto usare la baseline privata verificata. Se contiene già lo schema confrontare versioni e definizioni prima di eseguire le sole differenze. Evitare il push indiscriminato dello storico.
+3. Ripetere il preflight. Collegare le sole variabili Preview di codex/collaudo-moduli, verificare la destinazione effettiva del deploy e iniziare i casi V da Lavorazioni con account separati.

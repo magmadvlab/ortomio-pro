@@ -28,6 +28,10 @@ Moduli con collaudo finale completato **0/11**
 2. **Documenti e pianificazione** — Completare 06 e 07. Verificare che un documento o un’attività siano recuperabili in una nuova sessione.
 3. **Servizi esterni** — Validare 08 prima di 09. Iniziare 10 con geometrie note e ripetere con la scena di 09. Usare solo dispositivi di prova per 11. Se manca un prerequisito registrarlo nella scheda e proseguire con le prove indipendenti.
 
+## Preparazione preview · 12 dicembre 2026
+
+PR #193, commit 75d5ca26. Branch remoto non creato, funzionalità non inclusa nel piano Supabase. Ricostruzione indipendente locale riuscita con 36 versioni e tre prove SQL. [Verbale e procedura di ripresa](../COLLAUDO-MODULI.md). Le prove locali non incrementano i conteggi V o R.
+
 ## Protocollo
 
 - Identificare commit, URL di prova, progetto Supabase e migrazioni applicate. Verificare che l’ambiente sia isolato. L’ultima preview richiedeva SSO e il controllo Supabase Preview era stato saltato.
