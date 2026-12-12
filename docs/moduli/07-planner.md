@@ -13,7 +13,7 @@
 ## Criteri di accettazione
 
 - [ ] 07.2 Generare una proposta per un ciclo noto, controllare rotazione, date e terreno, correggere una data prima della conferma.
-- [ ] 07.3 Confermare due volte e confrontare elenco e calendario in altra sessione, una sola attività per elemento.
+- [x] 07.3 Confermare due volte e confrontare elenco e calendario in altra sessione, una sola attività per elemento.
 - [ ] 07.4 Provare servizio AI indisponibile e salvataggio parziale, mostrare gli elementi da riprovare senza duplicare gli altri.
 - [ ] 07.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
 - [ ] 07.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
@@ -26,3 +26,5 @@ Se il piano esiste ma manca in calendario verifica il salvataggio nella pagina e
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 07.3 | 12 dicembre 2026 · locale · PR #193 | Smart Planner manuale. Doppio clic su Programma, una riga QA-P193. Per QA-P193-R risposta 201 interrotta e ritentata, conflitto 23505 riconciliato. Nuovo login Chrome, entrambe una sola volta in elenco e calendario del 14 dicembre. Aggiungi Task propone il 14. | Prova superata |
+| 07.4 | 12 dicembre 2026 · locale · PR #193 | Recupero dopo risposta persa verificato per singola attività. Da provare generazione AI assente e lotto parziale. | Parziale |

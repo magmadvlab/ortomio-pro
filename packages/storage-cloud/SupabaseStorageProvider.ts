@@ -2990,6 +2990,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
 
   private mapTaskFromDB(db: any): GardenTask {
     const task: Partial<GardenTask> = {
+      plannerTitle: db.metadata?.plannerOperation ? db.title : undefined,
+      plannerOperation: db.metadata?.plannerOperation,
       rowId: db.field_row_id ?? db.bed_row_id ?? undefined,
       id: db.id,
       gardenId: db.garden_id,

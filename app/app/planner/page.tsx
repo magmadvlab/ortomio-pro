@@ -106,30 +106,6 @@ export default function PlannerPage() {
     setTasks(updatedTasks)
   }
 
-  const handleTasksUpdate = async (updatedTasks: GardenTask[]) => {
-    try {
-      // Aggiorna i task nel storage
-      for (const task of updatedTasks) {
-        const existingTask = tasks.find(t => t.id === task.id)
-        if (!existingTask) {
-          // Nuovo task - rimuovi l'id per createTask
-          const taskWithoutId: Omit<GardenTask, 'id'> & { id?: string } = { ...task }
-          delete taskWithoutId.id
-          await storageProvider.createTask(taskWithoutId)
-        } else {
-          // Task esistente - usa updateTask
-          const normalizedTask = normalizeCompletedTask(task, existingTask)
-          await storageProvider.updateTask(task.id, normalizedTask)
-          await finalizeTaskOutcomeIfNeeded(existingTask, normalizedTask)
-        }
-      }
-      const refreshedTasks = await storageProvider.getTasks()
-      setTasks(refreshedTasks)
-    } catch (error) {
-      console.error('Error updating tasks:', error)
-    }
-  }
-
   // Genera dati timeline basati sui task reali
   const generateTimelineData = () => {
     if (!tasks || tasks.length === 0) return []
@@ -325,10 +301,18 @@ export default function PlannerPage() {
               }
             }}
           />
-          <SmartPlanner 
+          <SmartPlanner
+            key={selectedGarden.id}
             garden={selectedGarden}
-            tasks={tasks}
-            onTasksUpdate={handleTasksUpdate}
+            tasks={tasks.filter(task => task.gardenId === selectedGarden.id)}
+            onRefresh={async () => setTasks(await storageProvider.getTasks())}
+            onTasksUpdate={async updated => {
+              for (const task of updated) {
+                if (task.gardenId === selectedGarden.id && tasks.some(old => old.id === task.id && old !== task)) {
+                  await persistTaskUpdate(task)
+                }
+              }
+            }}
           />
         </div>
       )}

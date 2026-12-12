@@ -886,6 +886,8 @@ export type MoonPhase =
   | 'WaningCrescent'; // Calante
 
 export interface GardenTask {
+  plannerTitle?: string;
+  plannerOperation?: unknown;
   id: string;
   gardenId: string; // Link to specific garden
   bedId?: string; // ID della zona/letto di coltivazione (opzionale)

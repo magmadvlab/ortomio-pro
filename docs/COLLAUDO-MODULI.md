@@ -81,3 +81,5 @@ Prove locali con Chrome e nuovi accessi indipendenti sullo stesso utente sinteti
 Chrome e Supabase isolato con utenti sintetici. Le schede [del piano](moduli/README.md) riportano dati e risultati per caso. Timeline verificata con due terreni, storico e confronto JSON. Irrigazione manuale con doppio invio e singola registrazione. Storno multiprodotto con rollback SQL. Esportazioni riaperte dopo le due migrazioni locali. Per gli otto PDF è stato avviato Storage locale con database e volume qa193_storage e bucket notebook-private. Verificati rinnovo, nuovo accesso e diniego a un altro utente.
 
 La preview richiede accesso Vercel e il controllo Supabase Preview risulta saltato. Nessuna promozione da queste sole prove. In locale mancano una scena Sentinel validata, credenziali del provider e dispositivi fisici. Il salvataggio delle proposte del Planner richiede verifica separata.
+
+Smart Planner manuale, caso 07.3. Verificati doppio invio e perdita della risposta dopo scrittura reale su Supabase locale. Dopo nuovo accesso due nomi distinti e una sola riga per nome sia in elenco sia in calendario. La prova non copre la generazione AI di un ciclo.

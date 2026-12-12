@@ -23,11 +23,12 @@ import { FlaskConical, Shield, X, BookOpen, Sun } from 'lucide-react';
 interface CalendarAlmanacProps {
   // Props opzionali per integrazione futura
   tasks?: GardenTask[];
+  selectOnlyOnClick?: boolean;
   onDateClick?: (date: Date) => void;
   onUpdateTask?: (task: GardenTask) => void;
 }
 
-const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateClick, onUpdateTask }) => {
+const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateClick, onUpdateTask, selectOnlyOnClick }) => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
   const [showCompletionDialog, setShowCompletionDialog] = useState<{ task: GardenTask; suggestedDate: Date } | null>(null);
@@ -81,6 +82,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
   
   const handleDateClick = (date: Date) => {
     setSelectedDate(date);
+    if (selectOnlyOnClick) return;
     if (onDateClick) {
       onDateClick(date);
     }
@@ -474,7 +476,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                       <div key={task.id} className="bg-white rounded-lg p-3 border border-blue-200">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <p className="font-medium text-gray-900">{task.plantName} - {task.taskType}</p>
+                            <p className="font-medium text-gray-900">{task.plannerTitle || task.plantName} - {task.taskType}</p>
                             {task.suggestedDate && (
                               <p className="text-xs text-blue-600 mt-1">
                                 Suggerito per: {format(parseISO(task.suggestedDate), 'dd/MM/yyyy')}
@@ -507,7 +509,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                   <div className="space-y-2">
                     {manualTasks.map(task => (
                       <div key={task.id} className="bg-white rounded-lg p-3 border border-green-200">
-                        <p className="font-medium text-gray-900">{task.plantName} - {task.taskType}</p>
+                        <p className="font-medium text-gray-900">{task.plannerTitle || task.plantName} - {task.taskType}</p>
                         {task.notes && (
                           <p className="text-xs text-gray-600 mt-1">{task.notes}</p>
                         )}
@@ -529,7 +531,7 @@ const CalendarAlmanac: React.FC<CalendarAlmanacProps> = ({ tasks = [], onDateCli
                       
                       return (
                         <div key={task.id} className="bg-white rounded-lg p-3 border border-gray-200 opacity-75">
-                          <p className="font-medium text-gray-700 line-through">{task.plantName} - {task.taskType}</p>
+                          <p className="font-medium text-gray-700 line-through">{task.plannerTitle || task.plantName} - {task.taskType}</p>
                           {dateDiff && suggestedDate && (
                             <p className="text-xs text-orange-600 mt-1">
                               Suggerito: {format(suggestedDate, 'dd/MM')} → Completato: {format(actualDate, 'dd/MM')}

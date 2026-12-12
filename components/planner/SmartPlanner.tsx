@@ -1,5 +1,7 @@
 'use client'
 
+import { z } from 'zod'
+import { getSupabaseClient } from '@/config/supabase'
 import React, { useState, useEffect } from 'react'
 import {
   Bot, Calendar, MapPin, Clock, AlertTriangle,
@@ -15,6 +17,7 @@ import CalendarAlmanac from '@/components/CalendarAlmanac'
 interface SmartPlannerProps {
   garden: Garden
   tasks: GardenTask[]
+  onRefresh: () => Promise<void>
   onTasksUpdate: (tasks: GardenTask[]) => void
 }
 
@@ -37,10 +40,19 @@ const OPERATION_TYPES = [
   { id: 'sowing', name: 'Semina', icon: Plus, color: 'green', weatherDependent: true }
 ]
 
-export default function SmartPlanner({ garden, tasks, onTasksUpdate }: SmartPlannerProps) {
-  const [smartOperations, setSmartOperations] = useState<SmartOperation[]>([])
+const operationSchema = z.object({
+  type: z.enum(['irrigation','plowing','fertilization','treatment','harvest','sowing']),
+  name: z.string().trim().min(1), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  duration: z.number().int().positive(), zones: z.array(z.string()), equipment: z.string()
+})
+const taskTypes = { irrigation:'Irrigation', plowing:'Plowing', fertilization:'Fertilize',
+  treatment:'Treatment', harvest:'Harvest', sowing:'Sowing' } as const
+
+export default function SmartPlanner({ garden, tasks, onTasksUpdate, onRefresh }: SmartPlannerProps) {
+
   const [weatherForecast, setWeatherForecast] = useState<WeatherData[]>([])
   const [weatherLoading, setWeatherLoading] = useState(false)
+  const [initialDate, setInitialDate] = useState<string>()
   const [showNewOperationForm, setShowNewOperationForm] = useState(false)
   const [selectedOperationType, setSelectedOperationType] = useState<string>('')
   const [activeView, setActiveView] = useState<'calendar' | 'operations' | 'ai_suggestions'>('operations')
@@ -73,35 +85,39 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate }: SmartPlan
   }, [garden.id, garden.coordinates?.latitude, garden.coordinates?.longitude])
 
   // Analizza operazioni e genera avvisi meteo usando il servizio
-  // smartOperations.length in dipendenza e' intenzionale (non un refuso): analyzeOperationsWeather
-  // ritorna sempre un nuovo array (.map), quindi includere smartOperations per intero causerebbe
-  // un loop infinito (setSmartOperations -> nuova reference -> rieffettua l'effect).
-  useEffect(() => {
-    if (weatherForecast.length > 0 && smartOperations.length > 0) {
-      const analyzedOperations = smartOperationsService.analyzeOperationsWeather(
-        smartOperations,
-        weatherForecast
-      )
-      setSmartOperations(analyzedOperations)
+  const smartOperations = React.useMemo(() => {
+    const saved: SmartOperation[] = []
+    for (const task of tasks) {
+      const parsed = operationSchema.safeParse(task.plannerOperation)
+      if (!parsed.success || task.gardenId !== garden.id) continue
+      const op = parsed.data
+      saved.push({ ...op, id: task.id, scheduledDate: task.date.slice(0,10), scheduledTime: op.time,
+        weatherDependent: !!OPERATION_TYPES.find(t => t.id === op.type)?.weatherDependent,
+        status: task.completed ? 'completed' : 'scheduled' })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [weatherForecast, smartOperations.length])
+    return weatherForecast.length ? saved.map(op => op.status === 'completed' ? op :
+      smartOperationsService.analyzeOperationsWeather([op], weatherForecast)[0]) : saved
+  }, [tasks, garden.id, weatherForecast])
 
-  const createSmartOperation = (type: string, data: NewOperationFormData) => {
-    const operation: SmartOperation = {
-      id: `smart-${Date.now()}`,
-      type: type as SmartOperation['type'],
-      name: data.name,
-      scheduledDate: data.date,
-      scheduledTime: data.time,
-      duration: data.duration,
-      zones: data.zones,
-      equipment: data.equipment,
-      weatherDependent: OPERATION_TYPES.find(t => t.id === type)?.weatherDependent || false,
-      status: 'scheduled'
+  const createSmartOperation = async (id: string, data: NewOperationFormData) => {
+    const client = getSupabaseClient()
+    const op = operationSchema.parse(data)
+    if (!client || !data.date) throw new Error('Dati incompleti')
+    const { error } = await client.from('garden_tasks').insert({
+      id, garden_id: garden.id, plant_name: garden.name, title: op.name,
+      task_type: taskTypes[op.type], date: data.date, completed: false,
+      metadata: { plannerOperation: op }
+    })
+    if (error && error.code !== '23505') throw error
+    if (error) {
+      const result = await client.from('garden_tasks').select('date,metadata')
+        .eq('garden_id', garden.id).eq('id', id).single()
+      if (result.error || result.data.date.slice(0,10) !== data.date ||
+          JSON.stringify(operationSchema.parse(result.data.metadata?.plannerOperation)) !== JSON.stringify(op)) {
+        throw new Error('Controlla il calendario prima di riprovare')
+      }
     }
-
-    setSmartOperations(prev => [...prev, operation])
+    await onRefresh()
   }
 
   const getOperationIcon = (type: string) => {
@@ -303,16 +319,9 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate }: SmartPlan
                         </div>
 
                         <div className="flex items-center gap-2">
-                          {operation.status === 'weather_warning' && (
-                            <button className="px-3 py-1 bg-orange-100 text-orange-800 rounded text-sm font-medium">
-                              Riprogramma
-                            </button>
-                          )}
-                          {operation.status === 'ready' && (
-                            <button className="px-3 py-1 bg-green-100 text-green-800 rounded text-sm font-medium">
-                              Avvia
-                            </button>
-                          )}
+                          <button onClick={() => setActiveView('calendar')} className="text-sm text-green-800">
+                            Apri calendario
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -333,7 +342,9 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate }: SmartPlan
           </h3>
           <CalendarAlmanac 
             tasks={tasks}
-            onDateClick={() => {
+            selectOnlyOnClick
+            onDateClick={(date) => {
+              setInitialDate(format(date, "yyyy-MM-dd"))
               // Quando clicchi su una data, apri il form per creare un'operazione
               setShowNewOperationForm(true)
             }}
@@ -402,13 +413,16 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate }: SmartPlan
       {/* Form Nuova Operazione */}
       {showNewOperationForm && (
         <NewOperationModal
+          initialDate={initialDate}
           selectedType={selectedOperationType}
-          onSave={(data) => {
-            createSmartOperation(data.type, data)
+          onSave={async (id, data) => {
+            await createSmartOperation(id, data)
+            setInitialDate(undefined)
             setShowNewOperationForm(false)
             setSelectedOperationType('')
           }}
           onCancel={() => {
+            setInitialDate(undefined)
             setShowNewOperationForm(false)
             setSelectedOperationType('')
           }}
@@ -420,26 +434,34 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate }: SmartPlan
 
 // Modal per nuova operazione
 interface NewOperationModalProps {
+  initialDate?: string
   selectedType: string
-  onSave: (data: NewOperationFormData) => void
+  onSave: (id: string, data: NewOperationFormData) => Promise<void>
   onCancel: () => void
 }
 
-function NewOperationModal({ selectedType, onSave, onCancel }: NewOperationModalProps) {
+function NewOperationModal({ initialDate, selectedType, onSave, onCancel }: NewOperationModalProps) {
   const [formData, setFormData] = useState({
     type: selectedType || 'irrigation',
     name: '',
-    date: format(new Date(), 'yyyy-MM-dd'),
+    date: initialDate || format(new Date(), 'yyyy-MM-dd'),
     time: '08:00',
     duration: 60,
     zones: [] as string[],
     equipment: ''
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [id] = useState(() => crypto.randomUUID())
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!formData.name) return
-    onSave(formData)
+    if (saving) return
+    setSaving(true)
+    setFailed(false)
+    try { await onSave(id, formData) }
+    catch { setFailed(true) }
+    finally { setSaving(false) }
   }
 
   return (
@@ -447,7 +469,7 @@ function NewOperationModal({ selectedType, onSave, onCancel }: NewOperationModal
       <div className="bg-white rounded-xl max-w-md w-full p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900">Nuova Operazione Smart</h3>
-          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">×</button>
+          <button onClick={onCancel} disabled={saving} className="text-gray-400 hover:text-gray-600">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -522,16 +544,17 @@ function NewOperationModal({ selectedType, onSave, onCancel }: NewOperationModal
             />
           </div>
 
+          {failed && <p role="alert">Salvataggio non confermato. Controlla i dati e riprova da questa finestra.</p>}
           <div className="flex gap-3 pt-4">
             <button
               type="button"
-              onClick={onCancel}
+              onClick={onCancel} disabled={saving}
               className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
             >
               Annulla
             </button>
             <button
-              type="submit"
+              type="submit" disabled={saving}
               className="flex-1 px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg transition-colors"
             >
               Programma

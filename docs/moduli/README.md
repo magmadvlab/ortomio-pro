@@ -15,7 +15,7 @@ Moduli con collaudo finale completato **0/11**
 | [04 Nutrizione e trattamenti](04-nutrition.md) | 5/8 | 04.6 Completare un trattamento su lotto di agrofarmaci e confrontare scarico, unità e registro dopo nuovo accesso. |
 | [05 Export](05-export.md) | 4/7 | 05.5 Confrontare Misura 10 e SRA01 con i modelli regionali applicabili e registrare versione e differenze. |
 | [06 Certificazioni](06-certifications.md) | 4/6 | 06.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
-| [07 Planner AI](07-planner.md) | 1/6 | 07.2 Generare una proposta per un ciclo noto, controllare rotazione, date e terreno, correggere una data prima della conferma. |
+| [07 Planner AI](07-planner.md) | 2/6 | 07.2 Generare una proposta per un ciclo noto, controllare rotazione, date e terreno, correggere una data prima della conferma. |
 | [08 Configurazione satellite](08-satellite-config.md) | 2/6 | 08.3 Eseguire prova amministrativa con configurazione di collaudo valida, assente e revocata, distinguendo gli esiti. |
 | [09 NDVI satellitare](09-ndvi.md) | 1/6 | 09.2 Dopo la prova 08 acquisire una scena Sentinel con poligono e data noti, confrontare campione e indice con la stessa scena di riferimento. |
 | [10 Prescription Maps](10-prescription-maps.md) | 1/6 | 10.2 Creare una mappa su due zone note di 1 e 2 ha, verificare somma di 3 ha e quantità totale come somma di dose per area. |
