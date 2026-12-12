@@ -285,7 +285,7 @@ const PrescriptionMapsIntro: React.FC<PrescriptionMapsIntroProps> = ({ onClose, 
             </div>
           </div>
           <button
-            onClick={onClose}
+            aria-label="Chiudi introduzione" onClick={onClose}
             className="text-gray-400 hover:text-gray-600 p-2"
           >
             <X size={24} />

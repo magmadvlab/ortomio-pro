@@ -93,3 +93,9 @@ Confronto di contenuto su Supabase locale. I bandi consultati non forniscono un 
 | [Misura 10.1.1, DD 217, allegato 1](https://europa.regione.basilicata.it/feasr/wp-content/uploads/2022/03/Allegato-1-alla-DD.00217.pdf) | La proroga riguarda il 2022 e rinvia alla DGR 1178/2016. Il PDF 2022 specifica l’annualità. Le giacenze alla stampa restano separate dai movimenti del periodo. Non contiene la domanda di pagamento. |
 | [SRA01, avviso 2026](https://basilicatacsr.it/wp-content/uploads/2026/02/SRA01-2026-BANDO.pdf) | DGR 952/2022 e fascicolo SQNPI. Il riferimento strutturato identifica anche titoli generici. Verificata la scadenza con l’export 2025. Un allegato non dimostra l’adesione. |
 | [DPI 2026, registro fertilizzazioni](https://www.regione.basilicata.it/wp-content/uploads/2026/03/Disciplinari-di-Produzione-Integrata-Annualita-2026.pdf) | Il 10 dicembre, mais, Concime test PR185, N/P/K 12/8/16%, 5 e 7 kg su 2 ha per riga. Riga da 3 kg senza titoli. Il PDF evidenzia parcella dichiarativa assente, catasto incompleto e zona nitrati indeterminata nel campione. Le superfici dedotte sono segnalate. Non si convertono litri in kg senza densità. |
+
+## Dipendenze del collaudo finale · 12 dicembre 2026 · PR #193
+
+- Tutte le schede V e R richiedono un ambiente di preview isolato. Il controllo Supabase Preview è saltato e il valore NEXT_PUBLIC_SUPABASE_URL risulta configurato insieme per Production, Preview e Development. L’accesso anonimo alla preview reindirizza a Vercel SSO. Non sono state eseguite scritture di prova sulla preview.
+- 08–10 richiedono client Copernicus di collaudo revocabile, scena georiferita con campione di confronto, periodo nuvoloso e poligono senza dati. Le due revisioni della mappa locale non derivano da Sentinel.
+- 03.5 e 11.2–11.4 richiedono un banco Smart Hub isolato con sensore e valvola e riscontro fisico di comandi, disconnessione e riconnessione.

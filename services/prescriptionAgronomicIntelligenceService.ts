@@ -411,6 +411,11 @@ export function buildPrescriptionAgronomicIntelligenceSummary(
     const persistentDeficit = hasPersistentEnvironmentalDeficit(environmentalSummary)
     const persistentHumidity = hasPersistentEnvironmentalHumidity(environmentalSummary)
 
+    if ((!variance || variance.varianceStatus === 'pending') &&
+        (!outcome || outcome.outcomeStatus === 'no_data') &&
+        zone.microclimateStatus === 'no_data' && zone.soilResponseStatus === 'no_data' &&
+        !persistentDeficit && !persistentHumidity) continue
+
     if (zone.soilResponseStatus === 'poor') {
       recommendations.push({
         id: `soil:${zone.zoneId}`,

@@ -572,7 +572,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                   <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
                     <div className="bg-teal-50 p-3 rounded-lg">
                       <p className="text-teal-600 font-medium">Efficacia media</p>
-                      <p className="text-teal-700 font-bold">{efficacySummary.averageEfficacyScore}%</p>
+                      <p className="text-teal-700 font-bold">{efficacySummary.zoneScores.some(z=>z.efficacyStatus !== 'unknown') ? efficacySummary.averageEfficacyScore + '%' : 'Non disponibile'}</p>
                     </div>
                     <div className="bg-emerald-50 p-3 rounded-lg">
                       <p className="text-emerald-600 font-medium">Zone alte</p>

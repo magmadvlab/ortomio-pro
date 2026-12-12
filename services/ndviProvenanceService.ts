@@ -27,7 +27,10 @@ export const parseLatestSentinelNDVI = (payload: { data?: SentinelInterval[] }) 
     if (!stats || !finite(stats.mean) || !finite(stats.min) || !finite(stats.max)) return []
     const sampleCount = finite(stats.sampleCount) ? Number(stats.sampleCount) : 0
     const noDataCount = finite(stats.noDataCount) ? Number(stats.noDataCount) : 0
-    const usableCount = Math.max(0, sampleCount - noDataCount)
+    if (!finite(stats.noDataCount) || !Number.isInteger(sampleCount) || !Number.isInteger(noDataCount) ||
+        noDataCount < 0 || noDataCount >= sampleCount || Number(stats.min) < -1 ||
+        Number(stats.max) > 1 || Number(stats.mean) < Number(stats.min) || Number(stats.mean) > Number(stats.max)) return []
+    const usableCount = sampleCount - noDataCount
     if (usableCount === 0 || Number(stats.mean) < -1 || Number(stats.mean) > 1) return []
     return [{
       from: String(entry.interval?.from || ''),

@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       cloud_cover_filter_max: cloudCoverage, user_id: user.id,
     }
     const { error: persistenceError } = await supabase.from('ndvi_data_cache').upsert(persistence, { onConflict: 'garden_id,latitude,longitude,data_date' })
-    if (persistenceError) throw new Error(`ndvi_persistence_failed:${persistenceError.message}`)
+    if (persistenceError) return NextResponse.json({status:'unavailable', error:'ndvi_persistence_failed'}, {status:500})
     return NextResponse.json({
       success: qualityStatus !== 'rejected', status: qualityStatus === 'rejected' ? 'insufficient_data' : 'available',
       sourceKind: 'real', provider: 'sentinel-hub', algorithmVersion: NDVI_ALGORITHM_VERSION,
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const access = accessErrorResponse(error)
     if (access) return access
-    console.error('NDVI statistics failed:', error)
-    return NextResponse.json({ status: 'unavailable', sourceKind: 'fallback', error: error instanceof Error ? error.message : 'ndvi_failed' }, { status: 500 })
+    console.error('NDVI statistics failed')
+    return NextResponse.json({ status: 'unavailable', sourceKind: 'fallback', error: 'ndvi_failed' }, { status: 500 })
   }
 }

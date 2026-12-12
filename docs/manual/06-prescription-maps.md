@@ -46,3 +46,5 @@ Prima di usare una mappa esportata riaprila e confronta confini, superficie e un
 ## Verifica operativa · dicembre 2026
 
 Prima di utilizzare un file confronta le superfici delle zone e la somma delle dosi moltiplicate per gli ettari. La verifica con una scena satellitare di riferimento è ancora aperta.
+
+Apri **Anteprima** per confrontare area e quantità. Con unità omogenee per ettaro o metro quadrato il totale somma la dose di ciascuna zona moltiplicata per la sua superficie. Le nuove mappe e revisioni controllano i poligoni e segnalano sovrapposizioni. Geometrie adiacenti possono condividere il bordo. Dopo **Nuova revisione** verifica numero di versione e superfici. Il GeoJSON include quantità per zona e totale, se calcolabili. Le mappe storiche conservano i dati originali.

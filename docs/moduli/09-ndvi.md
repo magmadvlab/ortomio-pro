@@ -26,3 +26,4 @@ Se l’immagine è vecchia confronta data di acquisizione, geometria e cache. Ve
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 09.3 | 12 dicembre 2026 · locale · PR #193 | Controllati parser, zero reale, assenza totale e conteggi incoerenti. Servono scena nuvolosa e scena di controllo con dati Copernicus. | Parziale |

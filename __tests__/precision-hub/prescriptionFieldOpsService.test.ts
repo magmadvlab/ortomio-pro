@@ -30,7 +30,7 @@ const baseMap: PrescriptionMap = {
       zoneNumber: 1,
       zoneName: 'Zona A',
       zoneType: 'variable',
-      geometry: { type: 'Polygon', coordinates: [] },
+      geometry: { type: 'Polygon', coordinates: [[[15,40],[15.001,40],[15.001,40.001],[15,40.001],[15,40]]] },
       centroid: { latitude: 41.1, longitude: 14.1 },
       areaSqm: 5000,
       prescription: {

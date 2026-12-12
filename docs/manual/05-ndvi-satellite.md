@@ -38,3 +38,5 @@ Controlla i confini del terreno e la data di acquisizione. Se la scena è copert
 ## Verifica operativa · dicembre 2026
 
 Se mancano le coordinate controlla prima il terreno. Un dato assente non equivale a NDVI zero. La verifica della connessione è riservata agli amministratori.
+
+Un valore misurato di zero può essere valido. In assenza di pixel utilizzabili il pannello segnala l’indisponibilità. La percentuale di pixel mascherati non indica necessariamente la sola nuvolosità. Distingui gli errori di accesso al servizio da quelli di salvataggio nello storico.

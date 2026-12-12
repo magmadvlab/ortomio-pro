@@ -111,6 +111,12 @@ test('GeoExportService logs tracked export records and returns exportRecordId', 
   const result = await service.exportPrescriptionMap(prescriptionMap, config)
 
   assert.equal(result.success, true)
+  const file = await (await fetch(result.downloadUrl!)).json()
+  URL.revokeObjectURL(result.downloadUrl!)
+  assert.deepEqual(file.features[0].geometry, prescriptionMap.zones[0].geometry)
+  assert.deepEqual(file.total_quantity, {value:38,unit:'L'})
+  assert.equal(file.features[0].properties.unit,'L/ha')
+  assert.deepEqual(file.features[0].properties.quantity,file.total_quantity)
   assert.equal(result.exportRecordId, 'export-rec-1')
   assert.equal(savedExport?.prescriptionMapId, 'map-geo-1')
   assert.equal(savedExport?.format, 'geojson')

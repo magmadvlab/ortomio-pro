@@ -42,24 +42,30 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
 
       const data = await response.json();
       
-      if (data.sourceKind !== 'real') {
-        setStatus('error');
-        setErrorMessage('Credenziali Sentinel Hub non configurate. Contatta l\'amministratore per abilitare i dati satellitari reali.');
-        onStatusChange?.(false);
-      } else if (data.status === 'available') {
+      if (response.ok && data.sourceKind === 'real' && data.status === 'available') {
         setStatus('connected');
         setErrorMessage('');
         onStatusChange?.(true);
       } else {
+        const messages = new Map([
+          ['sentinel_credentials_unavailable', 'Servizio satellitare non configurato.'],
+          ['sentinel_auth_failed', 'Autenticazione satellitare non riuscita.'],
+          ['sentinel_statistics_failed', 'Il servizio satellitare non ha restituito le statistiche.'],
+          ['no_valid_satellite_pixels', 'Nessun pixel valido nel periodo richiesto.'],
+          ['ndvi_persistence_failed', 'Impossibile salvare la misura nello storico.'],
+          ['invalid_bbox', 'Verifica le coordinate del terreno.'],
+        ])
         setStatus('error');
-        setErrorMessage(data.error || 'Errore sconosciuto');
+        setErrorMessage(messages.get(data.error) ?? (data.status === 'insufficient_data'
+          ? 'Copertura di pixel validi insufficiente. Prova un altro periodo.'
+          : 'Richiesta satellitare non riuscita. Riprova più tardi.'));
         onStatusChange?.(false);
       }
-      
+
       setLastCheck(new Date());
-    } catch (error) {
+    } catch {
       setStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Errore sconosciuto');
+      setErrorMessage('Servizio satellitare non raggiungibile.');
       setLastCheck(new Date());
       onStatusChange?.(false);
     }

@@ -3175,3 +3175,7 @@ Il Planner distingue gli errori dall’assenza di suggerimenti. Il gruppo di sem
 ### Stampe Basilicata · PR #193
 
 Il confronto 05.5 è nel [verbale](docs/COLLAUDO-MODULI.md). Aggiornati i riferimenti alle annualità, l’associazione SQNPI e i dati di appezzamento del registro fertilizzazioni. Restano prospetti di consultazione.
+
+### Mappe e NDVI · PR #193 · 12 dicembre 2026
+
+Le nuove mappe usano la superficie del poligono su sfera. Le revisioni ricalcolano l’area. Anteprima e GeoJSON riportano le quantità con unità compatibili. Il test locale 10.2–10.3 è sintetico. Restano aperti il confronto con Sentinel e i test di campo del dispositivo.

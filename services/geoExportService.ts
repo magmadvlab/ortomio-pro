@@ -1,3 +1,4 @@
+import { quantity } from '../lib/prescription/zoneMetrics'
 /**
  * Geo Export Service
  * Servizio per export mappe prescrizione in formati GIS standard
@@ -323,6 +324,7 @@ export class GeoExportService {
     try {
       const geoJson = {
         type: 'FeatureCollection',
+        total_quantity: quantity(zones),
         name: prescriptionMap.name,
         features: zones.map(zone => ({
           type: 'Feature',
@@ -334,6 +336,7 @@ export class GeoExportService {
             unit: zone.prescription.unit,
             product_name: zone.prescription.productName || '',
             area_sqm: zone.areaSqm,
+            quantity: quantity([zone]),
             data_quality: zone.dataQuality,
             confidence: zone.confidence,
             avg_ndvi: zone.sourceData.avgNdvi,

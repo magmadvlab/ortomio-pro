@@ -18,7 +18,7 @@ Moduli con collaudo finale completato **0/11**
 | [07 Planner AI](07-planner.md) | 4/6 | 07.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [08 Configurazione satellite](08-satellite-config.md) | 2/6 | 08.3 Eseguire prova amministrativa con configurazione di collaudo valida, assente e revocata, distinguendo gli esiti. |
 | [09 NDVI satellitare](09-ndvi.md) | 1/6 | 09.2 Dopo la prova 08 acquisire una scena Sentinel con poligono e data noti, confrontare campione e indice con la stessa scena di riferimento. |
-| [10 Prescription Maps](10-prescription-maps.md) | 1/6 | 10.2 Creare una mappa su due zone note di 1 e 2 ha, verificare somma di 3 ha e quantità totale come somma di dose per area. |
+| [10 Prescription Maps](10-prescription-maps.md) | 3/6 | 10.4 Riaprire il file geografico e confrontare coordinate, unità e quantità, ripetere con la scena validata in 09. |
 | [11 Smart Hub](11-smart.md) | 1/6 | 11.2 Associare un dispositivo fisico di prova isolato, confrontare identificativo, orario, valore e unità con il banco. |
 <!-- end -->
 

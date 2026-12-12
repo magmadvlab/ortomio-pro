@@ -27,3 +27,4 @@ Controlla ruolo e risposta del servizio di stato prima di provare la connessione
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
 | 08.2 | 12 dicembre 2026 · locale · PR #193 | Sessione ordinaria, chiamate dirette GET config-status e POST test-connection respinte con 403. Risposte con sola chiave error. | Prova superata |
+| 08.3 e 08.4 | 12 dicembre 2026 · locale · PR #193 | Test con risposte simulate di autenticazione riuscita, negata e servizio indisponibile. Manca verifica amministrativa con client di prova reale e revocabile. | Parziale |
