@@ -1,65 +1,27 @@
-// components/farm/WeatherStrip.tsx
 'use client'
-import { useEffect, useState } from 'react';
-import type { WeatherData } from '@/types/fieldAlerts';
-import type { FieldAlert } from '@/types/fieldAlerts';
+import {useEffect,useState} from 'react'
 
-interface WeatherStripProps {
-  lat: number
-  lon: number
-  alerts: FieldAlert[]
-}
-
-export function WeatherStrip({ lat, lon, alerts }: WeatherStripProps) {
-  const [weather, setWeather] = useState<WeatherData['daily'] | null>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams({
-      latitude: lat.toFixed(4),
-      longitude: lon.toFixed(4),
-      daily: 'temperature_2m_max,temperature_2m_min,precipitation_probability_max,windspeed_10m_max,sunshine_duration',
-      timezone: 'Europe/Rome',
-      forecast_days: '1',
-    });
-    fetch(`https://api.open-meteo.com/v1/forecast?${params}`)
-      .then(r => r.json())
-      .then((d: WeatherData) => setWeather(d.daily))
-      .catch(() => null);
-  }, [lat, lon]);
-
-  const criticalCount = alerts.filter(a => a.severity === 'critical').length;
-  const warningCount = alerts.filter(a => a.severity === 'warning').length;
-
-  const todayIdx = 0;
-  const tempMax = weather?.temperature_2m_max?.[todayIdx];
-  const wind = weather?.windspeed_10m_max?.[todayIdx];
-  const rainProb = weather?.precipitation_probability_max?.[todayIdx];
-  const sunshine = weather?.sunshine_duration?.[todayIdx];
-  const sunHours = sunshine ? (sunshine / 3600).toFixed(1) : null;
-
-  return (
-    <div className="flex items-center gap-4 px-4 py-2 bg-green-950 text-green-100 text-sm border-b border-green-800 flex-wrap">
-      {tempMax != null && <span>🌡 {tempMax.toFixed(0)}°C</span>}
-      {wind != null && <span>💨 {wind.toFixed(0)} km/h</span>}
-      {rainProb != null && <span>💧 {rainProb}% pioggia</span>}
-      {sunHours && <span>☀️ {sunHours}h sole</span>}
-      <span className="ml-auto flex gap-2">
-        {criticalCount > 0 && (
-          <span className="bg-red-600 text-white rounded-full px-2 py-0.5 text-xs font-bold">
-            {criticalCount} critico/i
-          </span>
-        )}
-        {warningCount > 0 && (
-          <span className="bg-amber-500 text-white rounded-full px-2 py-0.5 text-xs font-bold">
-            {warningCount} attenzione
-          </span>
-        )}
-        {criticalCount === 0 && warningCount === 0 && (
-          <span className="bg-green-700 text-white rounded-full px-2 py-0.5 text-xs font-bold">
-            Tutto OK
-          </span>
-        )}
-      </span>
-    </div>
-  );
+export function WeatherStrip({lat,lon}:{lat:number;lon:number}){
+  const [open,setOpen]=useState(false)
+  const [report,setReport]=useState('')
+  useEffect(()=>{
+    if(!open)return
+    const controller=new AbortController()
+    const params=new URLSearchParams({latitude:String(lat),longitude:String(lon),
+      daily:'temperature_2m_max,precipitation_probability_max,windspeed_10m_max,sunshine_duration',
+      timezone:'Europe/Rome',forecast_days:'1'})
+    fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:controller.signal})
+      .then(async r=>{
+        if(!r.ok)throw Error()
+        const {daily:d}=await r.json()
+        const values=[d.temperature_2m_max[0],d.precipitation_probability_max[0],d.windspeed_10m_max[0],d.sunshine_duration[0]]
+        if(!values.every(Number.isFinite))throw Error()
+        if(!controller.signal.aborted)setReport('Massima '+values[0]+' °C · Probabilità di pioggia '+values[1]+'% · Vento '+values[2]+' km/h · Sole '+(values[3]/3600).toFixed(1)+' h')
+      }).catch(()=>{if(!controller.signal.aborted)setReport('Previsioni non disponibili.')})
+    return ()=>controller.abort()
+  },[open,lat,lon])
+  return <details onToggle={e=>{setOpen(e.currentTarget.open);setReport('')}} className="border-t border-slate-100 px-4 py-3 text-sm sm:px-6">
+    <summary className="cursor-pointer font-medium text-emerald-900">Meteo di oggi per questo terreno</summary>
+    <p role="status" className="mt-2">{report||'Caricamento meteo…'}</p>
+  </details>
 }
