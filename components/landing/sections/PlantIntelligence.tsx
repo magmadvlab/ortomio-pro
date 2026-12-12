@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { motion, Reveal, staggerParent, staggerItem } from '../motion'
 import SectionHeader from '../SectionHeader'
 
@@ -20,17 +21,42 @@ const PLANT_AI = [
 
 export default function PlantIntelligence() {
   return (
-    <section className="border-b border-ortomio-earth/30 bg-white px-6 py-20 sm:py-28">
+    <section id="foto-ai" aria-labelledby="foto-ai-title" className="scroll-mt-16 border-b border-ortomio-earth/30 bg-white px-6 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHeader index="05" label="plant-intel" />
-        <Reveal className="max-w-3xl">
-          <h2 className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
-            Ritrova la stessa pianta al prossimo sopralluogo.
-          </h2>
-          <p className="mt-6 text-lg leading-relaxed text-gray-700">
-            Una foglia ingiallita, una potatura, i primi frutti. Confronta le foto con le operazioni registrate e segui i cambiamenti nel tempo.
-          </p>
-        </Reveal>
+        <div className="grid items-center gap-8 rounded-2xl bg-ortomio-paper py-8 md:grid-cols-2 md:px-8 lg:gap-16 lg:px-16">
+          <Reveal className="px-5 md:px-0">
+            <h2 id="foto-ai-title" className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
+              Hai un dubbio in campo? Mostralo all’AI.
+            </h2>
+            <p className="mt-6 text-lg leading-relaxed text-gray-700">
+              Scatta una foto o allegala dal telefono. Poi scrivi la tua domanda nella stessa chat, come faresti con un messaggio.
+            </p>
+            <p className="mt-4 text-lg leading-relaxed text-gray-700">
+              In questa serra di pomodori, da dove cominceresti? Abbiamo inviato una panoramica dei filari e chiesto all’assistente quali dettagli fotografare da vicino.
+            </p>
+            <details className="mt-6 border-y border-ortomio-earth/30">
+              <summary className="cursor-pointer py-4 font-semibold text-ortomio-green-800">Leggi la domanda e i controlli suggeriti</summary>
+              <blockquote className="pb-4 leading-relaxed text-gray-700">
+                «Osserva questa serra di pomodori. Quali segni sono visibili e quali dettagli dovrei fotografare più da vicino per valutare la salute delle piante?»
+              </blockquote>
+              <p className="pb-4 leading-relaxed text-gray-700">L’AI ha suggerito di fotografare le foglie su entrambi i lati, confrontare i grappoli a diversi stadi di sviluppo, documentare macchie o ingiallimenti e controllare l’umidità del terreno.</p>
+            </details>
+            <p className="mt-5 text-sm leading-relaxed text-gray-600">
+              I suggerimenti dipendono dalla foto e dal modello AI che scegli. Verificali sul campo prima di intervenire.
+            </p>
+          </Reveal>
+          <figure className="mx-auto w-full max-w-sm">
+            <a href="/landing/assistente-serra.png" target="_blank" rel="noopener" className="block cursor-zoom-in rounded-xl shadow-xl" aria-label="Apri la chat della serra a piena risoluzione in una nuova scheda">
+              <Image src="/landing/assistente-serra.png" width={768} height={1630} unoptimized
+                alt="Chat dell’assistente AI OrtoMio con la foto della serra, la domanda, un estratto della risposta e i pulsanti Allega foto e Scatta"
+                className="h-auto w-full rounded-xl" />
+            </a>
+            <figcaption className="mt-5 px-4 text-center text-xs leading-relaxed text-gray-600">
+              Chat ricostruita nella versione in sviluppo con la foto, la domanda e un estratto della risposta del 12 dicembre 2026.
+            </figcaption>
+          </figure>
+        </div>
 
         <motion.div
           variants={staggerParent(0.1)}

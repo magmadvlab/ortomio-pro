@@ -14,11 +14,7 @@ interface ErrorLike {
   message?: string;
 }
 
-// Il default dell'app non usa più una chiave client-side: le chiamate Gemini
-// legacy passano dalla route server-side /api/ai/generate (tier + crediti),
-// che tiene GEMINI_API_KEY solo lato server. Una chiave personalizzata
-// configurata dall'utente in Impostazioni > API Keys resta un percorso
-// separato (getCustomAIProvider) e continua a funzionare come prima.
+// Il proxy verifica la chiave Gemini personale sul server al momento della richiesta.
 export const isApiKeyConfigured = (): boolean => true;
 
 const generateWithLegacyGemini = async (request: {

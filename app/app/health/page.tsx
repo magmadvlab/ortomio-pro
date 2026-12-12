@@ -1092,8 +1092,8 @@ export default function PlantHealthPage() {
                 {
                   id: 'photo',
                   icon: <Camera className="w-4 h-4" />,
-                  label: 'Scatta Foto',
-                  shortLabel: 'Foto',
+                  label: 'Analizza foto con AI',
+                  shortLabel: 'Foto AI',
                   variant: 'secondary',
                   onClick: () => setPhotoModal({ isOpen: true, alert: buildQuickPhotoAlert(healthContext) })
                 },
@@ -1648,7 +1648,8 @@ export default function PlantHealthPage() {
                     <div className="text-center py-8 space-y-4">
                       <div className="text-6xl mb-4">📷</div>
                       <p className="text-gray-600 mb-6">
-                        Scatta una foto per diagnosi AI professionale
+                        Scatta o carica una foto per ottenere ipotesi da verificare in campo.{' '}
+                        <a className="underline" href="/app/settings?section=apikeys">Configura la tua chiave Gemini</a>
                       </p>
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1666,7 +1667,7 @@ export default function PlantHealthPage() {
                         <label className="cursor-pointer">
                           <div className="p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 transition-colors text-center">
                             <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                            <p className="text-sm font-medium text-gray-600">Carica Immagine</p>
+                            <p className="text-sm font-medium text-gray-600">Carica foto</p>
                             <p className="text-xs text-gray-400">Da galleria</p>
                           </div>
                           <input

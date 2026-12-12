@@ -1,5 +1,7 @@
 'use client'
 
+import { isNvidiaId, visionModels } from '@/lib/ai/nvidiaModels'
+import { chatProviders, isChatProvider } from '@/lib/ai/personalProviders'
 import React, { useState, useEffect } from 'react'
 import { Key, Plus, Trash2, TestTube, Check, X, AlertCircle, Info } from 'lucide-react'
 import { 
@@ -12,37 +14,12 @@ import {
   type ServiceType 
 } from '@/services/apiConfigurationService'
 
-const AI_PROVIDERS: Array<{ value: ServiceType; label: string; description: string; defaultModel?: string }> = [
-  { 
-    value: 'ai_gemini', 
-    label: 'Google Gemini', 
-    description: 'Default AI provider di OrtoMio. Gratuito con limiti.',
-    defaultModel: 'gemini-2.5-flash'
-  },
-  { 
-    value: 'ai_openai', 
-    label: 'OpenAI (GPT-4, GPT-3.5)', 
-    description: 'Richiede API key OpenAI. A pagamento.',
-    defaultModel: 'gpt-4'
-  },
-  { 
-    value: 'ai_anthropic', 
-    label: 'Anthropic (Claude)', 
-    description: 'Richiede API key Anthropic. A pagamento.',
-    defaultModel: 'claude-3-opus'
-  },
-  { 
-    value: 'ai_ollama', 
-    label: 'Ollama (Open Source)', 
-    description: 'AI locale open source. Richiede Ollama installato localmente.',
-    defaultModel: 'llama3'
-  },
-  { 
-    value: 'ai_local', 
-    label: 'AI Locale Custom', 
-    description: 'Servizio AI personalizzato con API compatibile OpenAI.',
-    defaultModel: 'custom'
-  },
+const AI_PROVIDERS = Object.entries(chatProviders).map(([value,label]) => ({
+  value, label, description: 'Usa una chiave personale con accesso a un modello per testo e immagini.',
+}))
+const LOCAL_PROVIDERS = [
+  {value: 'ai_ollama', label: 'Ollama', description: 'Per le integrazioni locali, fuori dalla chat.'},
+  {value: 'ai_local', label: 'Servizio locale', description: 'Per le integrazioni locali, fuori dalla chat.'},
 ]
 
 const WEATHER_PROVIDERS: Array<{ value: ServiceType; label: string; description: string }> = [
@@ -99,12 +76,27 @@ export default function APIConfigurationForm() {
     loadConfigurations()
   }, [])
 
+  const [catalog, setCatalog] = useState<{models: typeof visionModels, live: boolean} | null>(null)
+  const nvidia = formData.service_type === 'ai_nvidia'
+  const selectedModel = formData.config.model || ''
+  const validChoice = catalog?.models.some(model => model.id === selectedModel)
+  useEffect(() => {
+    if (!nvidia) return
+    let current = true
+    fetch('/api/api-configurations/nvidia-models')
+      .then(response => response.json())
+      .then(result => { if (current && Array.isArray(result.models)) setCatalog(result) })
+      .catch(() => { if (current) setCatalog({models: visionModels, live: false}) })
+    return () => {current = false}
+  }, [nvidia])
+
   const loadConfigurations = async () => {
     try {
       setLoading(true)
       setLoadError(null)
       const configs = await getUserAPIConfigurations()
       setConfigurations(configs)
+      if (!configs.length) setShowAddForm(true)
     } catch (error) {
       console.error('Errore caricamento configurazioni API:', error)
       setLoadError('Impossibile leggere le configurazioni. Riprova prima di aggiungerne una.')
@@ -114,12 +106,17 @@ export default function APIConfigurationForm() {
   }
 
   const handleSave = async () => {
+    if (nvidia && !validChoice) return
     const keyless = ['weather_openmeteo', 'ai_ollama', 'ai_local'].includes(formData.service_type)
-    if (!formData.service_type || !formData.provider_name || (!editingId && !keyless && !formData.api_key)) {
+    if (!formData.service_type || !formData.provider_name || (!editingId && !keyless && !formData.api_key.trim())) {
       alert('Compila tutti i campi obbligatori')
       return
     }
 
+    if (isChatProvider(formData.service_type) && !formData.config.model?.trim()) {
+      alert('Inserisci il nome del modello come appare nel pannello del servizio AI.')
+      return
+    }
     // Validazione tipo servizio
     const serviceType = formData.service_type as ServiceType
     if (!serviceType) {
@@ -134,8 +131,8 @@ export default function APIConfigurationForm() {
         await updateAPIConfiguration(editingId, {
           service_type: serviceType,
           provider_name: formData.provider_name,
-          api_key: formData.api_key,
-          config: formData.config,
+          api_key: formData.api_key.trim(),
+          config: { ...formData.config, model: formData.config.model?.trim() },
           is_default: formData.is_default,
         })
       } else {
@@ -143,8 +140,8 @@ export default function APIConfigurationForm() {
           user_id: '', // Verrà aggiunto dal servizio
           service_type: serviceType,
           provider_name: formData.provider_name,
-          api_key: formData.api_key,
-          config: formData.config,
+          api_key: formData.api_key.trim(),
+          config: { ...formData.config, model: formData.config.model?.trim() },
           is_default: formData.is_default,
         })
       }
@@ -213,7 +210,7 @@ export default function APIConfigurationForm() {
 
   const getProviderInfo = (serviceType: ServiceType) => {
     if (serviceType.startsWith('ai_')) {
-      return AI_PROVIDERS.find(p => p.value === serviceType)
+      return [...AI_PROVIDERS, ...LOCAL_PROVIDERS].find(p => p.value === serviceType)
     }
     return WEATHER_PROVIDERS.find(p => p.value === serviceType)
   }
@@ -233,7 +230,7 @@ export default function APIConfigurationForm() {
   return (
     <div className="space-y-6">
       {loadError && <div role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">{loadError} <button onClick={loadConfigurations} className="underline">Riprova</button></div>}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <h2 className="text-lg md:text-xl font-bold text-gray-900 flex items-center gap-3">
           <Key size={24} />
           Configurazioni API
@@ -249,21 +246,11 @@ export default function APIConfigurationForm() {
         )}
       </div>
 
-      {/* Info Box */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <Info className="text-blue-600 flex-shrink-0 mt-1" size={20} />
-          <div className="text-sm text-blue-800">
-            <p className="font-medium mb-1">Configura API Keys Personalizzate</p>
-            <p className="mb-2">
-              Puoi configurare API keys personalizzate per usare servizi AI diversi da Gemini o servizi meteo alternativi.
-              Le API keys sono salvate in modo sicuro e utilizzate solo per le tue richieste.
-            </p>
-            <p className="text-xs">
-              <strong>Nota:</strong> Se non configuri API keys personalizzate, il sistema userà le configurazioni di default (Gemini per AI, Open-Meteo per meteo).
-            </p>
-          </div>
-        </div>
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950">
+        <h3 className="flex items-center gap-2 text-base font-semibold"><Info size={18} />Scegli tu quale AI usare</h3>
+        <p className="mt-2">Puoi usare la chiave API di qualsiasi servizio AI presente in elenco. Scegli un modello abilitato a leggere sia testo sia foto.</p>
+        <p className="mt-2">OrtoMio prepara la richiesta. È il modello AI che scegli a interpretare la foto e generare la risposta. La qualità del risultato dipende anche dalla nitidezza della foto e dai dettagli che fornisci. Verifica le indicazioni in campo.</p>
+        <p className="mt-2 text-xs">L’invio usa i crediti OrtoMio e può comportare costi sul tuo account AI. La scelta vale per la chat e le sue foto. Salute, diario e ricette richiedono Gemini.</p>
       </div>
 
       {/* Form Aggiunta/Modifica */}
@@ -275,33 +262,31 @@ export default function APIConfigurationForm() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Tipo Servizio *
+              1. Servizio
             </label>
             <select
+              aria-label="Servizio" disabled={Boolean(editingId)}
               value={formData.service_type}
               onChange={(e) => {
                 const serviceType = e.target.value as ServiceType
                 const provider = getProviderInfo(serviceType)
-                const providerWithModel = provider as typeof AI_PROVIDERS[0] | undefined
                 setFormData({
-                  ...formData,
-                  service_type: serviceType,
-                  provider_name: provider?.label || '',
-                  config: {
-                    ...formData.config,
-                    model: providerWithModel?.defaultModel || '',
-                  },
+                  ...formData, service_type: serviceType, provider_name: provider?.label || '',
+                  api_key: '', config: {},
                 })
               }}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
             >
-              <option value="">Seleziona tipo servizio</option>
+              <option value="">Scegli il servizio della tua chiave</option>
               <optgroup label="Servizi AI">
                 {AI_PROVIDERS.map((provider) => (
                   <option key={provider.value} value={provider.value}>
                     {provider.label}
                   </option>
                 ))}
+              </optgroup>
+              <optgroup label="Altre integrazioni locali">
+                {LOCAL_PROVIDERS.map(provider => <option key={provider.value} value={provider.value}>{provider.label}</option>)}
               </optgroup>
               <optgroup label="Servizi Meteo">
                 {WEATHER_PROVIDERS.map((provider) => (
@@ -319,27 +304,14 @@ export default function APIConfigurationForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Nome Provider *
+            <label htmlFor="personal-key" className="block text-sm font-medium text-gray-700 mb-1">
+              2. Chiave API {['weather_openmeteo', 'ai_ollama', 'ai_local'].includes(formData.service_type) ? '(facoltativa)' : '*'}
             </label>
             <input
-              type="text"
-              value={formData.provider_name}
-              onChange={(e) => setFormData({ ...formData, provider_name: e.target.value })}
-              placeholder="es. Gemini Flash, GPT-4, Ollama Llama 3"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              API Key {['weather_openmeteo', 'ai_ollama', 'ai_local'].includes(formData.service_type) ? '(facoltativa)' : '*'}
-            </label>
-            <input
-              type="password"
+              id="personal-key" autoComplete="off" type="password"
               value={formData.api_key}
               onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
-              placeholder={editingId ? 'Lascia vuoto per conservare la chiave salvata' : 'Inserisci la tua API key'}
+              placeholder={editingId ? 'Lascia vuoto per conservare la chiave salvata' : 'Incolla solo la chiave API'}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
             />
             <p className="text-xs text-gray-500 mt-1">
@@ -350,11 +322,24 @@ export default function APIConfigurationForm() {
           {/* Configurazioni aggiuntive per AI */}
           {formData.service_type.startsWith('ai_') && (
             <div className="space-y-3 border-t border-gray-200 pt-4">
-              <h4 className="font-medium text-gray-900">Configurazioni Avanzate</h4>
+
               
+              {nvidia ? <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="nvidia-model">3. Modello per testo e foto</label>
+                <select id="nvidia-model" disabled={!catalog} value={validChoice ? selectedModel : ''}
+                  onChange={event => setFormData({...formData, config: {...formData.config, model: event.target.value}})}
+                  className="w-full rounded-lg border border-gray-300 p-3">
+                  <option value="">{catalog ? 'Scegli un modello' : 'Carico il catalogo NVIDIA…'}</option>
+                  {catalog?.models.map(model => <option key={model.id} value={model.id}>{model.label}</option>)}
+                </select>
+                {catalog && !catalog.live && <p className="text-xs text-amber-800">Catalogo NVIDIA non raggiungibile. Mostro i modelli verificati in precedenza.</p>}
+                {catalog && !catalog.models.length && <p role="alert">Nessun modello verificato disponibile al momento.</p>}
+                {catalog && selectedModel && !validChoice && <p role="alert" className="text-sm text-amber-800">Il nome salvato non è in elenco. Scegli un modello per aggiornare la configurazione.</p>}
+                <p className="mt-2 break-all text-xs text-gray-600">{validChoice ? selectedModel : 'OrtoMio inserisce il codice completo. L’accesso dipende dal tuo account NVIDIA.'}</p>
+              </div> : (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Modello
+                  3. Nome del modello
                 </label>
                 <input
                   type="text"
@@ -363,10 +348,11 @@ export default function APIConfigurationForm() {
                     ...formData,
                     config: { ...formData.config, model: e.target.value }
                   })}
-                  placeholder="es. gpt-4, gemini-2.5-flash, llama3"
+                  aria-label="Nome del modello" placeholder="Copia il nome esatto dal servizio AI"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
                 />
               </div>
+              )}
 
               {(formData.service_type === 'ai_ollama' || formData.service_type === 'ai_local') && (
                 <div>
@@ -388,7 +374,7 @@ export default function APIConfigurationForm() {
             </div>
           )}
 
-          <div className="flex items-center gap-3">
+          {!isChatProvider(formData.service_type) && formData.service_type && <div className="flex items-center gap-3">
             <input
               type="checkbox"
               id="is_default"
@@ -399,12 +385,12 @@ export default function APIConfigurationForm() {
             <label htmlFor="is_default" className="text-sm text-gray-700">
               Usa come provider di default per questo tipo servizio
             </label>
-          </div>
+          </div>}
 
           <div className="flex gap-3">
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || (nvidia && !validChoice)}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
             >
               {saving ? 'Salvataggio...' : editingId ? 'Aggiorna' : 'Salva'}
@@ -436,8 +422,8 @@ export default function APIConfigurationForm() {
                 key={config.id}
                 className="bg-white border border-gray-200 rounded-lg p-4 space-y-3"
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
+                <div className="flex flex-wrap gap-2 items-start justify-between">
+                  <div className="min-w-0 flex-auto break-words">
                     <div className="flex items-center gap-3 mb-1">
                       <h4 className="font-semibold text-gray-900">{config.provider_name}</h4>
                       {config.is_default && (
@@ -451,12 +437,14 @@ export default function APIConfigurationForm() {
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-600">
+                    <p className="break-all text-sm text-gray-600">
                       {providerInfo?.label || config.service_type}
                     </p>
                     {config.config?.model && (
-                      <p className="text-xs text-gray-500 mt-1">
-                        Modello: {config.config.model}
+                      <p className="break-all text-xs text-gray-500 mt-1">
+                        {config.service_type === 'ai_nvidia' && !isNvidiaId(config.config.model)
+                          ? <button className="font-semibold text-amber-800 underline" onClick={() => startEdit(config)}>Nome non valido · Scegli modello NVIDIA</button>
+                          : <>Modello: {config.config.model}</>}
                       </p>
                     )}
                     {config.last_error && (

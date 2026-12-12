@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyTier } from '@/lib/auth.server'
 import { getSupabaseClient } from '@/lib/auth.server'
+import { accountGemini } from '@/services/apiConfiguration.server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { getCreditCost } from '@/lib/credits'
 import { consumeAICredits, isInsufficientAICreditsError } from '@/lib/ai-credits.server'
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,7 +38,14 @@ export async function POST(request: NextRequest) {
     }
     
     // Call Gemini API for recipe
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' })
+    const personal = await accountGemini(getSupabaseClient(), user.id)
+    if (!personal) {
+      return NextResponse.json({
+        error: 'personal_key_required',
+        message: 'Configura la tua chiave Google Gemini in Impostazioni → AI e chiavi API.',
+      }, { status: 422 })
+    }
+    const model = new GoogleGenerativeAI(personal.key).getGenerativeModel({ model: personal.model })
     
     const prompt = `
 Sei un chef italiano esperto. Crea una ricetta tradizionale italiana usando questi ingredienti: ${ingredients || 'ortaggi freschi dell\'orto'}.
@@ -73,7 +80,6 @@ Risposta in formato JSON italiano.
       creditsRemaining: remaining,
     })
   } catch (error: unknown) {
-    console.error('Recipe error:', error)
     if (isInsufficientAICreditsError(error)) {
       return NextResponse.json(
         { error: 'insufficient_credits', message: 'Credits insufficienti' },
