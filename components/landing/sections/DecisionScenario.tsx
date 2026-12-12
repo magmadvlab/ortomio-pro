@@ -1,32 +1,20 @@
 'use client'
 
+import { useState } from 'react'
 import { motion, staggerParent, staggerItem } from '../motion'
 import SectionHeader from '../SectionHeader'
 
 const MORNING_OUTPUTS = [
-  {
-    label: 'Quadro del giorno',
-    text: 'Meteo, stress idrico e termico, fotoperiodo e GDD accumulati. Hai subito il quadro sintetico delle prossime ore, con la certezza dell’affidabilità di ogni fonte.',
-  },
-  {
-    label: 'Priorità di intervento',
-    text: 'Cosa fare prima, perché conviene agire subito e con quale livello di precisione. Se mancano dati per decidere al meglio, il sistema ti indica subito come recuperarli.',
-  },
-  {
-    label: 'Azioni pronte all’uso',
-    text: 'Dalla teoria alla pratica in un click: avvia o assegna direttamente le operazioni di irrigazione, nutrizione, difesa, lavorazione o raccolta.',
-  },
-  {
-    label: 'Previsioni verificabili',
-    text: 'Analisi di resa, risorse e rischio malattie basate su modelli scientifici trasparenti. Vedi sempre quali dati sono stati usati e fino a quando la stima è valida.',
-  },
-  {
-    label: 'Storico e tracciabilità',
-    text: 'Registra il motivo di ogni scelta, l’intervento eseguito e il risultato finale. Costruisci una memoria storica attiva che aumenta il valore della tua azienda stagione dopo stagione.',
-  },
+  { label: 'Quadro del giorno', text: 'Nell’agenda di Oggi trovi insieme i lavori in programma e i terreni da visitare.' },
+  { label: 'Priorità di intervento', text: 'Il Centro operativo mette in evidenza i terreni che meritano un controllo per primi.' },
+  { label: 'Irrigazione · Beta', text: 'Il timer ti ricorda quando tornare al filare. Sei intervenuto prima? Confermi solo i minuti effettivi.' },
+  { label: 'Diario · Beta', text: 'Con una foto ricordi come stava la pianta prima del trattamento e puoi confrontarla al ritorno.' },
+  { label: 'Storico e tracciabilità', text: 'Il consulente chiede i lavori di maggio? Nel Quaderno trovi quelli del terreno e della campagna che ti interessano.' },
+  { label: 'Memoria agronomica', text: 'Quanta acqua hai usato alla fioritura? Confronta due stagioni nella stessa fase di crescita per pianificare i prossimi turni.' },
 ] as const
 
 export default function DecisionScenario() {
+  const [minutes, setMinutes] = useState(24)
   return (
     <section id="come-funziona" className="relative isolate overflow-hidden bg-ortomio-green-900 px-6 py-20 text-white sm:py-28">
       <div className="ortomio-grid-bg absolute inset-0" aria-hidden="true" />
@@ -35,13 +23,10 @@ export default function DecisionScenario() {
         <SectionHeader index="02" label="daily-output" dark />
         <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           <h2 className="font-display text-4xl font-extrabold leading-tight sm:text-5xl">
-            Dalla prima luce del mattino all’intervento in campo, senza dispersioni.
+            Hai scelto da dove partire. OrtoMio viene in campo con te.
           </h2>
           <p className="max-w-2xl text-lg leading-relaxed text-ortomio-green-100">
-            Ogni mattina OrtoMio trasforma una mole di dati complessi in un piano di lavoro
-            chiaro: le urgenze reali, gli interventi pronti da avviare e la memoria di ciò che è
-            stato fatto. Niente più appunti dispersi o decisioni al buio: tutto parte da un’unica
-            visione d’insieme.
+            In serra confermi che serve acqua. Avvii il timer, annoti quanto hai irrigato e fotografi le piantine. Al prossimo giro ritrovi tutto sullo stesso filare.
           </p>
         </div>
 
@@ -50,7 +35,7 @@ export default function DecisionScenario() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="mt-14 grid gap-px overflow-hidden rounded-lg border border-white/15 bg-white/15 md:grid-cols-2 lg:grid-cols-5"
+          className="mt-14 grid gap-px overflow-hidden rounded-lg border border-white/15 bg-white/15 md:grid-cols-2 lg:grid-cols-3"
         >
           {MORNING_OUTPUTS.map(({ label, text }, index) => (
             <motion.li
@@ -69,8 +54,26 @@ export default function DecisionScenario() {
           ))}
         </motion.ol>
 
-        <p className="mt-6 font-mono text-xs text-ortomio-green-400">
-          Sistema · output giornaliero · decisione umana
+          <div className="mx-auto mt-8 max-w-lg rounded-xl border border-white/25 p-5 sm:p-7">
+            <p className="text-sm text-ortomio-harvest">Irrigazione in beta · Esempio</p>
+            <h2 className="mt-2 font-display text-2xl font-bold">Pomodori · Filare 3</h2>
+            <p className="mt-2 text-sm leading-relaxed">Avevi previsto 30 minuti. Hai chiuso l’acqua prima? Sposta il cursore e scopri quanti litri hai usato a 40 L/h.</p>
+            <label className="mt-5 block">
+              <span className="flex items-center justify-between gap-2">
+                Minuti di irrigazione
+                <strong className="tabular-nums">{minutes} min</strong>
+              </span>
+              <input type="range" min="0" max="60" step="3" value={minutes}
+                onChange={event => setMinutes(Number(event.target.value))}
+                aria-label="Durata in minuti" className="h-11 w-full cursor-pointer accent-ortomio-harvest" />
+            </label>
+            <div className="flex items-center justify-between border-t border-white/25 pt-3">
+              Acqua stimata
+              <output className="text-3xl font-bold tabular-nums text-ortomio-harvest">{minutes * 40 / 60} L</output>
+            </div>
+          </div>
+        <p className="mt-6 text-center font-mono text-xs text-ortomio-green-400">
+          Il timer è un promemoria. La registrazione richiede la tua conferma.
         </p>
       </div>
     </section>

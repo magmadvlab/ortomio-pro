@@ -90,12 +90,12 @@ test('commercial pages expose the guided-trial CTA in the hero and at the end', 
   }
 })
 
-test('homepage names the differentiated AI promise and specialist crops without technical audit language', () => {
+test('homepage names the farm benefit and specialist crops without technical audit language', () => {
   assert.equal(existsSync('components/landing/content.ts'), true)
   const source = read('components/landing/content.ts')
 
   for (const phrase of [
-    'Il cervello agronomico della tua azienda',
+    'OrtoMio. L’intelligenza agronomica che gioca d’anticipo.',
     'dati satellitari',
     'vigneto',
     'oliveto',
@@ -231,15 +231,15 @@ test('come funziona expands the four differentiated mechanisms', () => {
   }
 })
 
-test('hero states the differentiated AI promise', () => {
+test('hero connects the farm benefit to the guided trial', () => {
   const content = read('components/landing/content.ts')
   const hero = read('components/landing/sections/Hero.tsx')
 
   for (const phrase of [
-    'Il cervello agronomico della tua azienda',
+    'OrtoMio. L’intelligenza agronomica che gioca d’anticipo.',
     'dati satellitari',
     'sensori',
-    'priorità quotidiana',
+    'orchestratore agronomico', 'OrtoMio ti segnala dove intervenire prima che un problema diventi un’urgenza. Così puoi risparmiare ore di lavoro, evitare spese inutili e migliorare il tuo raccolto.', 'Prova OrtoMio sul tuo campo',
   ]) {
     assert.equal((content + hero).toLowerCase().includes(phrase.toLowerCase()), true, phrase)
   }
@@ -257,7 +257,7 @@ test('homepage proves observation, individual inputs, AI reasoning, and certific
   ].join('\n')
 
   for (const phrase of [
-    'Confidenza dei dati',
+    'Quanto sono recenti le misure?',
     'Impatto economico',
     'Origine del dato sempre dichiarata',
     'Dati mancanti subito in evidenza',
@@ -338,8 +338,8 @@ test('the trial explains what farms and consultants can bring to the session', (
   assert.match(audiences, /Aziende agricole/)
   assert.match(audiences, /Agronomi e consulenti/)
   const cta = read('components/landing/sections/FinalCta.tsx')
-  assert.match(cta, /colture e gli ettari/)
-  assert.match(cta, /caso d’uso reale/)
+  assert.match(cta, /cosa coltivi e su quanti ettari/)
+  assert.match(cta, /un lavoro che fai spesso/)
   assert.match(cta, /Richiedi la prova guidata/)
 })
 
