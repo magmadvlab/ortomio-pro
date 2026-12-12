@@ -73,6 +73,8 @@ Il [piano master](docs/moduli/README.md) collega le specifiche e i risultati per
 
 Nel ramo della PR #193 sono stati verificati localmente il collegamento tra lavorazioni e Diario, il consuntivo irriguo, le giacenze condivise e lo storno singolo con rilettura e stampa SRA01. La migrazione 20261212170000 è stata provata sul database isolato. Il passaggio a Stable richiede le prove residue nelle singole schede. Le sezioni storiche successive descrivono le rispettive baseline.
 
+**Lavorazioni · 2c598ecc** — Completate le sei verifiche locali della [scheda 01](docs/moduli/01-mechanical.md). La chiusura esplicita per terreno protegge solo il registro delle lavorazioni. Richiede le migrazioni 20261211150000 e 20261212173000. Il Diario legge anche il costo e distingue zero da valore assente. Restano aperte preview e verifica della versione distribuita.
+
 ## 0.3 Riuso tra colture e campagne · verifica locale del 12 dicembre 2026
 
 [Diagnosi iniziale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) · [Piano P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md) · [Collaudo e ripristino](docs/superpowers/reports/2026-12-12-riuso-stagioni-collaudo.md).

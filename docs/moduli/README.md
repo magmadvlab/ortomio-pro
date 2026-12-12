@@ -9,7 +9,7 @@ Moduli con collaudo finale completato **0/11**
 
 | Modulo | Attività concluse | Prima verifica aperta |
 |---|---:|---|
-| [01 Lavorazioni](01-mechanical.md) | 3/8 | 01.4 Eliminare una sola aratura dal browser e verificare che rimangano 125 m² anche nel Diario. |
+| [01 Lavorazioni](01-mechanical.md) | 6/8 | 01.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [02 Diario operativo](02-diary.md) | 2/7 | 02.3 Inserire una nota identificabile, correggerla, annullarla con motivo e controllare lo storico dopo nuovo accesso. |
 | [03 Irrigazione](03-irrigation.md) | 2/7 | 03.3 Creare una zona e un piano programmato e verificare data e fuso dopo nuovo accesso. |
 | [04 Nutrizione e trattamenti](04-nutrition.md) | 3/8 | 04.4 Stornare un intervento su due prodotti e verificare un reintegro per ciascun lotto senza duplicati. |

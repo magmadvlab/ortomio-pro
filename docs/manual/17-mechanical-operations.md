@@ -40,3 +40,9 @@ Per i percorsi da vigneto e oliveto controlla che il contesto dell’impianto si
 ## Lavorazioni · verifica dei dati
 
 Per un lavoro assente apri prima il registro del terreno. Confronta data, durata in minuti, superficie in m² e costo con il Diario operativo. Correggi il lavoro nel registro di origine.
+
+## Chiudere e riaprire un’annata
+
+In **Lavorazioni → Registro** controlla il terreno e le date indicate accanto a **Chiudi annata**. Conferma per bloccare inserimenti, modifiche e cancellazioni delle lavorazioni in quel periodo. I lavori restano consultabili. **Riapri annata** consente al proprietario di correggerli. Il blocco segue le date salvate alla chiusura anche se successivamente cambia il calendario del Quaderno. Gli altri registri restano indipendenti.
+
+Inserisci zero solo per un costo effettivamente nullo. Lascia vuoto il campo se il costo è sconosciuto. Dopo una cancellazione controlla anche il totale della superficie e il registro eventi del Diario.

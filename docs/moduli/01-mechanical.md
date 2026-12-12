@@ -14,9 +14,9 @@
 
 ## Criteri di accettazione
 
-- [ ] 01.4 Eliminare una sola aratura dal browser e verificare che rimangano 125 m² anche nel Diario.
-- [ ] 01.5 Tentare modifica ed eliminazione su annata chiusa e azienda archiviata, verificando che dati e costi restino invariati.
-- [ ] 01.6 Salvare costo zero e distinguere il valore dal costo non inserito.
+- [x] 01.4 Eliminare una sola aratura dal browser e verificare che rimangano 125 m² anche nel Diario.
+- [x] 01.5 Tentare modifica ed eliminazione su annata chiusa e azienda archiviata, verificando che dati e costi restino invariati.
+- [x] 01.6 Salvare costo zero e distinguere il valore dal costo non inserito.
 - [ ] 01.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
 - [ ] 01.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
 
@@ -28,3 +28,8 @@ Se manca un lavoro nel Diario, cerca prima il suo ID nel registro del terreno e 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 01.6 | 12 dicembre 2026 · Chrome e Supabase locale · 2665e5d0 | Campo inizialmente vuoto, salvato 0 e riletto €0.00 nel registro e 0 nel modulo con nuovo accesso. Seconda aratura invariata a 38 €. | Prova superata |
+| 01.4 | 12 dicembre 2026 · Chrome e Supabase locale · 2665e5d0 | Eliminata solo QA Lavorazioni. Dopo nuovo accesso restano una aratura di 125 m² e 50 minuti in entrambi i registri e 38 € in Lavorazioni. | Prova superata |
+| 01.5 | 12 dicembre 2026 · Chrome e Supabase locale · 2c598ecc | Bloccate modifica da 38 a 99 € ed eliminazione da scheda già aperta sia con annata chiusa sia su terreno archiviato. Invariati 125 m², 50 minuti e 38 €. | [Prova SQL](../../supabase/tests/mechanical_campaign_locks.sql) e [verbale](../COLLAUDO-MODULI.md) |
+| 01.6 | 12 dicembre 2026 · altra sessione Chrome · 2c598ecc | Diario e registro allineati prima a 0 €, poi a 38 €. | Verifica visiva e automatica |
+| 01.V | 12 dicembre 2026 · PR #193 | Accesso preview con SSO, controllo Supabase Preview saltato. | In attesa di ambiente isolato verificabile |

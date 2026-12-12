@@ -41,3 +41,5 @@ Per correggere una registrazione o conservarne il motivo di annullamento, segui 
 ## Diario operativo · verifica dei dati
 
 Per correggere una lavorazione mostrata nella cronologia apri la voce di origine. Quando confronti il Diario con un file esportato verifica periodo e tipo di voce. Le note manuali e i lavori importati provengono da registri diversi.
+
+Nel **Registro eventi** una lavorazione riporta superficie, durata, operatore e costo quando disponibili. Un costo pari a zero è visibile, mentre un costo mancante viene omesso. Se la lavorazione viene eliminata, alla riapertura del Diario scompare anche la voce derivata.

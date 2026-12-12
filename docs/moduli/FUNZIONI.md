@@ -149,3 +149,13 @@ Se manca la misura verifica dispositivo, zona, orario e ultima lettura. Distingu
 | Sentinel non risponde | [Test connessione](../../app/api/ndvi/test-connection/route.ts) → [richiesta scena](../../app/api/ndvi/sentinel/route.ts) |
 | Mappa diversa dal consuntivo | [Esecuzioni](../../services/prescriptionExecutionService.ts) → [test](../../__tests__/precision-hub/prescriptionExecutionService.test.ts) |
 | Automazione senza esito | [Automazione irrigua](../../services/scopeIrrigationAutomationService.ts) → [diagnostica](../../services/irrigationScopeDiagnosticsService.ts) |
+
+### Lavorazioni in sola lettura o costo incoerente
+
+Controllare il calendario in [notebookCampaign](../../services/notebookCampaign.ts) e le date del terreno in [mechanical_campaign_locks](../../supabase/migrations/20261212173000_mechanical_campaign_locks.sql). La funzione set_mechanical_campaign_lock salva gli estremi. Il trigger guard_mechanical_campaign controlla sia la data precedente sia la nuova. Per un archivio controllare invece [guard_notebook_archive](../../supabase/migrations/20261209001000_notebook_archive.sql).
+
+Per il costo confrontare work_metadata.standardCost con [mergeWorkDiary](../../lib/mechanical-work/diary.ts) e [le prove di coerenza](../../__tests__/capabilities/mechanicalWorkTruthfulness.test.ts). Per ripetere il controllo SQL usare un lavoro sintetico su terreno attivo e annata aperta nel database isolato.
+
+```sh
+psql -v work="$WORK_ID" -f supabase/tests/mechanical_campaign_locks.sql
+```

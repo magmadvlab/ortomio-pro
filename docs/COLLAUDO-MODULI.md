@@ -66,3 +66,12 @@ Migrazione 20261212170000 applicata solo a ortomio-audit-local. Da Quaderno → 
 In Chrome il reintegro QA-NUT-STORNO-1212 ha riportato il saldo da 81 a 85 kg. Un nuovo accesso indipendente ha mostrato tre fertilizzazioni attive, lo scarico di 4 kg e il reintegro di 4 kg. Nel PDF SRA01 rigenerato il dettaglio riporta solo 3, 5 e 7 kg. I movimenti includono impiego e storno. La prova SQL supabase/tests/void_fertilization.sql su un altro intervento ha verificato il doppio invio con un solo reintegro e la conservazione del record originale, poi ha eseguito rollback.
 
 La preview Vercel iniziale della PR 193 richiede SSO. Il controllo Supabase Preview è stato saltato. Nessuna migrazione remota applicata.
+
+### Lavorazioni e Diario · 12 dicembre 2026 · 2c598ecc
+
+Prove locali con Chrome e nuovi accessi indipendenti sullo stesso utente sintetico. Migrazioni 20261211150000 e 20261212173000 applicate al solo Supabase ortomio-audit-local.
+
+- **01.4** — Eliminata dal browser la sola aratura QA Lavorazioni. Il totale passa da 250 a 125 m². Nel registro eventi del Diario resta soltanto QA verifica 2, con 125 m² e 50 minuti.
+- **01.5** — L’annata solare 2026 è stata chiusa e poi riaperta dal registro. Una scheda già aperta ha tentato modifica del costo da 38 a 99 € e cancellazione. Entrambe respinte con mechanical_campaign_closed. Ripetizione con un terreno sintetico separato archiviato tramite RPC e risposta archived_garden_read_only. Entrambi i record verificati nel database con i valori iniziali. La prova SQL in transazione verifica anche le date estreme, il tentativo di spostare la data fuori periodo e il diniego di lettura e riapertura da identità diversa.
+- **01.6** — Distinti campo vuoto e zero esplicito. Ripetuto cambio da 38 a 0 e ritorno a 38 € sul lavoro residuo. Verificati costo, durata, operatore e superficie in entrambe le viste dopo nuovi accessi. Nessuna voce del terreno archiviato nella cronologia attiva.
+- **01.V e 01.R** — La verifica remota e il controllo della versione distribuita restano aperti. Il blocco riguarda le sole lavorazioni del terreno. Non chiude altri registri del Quaderno.
