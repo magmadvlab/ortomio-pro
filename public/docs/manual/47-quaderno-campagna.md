@@ -263,3 +263,17 @@ In **Quaderno → Impostazioni**, attiva **Mostra in stampa il dettaglio delle s
 ### Intestazione della stampa SQNPI
 
 In **Quaderno → Impostazioni**, attiva **Usa l’intestazione «SRA01 - ACA 1 - produzione integrata» nella stampa SQNPI** per usare questo titolo su ogni pagina del PDF SQNPI. Disattivando la preferenza torni al titolo «SQNPI · Prospetto delle registrazioni aziendali».
+
+## Confrontare campagne e cicli colturali
+
+Apri **Elaborazioni → Statistiche → Confronta campagne e cicli colturali**. Seleziona l’annata di riferimento. Le due colonne seguono il calendario aziendale. Una campagna in corso si ferma a oggi. Per confrontare due cicli completi, scegli i cicli invece delle annate. Per tornare alla vista temporale seleziona di nuovo la campagna.
+
+Per confrontare una fase scegli un codice BBCH presente nelle registrazioni. La differenza automatica richiede due cicli conclusi e non sovrapposti, in ordine dal più recente, sulla stessa unità, coltura e varietà. Controlla che la copertura sia analoga. Un’operazione senza BBCH resta nello storico generale. Con il filtro filare si considerano solo gli interventi che identificano quella fila. Il filtro del ciclo usa invece l’unità produttiva e le date. Le operazioni condivise prive di ripartizione certa sono escluse dal totale del singolo appezzamento.
+
+**Fonti considerate** mostra gli identificativi e i dettagli. Il volume del Quaderno in m³ è convertito in litri. Le quote individuali non si sommano agli originali. Se un dato manca, n.d. indica che il dato non è determinabile. Il rapporto L/kg descrive solo i dati registrati. I millimetri e i kg/ha di ciclo sono medie sull’intera superficie coltivata.
+
+**Esporta confronto JSON** salva i valori visualizzati, gli identificativi delle fonti e il periodo. **Stampa pagina** usa il browser. Queste due azioni sono distinte dai tracciati regionali. Apri le fonti che desideri stampare e controlla l’anteprima.
+
+### Collegare una foto a un intervento
+
+Apri la fonte e premi **Verifica foto delle piante**. Il comando è disponibile per operazioni con quote individuali. Per le piante dell’orto controlla codice, data, tipo e identificativo della foto. Se hai verificato che si riferisce all’episodio, selezionala e premi **Conferma collegamento foto**. Riapri il confronto per rileggere i riferimenti. **Rimuovi solo il collegamento** conserva la fotografia. La vista non espone indirizzi dei file. Le foto specialistiche di alberi e viti rimangono nelle loro schede.

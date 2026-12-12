@@ -67,9 +67,13 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 4. dove l'utente vede il risultato;
 5. dove il sistema lo salva o lo riusa.
 
-## 0.3 Riuso tra colture e campagne · pianificato
+## 0.3 Riuso tra colture e campagne · verifica locale del 12 dicembre 2026
 
-[Diagnosi locale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) e [piano di correzione P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md). La prima priorità è impedire attribuzioni antecedenti all’impianto e distinguere gli apporti al suolo dalle operazioni ricevute dalla coltura.
+[Diagnosi iniziale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) · [Piano P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md) · [Collaudo e ripristino](docs/superpowers/reports/2026-12-12-riuso-stagioni-collaudo.md).
+
+Il Quaderno confronta campagne e cicli partendo dalle operazioni originali. Le schede individuali separano quote e totali di filare. La presenza documentata limita le ripartizioni retroattive. Una data incerta richiede riscontri e non giustifica una riassegnazione. Le indicazioni in Oggi, Centro operativo e Planner condividono le fonti e restano consultive. Le simulazioni non eseguono operazioni.
+
+Le quattro migrazioni locali del 12 dicembre con prefissi 140000, 143000, 150000 e 153000 sono prerequisiti per questa versione. Nessuna pubblicazione implicita. Vedi i capitoli 9, 15, 16, 21, 34, 37 e 47 del manuale.
 
 ## 0.2 Centro operativo e consigli per filare · 12 dicembre 2026
 

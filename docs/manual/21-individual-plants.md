@@ -43,3 +43,7 @@ Aggiorna la scheda dopo impianto, trapianto, sostituzione o nuova osservazione. 
 ## Verifiche e limiti
 
 Una pianta in una lista filtrata come sana non costituisce una certificazione sanitaria. I valori aggregati possono derivare da attività o osservazioni incomplete. Se una pianta compare due volte, confronta identificativi e origine prima di eliminare dati.
+
+## Confrontare un individuo nel tempo
+
+Da **Apporti e lavorazioni della pianta** apri **Confronta le campagne della stessa pianta** e seleziona un’annata per impostare le date. Puoi restringere le date al ciclo osservato. Alberi e viti mantengono la storia sul proprio identificativo. Per una sostituzione crea una nuova pianta, anche se posizione e varietà coincidono. Le quote precedenti alla presenza documentata richiedono verifica. Non ricreare l’operazione originale.

@@ -69,3 +69,7 @@ Quando sono presenti operazioni individuali, apri **Apporti e lavorazioni della 
 - Controlla prodotto, unità e origine prima di confrontare le quantità. Un titolo mancante rende incompleto il relativo apporto NPK. Una dose per ettaro senza superficie verificata non produce litri o kg individuali.
 - Quando rettifichi un trattamento, il Quaderno ricalcola le quote sui destinatari storici. Per riprovare usa **Ricalcola quote esistenti**. Se una pianta ha cambiato posizione, verifica lo storico prima di usare il saldo. Il comando non aggiunge nuove piante e non genera un secondo scarico. Un trattamento annullato è escluso alla rilettura dal registro condiviso.
 - Le lavorazioni del terreno rimangono nel registro di campo. Il conteggio della scheda riguarda le operazioni individuali disponibili. Il riparto include anche alberi e viti attivi associati al filare. Per frutteto e vigneto consulta anche i registri specializzati. L’assenza di una quota non prova che la pianta non sia stata trattata.
+
+## Verificare un cambio di filare
+
+Aggiorna posizione e data di impianto quando sposti una pianta. Il registro conserva le modifiche di posizione e geometria osservate dal sistema. Una presenza storica sconosciuta o un trasferimento ambiguo nella stessa giornata richiede verifica. Nel confronto apri **Fonti considerate** e controlla quantità, destinatari e motivo. La segnalazione non autorizza a ricreare o riassegnare le quote.

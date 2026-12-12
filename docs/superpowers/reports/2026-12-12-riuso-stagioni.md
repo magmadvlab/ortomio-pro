@@ -1,5 +1,7 @@
 # Riuso tra colture e campagne · verifica locale su 9d3f8582
 
+> Diagnosi storica. Per gli esiti successivi alle correzioni consultare il [verbale di collaudo](2026-12-12-riuso-stagioni-collaudo.md). Lo script diagnostico ora verifica le protezioni introdotte.
+
 Eseguire da root con node_modules/.bin/tsx scripts/audit-season-reuse.mjs. Funzioni applicative reali, archivio simulato, nessuna scrittura sul database. Il comando verifica le separazioni di base e stampa anche i comportamenti problematici. Un codice di uscita zero non certifica l’assenza di difetti.
 
 ## Campo e rotazione

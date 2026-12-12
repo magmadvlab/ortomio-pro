@@ -56,3 +56,9 @@ Un millimetro su un metro quadrato equivale a un litro. La stima tiene conto del
 Per ottenere i minuti servono la portata del filare, i dati dei gocciolatori, una zona dedicata con portata nota oppure diametro interno e velocità media. Verifica la stima con una misura sul campo. La media per pianta usa il numero di piante o la distanza sulla fila e non misura l’assorbimento delle radici.
 
 Premi **Avvia timer** quando apri l’acqua. Il timer non aziona l’impianto. Alla scadenza, oppure riaprendo l’app, conferma i minuti effettivi o rispondi **No, non ho irrigato**. Solo la conferma positiva registra l’acqua. A 40 L/h, 24 minuti equivalgono a 16 L. Per 20 piante la media è 0,8 L. Le quote individuali richiedono un censimento coerente.
+
+## Riutilizzare i dati fra due colture
+
+Per il bilancio da meteo puoi correggere la percentuale di pioggia efficace e inserire una riserva in millimetri disponibile prima del periodo. Lascia vuota la riserva se è ignota. Una lettura successiva alle irrigazioni considerate richiede un calcolo residuo manuale per evitare una doppia sottrazione.
+
+L’acqua distribuita prima dell’impianto può avere effetto sul terreno. Non è attribuita alle nuove piante. I litri di una zona esclusiva possono contribuire al turno del filare. Se nel periodo risultano irrigazioni territoriali senza ripartizione verificabile, controlla il perimetro e indica i millimetri residui prima di avviare il timer.

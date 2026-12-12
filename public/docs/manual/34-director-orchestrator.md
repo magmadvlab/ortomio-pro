@@ -18,3 +18,7 @@ Apri **Dettaglio dei controlli** per vedere la data e l’ora dei risultati disp
 Un deficit idrico stimato è un invito a verificare il terreno e le ultime irrigazioni. Non indica automaticamente quanti litri distribuire. **Apri irrigazione** porta al modulo del terreno indicato. Seleziona un filare per stimare litri e minuti e avviare un promemoria. Aprire un modulo non registra un intervento. Controlla prima le attività in **Oggi**, poi registra nel modulo operativo solo il lavoro svolto.
 
 **Apri terreno** porta alla gestione di orto, frutteto, oliveto o vigneto. La scheda **Predizioni AI**, quando abilitata, riguarda il terreno attivo. Verifica il nome prima di interpretare i risultati.
+
+## Controllare le campagne prima di decidere
+
+Da Oggi e Centro operativo apri **Confronta campagne e cicli colturali** sul terreno interessato. Le indicazioni si basano sui registri caricati all’apertura. Chiudi e riapri il pannello per rileggere i dati. Apri una fonte per salvare un’osservazione. La decisione riguarda la verifica della fonte e non registra un’altra operazione.

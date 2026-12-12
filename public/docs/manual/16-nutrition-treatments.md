@@ -62,3 +62,9 @@ Seleziona uno o più filari e correggi i metri quadrati realmente interessati. P
 Controlla analisi, apporti precedenti, coltura autorizzata ed etichetta. La proposta usa il titolo dichiarato e la dose della scheda del prodotto. Non dimostra una carenza. Leggi il metodo e la zona di distribuzione. Per una dose in ml/L indica anche i litri di miscela complessivi.
 
 Con 10 g/m² su due filari di 10 e 20 m² la proposta è 0,3 kg complessivi, rispettivamente 0,1 e 0,2 kg. **Pianifica** apre una bozza per il singolo filare. Verifica e salva separatamente ogni proposta.
+
+## Apporti precedenti ed esiti
+
+Nel confronto seleziona un ciclo concluso senza filtri di fase. Se i dati lo consentono apri **Simula la disponibilità per il ciclo successivo**. Scegli N, P o K. Indica gli estremi dell’analisi iniziale, la profondità, la disponibilità iniziale, la percentuale disponibile degli apporti, le asportazioni, le altre perdite e la richiesta del ciclo seguente. Usa kg dello stesso elemento sull’intera superficie. I valori devono provenire da una valutazione documentata. Il simulatore non trasforma il saldo in una prescrizione. Le ipotesi sono temporanee.
+
+Per i trattamenti apri la singola fonte. Registra una decisione sulla verifica e l’esito osservato, anche quando resta da valutare. Un avviso territoriale oltre il cambio campagna richiede di verificare la coltura interessata. Non dimostra che la nuova pianta sia stata trattata. Foto e consulti compaiono come riferimenti soltanto con un collegamento esplicito all’episodio. L’assenza di nuovi sintomi registrati non prova l’efficacia.
