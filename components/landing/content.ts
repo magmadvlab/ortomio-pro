@@ -6,7 +6,7 @@ export type SpecialistCrop = {
 }
 
 export const landingContent = {
-  eyebrow: 'L’orchestratore agronomico per la tua azienda',
+  eyebrow: 'Orchestratore agronomico e assistente AI',
   title: 'OrtoMio. L’intelligenza agronomica che gioca d’anticipo.',
   summary:
     'OrtoMio ti segnala dove intervenire prima che un problema diventi un’urgenza. Così puoi risparmiare ore di lavoro, evitare spese inutili e migliorare il tuo raccolto.',

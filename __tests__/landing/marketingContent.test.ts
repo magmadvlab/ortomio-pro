@@ -445,3 +445,10 @@ test('the opening visual represents production agriculture rather than a plant n
   assert.match(hero, /alt="Serra agricola professionale con filari di pomodori in produzione"/)
   assert.doesNotMatch(hero, /vivaio/i)
 })
+
+test('landing distinguishes proactive priorities from questions in the AI chat', () => {
+  const film = read('components/landing/sections/ProductFilm.tsx')
+  assert.match(film, /L’orchestratore di OrtoMio/)
+  assert.match(film, /assistente AI di OrtoMio/)
+  assert.match(film, /domanda in chat/)
+})

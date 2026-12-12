@@ -12,7 +12,11 @@ export default function ProductFilm() {
             Domani farà molto caldo. In serra hai appena trapiantato e il terreno si sta asciugando. L’orchestratore di OrtoMio mette insieme questi indizi e ti segnala già oggi quale filare controllare per primo.
           </p>
           <p className="mt-4 max-w-xl text-base leading-7 text-ortomio-green-100 sm:text-lg">
-            Puoi organizzare il turno d’acqua prima del picco di calore, evitare un secondo viaggio e ridurre il rischio di perdere le piantine. È così che una decisione presa in tempo può proteggere il tuo margine.
+            Puoi organizzare il turno d’acqua prima del picco di calore, evitare un secondo viaggio e ridurre il rischio di perdere le piantine.
+          </p>
+          <p className="mt-5 max-w-xl border-l-2 border-ortomio-harvest pl-4 text-base leading-7 text-ortomio-green-100">
+            <strong className="block text-white">Hai un dubbio? Chiedi all’assistente AI di OrtoMio.</strong>
+            «Come capisco se le piantine hanno bisogno d’acqua?» Puoi fare la domanda in chat, descrivere ciò che vedi e approfondire quali segnali controllare sul filare.
           </p>
           <Link
             href="#prova-guidata"
