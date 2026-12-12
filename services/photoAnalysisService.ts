@@ -4,12 +4,14 @@
  */
 
 // Le analisi foto passano dalla route server-side /api/ai/generate (tier + crediti),
-// che tiene GEMINI_API_KEY solo lato server. Nessuna chiave esposta al client.
-export const generatePhotoAnalysisContent = async (imageData: string, prompt: string, mimeType = 'image/jpeg'): Promise<string> => {
+// che usa la chiave personale del provider solo sul server.
+import type { ChatProvider } from '@/lib/ai/personalProviders'
+export const generatePhotoAnalysisContent = async (imageData: string, prompt: string, mimeType = 'image/jpeg', provider: ChatProvider = 'ai_gemini'): Promise<string> => {
   const response = await fetch('/api/ai/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      provider,
       feature: 'advanced_analysis',
       model: 'gemini-2.5-flash',
       contents: [
@@ -26,7 +28,11 @@ export const generatePhotoAnalysisContent = async (imageData: string, prompt: st
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || error.error || 'Richiesta analisi foto non riuscita');
+    const message = response.status === 401 ? 'Sessione scaduta. Accedi di nuovo.' :
+      response.status === 402 ? 'Crediti insufficienti per analizzare la foto.' :
+      response.status === 429 ? 'Troppe richieste. Attendi prima di riprovare.' :
+      error.message || 'Analisi non disponibile. Controlla la configurazione AI.'
+    throw Object.assign(new Error(message), {name: 'PhotoRequestError'});
   }
 
   const data = await response.json();

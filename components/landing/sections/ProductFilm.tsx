@@ -16,7 +16,8 @@ export default function ProductFilm() {
           </p>
           <p className="mt-5 max-w-xl border-l-2 border-ortomio-harvest pl-4 text-base leading-7 text-ortomio-green-100">
             <strong className="block text-white">Hai un dubbio? Chiedi all’assistente AI di OrtoMio.</strong>
-            «Come capisco se le piantine hanno bisogno d’acqua?» Puoi fare la domanda in chat, descrivere ciò che vedi e approfondire quali segnali controllare sul filare.
+            «Come capisco se le piantine hanno bisogno d’acqua?» Puoi fare la domanda in chat e descrivere ciò che vedi.
+            <a href="#foto-ai" className="mt-2 block font-semibold text-white underline underline-offset-4">Guarda la chat con la foto della serra ↓</a>
           </p>
           <Link
             href="#prova-guidata"

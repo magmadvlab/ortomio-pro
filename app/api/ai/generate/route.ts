@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyTier, getSupabaseClient } from '@/lib/auth.server'
+import { isChatProvider } from '@/lib/ai/personalProviders'
+import { ProviderError, chatCompletion } from '@/services/chatCompletion.server'
+import { accountProvider } from '@/services/apiConfiguration.server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { getCreditCost, CREDIT_COSTS, type CreditFeature } from '@/lib/credits'
 import { consumeAICredits, isInsufficientAICreditsError } from '@/lib/ai-credits.server'
@@ -26,7 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { user, profile } = result
-    const { feature, model: modelName, contents, config } = await request.json()
+    const { feature, model: modelName, contents, config, provider = 'ai_gemini' } = await request.json()
 
     if (!isCreditFeature(feature)) {
       return NextResponse.json({ error: 'invalid_feature' }, { status: 400 })
@@ -37,7 +40,6 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedContents = normalizeLegacyContents(contents)
-    if (!process.env.GEMINI_API_KEY) return NextResponse.json({ error: 'provider_not_configured', message: 'Servizio AI non configurato sul server' }, { status: 503 })
 
     const cost = getCreditCost(feature)
     const available = (profile.ai_credits_total || 0) - (profile.ai_credits_used || 0)
@@ -53,13 +55,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({ model: modelName })
-    const response = await model.generateContent({
-      contents: normalizedContents,
-      generationConfig: config,
-    }, { timeout: 30000 })
-
-    const text = response.response.text()
+    if (!isChatProvider(provider)) {
+      return NextResponse.json({error: 'invalid_provider'}, {status: 400})
+    }
+    const personal = await accountProvider(getSupabaseClient(), user.id, provider)
+    if (!personal) {
+      return NextResponse.json({
+        error: 'personal_key_required',
+        message: 'Configura la chiave del provider scelto in Impostazioni → AI e chiavi API.',
+      }, { status: 422 })
+    }
+    const text = provider !== 'ai_gemini'
+      ? await chatCompletion(provider, personal.key, personal.model, normalizedContents)
+      : (await new GoogleGenerativeAI(personal.key).getGenerativeModel({model: personal.model})
+        .generateContent({contents: normalizedContents, generationConfig: config}, {timeout: 30000})).response.text()
 
     const supabase = getSupabaseClient()
     const remaining = await consumeAICredits(supabase, {
@@ -75,8 +84,8 @@ export async function POST(request: NextRequest) {
       creditsRemaining: remaining,
     })
   } catch (error: unknown) {
+    if (error instanceof ProviderError) return NextResponse.json({error: 'provider_error', message: error.message}, {status: 502})
     if (error instanceof ZodError || error instanceof SyntaxError) return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
-    console.error('AI generate proxy error:', error)
     if (isInsufficientAICreditsError(error)) {
       return NextResponse.json(
         { error: 'insufficient_credits', message: 'Credits insufficienti' },

@@ -7,7 +7,11 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import { Bot, Send, Loader2, MessageCircle, X, Sparkles, Lightbulb, Minimize2, Maximize2 } from 'lucide-react'
+import { CREDIT_COSTS } from '@/lib/credits'
+import { chatProviders, type ChatProvider } from '@/lib/ai/personalProviders'
+import { getUserAPIConfigurations } from '@/services/apiConfigurationService'
+import { assessPlantImage, preparePlantJpeg } from '@/services/plantPhotoObservationService'
+import { Camera, ImagePlus, KeyRound, Bot, Send, Loader2, MessageCircle, X, Sparkles, Lightbulb, Minimize2, Maximize2 } from 'lucide-react'
 import { UI_LAYERS } from '@/components/shared/uiLayers'
 
 interface ChatMessage {
@@ -15,6 +19,7 @@ interface ChatMessage {
   type: 'user' | 'ai'
   content: string
   timestamp: Date
+  photo?: string
   suggestions?: string[]
 }
 
@@ -146,15 +151,15 @@ const buildGlobalChatContext = (pathname?: string | null): GlobalChatRouteContex
   }
 }
 
-export default function GlobalAIChat() {
+export default function GlobalAIChat({ initiallyOpen = false, paused = false, onSettings }: { paused?: boolean; initiallyOpen?: boolean; onSettings?: () => void }) {
   const pathname = usePathname()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
   const [isMinimized, setIsMinimized] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
       type: 'ai',
-      content: '👋 Ciao! Sono l\'assistente AI di OrtoMio. Puoi chiedermi qualsiasi cosa sull\'agricoltura, giardinaggio, piante, malattie, trattamenti, pianificazione e molto altro!',
+      content: 'Ciao! Scrivi una domanda o allega una foto della pianta. Per salvare la foto nel Quaderno usa Foto AI nella sezione Salute.',
       timestamp: new Date(),
       suggestions: [
         'Come curare le piante malate?',
@@ -168,6 +173,53 @@ export default function GlobalAIChat() {
   ])
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [photo, setPhoto] = useState('')
+  const [preparing, setPreparing] = useState(false)
+  const [photoError, setPhotoError] = useState('')
+  const [keyState, setKeyState] = useState<'loading' | 'missing' | 'active' | 'error' | 'login' | 'profile'>('loading')
+  const [provider, setProvider] = useState<ChatProvider>('ai_gemini')
+  const [available, setAvailable] = useState<ChatProvider[]>([])
+  const gallery = useRef<HTMLInputElement>(null)
+  const camera = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!isOpen || isMinimized || paused) return
+    let current = true
+    setKeyState('loading')
+    setPhotoError('')
+    getUserAPIConfigurations().then(configs => {
+      if (!current) return
+      const enabled = (Object.keys(chatProviders) as ChatProvider[]).filter(id =>
+        configs.some(config => config.service_type === id && config.is_active && config.has_api_key))
+      setAvailable(enabled)
+      if (enabled.length) setProvider(previous => enabled.includes(previous) ? previous : enabled[0])
+      setKeyState(enabled.length ? 'active' : 'missing')
+    }).catch(error => {
+      if (current) setKeyState(error.status === 401 ? 'login' : error.status === 404 ? 'profile' : 'error')
+    })
+    return () => { current = false }
+  }, [isOpen, isMinimized, pathname, paused])
+
+  const selectPhoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setPhotoError('')
+    setPhoto('')
+    if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) {
+      setPhotoError('Scegli una foto fino a 15 MB.')
+      return
+    }
+    setPreparing(true)
+    try {
+      setPhoto(await preparePlantJpeg(file))
+    } catch {
+      setPhotoError('Foto non leggibile. Prova con un JPEG o PNG.')
+    } finally {
+      setPreparing(false)
+    }
+  }
+
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -186,27 +238,47 @@ export default function GlobalAIChat() {
   }, [isOpen, isMinimized])
 
   const handleSendMessage = async (message?: string) => {
-    const messageText = message || inputValue.trim()
-    if (!messageText || isLoading) return
+    const messageText = message || inputValue.trim() || (photo ? 'Controlla lo stato di salute della pianta.' : '')
+    if (!messageText || isLoading || preparing || keyState !== 'active' || (message && photo)) return
 
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       type: 'user',
       content: messageText,
+      photo,
       timestamp: new Date()
     }
 
+    setPhotoError('')
     setMessages(prev => [...prev, userMessage])
     setInputValue('')
     setIsLoading(true)
 
     try {
+      if (photo) {
+        try {
+          const report = await assessPlantImage(photo, 'Pianta in foto', messageText, provider)
+          const content = [
+            report.observation,
+            ...report.hypotheses.map(item => 'Possibile causa · ' + item.cause + '\n' + item.check),
+            'Prossimo controllo · ' + report.followUp,
+          ].join('\n\n')
+          setMessages(prev => [...prev, { id: crypto.randomUUID(), type: 'ai', timestamp: new Date(), content }])
+          setPhoto('')
+        } catch (error) {
+          setMessages(prev => prev.filter(item => item.id !== userMessage.id))
+          setInputValue(messageText)
+          setPhotoError(error instanceof Error && error.name === 'PhotoRequestError' ? error.message : 'Analisi non completata. Controlla la foto e riprova.')
+        }
+        return
+      }
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          provider,
           message: messageText,
           context: buildGlobalChatContext(pathname),
         }),
@@ -505,8 +577,8 @@ Fai pure la tua domanda specifica!`,
     <div
       className={`fixed bottom-6 right-6 bg-white rounded-xl shadow-2xl border border-gray-200 flex flex-col transition-all duration-300 ${
       isMinimized 
-        ? 'w-80 h-16' 
-        : 'w-96 h-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)]'
+        ? 'w-80 max-w-[calc(100vw-2rem)] min-h-16'
+        : 'w-96 h-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)]'
       }`}
       style={{ zIndex: UI_LAYERS.floatingChat }}
     >
@@ -517,8 +589,8 @@ Fai pure la tua domanda specifica!`,
             <Bot size={20} />
           </div>
           <div>
-            <h3 className="font-semibold">AI Assistant OrtoMio</h3>
-            {!isMinimized && <p className="text-xs opacity-90">Fai qualsiasi domanda sull'agricoltura!</p>}
+            <h3 className="font-semibold">Assistente AI OrtoMio</h3>
+            {!isMinimized && <p className="text-xs opacity-90">Domande e foto delle piante</p>}
           </div>
         </div>
         <div className="flex gap-2">
@@ -541,8 +613,25 @@ Fai pure la tua domanda specifica!`,
 
       {!isMinimized && (
         <>
+          <div className="flex items-center justify-between gap-1 border-b bg-green-50 px-3 text-xs text-green-900">
+          {available.length > 1 && keyState === 'active' && <select aria-label="Provider AI" value={provider}
+            disabled={isLoading} onChange={event => {setProvider(event.target.value as ChatProvider); setPhotoError('')}}
+            className="rounded border bg-white px-1 py-2 font-semibold">
+            {available.map(id => <option key={id} value={id}>{chatProviders[id]}</option>)}
+          </select>}
+          <a href={keyState === 'login' ? '/auth?redirect=/app/settings%3Fsection%3Dapikeys' : '/app/settings?section=apikeys'}
+            onClick={onSettings ? event => {event.preventDefault(); onSettings()} : undefined} className="flex items-center gap-2 py-3 text-xs font-semibold text-green-900">
+            <KeyRound size={16} />
+            {keyState === 'active' ? (available.length > 1 ? 'Gestisci chiavi API' : chatProviders[provider] + ' · Gestisci chiave API') :
+              keyState === 'loading' ? 'Verifica chiavi AI…' :
+              keyState === 'login' ? 'Accedi per usare la chat e le foto' :
+              keyState === 'profile' ? 'Profilo mancante · Verifica il tuo account' :
+              keyState === 'error' ? 'Verifica non riuscita · Apri impostazioni API' :
+              'Collega la tua AI per inviare'}
+          </a>
+          </div>
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((message) => (
               <div
                 key={message.id}
@@ -562,11 +651,12 @@ Fai pure la tua domanda specifica!`,
                     </div>
                   )}
                   
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                  {message.photo && <img src={message.photo} alt="Pianta inviata" className="mb-2 max-h-36 rounded-lg" />}
+                  <div className="break-words whitespace-pre-wrap text-sm leading-relaxed">
                     {message.content}
                   </div>
                   
-                  {message.suggestions && (
+                  {message.suggestions && !photo && keyState === 'active' && (
                     <div className="mt-3 space-y-2">
                       <p className="text-xs font-medium text-gray-600 flex items-center gap-1">
                         <Lightbulb size={12} />
@@ -584,7 +674,7 @@ Fai pure la tua domanda specifica!`,
                     </div>
                   )}
                   
-                  <div className="text-xs opacity-60 mt-2">
+                  <div suppressHydrationWarning className="text-xs opacity-60 mt-2">
                     {message.timestamp.toLocaleTimeString('it-IT', { 
                       hour: '2-digit', 
                       minute: '2-digit' 
@@ -613,7 +703,21 @@ Fai pure la tua domanda specifica!`,
           </div>
 
           {/* Input */}
-          <div className="border-t border-gray-200 p-4">
+          <div className="border-t border-gray-200 p-3">
+            <div className="mb-2 flex items-center justify-between gap-1 text-xs font-medium text-green-800">
+              <input ref={gallery} hidden type="file" accept="image/*" onChange={selectPhoto} />
+              <input ref={camera} hidden type="file" accept="image/*" capture="environment" onChange={selectPhoto} />
+              <button type="button" disabled={preparing || isLoading} onClick={() => gallery.current?.click()} className="flex items-center gap-1 rounded-lg bg-green-50 px-2 py-3"><ImagePlus size={16}/>Allega foto</button>
+              <button type="button" disabled={preparing || isLoading} onClick={() => camera.current?.click()} className="flex items-center gap-1 rounded-lg bg-green-50 px-2 py-3"><Camera size={16}/>Scatta</button>
+              <a href="/app/health" className="underline">Salute</a>
+            </div>
+            {preparing && <p role="status">Preparo la foto…</p>}
+            {photoError && <p role="alert" className="mb-2 text-xs text-red-700">{photoError}</p>}
+            {photo && !isLoading && <div className="mb-2 flex items-center gap-2 text-xs text-gray-700">
+              <img src={photo} alt="Anteprima foto" className="h-14 w-14 rounded-lg object-cover" />
+              <span>Con Invia condividi la foto con {keyState === 'active' ? chatProviders[provider] : 'il provider selezionato'}. Non viene salvata nel Quaderno.</span>
+              <button type="button" aria-label="Rimuovi foto" onClick={() => {setPhoto(''); setPhotoError('')}}><X size={20}/></button>
+            </div>}
             <div className="flex gap-2">
               <input
                 ref={inputRef}
@@ -621,13 +725,14 @@ Fai pure la tua domanda specifica!`,
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder="Fai una domanda sull'agricoltura..."
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
+                aria-label="Domanda per l’assistente" placeholder={photo ? "Pianta e sintomi (facoltativo)" : "Fai una domanda…"}
+                className="min-w-0 flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
                 disabled={isLoading}
               />
               <button
                 onClick={() => handleSendMessage()}
-                disabled={!inputValue.trim() || isLoading}
+                aria-label={photo ? 'Invia foto' : 'Invia domanda'}
+                disabled={(!inputValue.trim() && !photo) || isLoading || preparing || keyState !== 'active'}
                 className="bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <Send size={16} />
@@ -636,7 +741,7 @@ Fai pure la tua domanda specifica!`,
             
             <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
               <Sparkles size={12} />
-              <span>AI OrtoMio • Premi Invio per inviare</span>
+              <span>{photo ? 'Analisi foto · ' + CREDIT_COSTS.advanced_analysis + ' crediti' : 'Chat · ' + CREDIT_COSTS.chat + ' credito'} · Piano Plus o Pro</span>
             </div>
           </div>
         </>

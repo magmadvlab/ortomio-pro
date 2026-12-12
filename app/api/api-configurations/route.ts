@@ -1,3 +1,5 @@
+import { isNvidiaId } from '@/lib/ai/nvidiaModels'
+import { isChatProvider } from '@/lib/ai/personalProviders'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { verifyTier, getSupabaseClient } from '@/lib/auth.server'
@@ -26,6 +28,9 @@ async function save(request: NextRequest, update: boolean) {
       previous = result.data
     }
     const input = configurationSchema.parse({ ...(previous ? publicConfiguration(previous) : {}), ...body, has_api_key: undefined })
+    if (previous && previous.service_name !== input.service_type) return json({ message: 'Aggiungi una nuova configurazione per cambiare provider.' }, 400)
+    if (isChatProvider(input.service_type) && !input.config?.model?.trim()) return json({ message: 'Indica il nome del modello.' }, 400)
+    if (input.service_type === 'ai_nvidia' && !isNvidiaId(input.config?.model)) return json({ message: 'Scegli il modello dal catalogo NVIDIA.' }, 400)
     const keyless = ['weather_openmeteo', 'ai_ollama', 'ai_local'].includes(input.service_type)
     if (!previous && !input.api_key && !keyless) return json({ message: 'Inserisci la chiave API.' }, 400)
     const encrypted = input.api_key ? encryptAPISecret(input.api_key, auth.user.id) : previous?.api_key_encrypted ?? (keyless ? encryptAPISecret('', auth.user.id) : null)
