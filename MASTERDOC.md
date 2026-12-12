@@ -1,7 +1,7 @@
 # OrtoMio — Masterdoc canonico
 
 - **Versione:** 3.2 release candidate P0-P8 + correzioni 21-22/07 + campagna T01/censimento M05 (25-30/07)
-- **Ultimo aggiornamento:** 2026-07-30
+- **Ultimo aggiornamento:** 2026-12-12 · verifica locale campo–pianta in § 0.1. La baseline di luglio resta storica.
 - **Repository canonico:** `/Volumes/990P/ortomio-main`
 - **Baseline verificata:** `main`, dopo il merge delle PR #137-#155 (30 luglio 2026) — campagna lint T01 completata (2.642 → 894 warning) e censimento codice morto M05 chiuso su 9 cluster (dettaglio in sezione 0 e nel piano esecutivo)
 - **Documento sorgente confrontato:** `/Users/magma/Desktop/MASTERDOC_16Luglio-2026.md`
@@ -66,6 +66,73 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 3. quale output produce;
 4. dove l'utente vede il risultato;
 5. dove il sistema lo salva o lo riusa.
+
+## 0.1 Dal campo alla pianta · verifica del 12 dicembre 2026
+
+**Esito parziale.** Sul ramo locale `codex/elaborazioni-irrigazioni`, codice `f2030fe7`, esistono registri e storici individuali. Il totale attribuito alle piante non è ancora affidabile per ricostruire gli apporti ricevuti. Questa verifica integra le sezioni 8, 20 e 24. Gli esempi di flusso descritti altrove sono obiettivi quando divergono dagli esiti qui documentati.
+
+### Come seguire un intervento
+
+| Intervento | Campo e filare | Pianta e limiti |
+| --- | --- | --- |
+| Acqua | `watering_logs` con litri, durata, metodo e riferimento spaziale. Il Quaderno legge le irrigazioni completate e anche le proprie operazioni in `notebook_operation_records`. | Dalla scheda si può inserire una quantità individuale. La sincronizzazione usa posizione, distanza, portata e pressione, anche con valori predefiniti. È una stima della distribuzione, non una misura dell’assorbimento. |
+| Concime | `fertilizer_application_logs` conserva prodotto, dose, unità, superficie, titoli e dettagli del Quaderno. | Quantità e prodotto nella scheda. Il servizio di sincronizzazione usa i pesi di un’irrigazione simulata anche per il concime. Non è dimostrata una ripartizione corretta dei singoli nutrienti per pianta. |
+| Fitosanitario | `treatment_register` registra prodotto, dose, unità, unità produttive e volumi d’acqua. | È possibile annotare un intervento sulla pianta. Una dose per ettaro non è una quantità per pianta. Il modello dei gocciolatori non dimostra l’effettiva copertura della chioma. Non presumere che ogni annotazione manuale generi un trattamento nel registro. |
+| Lavorazione | `mechanical_work_register` per data, tipo, area in m², eventuale fila, attrezzatura e note. Il percorso unificato per fila richiede area positiva. | In **Piante → dettaglio → Lavorazione** si registrano data, eventuale ora, descrizione e note. La lavorazione di fila è esclusa dalla propagazione automatica. Per una potatura puntuale selezionare la pianta. Una lavorazione del suolo non prova che si sia intervenuti sulla chioma. |
+
+**Consultazione.** In `components/plants/PlantDetailModal.tsx` lo storico è filtrabile per acqua, concimazione, trattamenti e lavorazioni. La selezione multipla in `SmartPlantManager` prevede acqua, concime, trattamento e salute. La quantità è per pianta. La chiave degli invii multipli usa giorno, tipo, pianta e fila o selezione. Due passaggi distinti nello stesso giorno possono quindi avere la stessa chiave. Verificare che un secondo intervento legittimo non sovrascriva il primo.
+
+**Persistenza.** `packages/storage-cloud/SupabaseStorageProvider.ts` legge `garden_plants` per orto e scrive `individual_plant_operations` con identificativo della pianta, origine, eventuale record padre e chiave di idempotenza. La lettura per pianta filtra il solo ID e richiede politiche di accesso efficaci. Verificare la separazione aziendale anche cambiando orto e profilo. Le selezioni multiple sono scritture successive. Provare recupero dopo interruzione.
+
+**Riuso.** `services/campaignNotebookService.ts` combina i registri di campo e le operazioni del Quaderno. Nelle sorgenti esaminate manca una lettura generale di `individual_plant_operations` nel Quaderno. Il flusso inverso non è universale. La funzione SQL `field_operation_totals` somma le unità ammesse, distingue prodotto e fila e include solo operazioni individuali senza padre, per evitare di ricontare le copie derivate. Per queste usa la fila di campo attuale della pianta. Verificare la storia dopo uno spostamento e la copertura delle file di aiuola. La dashboard previsionale mostra il numero di esecuzioni degli ultimi 15 giorni, eventuale costo delle lavorazioni e suggerimenti dalle fotografie delle piante. Il passaggio di dati alla dashboard non certifica un bilancio cumulativo per pianta o il loro impiego in ogni raccomandazione AI.
+
+### Prove riproducibili e anomalie
+
+Eseguire `./node_modules/.bin/tsx scripts/audit-field-to-plant.mjs`. Il programma usa i servizi reali con un archivio simulato, due piante per fila e una sola zona. Controlla quattro scritture dirette e stampa otto scenari di ripartizione. La tabella riporta i risultati osservati, da non usare come valori attesi nei test di accettazione.
+
+| Unica registrazione di zona | Somma con una fila | Somma con due file |
+| --- | ---: | ---: |
+| 100 L senza durata | 100 L | 200 L |
+| 100 L e 30 minuti | 2 L | 4 L |
+| 10 kg di fertilizzante | 10 kg | 20 kg |
+| 2 L/ha di trattamento | 2 | 4 |
+
+L’ultima riga è solo la somma numerica delle quote, priva di significato come volume. In `services/plantRowSyncService.ts` la normalizzazione si ripete per fila e la durata prevale sul volume quando entrambi sono valorizzati. Il difetto è riprodotto chiamando il servizio per zona. Non implica che i totali originali del Quaderno siano raddoppiati. In `services/unifiedOperationsService.ts` controllare separatamente il ciclo sulle file e i percorsi che salvano un unico totale aziendale.
+
+Altri 23 test superati nelle suite `unifiedOperationsService`, `plantOperationLineage`, `plantRowSyncIntegrity`, `canonicalPlantTracking`, `orchardWizardMappings`, `orchardTropicalCategory` e `orchardTreePayload`. Non coprono il ciclo completo browser, database, report e previsioni con due aziende.
+
+### Colture e livelli di supporto
+
+- **Orto e pieno campo.** Gestione individuale da `/app/plants`. Serra, tunnel, aiuole, vasi, contenitori, indoor e sistemi fuori suolo sono ambienti o tecniche. Non considerarli specie aggiuntive.
+- **Frutteto.** `/app/orchard` espone il gestore piante e `TreeManager`, con storico e inserimento su albero. Le categorie sono drupacee, pomacee, agrumi, frutta a guscio, mediterranee, kiwi ed esotiche.
+- **Vigneto.** `/app/vineyard` espone il gestore piante e `VineManager`, con storico e inserimento su vite. Verificare la corrispondenza tra identificativo della vite e anagrafica delle piante, come per gli alberi.
+- **Oliveto.** `/app/olives` espone il gestore piante e legge alberi del frutteto, attività, potature, trinciatura e piani di raccolta. Sono presenti monitoraggi di maturazione e mosca. Non è stata verificata la continuità fra scheda dell’olivo, registri e bilanci per albero.
+
+Il catalogo aggregato in `services/plantMasterService.ts` comprende **207 schede e 198 ID distinti**. Comprende varietà e sovrapposizioni, quindi il conteggio non indica specie distinte. Gli ID ripetuti sono basilico, rosmarino, salvia, timo, origano, menta, lavanda e alchechengi. Conservare le varianti finché non siano riconciliati i riferimenti.
+
+**15 profili agronomici** in `data/agronomicCropProfiles.ts` coprono cereali di campo, cereali invernali, ortaggi a foglia, brassiche, ortaggi da frutto, legumi, leguminose di pieno campo, aromatiche mediterranee, ortaggi perenni, carciofo, industriali, frutteto generico, olivo da olio, vite di qualità e ortaggi a foglia in ambiente controllato.
+
+**11 configurazioni di lavorazione** in `data/cropMechanicalWork.ts` per pomodoro, patata, mais, fagiolo, pisello, vite Sangiovese, olivo, fragola di bosco, lampone, piccoli frutti e frutta esotica. Una scheda di catalogo non garantisce un calendario dedicato.
+
+<details>
+<summary>Inventario completo delle schede locali, incluse varietà e ripetizioni</summary>
+
+**104 schede di base** da `data/plantMasterSheets.ts`
+
+pomodoro, peperoncino, zucchina, melanzana, lattuga, basilico, fagiolo, pisello, carota, cipolla, patata, radicchio, spinacio, finocchio, mais, frumento, basilico, rosmarino, salvia, timo, origano, menta, lavanda, zucca, cetriolo, melone, anguria, peperone dolce, aglio, porro, scalogno, barbabietola rossa, rapa, ravanello, sedano, sedano rapa, prezzemolo, carciofo, asparago, rucola, pastinaca, topinambur, patata dolce, erba cipollina, lattuga romana, lattuga iceberg, indivia riccia, scarola, cicoria, catalogna, puntarelle, radicchio variegato castelfranco, valeriana (songino), bietola da costa, bietola da taglio, spinacio neozelandese, crescione, portulaca, cavolfiore, broccolo, cavolo romanesco, cavolo cappuccio, cavolo verza, cavolo nero, cavolo riccio (kale), cavolo rosso, cavolini di bruxelles, cime di rapa, cavolo rapa (kohlrabi), cavolo cinese (pak choi), broccolo spigariello, fagiolino, fagiolo secco, pisello mangiatutto, fava, ceci, lenticchia, lupino, cicerchia, soia, taccole, maggiorana, alloro, coriandolo, aneto, finocchietto selvatico, santoreggia, melissa, erba luigia (cedrina), dragoncello, ruta, borragine, calendula edibile, nasturzio edibile, camomilla, zafferano, cappero, cardo, scorzonera, salsefrica, rafano, senape (semi), peperone, alchechengi.
+
+**103 schede specializzate** da `data/specializedCropMasterSheets.ts`
+
+fragola di bosco, fragola elsanta, fragola albion, fragola seascape, fragola candonga, fragola matera, fragola sabrina, fragola alba, fragola clery, fragola eliany, fragola florence, fragola gariguette, fragola malga, fragola roxana, fragola siria, fragolina di bosco, melo golden delicious, melo fuji, pero abate fetel, pesco pesca gialla, ciliegio durone, cotogno, nespolo del giappone, nespolo comune, nettarino, albicocco, susino, ciliegio acido (amarena), mandorlo, nocciolo, noce, castagno, pistacchio, fico, fico d'india, melograno, cachi, kiwi, uva da tavola, limone, arancio dolce, arancio amaro, mandarino, clementino, bergamotto, pompelmo, cedro, lime, kumquat, chinotto, melo gala, melo granny smith, melo red delicious, melo renetta, pero abate fetel, pero williams, pero conference, pero kaiser, pero decana del comizio, pero coscia, olivo frantoio, olivo leccino, olivo moraiolo, olivo pendolino, vite sangiovese, vite nebbiolo, vite barbera, vite montepulciano, vite trebbiano, vite chardonnay, vite pinot grigio, papaya, mango kent, avocado hass, ananas, banano nano, gelso, giuggiolo, corbezzolo, mirto, sorbo domestico, azzarolo, carrubo, alchechengi, sambuco, corniolo, prugnolo, lampone tulameen, lampone glen ample, lampone heritage, lampone autumn bliss, mora, mirtillo, ribes rosso, ribes nero, uva spina, basilico, rosmarino, salvia, timo, origano, menta, lavanda.
+
+</details>
+
+### Criteri per chiudere la verifica
+
+1. Conservare un evento originale per intervento. Separare volume registrato, quantità calcolata, stima e quota non attribuita. Con due file il totale distribuito più il residuo deve coincidere con il totale originale, anche con arrotondamenti e piante mancanti.
+2. Distinguere prodotto, acqua vettore, titolo, dose per superficie e quantità assoluta. In assenza della base di calcolo mostrare dato insufficiente. Evitare di attribuire una quota alle piante escluse da un intervento parziale.
+3. Provare su orto, frutteto, oliveto e vigneto l’inserimento da Quaderno, scheda, filare e pianificatore. Rileggere dopo nuovo accesso e verificare rettifica, annullamento, doppio invio, due passaggi nello stesso giorno e cambio di fila. Controllare che nessuna copia derivata generi un secondo scarico.
+4. Confrontare storico, quantità per campagna, stampe, esportazioni, costi e indicatori previsionali. Verificare ruoli e isolamento su due aziende. Prima di rettificare lo storico simulare la riconciliazione su copia isolata, senza sovrascrivere i rilievi manuali.
 
 ## 1. Tesi del prodotto
 
