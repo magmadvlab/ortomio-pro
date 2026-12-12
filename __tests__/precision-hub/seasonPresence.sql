@@ -48,6 +48,13 @@ begin
     raise exception 'Osservazione duplicata';
   exception when unique_violation then null;end;
   reset role;
+  -- Simulate a correction and restore only the identified synthetic share.
+  update public.individual_plant_operations set quantity=15 where id=ids[1];
+  assert exists(select from public.season_share_versions where share_id=ids[1] and (previous_value->>'quantity')::numeric=20);
+  assert exists(select from public.season_coverage where id=parent and kind='watering_logs' and state='quantità da riconciliare');
+  update public.individual_plant_operations set quantity=(select (previous_value->>'quantity')::numeric
+    from public.season_share_versions where share_id=ids[1] order by version_id limit 1) where id=ids[1];
+  assert exists(select from public.season_coverage where id=parent and kind='watering_logs' and state='riconciliata');
   update public.field_rows set length_meters=12 where id=a;
   assert (select count(distinct field_context->>'length')=2 from public.season_presence where entity=a);
   update public.garden_plants set field_row_id=b where id=plant;
