@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { accessErrorResponse, getSupabaseClient, requireGardenAccess } from '@/lib/auth.server'
 import { documentKinds, isDocumentType } from '@/services/notebookDossier'
 import { z } from 'zod'
+import sharp from 'sharp'
 
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
 const bucket='notebook-private'
@@ -24,6 +25,10 @@ export async function GET(req:NextRequest){
     const body=await file.data.arrayBuffer()
     const mime=isDocumentType(new Uint8Array(body))
     if(!mime||createHash('sha256').update(new Uint8Array(body)).digest('hex')!==data.sha256)return error(409)
+    if(req.nextUrl.searchParams.get('preview')==='1'&&mime.startsWith('image/')){
+      const thumb=await sharp(body,{limitInputPixels:20000000}).rotate().resize(480,360,{fit:'inside',withoutEnlargement:true}).jpeg().toBuffer()
+      return new NextResponse(Uint8Array.from(thumb).buffer,{headers:{...headers,'Content-Type':'image/jpeg'}})
+    }
     return new NextResponse(body,{headers:{...headers,'Content-Type':mime,'Content-Disposition':'attachment; filename="'+id+'.'+mime.split('/')[1]+'"'}})
   }catch(e){return accessErrorResponse(e)??error(503)}
 }

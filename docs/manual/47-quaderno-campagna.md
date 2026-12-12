@@ -24,6 +24,10 @@ Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campag
 6. **Piogge**. Confronta il meteo giornaliero e le previsioni archiviate con le letture del pluviometro. Inserisci data e millimetri. Per attribuire la misura a una zona, seleziona un appezzamento collegato a quella zona. Una lettura di zero millimetri indica che hai effettuato la misura.
 7. **Fotografie**. Scegli il campo, indica data dello scatto e titolo, seleziona un JPEG o PNG fino a 4 MB e premi **Archivia foto**. Riapri la fotografia dal fascicolo per controllare l’allegato.
 
+Nella stessa pagina puoi confrontare due immagini e selezionarne fino a dieci per **Scarica ZIP fotografico**. Lo ZIP contiene i file archiviati e un indice con le impronte di controllo. È separato dalla copia generale del Quaderno. Il conteggio dei MB considera solo le dimensioni note dei file filtrati.
+
+Apri **Schede collegate** per associare la foto a una registrazione. Le immagini provenienti da Salute e dal diario della pianta sono copie ottimizzate. Conserva gli originali sul dispositivo se ti occorrono per documentazione o prove Agrifoto.
+
 ## Magazzino
 
 Apri **Quaderno → Magazzini** e controlla il nome dell’orto. In **Agrofarmaci → Giacenze agrofarmaci** cerca un lotto per nome, codice, sostanza attiva o settore. Spunta **Includi giacenze a zero** per ritrovare i lotti esauriti.

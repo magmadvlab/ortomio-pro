@@ -369,7 +369,7 @@ function Notebook() {
           tab==='Rintracciabilità'||tab==='Stampe'||tab==='Elaborazioni' ? <NotebookReports period={period} location={location} basic={basic} archived={archived}/> :
           tab==='Monitoraggi' ? <NotebookMonitoring key={[garden,year,parcel,detail,revision].join(':')} location={location} today={today} readOnly={archived}
           fields={(data.farm_parcels??[]).map(p=>({id:String(p.id),name:String(p.name),hectares:typeof p.area_ha==='number'?p.area_ha:undefined,zone:typeof p.zone_id==='string'?p.zone_id:undefined}))}/> :
-          tab==='Piano di coltivazione' ? <CultivationPlan key={[garden,year,parcel,detail,revision].join(':')} location={location} data={data} entries={filtered} cycleEntries={all} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} parcel={parcel} year={year} readOnly={archived} detail={detail}>
+          tab==='Piano di coltivazione' ? <CultivationPlan period={period} key={[garden,year,parcel,detail,revision,start].join(':')} location={location} data={data} entries={filtered} cycleEntries={all} readOnly={archived} farmHref={'/app/settings?'+farmQuery}/> : tab===directoryTab ? <NotebookDirectory gardens={gardens} garden={garden} parcel={parcel} year={year} readOnly={archived} detail={detail}>
           {legacy?<p>Il fascicolo richiede l’aggiornamento del database.</p>:<NotebookDossier key={garden+year+detail} garden={garden} year={year} entries={all}
             parcels={parcels} readOnly={archived} allCampaigns initialDocument={detail.split(':')[1]}/>}
         </NotebookDirectory> : tab==='Appezzamenti e colture' ? <>
