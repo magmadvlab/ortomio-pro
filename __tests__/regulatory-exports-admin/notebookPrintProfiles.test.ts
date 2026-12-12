@@ -14,7 +14,10 @@ const tables: Record<string,object[]> = {
   farm_parcels:[{id:'p1',name:'Campo Alba',cadastral_municipality:'Matera',sheet:'11',parcel:'22',area_ha:2}],
   notebook_production_cycles:[{id:'c1',parcel_id:'p1',campaign:2026,cultivated_ha:1,fields:{name:'Campo Alba',crop:'Mais',start:'2026-01-01',end:'2026-12-01'}}],
   notebook_operation_records:[{operation:'Smaltimento rifiuti',occurred_on:'2026-07-14',parcel_ids:[],details:{waste:'Imballaggi'},notes:'Formulario prova'}],
-  notebook_documents:[{title:'Evidenza BCAA 6',category:'condizionalità',campaign:2026},
+  notebook_documents:[{title:'Dossier anonimo',reference:'certification/sqnpi',campaign:2026},
+    {title:'SQNPI altro schema',reference:'certification/bio',campaign:2026},
+    {title:'Dossier scaduto',reference:'certification/sqnpi',campaign:2026,valid_until:'2025-12-31'},
+    {title:'Evidenza BCAA 6',category:'condizionalità',campaign:2026},
     {title:'Impegno PAC di prova',category:'CSR',campaign:2026},{title:'Prova SQNPI',category:'SQNPI',campaign:2026}],
   notebook_production_receipts:[{received_on:'2026-01-04',supplier:'Origine prova', product:'Grano',quantity:22,unit:'kg',lot_code:'LOT-7'}],
   notebook_production_dispatches:[{dispatched_on:'2026-01-05',ddt_number:3,ddt_year:2026,destination:'Conferimento prova'}],
@@ -110,6 +113,8 @@ test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro O
   for (const value of ['Prodotto SRA','N 12%','P 8%','K 0%','7 kg','2 ha','Goccia di prova','24 m³']) {
     assert.ok(pdf.includes(value),value)
   }
+  assert.ok(pdf.includes('Dossier anonimo'))
+  assert.ok(!pdf.includes('SQNPI altro schema') && !pdf.includes('Dossier scaduto'))
   const details = report.sections.find(section=>section.title.startsWith('Registro delle fertilizzazioni'))
   assert.deepEqual(details?.rows.map(row=>[row[2],row[3].split(' / ').at(-1)]),
     [['Prodotto SRA','2 ha'],['Secondo','1 ha'],['Primo','1 ha']])

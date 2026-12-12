@@ -78,3 +78,5 @@ Prima di esportare verifica azienda, profilo e date. Nel dettaglio delle fertili
 ## Verifica operativa · dicembre 2026
 
 Confronta il periodo e gli identificativi nei file scaricati. Lo ZIP globale può includere anche record annullati, riconoscibili dallo stato. Il JSON della Timeline è distinto dal dataset del Diario Automatico.
+
+Per SRA01 indica la **Parcella dichiarativa** nell’unità produttiva e verifica la zona nitrati e i riferimenti catastali. Il codice interno non sostituisce la parcella dichiarativa. Se più cicli sono attivi sulla stessa unità, controlla il periodo prima di usare i dati. Un documento associato a Certificazioni → SQNPI viene individuato anche con titolo generico. Verifica campagna e validità. La Misura 10.1.1 riporta il riferimento alla proroga 2022.

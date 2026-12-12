@@ -44,6 +44,7 @@ export default function TaskList({ garden, tasks, onTaskUpdate, onTaskCreate, on
       const searchLower = searchTerm.toLowerCase()
       const searchableNotes = stripAgronomicQueueTaskMetadata(task.notes).toLowerCase()
       if (!task.plantName.toLowerCase().includes(searchLower) &&
+          !task.plannerTitle?.toLowerCase().includes(searchLower) &&
           !task.taskType.toLowerCase().includes(searchLower) &&
           !searchableNotes.includes(searchLower)) {
         return false
@@ -281,7 +282,7 @@ export default function TaskList({ garden, tasks, onTaskUpdate, onTaskCreate, on
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1">
                                 <h4 className={`font-medium ${task.completed ? 'line-through text-gray-500' : 'text-gray-900'}`}>
-                                  {task.plantName}
+                                  {task.plannerTitle || task.plantName}
                                 </h4>
                                 <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">
                                   {translateTaskType(task.taskType)}

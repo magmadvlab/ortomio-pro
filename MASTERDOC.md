@@ -3167,3 +3167,11 @@ Limiti residui:
 - drone e blockchain esclusivamente simulati.
 
 La successiva decisione di rilascio deve basarsi sull'endpoint Admin di readiness e su evidenze esterne, non sulla sola presenza del codice.
+
+### Planner · PR #193 · 12 dicembre 2026
+
+Il Planner distingue gli errori dall’assenza di suggerimenti. Il gruppo di semine viene salvato in una transazione. Verificati in locale il recupero degli identificativi e la rilettura in seconda sessione con dati sintetici. Valutazione del generatore esterno e preview restano distinte.
+
+### Stampe Basilicata · PR #193
+
+Il confronto 05.5 è nel [verbale](docs/COLLAUDO-MODULI.md). Aggiornati i riferimenti alle annualità, l’associazione SQNPI e i dati di appezzamento del registro fertilizzazioni. Restano prospetti di consultazione.

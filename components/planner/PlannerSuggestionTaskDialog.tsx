@@ -37,8 +37,8 @@ export default function PlannerSuggestionTaskDialog({ suggestion, onClose, onCre
       const client = getSupabaseClient()
       if (!client) throw new Error('Database non disponibile.')
       const result = await client.rpc('accept_planner_suggestion', { p_suggestion_id: suggestion.id, p_tasks: reviewed })
-      if (result.error || !Array.isArray(result.data?.taskIds) || !result.data.taskIds.length) {
-        throw new Error(result.error?.code === 'PGRST202' ? 'Pianificazione non ancora attivata sul database. La richiesta non è stata accettata.' : 'Impossibile pianificare le attività. Verifica il terreno, le date e lo stato del suggerimento.')
+      if (result.error || !Array.isArray(result.data?.taskIds) || result.data.taskIds.length !== reviewed.length) {
+        throw new Error(result.error?.code === 'PGRST202' ? 'Pianificazione non ancora attivata sul database. La richiesta non è stata accettata.' : 'Conferma non ricevuta. Verifica le date e riprova l’intero gruppo da questa finestra. Le attività sono registrate insieme e un nuovo tentativo recupera quelle già create.')
       }
       await onCreated(); onClose()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Pianificazione non riuscita.') }

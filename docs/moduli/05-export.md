@@ -15,7 +15,7 @@
 
 - [x] 05.3 Riaprire CSV, JSON, PDF e archivio ZIP sullo stesso periodo e confrontare ID e totali dove previsti, senza perdere le date limite.
 - [x] 05.4 Controllare checksum, periodo vuoto e richiesta da altro account senza esposizione di dati.
-- [ ] 05.5 Confrontare Misura 10 e SRA01 con i modelli regionali applicabili e registrare versione e differenze.
+- [x] 05.5 Confrontare Misura 10 e SRA01 con i modelli regionali applicabili e registrare versione e differenze.
 - [ ] 05.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
 - [ ] 05.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
 
@@ -29,3 +29,4 @@ Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano 
 |---|---|---|---|
 | 05.3 | 12 dicembre 2026 · locale · PR #193 | Aperti CSV, JSON, PDF e ZIP. Sette righe attive 2026 con ID coerenti, 3+5+7 kg e 125 m². ZIP globale con ottava riga annullata esplicitamente marcata, indice verificato. Applicate 20261211123000 e 20261211124000 dopo errore 503. | Prova superata |
 | 05.4 | 12 dicembre 2026 · locale · PR #193 | SHA-256 valido per tutti i formati e per i file interni. Periodo 2019 vuoto con zero righe JSON. Altro terreno non autorizzato, 404 su tutti i quattro formati. | Prova superata |
+| 05.5 | 12 dicembre 2026 · locale · PR #193 | Confronto documentato nel verbale con DD 217 annualità 2022, DD 99 annualità 2026 e DPI 2026. PDF locali riaperti 2022, 2025 e 2026. Prospetti interni, nessuna attestazione di conformità o invio. | Prova superata |

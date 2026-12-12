@@ -319,6 +319,7 @@ export default function PlannerPage() {
 
       {activeTab === 'ai-suggestions' && (
         <PlannerAISuggestions
+          key={selectedGarden.id}
           garden={selectedGarden}
           tasks={tasks}
           onTasksCreated={async () => {

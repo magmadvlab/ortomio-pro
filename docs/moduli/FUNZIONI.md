@@ -167,3 +167,7 @@ psql -v work="$WORK_ID" -f supabase/tests/mechanical_campaign_locks.sql
 - Export — per un errore 503 controllare le migrazioni 20261211123000 e 20261211124000. Per gli storni eseguire il [test multiprodotto](../../supabase/tests/multiproduct_fertilization.sql) sul database isolato.
 - Satellite — [stato](../../components/ndvi/SentinelHubStatus.tsx). Distinguere coordinate mancanti, permesso negato e risposta del provider.
 - [Smart Planner](../../components/planner/SmartPlanner.tsx) — una chiave UUID per finestra, garden_tasks.title e metadata.plannerOperation. In caso di conflitto si confrontano id, terreno, giorno e dati della proposta. [Lettura Supabase](../../packages/storage-cloud/SupabaseStorageProvider.ts) e [calendario](../../components/CalendarAlmanac.tsx) usano la stessa riga.
+
+Il [pannello suggerimenti](../../components/planner/tabs/PlannerAISuggestions.tsx) richiede errori espliciti da collaborativeAIService. La [revisione](../../components/planner/PlannerSuggestionTaskDialog.tsx) richiama [accept_planner_suggestion](../../supabase/migrations/20261118211000_atomic_planner_suggestion_tasks.sql). Verifica con [rollback e ritentativo](../../supabase/tests/planner_batch_retry.sql) su terreno isolato.
+
+[Unità produttive](../../components/quaderno/ProductionUnitCycles.tsx) salva declarativeParcel nei campi del ciclo. [Stampe Basilicata](../../services/basilicataMeasure10.server.ts) associa il ciclo valido alla data della fertilizzazione e controlla notebook_documents.reference per SQNPI. [Confronto regionale](../COLLAUDO-MODULI.md).
