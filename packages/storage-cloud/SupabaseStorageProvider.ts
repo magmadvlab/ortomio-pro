@@ -4434,7 +4434,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       id: row.id, garden_id: row.garden_id, product_id: row.product_id,
       product_name: row.fertilizer_name, product_type: row.fertilizer_type === 'chemical' ? 'mineral' : row.fertilizer_type,
       category: row.category || row.fertilizer_type, npk: row.npk || { n: row.nitrogen_n, p: row.phosphorus_p, k: row.potassium_k },
-      quantity: row.quantity, unit: row.quantity_unit === 'g' ? 'kg' : row.quantity_unit === 'ml' ? 'L' : row.quantity_unit,
+      quantity: row.quantity, unit: row.quantity_unit,
       expiry_date: row.expiry_date, cost_per_unit: row.unit_cost, supplier: row.manufacturer, notes: row.notes,
       created_at: row.created_at, updated_at: row.updated_at,
     })) as FertilizerInventoryItemDB[];

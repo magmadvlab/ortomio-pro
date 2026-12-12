@@ -29,8 +29,8 @@ Ambiente Supabase locale ortomio-audit-local, server Next su localhost 3120. Tut
 | Lavorazioni | Corretto il trigger senza updated_at. Dopo nuovo accesso due arature, 250 m² totali e costo osservato aggiornato da 35 a 38 euro. Cancellazione SQL con ruolo authenticated, una riga cancellata e zero residue, poi rollback | Conferma da interfaccia su dato eliminabile e test su annata chiusa |
 | Diario operativo | Due arature dal registro. Seconda sessione con 125 m² e durata corretta da 45 a 50 minuti. Le righe derivate rimandano al modulo di origine | Nota manuale, annullamento, filtri e confronto con export Diario che legge daily_diary_entries |
 | Irrigazione | Dopo integrazione dei rami, dashboard con 108 L e stato Completata | Verifiche automatiche e fisiche della tabella precedente |
-| Nutrizione | Accessibili inventario, prodotti, trattamenti e programmazione | Collaudo quantitativo con lotto |
-| Export | CSV Quaderno 2026 rispondeva export_unavailable. Applicate 13 migrazioni locali dei registri dal 20261211095900 al 20261211120000 esclusa 20261211113000. Recuperata e verificata la particella 185/902 e assegnazione. Nuovo audit CSV con 10 righe | Riapertura file e confronto checksum. Riconciliazione scorte separata, manca post_notebook_seeds |
+| Nutrizione | Saldi verificati dopo nuovo accesso e superficie parziale corretta nel PDF SRA01 | Annullamento da interfaccia e controllo in preview |
+| Export | CSV Quaderno 2026 rispondeva export_unavailable. Applicate 13 migrazioni locali dei registri dal 20261211095900 al 20261211120000 esclusa 20261211113000. Recuperata e verificata la particella 185/902 e assegnazione. Nuovo audit CSV con 10 righe | Riapertura file e confronto checksum. Dipendenza post_notebook_seeds risolta nel collaudo successivo |
 | Certificazioni | Biologico con dati DB, GlobalG.A.P. parziale, SQNPI e GRASP informative | Completare gestione delle evidenze per ciascuna prima di dichiarare operativa la sezione |
 | Planner AI | Pagina aperta, intestazione Centrale Operativa | Generazione e salvataggio senza duplicare attività |
 | Configurazione satellite | Accesso ordinario con avviso di restrizione e pulsante di connessione disabilitato | Prova con ruolo amministrativo |
@@ -40,8 +40,17 @@ Ambiente Supabase locale ortomio-audit-local, server Next su localhost 3120. Tut
 
 ### Riproduzione delle prove automatiche
 
-Dalla radice del progetto, con le dipendenze installate, la selezione seguente ha eseguito 102 test in 28 file senza errori o esclusioni. La selezione per nome include prove trasversali e non misura la copertura di ogni modulo.
+Dalla radice del progetto, con le dipendenze installate, la selezione seguente ha eseguito 121 test senza errori o esclusioni. La selezione per nome include prove trasversali e non misura la copertura di ogni modulo.
 
 ```sh
-NODE_OPTIONS=--conditions=react-server ./node_modules/.bin/tsx --test $(find __tests__ -iname '*.test.ts' | grep -Ei 'planner|diary|irrigat|nutri|mechanical|certif|ndvi|prescription|smart|export|satellite|timeline')
+NODE_OPTIONS=--conditions=react-server ./node_modules/.bin/tsx --test $(find __tests__ -iname '*.test.ts' | grep -Ei 'planner|diary|irrigat|nutri|mechanical|certif|ndvi|prescription|smart|export|satellite|timeline|notebookStock|notebookFertil')
 ```
+
+### Nutrizione e stampa SRA01 · 12 dicembre
+
+Sul solo Supabase locale sono state applicate le migrazioni 20261209150000, 20261209160000, 20261211113000, 20261211230000, 20261211140000 e 20261211160000. Attivazione del registro fertilizzanti via RPC per il terreno di prova. Il vecchio inventario resta consultabile separatamente, senza sommarlo ai saldi del Quaderno.
+
+- Browser, lotto QA-NUT-1212. Carico 12 kg, scarico di 13 respinto, reso di 3,5. Storico al 12 dicembre e nuovo accesso con 8,5 kg.
+- Fertilizzante Concime test PR185. Da 85 kg a 90, tentativo da 91 respinto, reso da 5 e rilettura di 85 kg. Impiego da 4 kg su 10.000 m² di un campo di 2 ha, saldo dopo nuovo accesso 81 kg.
+- PDF SRA01 Basilicata generato via API locale. Per la registrazione precedente alla migrazione il PDF riportava 2 ha. Dopo la correzione il testo estratto riporta Concime test PR185, N 12%, P 8%, K 16%, 4 kg e 1 ha.
+- Prova SQL autenticata dopo la migrazione. Due invii identici con nuovo identificativo hanno prodotto una riga da 4 kg, area 10.000 m² e saldo 77 kg. Rollback della prova. Resta da verificare separatamente lo storno applicativo.

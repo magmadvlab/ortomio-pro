@@ -97,3 +97,12 @@ export async function registerNotebookFertilization(db: Pick<SupabaseClient, 'rp
       receipt.data.logIds.some((id, i) => id !== request.products[i].movementId)) throw Error('Ricevuta della fertilizzazione non verificabile. Riprova con la stessa operazione.')
   return receipt.data
 }
+
+// Older registrations kept the selected area only in the original request.
+// The header is the sole source of area for all products of one operation.
+export function recordedFertilizationArea(row: Record<string, unknown>) {
+  for (const value of [row.area_applied, row.requested_area]) {
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
+  }
+  return undefined
+}

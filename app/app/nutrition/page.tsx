@@ -416,7 +416,7 @@ export default function NutritionPage() {
         <NutritionAnalytics garden={activeGarden} />
       )}
       {activeTab === 'inventory' && activeGarden && (
-        <InventoryManager garden={activeGarden} />
+        <InventoryManager key={activeGarden.id} garden={activeGarden} />
       )}
     </div>
   )

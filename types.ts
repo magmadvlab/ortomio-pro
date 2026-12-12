@@ -1991,7 +1991,7 @@ export interface FertilizerInventoryItemDB {
   category: string
   npk?: { n?: number; p?: number; k?: number } | null
   quantity: number
-  unit: 'kg' | 'L' | 'bags'
+  unit: 'kg' | 'g' | 'L' | 'ml' | 'bags'
   expiry_date?: string | null
   cost_per_unit?: number | null
   supplier?: string | null

@@ -83,6 +83,11 @@ test('il PDF applica la preferenza acqua senza cambiare le righe esportate', () 
 test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro Operazioni', async () => {
   const product = {application_date:'2026-07-14',fertilizer_name:'Prodotto SRA',dosage:7000,dosage_unit:'g',
     nitrogen_n:12,phosphorus_p:8,potassium_k:0,area_applied:20000}
+  const partial = {...product,area_applied:null,notebook_operation_id:'head'}
+  const products = [product,
+    {...partial,id:'child',fertilizer_name:'Secondo'},
+    {...partial,id:'head',requested_area:10000,fertilizer_name:'Primo'},
+  ]
   const irrigation = {operation:'Irrigazioni',occurred_on:'2026-07-14',parcel_ids:['p1'],
     details:{method:'Goccia di prova',waterRate:12,waterTotal:24,localized:true}}
   const sample = {
@@ -94,7 +99,7 @@ test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro O
       if (table !== 'fertilizer_application_logs' && table !== 'notebook_operation_records') return db.from(table)
       const query = db.from(table)
       query.range = () => Object.assign(Promise.resolve(), {
-        overrideTypes: () => Promise.resolve({data:table === 'fertilizer_application_logs' ? [product] : [irrigation],error:null}),
+        overrideTypes: () => Promise.resolve({data:table === 'fertilizer_application_logs' ? products : [irrigation],error:null}),
       })
       return query
     },
@@ -104,6 +109,9 @@ test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro O
   for (const value of ['Prodotto SRA','N 12%','P 8%','K 0%','7 kg','2 ha','Goccia di prova','24 m³']) {
     assert.ok(pdf.includes(value),value)
   }
+  const details = report.sections.find(section=>section.title.startsWith('Registro delle fertilizzazioni'))
+  assert.deepEqual(details?.rows.map(row=>[row[2],row[3].split(' / ').at(-1)]),
+    [['Prodotto SRA','2 ha'],['Secondo','1 ha'],['Primo','1 ha']])
   assert.ok(!pdf.includes('Acqua e irrigazione ' + String.fromCharCode(92) + '(0'))
 })
 
