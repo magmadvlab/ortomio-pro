@@ -1883,6 +1883,7 @@ export interface MechanicalWorkRecord {
   work_type: MechanicalWorkType
   work_date: string // ISO date string
   area_m2: number
+  duration_minutes?: number
   depth_cm?: number
   equipment_type?: string
   equipment_attachment?: string
@@ -1900,6 +1901,8 @@ export interface MechanicalWorkRecord {
     humidity?: number
     wind?: string
     rain?: boolean
+    rainMm?: number
+    soilMoisture?: string
   }
   operator_name?: string
   notes?: string
@@ -1988,7 +1991,7 @@ export interface FertilizerInventoryItemDB {
   category: string
   npk?: { n?: number; p?: number; k?: number } | null
   quantity: number
-  unit: 'kg' | 'L' | 'bags'
+  unit: 'kg' | 'g' | 'L' | 'ml' | 'bags'
   expiry_date?: string | null
   cost_per_unit?: number | null
   supplier?: string | null

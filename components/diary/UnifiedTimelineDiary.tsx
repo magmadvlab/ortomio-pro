@@ -10,6 +10,7 @@
 
 'use client'
 
+import { mergeWorkDiary } from '@/lib/mechanical-work/diary'
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import {
   BookOpen,
@@ -76,7 +77,11 @@ export default function UnifiedTimelineDiary({
         category: filters.category !== 'all' ? filters.category as 'harvest' | 'analysis' | 'growth' | 'planning' | 'protection' | 'seeding' | 'care' : undefined
       })
       
-      setEntries(diaryEntries)
+      const range = getDateRangeFromFilter(filters.dateRange)
+      const works = filters.category === 'all' || filters.category === 'care'
+        ? await storageProvider.getMechanicalWorks(gardenId, {dateFrom: range.start, dateTo: range.end})
+        : []
+      setEntries(mergeWorkDiary(diaryEntries, works, gardenId))
       
       // Estrai foto dalle entries
       const photoEntries = diaryEntries
@@ -99,7 +104,7 @@ export default function UnifiedTimelineDiary({
     } finally {
       setLoading(false)
     }
-  }, [diaryService, gardenId, filters])
+  }, [diaryService, gardenId, filters, storageProvider])
 
   useEffect(() => {
     loadDiaryData()
@@ -161,7 +166,7 @@ export default function UnifiedTimelineDiary({
         plantName: (entry as DiaryEventWithPlant).plantName || entry.operationData?.plantName || 'Generico',
         taskType: mapCategoryToTaskType(entry.category),
         date: entry.date,
-        completed: entry.performance ? entry.performance.effectiveness > 80 : false,
+        completed: entry.id.startsWith('work:') || (entry.performance ? entry.performance.effectiveness > 80 : false),
         variety: '',
         description: entry.description
       })) as unknown as GardenTask[]
@@ -205,8 +210,9 @@ export default function UnifiedTimelineDiary({
               <h3 className="mb-3 font-semibold text-gray-900">Registro eventi</h3>
               <div className="divide-y">{entries.map(entry => <article key={entry.id} className="flex items-start gap-3 py-3">
                 <div className="min-w-0 flex-1"><p className="text-sm font-medium text-gray-900">{entry.title}</p><p className="text-xs text-gray-500">{entry.date} · {entry.type} · {entry.category}</p><p className="mt-1 text-sm text-gray-700">{entry.description}</p></div>
+                {entry.id.startsWith('work:') ? <a href="/app/mechanical-work" className="text-sm text-green-700">Apri Lavorazioni</a> : <>
                 <button onClick={() => editEntry(entry)} className="text-xs font-medium text-blue-700 hover:underline">Modifica</button>
-                <button onClick={() => voidEntry(entry)} className="text-xs font-medium text-red-700 hover:underline">Annulla</button>
+                <button onClick={() => voidEntry(entry)} className="text-xs font-medium text-red-700 hover:underline">Annulla</button></>}
               </article>)}</div>
               {entries.length === 0 && <p className="py-5 text-center text-sm text-gray-500">Nessun evento registrato.</p>}
             </section>

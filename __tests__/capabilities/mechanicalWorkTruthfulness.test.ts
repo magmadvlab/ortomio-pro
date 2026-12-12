@@ -1,3 +1,4 @@
+import { mergeWorkDiary } from '../../lib/mechanical-work/diary'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -56,6 +57,32 @@ test('mechanical work page contains no in-memory equipment or dead report action
   assert.match(source, /storageProvider\.getMechanicalWorks\(activeGarden\.id\)/)
   assert.match(source, /storageProvider\.createMechanicalWork\(/)
   assert.doesNotMatch(source, /loadEquipment|EquipmentModal|MechanicalWorkWizard/)
-  assert.doesNotMatch(source, /Modifica|Visualizza Calendario|Esporta Report/)
+  assert.match(source, /actions\.onEdit\(work\)/)
+  assert.match(source, /storageProvider\.updateMechanicalWork\(log\.id/)
+  assert.match(source, /storageProvider\.deleteMechanicalWork\(work\.id/)
+  assert.doesNotMatch(source, /Visualizza Calendario|Esporta Report/)
   assert.doesNotMatch(source, /efficiency:\s*0|fuelUsed:\s*0|monthlyTrend:\s*\[0,\s*0,\s*0\]/)
+})
+
+test('monthly costs include explicit zero and exclude unpriced and prior-month work', () => {
+  const now = new Date('2026-07-28T12:00:00Z')
+  const rows = [
+    work({}),
+    work({ work_metadata: { standardCost: 0 } }),
+    work({ work_date: '2026-06-30', work_metadata: { standardCost: 50 } }),
+  ]
+  assert.equal(calculateMechanicalWorkStats(rows, now).monthlyObservedCost, 0)
+  rows.push(work({ work_metadata: { standardCost: 35 } }))
+  assert.equal(calculateMechanicalWorkStats(rows, now).monthlyObservedCost, 35)
+})
+
+
+test('diary uses the current work record and isolates gardens without duplicating writes', () => {
+  const saved = work({ duration_minutes: 45, operator_name: 'QA' })
+  const other = work({ garden_id: 'garden-2', id: 'foreign' })
+  const events = mergeWorkDiary([], [saved, other], 'garden-1')
+  assert.deepEqual(events.map(event => event.id), ['work:work-1'])
+  assert.match(events[0].description, /45 min · QA/)
+  assert.match(mergeWorkDiary([], [{ ...saved, duration_minutes: 50 }], 'garden-1')[0].description, /50 min/)
+  assert.equal(mergeWorkDiary([], [], 'garden-1').length, 0)
 })

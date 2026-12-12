@@ -27,6 +27,7 @@ import { NotebookRegisterChecks } from '@/components/quaderno/NotebookRegisterCh
 import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRecovery'
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
 import { NotebookEvidence } from '@/components/quaderno/NotebookEvidence'
+import { VoidFertilization } from '@/components/quaderno/VoidFertilization'
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -117,6 +118,8 @@ function Events({manualArea,bbchEnabled,stockEnabled,showSheets,garden,year,entr
     {e.warnings.length>0 && <p className="text-sm text-amber-900">Da verificare · {e.warnings.join(' · ')}</p>}
     {stockEnabled && !readOnly && e.kind==='Semina' && <Link className="underline" href={notebookHref({garden,year,tab:'Magazzino',detail:'sementi:'+entryKey(e)})}>Apri scarico sementi</Link>}
     {stockEnabled && !readOnly && e.kind==='Trapianto' && <Link className="underline" href={notebookHref({garden,year,tab:'Magazzino',detail:'piantine:'+entryKey(e)})}>Apri scarico piantine</Link>}
+    {extended && !readOnly && e.fertilization && !e.details.browser_only && detail===entryKey(e) &&
+      <VoidFertilization garden={garden} operation={e.sourceId} refresh={()=>{onDetail('');refresh()}}/>}
     {e.fertilization && e.details.browser_only === true && <p className="text-sm text-gray-600">Fertilizzazione registrata in questo browser.</p>}
     {extended&&!e.details.browser_only&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
     {extended&&!e.details.browser_only&&detail===entryKey(e)&&<NotebookEvidence key={entryKey(e)} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}

@@ -3,7 +3,7 @@ import {isOperationWaterField,notebookOperationForms} from './notebookOperationF
 import {bbchCode} from './notebookBbch'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isNotebookFertilizationDetails } from './notebookFertilizationService'
+import { isNotebookFertilizationDetails, recordedFertilizationArea } from './notebookFertilizationService'
 import { planPages } from './cultivationPlan'
 import type { ExportEnvelope } from './regulatoryExportService.server'
 import type { NotebookPdfSection } from './notebookExport.server'
@@ -25,6 +25,12 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     const values = await planPages(offset => db.from(table).select(columns)
       .eq(scope,scope==='garden_id'?garden.id:garden.user_id!).order('id').range(offset,offset+99).overrideTypes<Row[], {merge:false}>()
       .then(result => {
+        if (table==='fertilizer_application_logs' && result.error?.code==='42703' &&
+          result.error.message.includes('voided_at') && columns.includes(',voided_at,')) {
+          columns=columns.replace(',voided_at,',',')
+          return db.from(table).select(columns).eq('garden_id',garden.id).order('id')
+            .range(offset,offset+99).overrideTypes<Row[], {merge:false}>()
+        }
         if (optional && (result.error?.code==='42P01'||result.error?.code==='PGRST205')) {
           absent=true
           return {data:[],error:null}
@@ -47,7 +53,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     rows('notebook_fertilizer_movements','id,inventory_id,payload', 'garden_id', true),
     rows('notebook_operation_records','id,operation,occurred_on,parcel_ids,details,notes'),
     sra01 ? rows('notebook_documents','id,title,category,campaign,valid_from,valid_until') : Promise.resolve([]),
-    sra01 ? rows('fertilizer_application_logs','id,application_date,fertilizer_name,dosage,dosage_unit,nitrogen_n,phosphorus_p,potassium_k,area_applied,notebook_details') : Promise.resolve([]),
+    sra01 ? rows('fertilizer_application_logs','id,voided_at,application_date,fertilizer_name,dosage,dosage_unit,nitrogen_n,phosphorus_p,potassium_k,area_applied,notebook_details,notebook_operation_id,requested_area:notebook_request->effectiveAreaSqm') : Promise.resolve([]),
   ])
   const plotNames = new Map(plots?.map(plot=>[plot.id,plot.name]))
   const farmIds = new Set(plots?.map(plot=>plot.farm_id))
@@ -91,7 +97,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       fertilizerMoves.flatMap(row=>{
         const payload=(row.payload??{}) as Row
         return within(payload.date,period)?[[text(payload.date),'',text(fertilizerNames.get(row.inventory_id)??row.inventory_id),
-          join(payload.reason,payload.quantity,payload.unit)]]:[]
+          join(payload.reason==='Carico' && text(payload.notes).startsWith('Storno fertilizzazione · ') ? 'Storno fertilizzazione' : payload.reason,payload.quantity,payload.unit)]]:[]
       })},
     { title: 'Giacenze consultate alla data di stampa', rows: [
       ...(stock??[]).map(row=>['','','Agrofarmaco',join(row.product_name,row.lot_code,row.quantity,row.quantity_unit)]),
@@ -101,9 +107,12 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       text(row.last_calibration_date),'',text(row.name),join(row.type,row.plate_or_serial,row.calibration_months&&row.calibration_months+' mesi'),
     ])},
   ]
+  const operationAreas = new Map((fertilizations ?? [])
+    .filter(row => row.id && row.id === row.notebook_operation_id)
+    .map(row => [row.id, recordedFertilizationArea(row)]))
   if (sra01) sections.push({
     title: 'Registro delle fertilizzazioni - dettaglio per prodotto',
-    rows: (fertilizations ?? []).filter(row => within(row.application_date, period)).map(row => {
+    rows: (fertilizations ?? []).filter(row => !row.voided_at && within(row.application_date, period)).map(row => {
       const units = isNotebookFertilizationDetails(row.notebook_details) ? row.notebook_details.productionUnits : []
       const areas = units.map(unit => {
         const active = (cycles ?? []).filter(cycle => {
@@ -116,8 +125,9 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
         if (active.length === 0) return plots?.find(plot => plot.id === unit.id)?.area_ha
         return null
       })
-      const hectares = typeof row.area_applied === 'number' && row.area_applied > 0
-        ? row.area_applied / 10000
+      const applied = recordedFertilizationArea(row) ?? operationAreas.get(row.notebook_operation_id)
+      const hectares = applied != null
+        ? applied / 10000
         : areas.length && areas.every(area => typeof area === 'number' && Number.isFinite(area) && area > 0)
           ? areas.reduce<number>((total, area) => total + Number(area), 0)
           : null
@@ -126,7 +136,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       const title = (label: string, value: unknown) => value == null ? label + ' non registrato' : label + ' ' + value + '%'
       return [text(row.application_date), units.map(unit => unit.name).join(', '), text(row.fertilizer_name),
         join(title('N', row.nitrogen_n), title('P', row.phosphorus_p), title('K', row.potassium_k),
-          quantity, hectares == null ? 'Superficie non disponibile' : hectares + ' ha' + (row.area_applied ? '' : ' (unità produttive)'))]
+          quantity, hectares == null ? 'Superficie non disponibile' : hectares + ' ha' + (applied != null ? '' : ' (unità produttive)'))]
     }),
   })
   if (sra01) sections.push({

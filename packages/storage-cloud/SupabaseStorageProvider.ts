@@ -4362,7 +4362,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
         work_type: work.work_type,
         work_date: work.work_date,
         area_m2: work.area_m2,
-        depth_cm: work.depth_cm || null,
+        duration_minutes: work.duration_minutes ?? null,
+        depth_cm: work.depth_cm ?? null,
         equipment_type: work.equipment_type || null,
         equipment_attachment: work.equipment_attachment || null,
         work_metadata: work.work_metadata || null,
@@ -4390,7 +4391,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
     if (updates.work_type !== undefined) dbData.work_type = updates.work_type;
     if (updates.work_date !== undefined) dbData.work_date = updates.work_date;
     if (updates.area_m2 !== undefined) dbData.area_m2 = updates.area_m2;
-    if (updates.depth_cm !== undefined) dbData.depth_cm = updates.depth_cm || null;
+    if ('duration_minutes' in updates) dbData.duration_minutes = updates.duration_minutes ?? null;
+    if ('depth_cm' in updates) dbData.depth_cm = updates.depth_cm ?? null;
     if (updates.equipment_type !== undefined) dbData.equipment_type = updates.equipment_type || null;
     if (updates.equipment_attachment !== undefined) dbData.equipment_attachment = updates.equipment_attachment || null;
     if (updates.work_metadata !== undefined) dbData.work_metadata = updates.work_metadata || null;
@@ -4414,7 +4416,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
     const { error } = await client
       .from('mechanical_work_register')
       .delete()
-      .eq('id', id);
+      .eq('id', id).select('id').single();
 
     if (error) throw error;
   }
@@ -4432,7 +4434,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       id: row.id, garden_id: row.garden_id, product_id: row.product_id,
       product_name: row.fertilizer_name, product_type: row.fertilizer_type === 'chemical' ? 'mineral' : row.fertilizer_type,
       category: row.category || row.fertilizer_type, npk: row.npk || { n: row.nitrogen_n, p: row.phosphorus_p, k: row.potassium_k },
-      quantity: row.quantity, unit: row.quantity_unit === 'g' ? 'kg' : row.quantity_unit === 'ml' ? 'L' : row.quantity_unit,
+      quantity: row.quantity, unit: row.quantity_unit,
       expiry_date: row.expiry_date, cost_per_unit: row.unit_cost, supplier: row.manufacturer, notes: row.notes,
       created_at: row.created_at, updated_at: row.updated_at,
     })) as FertilizerInventoryItemDB[];
@@ -4705,7 +4707,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       work_type: db.work_type,
       work_date: db.work_date,
       area_m2: parseFloat(db.area_m2),
-      depth_cm: db.depth_cm ? parseFloat(db.depth_cm) : undefined,
+      duration_minutes: db.duration_minutes ?? undefined,
+      depth_cm: db.depth_cm != null ? parseFloat(db.depth_cm) : undefined,
       equipment_type: db.equipment_type,
       equipment_attachment: db.equipment_attachment,
       work_metadata: db.work_metadata,

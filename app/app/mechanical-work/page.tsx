@@ -95,6 +95,7 @@ function MechanicalWorkContent() {
   const openMechanicalExecution = useCallback((context?: TaskExecutionContext) => {
     if (!activeGarden) return
 
+    setTaskExecutionContext(context ?? null)
     if (context) {
       const bootstrapState = buildMechanicalExecutionBootstrapState(context, activeGarden.id)
       setExecutionInitialData(bootstrapState.initialData)
@@ -119,6 +120,34 @@ function MechanicalWorkContent() {
     setConsumedLaunchSignature(context.sourceTaskId)
   }, [activeGarden, consumedLaunchSignature, openMechanicalExecution, searchParams])
 
+  const editWork = (work: MechanicalWorkRecord) => {
+    setTaskExecutionContext(null)
+    setExecutionInitialData({
+      id: work.id, workDate: work.work_date, completed: true,
+      workType: work.work_type as MechanicalWorkLog['workType'],
+      equipmentType: work.equipment_type as MechanicalWorkLog['equipmentType'],
+      areaCoveredSqm: work.area_m2, depthCm: work.depth_cm, durationMinutes: work.duration_minutes,
+      operatorName: work.operator_name, equipmentAttachment: work.equipment_attachment,
+      cost: work.work_metadata?.standardCost, notes: work.notes,
+      bedIds: work.bed_id ? [work.bed_id] : [], rowIds: work.bed_row_id ? [work.bed_row_id] : [],
+      weatherConditions: {
+        temperature: work.weather_conditions?.temp, rainMm: work.weather_conditions?.rainMm,
+        soilMoisture: work.weather_conditions?.soilMoisture as 'dry' | 'optimal' | 'wet' | undefined,
+      },
+    })
+    setShowExecutionForm(true)
+  }
+
+  const removeWork = async (work: MechanicalWorkRecord) => {
+    if (!confirm('Eliminare la lavorazione dal registro e dal Diario?')) return
+    try {
+      await storageProvider.deleteMechanicalWork(work.id)
+      await loadMechanicalWorks()
+    } catch {
+      alert('Eliminazione non confermata. Ricarica il registro.')
+    }
+  }
+
   const handleCreateMechanicalExecution = async (log: MechanicalWorkLog) => {
     if (!activeGarden) return
 
@@ -131,6 +160,26 @@ function MechanicalWorkContent() {
       : deduplicatedNotes.join(' | ') || undefined
 
     if (!(log.areaCoveredSqm && log.areaCoveredSqm > 0)) throw new Error("Indica la superficie lavorata in m².")
+    if (log.id) {
+      const current = mechanicalWorks.find(item => item.id === log.id && item.garden_id === activeGarden.id)
+      if (!current) throw new Error('Lavorazione non disponibile')
+      const weather = log.weatherConditions
+      await storageProvider.updateMechanicalWork(log.id, {
+        work_type: log.workType, work_date: log.workDate, area_m2: log.areaCoveredSqm,
+        bed_id: log.bedIds?.[0] ?? '', bed_row_id: log.rowIds?.[0] ?? '',
+        equipment_type: log.equipmentType, equipment_attachment: log.equipmentAttachment ?? '',
+        operator_name: log.operatorName ?? '', notes: log.notes ?? '',
+        duration_minutes: log.durationMinutes, depth_cm: log.depthCm,
+        work_metadata: { ...current.work_metadata, standardCost: log.cost, description: log.notes },
+        weather_conditions: { ...current.weather_conditions, temp: weather?.temperature,
+          rainMm: weather?.rainMm, soilMoisture: weather?.soilMoisture,
+          rain: weather?.rainMm == null ? (current.weather_conditions?.rainMm == null ? current.weather_conditions?.rain : undefined) : weather.rainMm > 0 },
+      })
+      setShowExecutionForm(false)
+      setExecutionInitialData(undefined)
+      await loadMechanicalWorks()
+      return
+    }
     const createdWork = await storageProvider.createMechanicalWork({
       garden_id: activeGarden.id,
       bed_id: log.bedIds?.[0],
@@ -140,15 +189,19 @@ function MechanicalWorkContent() {
       work_date: log.workDate,
       area_m2: log.areaCoveredSqm!,
       task_id: taskExecutionContext?.sourceTaskId,
+      duration_minutes: log.durationMinutes,
       depth_cm: log.depthCm,
       equipment_type: log.equipmentType,
       equipment_attachment: log.equipmentAttachment,
       work_metadata: {
         category: 'General',
+        standardCost: log.cost,
         description: deduplicatedNotes.join(' | ') || undefined,
       },
       weather_conditions: {
         temp: log.weatherConditions?.temperature,
+        rainMm: log.weatherConditions?.rainMm,
+        soilMoisture: log.weatherConditions?.soilMoisture,
         rain: typeof log.weatherConditions?.rainMm === 'number'
           ? log.weatherConditions.rainMm > 0
           : undefined,
@@ -270,7 +323,7 @@ function MechanicalWorkContent() {
       ) : activeTab === 'overview' ? (
         <Overview works={mechanicalWorks} onCreate={() => openMechanicalExecution()} />
       ) : activeTab === 'records' ? (
-        <WorkRegister works={mechanicalWorks} onCreate={() => openMechanicalExecution()} />
+        <WorkRegister onEdit={editWork} onRemove={removeWork} works={mechanicalWorks} onCreate={() => openMechanicalExecution()} />
       ) : (
         <MechanicalAnalytics works={mechanicalWorks} />
       )}
@@ -280,7 +333,7 @@ function MechanicalWorkContent() {
           <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-gray-200 px-6 py-4">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Registra Lavorazione Meccanica</h2>
+                <h2 className="text-xl font-bold text-gray-900">{executionInitialData?.id ? 'Modifica lavorazione' : 'Registra Lavorazione Meccanica'}</h2>
                 <p className="text-sm text-gray-600">Il salvataggio aggiorna il registro persistente.</p>
               </div>
               <button
@@ -349,7 +402,9 @@ function Overview({ works, onCreate }: { works: MechanicalWorkRecord[]; onCreate
   )
 }
 
-function WorkRegister({ works, onCreate }: { works: MechanicalWorkRecord[]; onCreate: () => void }) {
+type WorkActions = { onEdit: (work: MechanicalWorkRecord) => void; onRemove: (work: MechanicalWorkRecord) => void }
+
+function WorkRegister({ works, onCreate, ...actions }: WorkActions & { works: MechanicalWorkRecord[]; onCreate: () => void }) {
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
@@ -363,7 +418,7 @@ function WorkRegister({ works, onCreate }: { works: MechanicalWorkRecord[]; onCr
           Nuova
         </button>
       </div>
-      {works.length === 0 ? <EmptyRegister onCreate={onCreate} /> : <WorkRows works={works} />}
+      {works.length === 0 ? <EmptyRegister onCreate={onCreate} /> : <WorkRows works={works} actions={actions} />}
     </section>
   )
 }
@@ -385,7 +440,7 @@ function EmptyRegister({ onCreate }: { onCreate: () => void }) {
   )
 }
 
-function WorkRows({ works }: { works: MechanicalWorkRecord[] }) {
+function WorkRows({ works, actions }: { actions?: WorkActions; works: MechanicalWorkRecord[] }) {
   return (
     <div className="divide-y divide-gray-100">
       {works.map((work) => (
@@ -396,6 +451,23 @@ function WorkRows({ works }: { works: MechanicalWorkRecord[] }) {
               {work.equipment_type || 'Attrezzatura non registrata'}
               {work.operator_name ? ` · ${work.operator_name}` : ''}
             </p>
+            <p className="text-sm text-gray-600">
+              {[
+                work.equipment_attachment,
+                work.duration_minutes != null && `${work.duration_minutes} min`,
+                work.depth_cm != null && `${work.depth_cm} cm`,
+                work.work_metadata?.standardCost != null && `€${Number(work.work_metadata.standardCost).toFixed(2)}`,
+                work.weather_conditions?.temp != null && `${work.weather_conditions.temp} °C`,
+                work.weather_conditions?.rainMm != null && `${work.weather_conditions.rainMm} mm`,
+                work.weather_conditions?.soilMoisture && (
+                  ({ dry: 'Asciutto', optimal: 'Ottimale (Tempera)', wet: 'Bagnato' } as Record<string, string>)[work.weather_conditions.soilMoisture]
+                ),
+              ].filter(Boolean).join(' · ')}
+            </p>
+            {actions && <div className="flex gap-4 mt-2 text-sm">
+              <button onClick={() => actions.onEdit(work)} className="text-green-700">Modifica</button>
+              <button onClick={() => actions.onRemove(work)} className="text-red-700">Elimina</button>
+            </div>}
             {work.notes && <p className="mt-2 text-sm text-gray-700">{work.notes}</p>}
           </div>
           <div className="text-left text-sm text-gray-600 md:text-right">
