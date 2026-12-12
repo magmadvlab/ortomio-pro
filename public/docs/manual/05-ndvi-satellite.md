@@ -4,7 +4,15 @@ Il NDVI aiuta a confrontare la vegetazione nelle immagini satellitari. Usalo per
 
 ## Dove andare e prerequisiti
 
-Apri **NDVI satellitare** quando la voce è disponibile. Servono terreno correttamente localizzato e un servizio satellitare configurato. Se la voce manca, chiedi al responsabile della configurazione.
+Apri **NDVI satellitare** quando la voce è disponibile. Servono terreno correttamente localizzato e un servizio satellitare configurato. Se la voce manca, cerca NDVI nel menu. L’amministratore deve configurare un account Copernicus Data Space con accesso a Sentinel Hub. Non serve un account personale per ogni utente.
+
+1. Comunica all’amministratore il nome del terreno e chiedi di attivare Sentinel Hub.
+2. Dopo la conferma ricarica OrtoMio e apri NDVI. Seleziona il terreno e verifica confini, data dell’immagine e qualità dei dati.
+3. Se la connessione funziona ma non trovi immagini utili, segnala terreno e periodo. Non inviare password.
+
+### Per chi amministra OrtoMio
+
+Accedi alla [dashboard Sentinel Hub](https://shapps.dataspace.copernicus.eu/dashboard/) con l’account autorizzato. In User Settings → OAuth clients scegli Create e segui la [guida Copernicus](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html). Configura SH_CLIENT_ID e SH_CLIENT_SECRET nei segreti del server e applica la configurazione. In Configurazione satellite premi Aggiorna stato e Verifica connessione. Controlla la data della conferma e prova una lettura NDVI. Se il client viene rifiutato, controlla scadenza e credenziali.
 
 ## Consultare i dati
 

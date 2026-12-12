@@ -3187,3 +3187,7 @@ Lavorazioni, Diario, Nutrizione, Export, Certificazioni e Planner verificati in 
 ## Verifica locale del 12 dicembre 2026 · PR #193
 
 Irrigazione e Prescription Maps adattate agli schermi stretti. Verifica satellite con invalidazione della cache, maschera NDVI v3 e classificazione limitata alle zone valutate. Smart Hub distingue i duplicati falliti dalle conferme. Restano da verificare provider, scena reale, banco e preview. Vedi [piano](docs/moduli/README.md) e [verbale](docs/COLLAUDO-MODULI.md).
+
+### Account esterni e gateway · PR #193
+
+Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configurazione e nell’introduzione alle mappe. Smart Hub spiega i requisiti per provider. [Collegamento e test virtuale](docs/moduli/FUNZIONI.md#attivazione-account-e-collegamento-iot).

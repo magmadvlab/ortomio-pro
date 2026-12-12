@@ -1,5 +1,6 @@
 'use client'
 
+import SatelliteActivation from '@/components/ndvi/SatelliteActivation'
 import { useCallback, useEffect, useState } from 'react'
 import { Satellite, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
@@ -39,7 +40,7 @@ export default function SatelliteCredentialsManager() {
   }
   return <section className="space-y-5" aria-labelledby="satellite-title">
     <h2 id="satellite-title" className="flex items-center gap-2 text-xl font-semibold"><Satellite aria-hidden="true" /> Configurazione satellitare</h2>
-    <p className="text-gray-700">Verifica la connessione dell’app al servizio Copernicus e consulta i dati dei tuoi appezzamenti.</p>
+    <SatelliteActivation settings />
     {loading && <p role="status">Caricamento configurazione…</p>}
     {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">{error}</p>}
     {config && <dl className="grid gap-3 rounded-xl border bg-gray-50 p-4 sm:grid-cols-2">
@@ -52,10 +53,5 @@ export default function SatelliteCredentialsManager() {
       <button onClick={load} disabled={busy || loading} className="rounded-lg border border-gray-400 px-4 py-2">Aggiorna stato</button>
       <Link href="/app/ndvi" className="rounded-lg border border-gray-400 px-4 py-2 text-green-800">Apri NDVI</Link>
     </div>
-    <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Configurazione per l’amministratore</summary><div className="mt-3 space-y-3 text-sm text-gray-700">
-      <p>Le credenziali sono gestite nei segreti della piattaforma che ospita OrtoMio. Il browser mostra soltanto la loro presenza.</p>
-      <ol className="list-decimal space-y-2 pl-5"><li>Crea un client OAuth nell’account Copernicus autorizzato.</li><li>Configura <code>SH_CLIENT_ID</code> e <code>SH_CLIENT_SECRET</code> nei segreti del server e applica la configurazione al servizio.</li><li>Premi Aggiorna stato e Verifica connessione.</li><li>Apri NDVI, seleziona il terreno e controlla data e qualità delle osservazioni.</li></ol>
-      <a href="https://shapps.dataspace.copernicus.eu/" target="_blank" rel="noopener noreferrer" className="inline-block text-green-800 underline">Apri la console Copernicus</a>
-    </div></details>
   </section>
 }

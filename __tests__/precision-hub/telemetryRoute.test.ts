@@ -211,3 +211,56 @@ test('telemetry handler returns 200, logs audit, and clears previous audit incom
   assert.equal(payload.device.id, 'device-1')
   assert.deepEqual(updatedPayload?.metadata, { keepMe: 'yes' })
 })
+
+test('gateway virtuale con token dedicato e conferma correlata al comando', async t => {
+  const previous = process.env.IOT_DEVICE_TOKENS_JSON
+  t.after(() => {
+    if (previous === undefined) delete process.env.IOT_DEVICE_TOKENS_JSON
+    else process.env.IOT_DEVICE_TOKENS_JSON = previous
+  })
+  process.env.IOT_DEVICE_TOKENS_JSON = JSON.stringify({ 'tb-device-1': 'fixture-only' })
+  const device = createCurrentDeviceRow()
+  const command = { id: 'cmd-1', device_id: device.id, desired_valve_state: true,
+    requested_at: device.last_command_at, status: 'sent' }
+  const database = {
+    from(table: string) {
+      const row = table === 'smart_device_commands' ? command : device
+      const result = () => ({ data: row, error: null })
+      let match = true
+      const query = {
+        select: () => query,
+        insert: () => query,
+        update: (values: object) => { Object.assign(row, values); return query },
+        eq: (key: string, value: string) => {
+          if (row === command && Reflect.get(row, key) !== value) match = false
+          return query
+        },
+        in: (_key: string, values: string[]) => { match &&= values.includes(command.status); return query },
+        maybeSingle: () => match ? result() : { data: null },
+        single: result,
+      }
+      return query
+    },
+  }
+  const post = createTelemetryPostHandler({
+    requireSupabaseFn: () => database as never,
+    nowFn: () => new Date('2026-03-20T10:00:00Z'),
+  })
+  const send = (commandId: string, state: boolean, token = 'fixture-only') => {
+    const request = createRequest({ externalDeviceId: 'tb-device-1', telemetry: {
+      source: 'sensor_gateway', recordedAt: '2026-03-20T10:00:00Z',
+      commandId, lastConfirmedValveState: state, sessionLiters: 19.5, units: { sessionLiters: 'L' },
+    } })
+    request.headers.set('x-device-token', token)
+    return post(request as never)
+  }
+  assert.equal((await send('cmd-1', true, 'invalid')).status, 401)
+  assert.equal((await send('cmd-other', true)).status, 200)
+  assert.equal(command.status, 'sent')
+  assert.equal((await send('cmd-1', false)).status, 200)
+  assert.equal(command.status, 'sent')
+  const response = await send('cmd-1', true)
+  assert.equal(response.status, 200)
+  assert.equal(command.status, 'acknowledged')
+  assert.equal((await response.json()).device.lastCommandStatus, 'confirmed')
+})

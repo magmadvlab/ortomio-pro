@@ -50,3 +50,11 @@ Una conferma a video da sola non prova l’esecuzione fisica. Confronta identifi
 ## Verifica dei risultati
 
 Se un invio fallisce o scade, ripetere la stessa richiesta non aziona nuovamente la valvola. Controlla la telemetria prima di decidere se inviare un nuovo comando. La conferma richiede una risposta del dispositivo.
+
+## Quale account serve
+
+- **Manuale / locale**. Puoi registrare il dispositivo senza un account esterno. Per le misure automatiche serve un dispositivo o un gateway configurato dal tecnico.
+- **ThingsBoard**. Chiedi al tecnico di registrare il dispositivo nell’account del servizio, configurare il collegamento e comunicarti il Device ID. Inserisci solo l’identificativo, scegli la zona e verifica l’ultima misura. Per le valvole serve anche l’inoltro dei comandi e la risposta dal campo.
+- **Tuya**. Usa l’identificativo fornito da chi gestisce l’account Tuya. L’associazione registra il dispositivo. Non abilita comandi remoti Tuya o letture automatiche.
+
+Se i dati non arrivano, comunica al tecnico nome del terreno, identificativo e ora dell’ultima misura. Non inviare password o token.

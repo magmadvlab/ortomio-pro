@@ -46,3 +46,7 @@ Completate le prove locali su 03, 08, 09, 10 e 11 descritte nel [verbale](../COL
 ## Aggiornamento
 
 Per ogni esito aggiungere una riga di evidenza nella scheda. Spuntare `[x]` solo con prova positiva, riaprire con `[ ]` se compare una regressione. Una prova locale non chiude V. Eseguire `npm run modules:sync` e includere il riepilogo nello stesso commit. Il comando aggiorna anche le copie pubbliche dei manuali. `npm run docs:check` controlla la coerenza. La maturità resta una decisione esplicita nel [registro](../../config/capabilities.ts).
+
+### Attivazione dei servizi esterni · 12 dicembre 2026
+
+Guida per ruolo e provider disponibile nelle schede 08, 09 e 11. Vedi [collegamento IoT e simulazione](FUNZIONI.md). Restano le prove reali con account di servizio e banco isolato.

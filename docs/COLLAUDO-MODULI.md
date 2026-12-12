@@ -139,3 +139,7 @@ Chrome locale a 320, 375, 768 e 1440 px, senza scorrimento orizzontale della pag
 462 test selezionati superati. Il test SQL dei piani manuali termina con rollback. Provider, pixel e comandi simulati. Consultare le schede 03 e 08–11 per gli esiti e i requisiti residui. Nessun comando fisico o cambio di piano Supabase.
 
 Nel menu PRO ordinario senza Sentinel, ricerca e apertura di Irrigazione, Prescription Maps e Smart Hub su desktop e mobile. Configurazione satellite riservata agli amministratori e NDVI subordinato al provider risultano assenti come previsto dal registro. Accesso diretto alle due pagine verificato separatamente.
+
+## Guide account e gateway · 12 dicembre 2026 · PR #193 su 3cb1a8ef
+
+Chrome locale, ricerca NDVI, pagina NDVI e selezione dei tre provider nella scheda di associazione. Guida amministrativa verificata con risposta del profilo simulata, API di configurazione protetta. 463 test superati inclusa telemetria del gateway in memoria. Nessuna comunicazione con hardware o provider reale.

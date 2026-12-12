@@ -27,3 +27,4 @@ Se manca la misura verifica dispositivo, zona, orario e ultima lettura. Distingu
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
 | 11.3 e 11.4 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | Invio simulato fallito, timeout e stato dead_letter. Nessun secondo invio, conflitto sulla richiesta opposta e conferma solo con stato acknowledged. | Parziale, serve banco |
+| 11.3 | 12 dicembre 2026 · locale · PR #193 su 3cb1a8ef | Gateway virtuale con autenticazione reale dell’handler e archivio in memoria. Token errato respinto, ID diverso o stato discordante senza conferma, risposta coerente confermata. | Restano inoltro e banco fisico |

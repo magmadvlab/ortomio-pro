@@ -52,3 +52,5 @@ Apri **Anteprima** per confrontare area e quantità. Con unità omogenee per ett
 ## Verifica dei risultati
 
 Su schermi stretti i comandi della mappa possono proseguire sulla riga successiva. Se manca una misura di efficacia, la zona resta fuori dalla classifica. Senza zone valutate la media non genera avvisi di bassa efficacia.
+
+Per acquisire nuove osservazioni Sentinel-2 segui la [procedura di attivazione NDVI](./05-ndvi-satellite.md). Le mappe già salvate restano consultabili senza aprire un account personale.

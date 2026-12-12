@@ -183,3 +183,12 @@ Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwr
 - [Autenticazione satellite](../../services/copernicusAuth.server.ts) invalida il token alla verifica forzata. [Verifica](../../services/satelliteConnectionTest.server.ts) distingue credentials_rejected dagli errori di rete.
 - [NDVI](../../app/api/ndvi/sentinel/route.ts) usa la maschera v3. Controlla dataMask prima di interpretare lo zero. [Efficacia](../../services/prescriptionAgronomicIntelligenceService.ts) esclude unknown dalla classifica.
 - [Comandi Smart Hub](../../app/api/iot/devices/command/commandHandler.ts) restituisce 409 per chiave incompatibile o comando già fallito. Controllare commandId e stato prima di un nuovo invio.
+
+### Attivazione account e collegamento IoT
+
+[Guida satellite](../../components/ndvi/SatelliteActivation.tsx) usata da ricerca, NDVI, introduzione mappe e configurazione. Il [menu](../../app/api/auth/capabilities/route.ts) verifica la presenza della stessa coppia SH_CLIENT_ID e SH_CLIENT_SECRET usata dalla lettura. Il test di connessione verifica il client separatamente.
+
+1. In [Smart Hub](../../components/smart/IntegratedSmartHub.tsx) associare identificativo univoco e zona. Configurare IOT_DEVICE_TOKENS_JSON sul server come dizionario tra identificativo inviato e token dedicato.
+2. Il gateway invia POST HTTPS a /api/iot/devices/telemetry con x-device-token, externalDeviceId e telemetry. In telemetry fornire source sensor_gateway, recordedAt UTC ISO, sessionLiters e units.sessionLiters uguale a L per il volume. [Handler](../../app/api/iot/devices/telemetry/handlers.ts). Non usare /api/iot/telemetry per la ricezione.
+3. Per il verso opposto [ThingsboardService](../../services/thingsboardService.ts) usa THINGSBOARD_URL e THINGSBOARD_ACCESS_TOKEN del servizio per pubblicare attributi. Configurare sul lato ThingsBoard un inoltro verso il dispositivo identificato da targetDeviceId. Il dispositivo o gateway deve restituire commandId e lastConfirmedValveState osservato con orario coerente. Non copiare lo stato richiesto come conferma.
+4. Senza hardware eseguire `NODE_OPTIONS=--conditions=react-server ./node_modules/.bin/tsx --test __tests__/precision-hub/{telemetryRoute,commandRoute}.test.ts`. Archivio in memoria e trasporto simulato. Il test non verifica l’inoltro ThingsBoard, il cablaggio o il flusso fisico.

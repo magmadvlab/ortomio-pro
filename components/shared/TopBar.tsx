@@ -1,5 +1,6 @@
 'use client'
 
+import SatelliteActivation from '@/components/ndvi/SatelliteActivation'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
@@ -25,8 +26,10 @@ const primary = [
 export default function TopBar() {
   const pathname = usePathname()
   const links = useWorkspaceLinks()
+  const { access, loading } = useCapabilities()
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
+  const satelliteHelp = !loading && !access.providers.sentinel && /ndvi|satellit|sentinel|copernicus/i.test(query)
   const matches = links.filter(item => [item.label, item.group, item.description,
     primary.find(([id]) => id === item.id)?.[1]].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const section = CAPABILITIES.filter(item => item.route && item.id !== 'help' &&
@@ -61,7 +64,8 @@ export default function TopBar() {
         <button aria-label="Chiudi menu" className="p-3" onClick={()=>dialog.current?.close()}><X size={20}/></button>
       </div>
       <input type="search" aria-label="Cerca una sezione" className="w-full rounded-lg border p-3" placeholder="Cerca una sezione" value={query} onChange={e=>setQuery(e.target.value)}/>
-      {!matches.length && <p className="pt-4" role="status">Nessuna sezione trovata.</p>}
+      {satelliteHelp && <SatelliteActivation onNavigate={() => dialog.current?.close()} />}
+      {!satelliteHelp && !matches.length && <p className="pt-4" role="status">Nessuna sezione trovata.</p>}
       <div className="grid gap-5 pt-5 sm:grid-cols-2 lg:grid-cols-3">
         {[...new Set(matches.map(item=>item.group))].map(group=><section key={group}>
           <h3 className="mb-2 px-2 text-xs font-semibold text-slate-600">{group}</h3>
