@@ -57,3 +57,7 @@ Nel pianificatore una proposta visualizzata può essere temporanea. Prima di con
 Per una nuova operazione manuale scegli **Programma**. In caso di conferma mancante riprova nella stessa finestra. Per verificare la registrazione apri **Calendario**, seleziona il giorno e confronta il nome. **Aggiungi Task** riprende la data selezionata. Pianificare una lavorazione non ne registra l’esecuzione.
 
 In **Suggerimenti AI** verifica il terreno e scegli **Accetta** per rivedere il gruppo. Modifica le date prima di confermare. Se una riga non è valida, correggila e riprova il gruppo intero. Se la risposta va persa, ripeti la conferma nella stessa finestra. Controlla in **Lista Task** le date effettivamente registrate. **Riprova** ricarica i suggerimenti dopo un errore di lettura.
+
+## Schermi piccoli
+
+Su smartphone le schede del Planner sono raggruppate su più righe. Cerca Lista Task e Suggerimenti AI nella parte alta della pagina.

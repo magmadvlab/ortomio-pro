@@ -207,7 +207,7 @@ export default function PlannerPage() {
       <div className="bg-white border-b border-gray-200 mb-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Desktop: Single row */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden md:flex flex-wrap gap-x-4">
             {plannerTabs.map((tab) => {
               const Icon = tab.icon
               return (
@@ -232,10 +232,10 @@ export default function PlannerPage() {
             })}
           </nav>
 
-          {/* Mobile: Two rows */}
+          {/* Mobile: tab groups */}
           <div className="md:hidden">
             {/* First row - Main tabs */}
-            <nav className="flex space-x-4 border-b border-gray-100">
+            <nav className="grid grid-cols-2 gap-x-1 sm:grid-cols-4 border-b border-gray-100">
               {plannerTabs.slice(0, 4).map((tab) => {
                 const Icon = tab.icon
                 return (
@@ -261,7 +261,7 @@ export default function PlannerPage() {
             </nav>
 
             {/* Second row - Additional tabs */}
-            <nav className="flex space-x-4">
+            <nav className="grid grid-cols-2 gap-x-1 sm:grid-cols-4">
               {plannerTabs.slice(4).map((tab) => {
                 const Icon = tab.icon
                 return (

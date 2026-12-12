@@ -258,7 +258,7 @@ export default function NutritionPage() {
       <div className="mb-6">
         <div className="border-b border-gray-200">
           {/* Desktop: Single row */}
-          <nav className="hidden md:flex -mb-px space-x-8">
+          <nav className="hidden md:flex -mb-px flex-wrap gap-x-4">
             {DESKTOP_TABS.map((tab) => {
               const Icon = tab.icon
               return (
@@ -281,7 +281,7 @@ export default function NutritionPage() {
           {/* Mobile: Two rows */}
           <div className="md:hidden">
             {/* First row - Main tabs */}
-            <nav className="flex space-x-4 border-b border-gray-100 -mb-px">
+            <nav className="grid grid-cols-2 gap-x-1 sm:grid-cols-4 border-b border-gray-100 -mb-px">
               {MOBILE_PRIMARY_TABS.map((tab) => {
                 const Icon = tab.icon
                 return (
@@ -302,7 +302,7 @@ export default function NutritionPage() {
             </nav>
 
             {/* Second row - Additional tabs */}
-            <nav className="flex space-x-4 -mb-px">
+            <nav className="grid grid-cols-2 gap-x-1 sm:grid-cols-4 -mb-px">
               {MOBILE_SECONDARY_TABS.map((tab) => {
                 const Icon = tab.icon
                 return (

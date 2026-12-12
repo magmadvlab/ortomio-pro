@@ -265,7 +265,7 @@ export default function DiaryPlannerIntegration({
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="bg-indigo-600 p-2 rounded-lg">
               <Bot className="text-white" size={24} />

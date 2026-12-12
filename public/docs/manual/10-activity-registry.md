@@ -47,3 +47,7 @@ Nel **Registro eventi** una lavorazione riporta superficie, durata, operatore e 
 ## Verifica operativa · dicembre 2026
 
 Nella Timeline scegli terreno, categoria e periodo. Le finestre di 7, 30 o 90 giorni includono oggi nel fuso di Roma. Il JSON segue le righe visibili. Le note annullate restano consultabili nello storico e sono escluse dal file. Il Diario Automatico è una vista distinta.
+
+## Schermi piccoli
+
+Su smartphone il selettore del terreno può comparire sotto il titolo. Controlla il terreno prima di inserire una nota.

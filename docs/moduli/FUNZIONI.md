@@ -174,3 +174,5 @@ Il [pannello suggerimenti](../../components/planner/tabs/PlannerAISuggestions.ts
 
 - [Metriche geografiche](../../lib/prescription/zoneMetrics.ts) — controllo degli anelli, superficie sferica con fori e verifica di sovrapposizione prima di generare o revisionare. [Anteprima](../../components/prescription/MapPreviewModal.tsx) e [GeoJSON](../../services/geoExportService.ts) condividono il calcolo della quantità. Controlli applicativi, non vincoli sulle scritture SQL dirette.
 - [Statistiche Sentinel](../../app/api/ndvi/sentinel/route.ts) — errori sintetici senza testo grezzo del provider. [Parser](../../services/ndviProvenanceService.ts) e [storico](../../services/ndviSatelliteService.ts) distinguono assenza e zero. Verificare anche la data di acquisizione.
+
+Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwright](../../scripts/audit/module-layout.mjs). Le schede di Lavorazioni, Diario, Nutrizione e Planner si dispongono su più righe alle larghezze ridotte. Per i pulsanti dei pannelli controllare anche DiaryPlannerIntegration, ProfessionalNutritionDashboard, CertificationsDashboard e SmartPlanner.

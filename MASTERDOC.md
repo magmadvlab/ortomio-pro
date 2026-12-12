@@ -3179,3 +3179,7 @@ Il confronto 05.5 è nel [verbale](docs/COLLAUDO-MODULI.md). Aggiornati i riferi
 ### Mappe e NDVI · PR #193 · 12 dicembre 2026
 
 Le nuove mappe usano la superficie del poligono su sfera. Le revisioni ricalcolano l’area. Anteprima e GeoJSON riportano le quantità con unità compatibili. Il test locale 10.2–10.3 è sintetico. Restano aperti il confronto con Sentinel e i test di campo del dispositivo.
+
+### Controllo locale del menu · PR #193
+
+Lavorazioni, Diario, Nutrizione, Export, Certificazioni e Planner verificati in Chrome su quattro larghezze. Confrontati 42 record su nove tabelle da due sessioni e controllato il diniego a un profilo estraneo. Dettagli nel [verbale](docs/COLLAUDO-MODULI.md). Invariati i criteri di rilascio.

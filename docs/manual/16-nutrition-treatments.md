@@ -76,3 +76,7 @@ In **Inventario** verifica il lotto nel magazzino condiviso con il Quaderno. L�
 ## Verifica operativa · dicembre 2026
 
 In caso di annullamento di una fertilizzazione con più prodotti verifica il reintegro su ciascun lotto. Se la disponibilità è insufficiente ricontrolla tutti i saldi prima di riprovare.
+
+## Schermi piccoli
+
+Su schermi stretti le schede di Nutrizione si dispongono su più righe. Il comando di aggiornamento può comparire sotto il titolo.

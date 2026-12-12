@@ -299,7 +299,7 @@ function MechanicalWorkContent() {
         <MetricCard icon={Wrench} label="Tipi attrezzatura osservati" value={String(stats.equipmentTypes)} />
       </div>
 
-      <nav className="mb-6 flex border-b border-gray-200">
+      <nav className="mb-6 flex flex-wrap border-b border-gray-200">
         {TABS.map((tab) => {
           const Icon = tab.icon
           return (

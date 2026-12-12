@@ -30,3 +30,4 @@ Se la vista e il file differiscono, separa le note manuali dagli eventi derivati
 | 02.3 | 12 dicembre 2026 · locale · PR #193 | Nota QA-D193 salvata, corretta e annullata. Dopo nuovo accesso storico con titolo aggiornato e motivo QA storno 193. | Prova superata |
 | 02.4 | 12 dicembre 2026 · locale · PR #193 | Due terreni sintetici. Dal 6 al 12 dicembre inclusi entrambi gli estremi, escluso il 5. Filtro raccolti vuoto e nessun dato estraneo al ritorno. | Prova superata |
 | 02.5 | 12 dicembre 2026 · locale · PR #193 | Riaperto JSON e confrontati gli ID in ordine con le righe del browser. Nota e aratura prima dello storno, solo aratura dopo. Due note filtrate sul secondo terreno. | Prova superata |
+| 02.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Diario, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |

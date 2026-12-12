@@ -49,7 +49,7 @@ export default function DiaryPage() {
     <div className="p-6">
       {/* Header */}
       <div className="mb-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
               <BookOpen className="text-white" size={24} />
@@ -62,7 +62,7 @@ export default function DiaryPage() {
           
           {/* Garden Selector */}
           {gardens.length > 1 && (
-            <div className="flex items-center gap-2">
+            <div className="min-w-0 flex items-center gap-2">
               <MapPin className="text-gray-500" size={16} />
               <select
                 value={activeGarden?.id || ''}
@@ -70,7 +70,7 @@ export default function DiaryPage() {
                   const garden = gardens.find(g => g.id === e.target.value)
                   setActiveGarden(garden || null)
                 }}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="min-w-0 max-w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               >
                 {gardens.map((garden) => (
                   <option key={garden.id} value={garden.id}>
@@ -86,7 +86,7 @@ export default function DiaryPage() {
       {/* Tabs */}
       <div className="mb-6">
         <div className="border-b border-gray-200">
-          <nav className="-mb-px flex space-x-8">
+          <nav className="-mb-px flex flex-wrap gap-x-4 sm:gap-x-8">
             {[
               { id: 'timeline', label: 'Timeline', icon: Clock },
               { id: 'automated', label: 'Diario Automatico', icon: Zap },

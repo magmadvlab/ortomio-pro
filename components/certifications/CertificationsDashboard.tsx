@@ -294,7 +294,7 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
                     className={getCertificationCardClasses(cert.status)}
                     onClick={() => setActiveTab(cert.id as CertificationType)}
                   >
-                    <div className="flex items-start justify-between mb-4">
+                    <div className="flex flex-wrap gap-2 items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
                         <div className={getColorClasses(cert.color, 'bg') + ' p-3 rounded-lg'}>
                           <cert.icon className={getColorClasses(cert.color, 'text') + ' h-6 w-6'} />

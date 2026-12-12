@@ -151,7 +151,7 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate, onRefresh }
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <Bot className="text-green-600" size={28} />
             <div>
@@ -261,13 +261,13 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate, onRefresh }
                   
                   return (
                     <div key={operation.id} className={`p-6 border-l-4 ${getStatusColor(operation.status)}`}>
-                      <div className="flex items-start justify-between">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex items-start gap-4">
                           <div className={`p-2 rounded-lg bg-${getOperationColor(operation.type)}-100`}>
                             <Icon className={`text-${getOperationColor(operation.type)}-600`} size={20} />
                           </div>
                           
-                          <div className="flex-1">
+                          <div className="min-w-0 flex-1 break-words">
                             <div className="flex items-center gap-2 mb-1">
                               <h4 className="font-medium text-gray-900">{operation.name}</h4>
                               <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-medium">
@@ -275,7 +275,7 @@ export default function SmartPlanner({ garden, tasks, onTasksUpdate, onRefresh }
                               </span>
                             </div>
                             
-                            <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 mb-2">
                               <div className="flex items-center gap-1">
                                 <Calendar size={14} />
                                 <span>{format(parseISO(operation.scheduledDate), 'dd/MM/yyyy')}</span>

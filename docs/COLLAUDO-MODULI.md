@@ -116,3 +116,18 @@ Usata la [procedura di ricostruzione](reports/2026-12-11-ricostruzione-piattafor
 1. Controllare se la PR ha già un branch automatico. Se assente creare pr-193 associato a codex/collaudo-moduli senza copiare i dati.
 2. Verificare che il riferimento sia diverso da main e controllare il registro delle migrazioni del branch. Se lo schema è vuoto usare la baseline privata verificata. Se contiene già lo schema confrontare versioni e definizioni prima di eseguire le sole differenze. Evitare il push indiscriminato dello storico.
 3. Ripetere il preflight. Collegare le sole variabili Preview di codex/collaudo-moduli, verificare la destinazione effettiva del deploy e iniziare i casi V da Lavorazioni con account separati.
+
+## Sei moduli · controlli locali aggiuntivi · 12 dicembre 2026
+
+PR #193, base 03371973 con correzioni responsive. Chrome locale con due terreni sintetici. Il [controllo del menu](../scripts/audit/module-layout.mjs) richiede una pagina Playwright autenticata in locale. Eseguire checkModuleLayout(page). Verificati ricerca, apertura dal menu a 1440 e 375 px e larghezza delle pagine principali a 320, 375, 768 e 1440 px. Nessun superamento della larghezza del documento dopo le correzioni. Non copre ogni finestra modale né dispositivi fisici.
+
+| Modulo | Lettura autenticata su Supabase locale |
+|---|---|
+| Lavorazioni | 1 lavorazione |
+| Diario | 4 eventi |
+| Nutrizione | 3 fertilizzazioni e 3 lotti di agrofarmaci |
+| Export | 17 operazioni del Quaderno |
+| Certificazioni | 1 scheda BIO e 8 documenti |
+| Planner | 4 attività e 1 suggerimento |
+
+I conteggi e i primi 16 caratteri esadecimali delle impronte SHA-256 per tabella coincidono su 42 righe ordinate per ID dopo due accessi indipendenti dello stesso utente. Un utente estraneo ha letto zero righe dalle nove tabelle. Download documentali negati da API e Storage e risposta 404 per JSON, CSV, PDF e ZIP. Account estraneo rimosso. I controlli integrano le prove locali e non sostituiscono V e R.
