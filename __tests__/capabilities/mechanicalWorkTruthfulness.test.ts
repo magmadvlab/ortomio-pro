@@ -59,3 +59,15 @@ test('mechanical work page contains no in-memory equipment or dead report action
   assert.doesNotMatch(source, /Modifica|Visualizza Calendario|Esporta Report/)
   assert.doesNotMatch(source, /efficiency:\s*0|fuelUsed:\s*0|monthlyTrend:\s*\[0,\s*0,\s*0\]/)
 })
+
+test('monthly costs include explicit zero and exclude unpriced and prior-month work', () => {
+  const now = new Date('2026-07-28T12:00:00Z')
+  const rows = [
+    work({}),
+    work({ work_metadata: { standardCost: 0 } }),
+    work({ work_date: '2026-06-30', work_metadata: { standardCost: 50 } }),
+  ]
+  assert.equal(calculateMechanicalWorkStats(rows, now).monthlyObservedCost, 0)
+  rows.push(work({ work_metadata: { standardCost: 35 } }))
+  assert.equal(calculateMechanicalWorkStats(rows, now).monthlyObservedCost, 35)
+})

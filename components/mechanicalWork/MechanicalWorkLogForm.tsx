@@ -415,12 +415,12 @@ export function MechanicalWorkLogForm({
             <label className="text-xs text-gray-600">Temperatura (°C)</label>
             <input
               type="number"
-              value={formData.weatherConditions?.temperature || ''}
+              value={formData.weatherConditions?.temperature ?? ''}
               onChange={e => setFormData({
                 ...formData,
                 weatherConditions: {
                   ...formData.weatherConditions,
-                  temperature: parseFloat(e.target.value)
+                  temperature: e.target.value === '' ? undefined : parseFloat(e.target.value)
                 }
               })}
               className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
@@ -432,12 +432,13 @@ export function MechanicalWorkLogForm({
             <input
               type="number"
               step="0.1"
-              value={formData.weatherConditions?.rainMm || ''}
+              min="0"
+              value={formData.weatherConditions?.rainMm ?? ''}
               onChange={e => setFormData({
                 ...formData,
                 weatherConditions: {
                   ...formData.weatherConditions,
-                  rainMm: parseFloat(e.target.value)
+                  rainMm: e.target.value === '' ? undefined : parseFloat(e.target.value)
                 }
               })}
               className="w-full border border-gray-300 rounded px-2 py-1 text-sm"

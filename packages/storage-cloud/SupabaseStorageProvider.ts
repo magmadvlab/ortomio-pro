@@ -4362,7 +4362,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
         work_type: work.work_type,
         work_date: work.work_date,
         area_m2: work.area_m2,
-        depth_cm: work.depth_cm || null,
+        duration_minutes: work.duration_minutes ?? null,
+        depth_cm: work.depth_cm ?? null,
         equipment_type: work.equipment_type || null,
         equipment_attachment: work.equipment_attachment || null,
         work_metadata: work.work_metadata || null,
@@ -4390,7 +4391,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
     if (updates.work_type !== undefined) dbData.work_type = updates.work_type;
     if (updates.work_date !== undefined) dbData.work_date = updates.work_date;
     if (updates.area_m2 !== undefined) dbData.area_m2 = updates.area_m2;
-    if (updates.depth_cm !== undefined) dbData.depth_cm = updates.depth_cm || null;
+    if (updates.duration_minutes !== undefined) dbData.duration_minutes = updates.duration_minutes;
+    if (updates.depth_cm !== undefined) dbData.depth_cm = updates.depth_cm;
     if (updates.equipment_type !== undefined) dbData.equipment_type = updates.equipment_type || null;
     if (updates.equipment_attachment !== undefined) dbData.equipment_attachment = updates.equipment_attachment || null;
     if (updates.work_metadata !== undefined) dbData.work_metadata = updates.work_metadata || null;
@@ -4705,7 +4707,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       work_type: db.work_type,
       work_date: db.work_date,
       area_m2: parseFloat(db.area_m2),
-      depth_cm: db.depth_cm ? parseFloat(db.depth_cm) : undefined,
+      duration_minutes: db.duration_minutes ?? undefined,
+      depth_cm: db.depth_cm != null ? parseFloat(db.depth_cm) : undefined,
       equipment_type: db.equipment_type,
       equipment_attachment: db.equipment_attachment,
       work_metadata: db.work_metadata,

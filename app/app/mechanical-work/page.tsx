@@ -140,15 +140,19 @@ function MechanicalWorkContent() {
       work_date: log.workDate,
       area_m2: log.areaCoveredSqm!,
       task_id: taskExecutionContext?.sourceTaskId,
+      duration_minutes: log.durationMinutes,
       depth_cm: log.depthCm,
       equipment_type: log.equipmentType,
       equipment_attachment: log.equipmentAttachment,
       work_metadata: {
         category: 'General',
+        standardCost: log.cost,
         description: deduplicatedNotes.join(' | ') || undefined,
       },
       weather_conditions: {
         temp: log.weatherConditions?.temperature,
+        rainMm: log.weatherConditions?.rainMm,
+        soilMoisture: log.weatherConditions?.soilMoisture,
         rain: typeof log.weatherConditions?.rainMm === 'number'
           ? log.weatherConditions.rainMm > 0
           : undefined,
@@ -395,6 +399,19 @@ function WorkRows({ works }: { works: MechanicalWorkRecord[] }) {
             <p className="mt-1 text-sm text-gray-600">
               {work.equipment_type || 'Attrezzatura non registrata'}
               {work.operator_name ? ` · ${work.operator_name}` : ''}
+            </p>
+            <p className="text-sm text-gray-600">
+              {[
+                work.equipment_attachment,
+                work.duration_minutes != null && `${work.duration_minutes} min`,
+                work.depth_cm != null && `${work.depth_cm} cm`,
+                work.work_metadata?.standardCost != null && `€${Number(work.work_metadata.standardCost).toFixed(2)}`,
+                work.weather_conditions?.temp != null && `${work.weather_conditions.temp} °C`,
+                work.weather_conditions?.rainMm != null && `${work.weather_conditions.rainMm} mm`,
+                work.weather_conditions?.soilMoisture && (
+                  ({ dry: 'Asciutto', optimal: 'Ottimale (Tempera)', wet: 'Bagnato' } as Record<string, string>)[work.weather_conditions.soilMoisture]
+                ),
+              ].filter(Boolean).join(' · ')}
             </p>
             {work.notes && <p className="mt-2 text-sm text-gray-700">{work.notes}</p>}
           </div>
