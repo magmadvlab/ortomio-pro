@@ -143,6 +143,7 @@ export interface IrrigationTask {
 }
 
 export interface IrrigationZone {
+  efficiencyPercentage?: number
   id: string
   gardenId?: string
   systemId?: string

@@ -196,7 +196,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       rowNumber: db.row_number ?? 0,
       lengthMeters: typeof db.length_meters === 'number' ? db.length_meters : Number(db.length_meters),
       distanceFromPreviousRow: db.distance_from_previous_row ? Number(db.distance_from_previous_row) : undefined,
-      plantSpacing: db.plant_spacing ? Number(db.plant_spacing) : undefined,
+      rowWidthMeters: Number(db.row_width_meters) || undefined,
+      plantSpacing: Number(db.plant_spacing_cm ?? db.plant_spacing) || undefined,
       cultivar: db.cultivar ?? undefined,
       plantCount: db.plant_count ?? undefined,
       orientation: db.orientation ?? undefined,
@@ -6157,6 +6158,15 @@ export class SupabaseStorageProvider implements IStorageProvider {
       notes: db.notes || undefined,
       bedIds: db.bed_ids || undefined,
       rowIds: db.row_ids || undefined,
+      zoneId: db.zone_id ?? undefined,
+      isActive: db.is_active ?? undefined,
+      flowRateLh: Number(db.flow_rate_lh) || undefined,
+      pipeConfig: { diameterMm: Number(db.pipe_diameter_mm) || undefined },
+      emitterConfig: {
+        spacingCm: Number(db.emitter_spacing_cm) || undefined,
+        flowRateLh: Number(db.emitter_flow_rate_lh) || undefined,
+        count: Number(db.emitter_count) || undefined
+      },
       cultivationType: db.cultivation_type || undefined,
       createdAt: db.created_at,
       updatedAt: db.updated_at

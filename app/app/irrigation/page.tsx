@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { RowWaterAdvice } from '@/components/irrigation/RowWaterAdvice'
 import { NotebookBack } from '@/components/quaderno/NotebookBack'
 import { useSearchParams } from 'next/navigation'
 import { Droplets, MapPin, Settings, BarChart3, Plus, AlertTriangle } from 'lucide-react'
@@ -272,6 +273,7 @@ export default function IrrigationPage() {
         </div>
       )}
 
+      {activeGarden && <RowWaterAdvice systems={systems} key={'advice-'+activeGarden.id} garden={activeGarden} zones={zones}/>}
       {taskExecutionContext && (
         <TaskExecutionBanner
           context={taskExecutionContext}

@@ -67,6 +67,12 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 4. dove l'utente vede il risultato;
 5. dove il sistema lo salva o lo riusa.
 
+## 0.2 Centro operativo e consigli per filare · 12 dicembre 2026
+
+**Oggi** apre l’agenda. **Centro operativo** ordina le priorità dei terreni. [Verifica e moduli Beta](docs/superpowers/reports/2026-12-12-centro-operativo-beta.md).
+
+Irrigazione propone litri e minuti anche senza sensori e chiede conferma prima della registrazione. Nutrizione prepara proposte per filare. [Specifica](docs/superpowers/specs/2026-12-12-consigli-filari.md) e [verbale locale](docs/superpowers/reports/2026-12-12-consigli-filari.md). Nessun rilascio implicito.
+
 ## 0.1 Dal campo alla pianta · verifica del 12 dicembre 2026
 
 **Aggiornamento locale del 12 dicembre.** Per le nuove ripartizioni di zona, 100 L restano 100 L e 10 kg restano 10 kg anche su due filari. La scheda individuale separa gli apporti stimati dalle registrazioni dirette. Una rettifica rende la vecchia quota incompleta fino alla nuova sincronizzazione. La migrazione conserva il filare delle nuove operazioni al momento della scrittura. P0–P7 completate localmente. Il riparto legge anche orchard_trees e vineyard_vines. Verificati costi, export, magazzino, foto e dati di ingresso delle previsioni. Il riuso tra colture e stagioni successive è un tema separato. Vedi [specifica](docs/superpowers/specs/2026-12-12-correzioni-campo-pianta.md), [piano](docs/superpowers/plans/2026-12-12-correzioni-campo-pianta.md) e [prove locali](docs/superpowers/reports/2026-12-12-correzioni-campo-pianta.md).

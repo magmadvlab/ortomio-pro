@@ -14,6 +14,7 @@ export interface FieldRow {
   row_number?: number
 
   // Dimensioni
+  rowWidthMeters?: number
   lengthMeters: number  // Lunghezza filare in metri
   length_meters?: number
   distanceFromPreviousRow?: number  // Distanza dal filare precedente (cm)

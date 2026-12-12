@@ -11,10 +11,10 @@ Ogni terreno compare una sola volta. Le urgenze precedono le segnalazioni di att
 - **Senza avvisi** richiede cinque controlli disponibili e nessuna segnalazione. Verifica comunque sul posto le condizioni effettive.
 - **Tutti** ripristina la panoramica.
 
-Apri **Dettaglio dei controlli** per vedere la data e l’ora dei risultati disponibili per irrigazione, trattamenti, caldo, rischio malattie e raccolta. **Aggiorna** rilegge le informazioni disponibili. Il servizio può restituire risultati già calcolati. Se il terreno ha coordinate, puoi aprire il suo meteo.
+Apri **Dettaglio dei controlli** per vedere la data e l’ora dei risultati disponibili per irrigazione, trattamenti, caldo, rischio malattie e raccolta. **Aggiorna** rilegge le informazioni disponibili. Se il terreno ha coordinate, puoi aprire il suo meteo.
 
 ## Decidere il prossimo passo
 
-Un deficit idrico stimato è un invito a verificare il terreno e le ultime irrigazioni. Non indica automaticamente quanti litri distribuire. **Apri irrigazione** porta al modulo del terreno indicato. Aprire un modulo non registra un intervento. Controlla prima le attività in **Oggi**, poi registra nel modulo operativo solo il lavoro svolto.
+Un deficit idrico stimato è un invito a verificare il terreno e le ultime irrigazioni. Non indica automaticamente quanti litri distribuire. **Apri irrigazione** porta al modulo del terreno indicato. Seleziona un filare per stimare litri e minuti e avviare un promemoria. Aprire un modulo non registra un intervento. Controlla prima le attività in **Oggi**, poi registra nel modulo operativo solo il lavoro svolto.
 
 **Apri terreno** porta alla gestione di orto, frutteto, oliveto o vigneto. La scheda **Predizioni AI**, quando abilitata, riguarda il terreno attivo. Verifica il nome prima di interpretare i risultati.

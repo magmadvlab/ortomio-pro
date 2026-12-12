@@ -8,6 +8,7 @@ import { NutritionStatsWidget } from '@/components/nutrition/NutritionStatsWidge
 import NutritionAISuggestionsWidget from '@/components/nutrition/NutritionAISuggestionsWidget'
 import ProfessionalNutritionDashboard from '@/components/nutrition/ProfessionalNutritionDashboard'
 import ProductManager from '@/components/nutrition/ProductManager'
+import {RowFertilizerAdvice} from '@/components/nutrition/RowFertilizerAdvice'
 import TreatmentPlanner from '@/components/nutrition/TreatmentPlanner'
 import NutritionAnalytics from '@/components/nutrition/NutritionAnalytics'
 import InventoryManager from '@/components/nutrition/InventoryManager'
@@ -241,6 +242,8 @@ export default function NutritionPage() {
         </div>
       )}
 
+      {activeGarden && <RowFertilizerAdvice key={'advice-'+activeGarden.id} garden={activeGarden}
+        plan={initialData=>openPlanner({viewMode:'treatments',initialData})}/>}
       {taskExecutionContext && (
         <TaskExecutionBanner
           context={taskExecutionContext}

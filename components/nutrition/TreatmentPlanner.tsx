@@ -1203,6 +1203,13 @@ function TreatmentModal({
                   setFormData((prev) => ({ ...prev, followUpRequired: value }))
                 }}
               />
+              {formData.fieldRowId && formData.treatmentType === 'fertilization' && (
+                <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
+                  <strong>Proposta iniziale sul filare</strong>
+                  <p>{formData.notes}</p>
+                  {formData.actualCoverage != null && <p>Superficie interessata {formData.actualCoverage} m²</p>}
+                </div>
+              )}
               <TaskExecutionQuickNotes
                 sourceTaskId={formData.sourceTaskId}
                 storageProvider={storageProvider}
@@ -1405,6 +1412,7 @@ function TreatmentModal({
                     <option value="seed_treatment">Concia del seme</option>
                     <option value="trunk_injection">Iniezione al tronco</option>
                     <option value="fumigation">Fumigazione</option>
+                    {formData.treatmentType === 'fertilization' && <option value="side_dress">In banda laterale</option>}
                     <option value="soil">Terreno</option>
                     <option value="foliar">Fogliare</option>
                     <option value="fertigation">Fertirrigazione</option>

@@ -54,3 +54,11 @@ Controlla la pianificazione prima del lavoro; registra subito dopo; rivaluta l�
 ## Limiti e problemi
 
 Il modulo è beta. Alcune elaborazioni e azioni rapide dipendono da dati e servizi disponibili. In caso di errore del prodotto, inventario o salvataggio, non sostituire il dato mancante con un valore casuale. Verifica il registro prima di ritentare e conserva il messaggio per il supporto.
+
+## Quale fertilizzante usare sui filari
+
+Seleziona uno o più filari e correggi i metri quadrati realmente interessati. Per le colture riconosciute la fase stimata può suggerire un elemento comune. Se manca o le esigenze divergono, separa i filari oppure indica l’elemento previsto dal piano di concimazione.
+
+Controlla analisi, apporti precedenti, coltura autorizzata ed etichetta. La proposta usa il titolo dichiarato e la dose della scheda del prodotto. Non dimostra una carenza. Leggi il metodo e la zona di distribuzione. Per una dose in ml/L indica anche i litri di miscela complessivi.
+
+Con 10 g/m² su due filari di 10 e 20 m² la proposta è 0,3 kg complessivi, rispettivamente 0,1 e 0,2 kg. **Pianifica** apre una bozza per il singolo filare. Verifica e salva separatamente ogni proposta.

@@ -46,3 +46,13 @@ Il comando segue il percorso dello [Smart Hub](./14-smart-hub.md). “Inviato”
 ## Errori e limiti
 
 Se compare **Config mancante**, completa la configurazione del filare. Se il salvataggio fallisce, cerca la registrazione prima di riprovare. Le automazioni non presidiate e le analisi avanzate non devono essere considerate validate dal solo fatto che la pagina sia visibile.
+
+## Quanto irrigare per filare
+
+Seleziona il terreno e il filare. Anche senza sensori puoi usare il fabbisogno odierno della zona o il bilancio di ieri. Per quest’ultimo il sistema moltiplica ET₀ per il coefficiente colturale Kc e sottrae la pioggia. Considera tutta la pioggia efficace. Verifica Kc, superficie ed efficienza prima di partire. Se il meteo manca o il terreno ha già riserve, indica i millimetri residui. Questo valore sostituisce il bilancio e deve già considerare l’acqua distribuita.
+
+Un millimetro su un metro quadrato equivale a un litro. La stima tiene conto delle perdite e delle irrigazioni completate sul filare dopo il calcolo di zona oppure ieri e oggi per il bilancio meteo. Controlla a parte eventuali interventi registrati solo a livello del terreno.
+
+Per ottenere i minuti servono la portata del filare, i dati dei gocciolatori, una zona dedicata con portata nota oppure diametro interno e velocità media. Verifica la stima con una misura sul campo. La media per pianta usa il numero di piante o la distanza sulla fila e non misura l’assorbimento delle radici.
+
+Premi **Avvia timer** quando apri l’acqua. Il timer non aziona l’impianto. Alla scadenza, oppure riaprendo l’app, conferma i minuti effettivi o rispondi **No, non ho irrigato**. Solo la conferma positiva registra l’acqua. A 40 L/h, 24 minuti equivalgono a 16 L. Per 20 piante la media è 0,8 L. Le quote individuali richiedono un censimento coerente.
