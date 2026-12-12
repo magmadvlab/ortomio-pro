@@ -1,4 +1,6 @@
 'use client'
+import {netWater} from '@/services/seasonMemory'
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import {useEffect,useState} from 'react'
 import {getSupabaseClient} from '@/config/supabase'
 import {useStorage} from '@/packages/core/hooks/useStorage'
@@ -14,6 +16,8 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
   const [velocity,setVelocity]=useState('')
   const [eff,setEff]=useState(String(zone?.efficiencyPercentage||100))
   const [manual,setManual]=useState('')
+  const [rainPct,setRainPct]=useState('100')
+  const [reserve,setReserve]=useState('')
   const [kc,setKc]=useState('1')
   const [source,setSource]=useState<{need?:number;et?:number;rain?:number;liters:number;label:string}>()
   const [minutes,setMinutes]=useState('')
@@ -69,7 +73,7 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
     void read().then(value=>{if(live)setSource(value)}).catch(()=>{if(live)setSource({label:'Bilancio non disponibile. Indica il fabbisogno residuo in mm.',liters:0})})
     return ()=>{live=false}
   },[row.id,garden,zone,revision])
-  const need=manual!==''?Number(manual):source?.need??(source?.et!=null&&positive(+kc)?Math.max(0,source.et*(+kc)-Number(source.rain)):NaN)
+  const need=manual!==''?Number(manual):source?.need??(source?.et!=null&&positive(+kc)?netWater({et:source.et,kc:+kc,rain:Number(source.rain),rainPct:rainPct===''?NaN:+rainPct,reserve:+reserve}):NaN)
   const rate=lineFlow(row,zone,+flow,+velocity,system)
   const paid=manual!==''?0:source?.liters??0
   const plan=waterPlan(+area,need,+eff,paid,rate?.lph??0,geo.count)
@@ -81,7 +85,7 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
     try{
       const {error}=await db.from('row_irrigation_reminders').insert({id:crypto.randomUUID(),garden_id:garden.id,field_row_id:row.id,
         planned_minutes:duration,flow_lph:rate.lph,target_liters:plan.target,
-        basis:[rate.source,manual!==''?'Fabbisogno residuo indicato':source?.label,area+' m²',fmt(need)+' mm',eff+'%'].join(' · ')})
+        basis:[rate.source,manual!==''?'Fabbisogno residuo indicato':source?.label,area+' m²',source?.et!=null&&!manual?'Kc '+kc+' · pioggia efficace '+rainPct+'% · riserva mm '+(reserve||'ignota'):'',fmt(need)+' mm',eff+'%'].join(' · ')})
       if(error)throw error
       setMessage('Timer avviato. Avvia e ferma tu l’impianto. Alla scadenza conferma i minuti effettivi.')
       window.dispatchEvent(new Event('irrigation-change'))
@@ -94,12 +98,16 @@ function Advice({row,zone,garden,system}:{system?:IrrigationSystem;row:FieldRow;
     <div className="grid gap-3 sm:grid-cols-3">
       <label>Superficie irrigata (m²)<input className={input} type="number" min="0" value={area} onChange={e=>{setArea(e.target.value);setMinutes('')}}/></label>
       {source?.et!=null&&<label>Coefficiente colturale Kc<input className={input} type="number" min="0" step="0.01" value={kc} onChange={e=>{setKc(e.target.value);setMinutes('')}}/></label>}
+      {source?.et!=null&&manual===''&&<>
+        <label>Pioggia efficace (%)<input className={input} type="number" min="0" max="100" value={rainPct} onChange={e=>{setRainPct(e.target.value);setMinutes('')}}/></label>
+        <label>Riserva disponibile prima del bilancio (mm)<input className={input} type="number" min="0" step="any" placeholder="Ignorata se ignota" value={reserve} onChange={e=>{setReserve(e.target.value);setMinutes('')}}/></label>
+      </>}
       <label>Efficienza (%)<input className={input} type="number" min="1" max="100" value={eff} onChange={e=>{setEff(e.target.value);setMinutes('')}}/></label>
       <label>Fabbisogno residuo manuale (mm)<input type="number" className={input} min="0" step="0.1" value={manual} placeholder="Automatico" onChange={e=>{setManual(e.target.value);setMinutes('')}}/></label>
       <label>Portata del filare (L/h)<input type="number" className={input} min="0" value={flow} placeholder={rate?fmt(rate.lph):'Da misurare'} onChange={e=>{setFlow(e.target.value);setMinutes('')}}/></label>
       {diameter>0&&<label>Velocità nel tubo (m/s)<input className={input} type="number" min="0" step="0.01" value={velocity} onChange={e=>{setVelocity(e.target.value);setMinutes('')}}/></label>}
     </div>
-    <p className="text-slate-600">Verifica la superficie e l’efficienza. Kc 1 indica la coltura di riferimento, 100% esclude le perdite. Il bilancio di ieri considera tutta la pioggia e sottrae i litri del filare di ieri e oggi. Il valore manuale sostituisce il bilancio.</p>
+    <p className="text-slate-600">Verifica la superficie e l’efficienza. Kc 1 indica la coltura di riferimento, 100% esclude le perdite. Il bilancio di ieri considera la quota efficace della pioggia e sottrae i litri del filare di ieri e oggi. Il valore manuale sostituisce il bilancio.</p>
     <p>{rate?rate.source+' · '+fmt(rate.lph)+' L/h':'Manca la portata. Misura i litri erogati in un minuto e moltiplica per 60. Il solo diametro non basta.'}</p>
     {plan&&<div className="rounded-xl bg-sky-50 p-4">
       <strong className="text-base">{plan.target>0?'Stima '+fmt(plan.target)+' L'+(plan.minutes?' · irriga per circa '+plan.minutes+' min':''):'Nessuna integrazione proposta'}</strong>
@@ -140,6 +148,7 @@ export function RowWaterAdvice({garden,zones,systems}:{systems:IrrigationSystem[
       <p>{failed?'Filari non disponibili.':'Configura un filare in Terreni per stimare litri e durata.'}</p>}
     {row&&options.length>0&&<label className="block">Zona irrigua di riferimento<select className={input} value={zoneId} onChange={e=>setZoneId(e.target.value)}>
       <option value="">Stima da meteo</option>{options.map(z=><option key={z.id} value={z.id}>{z.name}</option>)}</select></label>}
+      {row&&<SeasonMemory garden={garden.id} row={row.id}/>}
     {row&&<Advice system={system} key={row.id+zoneId+(system?.id??'')} garden={garden} row={row} zone={zone}/>}
   </section>
 }

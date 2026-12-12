@@ -1,5 +1,6 @@
 'use client'
 
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import React, { useState, useEffect, useRef } from 'react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import {
@@ -491,6 +492,7 @@ export default function HomeDashboard({ garden, tasks, onSelectGarden, onUpdateG
         </div>
         <TodayActions garden={activeGarden.id}/>
       </div>
+      <SeasonMemory garden={activeGarden.id}/>
       {planError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{planError}</p>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(335px,1fr)]">
         <div className="min-w-0 space-y-6">

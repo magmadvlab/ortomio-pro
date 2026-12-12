@@ -1409,7 +1409,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
                     </div>
                   </div>
 
-                  {!historyError && !(operationsLoading) && <PlantBalance entries={vineOperations}/>}
+                  {!historyError && !(operationsLoading) && <PlantBalance garden={gardenId} entries={vineOperations}/>}
           {historyError ? <p role="alert">Storico non disponibile. Riprova.</p> : operationsLoading ? (
                     <div className="text-center py-10">
                       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-3"></div>

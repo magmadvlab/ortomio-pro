@@ -1,4 +1,5 @@
 'use client'
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import {useEffect,useState} from 'react'
 import {useStorage} from '@/packages/core/hooks/useStorage'
 import {advancedNutritionService} from '@/services/advancedNutritionService'
@@ -53,6 +54,7 @@ export function RowFertilizerAdvice({garden,plan}:{garden:Garden;plan:(t:Partial
     <summary className="cursor-pointer font-semibold">Quale fertilizzante usare sui filari</summary>
     <div className="mt-4 space-y-3 text-sm">
       <p>Seleziona i filari interessati e verifica la superficie effettiva. La fase stimata dalla data di impianto orienta la scelta. Verifica terreno, analisi, apporti precedenti ed etichetta prima di pianificare.</p>
+      <SeasonMemory garden={garden.id}/>
       {!rows.length&&<p>{problem||'Nessun filare disponibile. Controlla Terreni.'}</p>}
       {rows.map(r=><div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
         <label><input type="checkbox" checked={Object.hasOwn(selection,r.id)} onChange={e=>{

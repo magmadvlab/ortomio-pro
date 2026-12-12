@@ -2512,7 +2512,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
         </div>
       </div>
 
-      {!historyError && !(filteredTimeline.length === 0) && <PlantBalance entries={balance}/>}
+      {!historyError && !(filteredTimeline.length === 0) && <PlantBalance garden={tree.gardenId} entries={balance}/>}
           {historyError ? <p role="alert">Storico non disponibile. Riprova.</p> : filteredTimeline.length === 0 ? (
         <div className="text-center py-12 border border-gray-200 rounded-lg">
           <Calendar className="mx-auto text-gray-400 mb-4" size={48} />

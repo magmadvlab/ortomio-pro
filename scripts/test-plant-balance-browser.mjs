@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 
 // Mount the actual client component with a parent, duplicate, estimates and a manual operation.
-const [script]=(await build({bundle:true,write:false,jsx:'automatic',platform:'browser',stdin:{
+const [script]=(await build({define:{'process.env':'{}','import.meta.env':'{}'},bundle:true,write:false,jsx:'automatic',platform:'browser',stdin:{
   resolveDir:process.cwd(),loader:'tsx',contents:`
     import {createRoot} from 'react-dom/client'
     import {PlantBalance} from './components/plants/PlantBalance'
@@ -19,7 +19,9 @@ const [script]=(await build({bundle:true,write:false,jsx:'automatic',platform:'b
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
 try{
   const page=await browser.newPage()
-  await page.route('**/*',route=>route.abort())
+  page.on('pageerror',err=>console.log(err.message))
+  await page.route('**/*',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}):route.abort())
+  await page.goto('http://127.0.0.1:54830/fixture')
   await page.addScriptTag({content:script.text})
   await page.locator('summary').click({timeout:4000})
   const content=()=>page.locator('details').innerText()

@@ -1,5 +1,6 @@
 'use client'
 
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import SmartPlanner from '@/components/planner/SmartPlanner'
 import ClassicPlannerWithRotation from '@/components/planner/ClassicPlannerWithRotation'
 import AgronomicQueueTaskPanel from '@/components/planner/AgronomicQueueTaskPanel'
@@ -222,6 +223,7 @@ export default function PlannerPage() {
           <Target className="text-green-600" size={28} />
           Centrale Operativa
         </h1>
+      <SeasonMemory garden={selectedGarden.id}/>
         <p className="text-gray-600 mt-1">Pianificazione, calendario e timeline delle attività</p>
       </div>
 

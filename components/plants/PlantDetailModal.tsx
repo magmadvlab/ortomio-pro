@@ -618,7 +618,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
 
         {/* Content */}
         <div className="p-6">
-          {!historyError && !(loading) && <PlantBalance entries={operations}/>}
+          {!historyError && !(loading) && <PlantBalance garden={plant.gardenId} entries={operations}/>}
           {historyError ? <p role="alert">Storico non disponibile. Riprova.</p> : loading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>

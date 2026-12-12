@@ -1,5 +1,6 @@
 'use client'
 
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import {TreatmentSheetsPanel} from '@/components/quaderno/TreatmentSheetsPanel'
 import {recordedTreatmentSheets} from '@/services/notebookTreatmentSheets'
 import {bbchCode} from '@/services/notebookBbch'
@@ -363,6 +364,7 @@ function Notebook() {
           </> :
           tab==='Elaborazioni'&&detail==='statistiche' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
+      <SeasonMemory garden={garden} year={year} parcel={parcel}/>
             <NotebookStatistics period={period} key={[garden,period.from,parcel,revision].join(':')} garden={garden} year={year} parcel={parcel}
               plots={data.farm_parcels??[]} entries={entries} legacy={legacy}/>
           </> :
@@ -400,7 +402,8 @@ function Notebook() {
           <h2 className="font-semibold">Intervalli di carenza da verificare</h2>
           <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con intervallo registrato e posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
-          {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni.</p>)}
+          {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. Intervallo registrato di {interval} giorni. {treatment.crop && harvest.crop && treatment.crop===harvest.crop
+              ? 'Verifica il ciclo interessato.' : 'Avviso territoriale. Verifica coltura, ciclo e vincoli di successione. L’esposizione della raccolta non è accertata.'}</p>)}
           <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>
           <div className="flex flex-wrap items-center justify-between gap-2">

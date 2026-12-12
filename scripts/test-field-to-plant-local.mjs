@@ -23,6 +23,9 @@ await ok(admin.from('field_rows').insert({id:row,garden_id:garden,name:'Campo',r
 await ok(admin.from('garden_plants').insert(plants.map((id,i)=>({
   id,garden_id:garden,plant_code:'F'+i,plant_name:'Pomodoro',position_in_row:i+1,field_row_id:row
 }))))
+// Simulate a documented presence predating the synthetic operation, never infer it from today's census.
+await ok(admin.from('season_presence').update({observed_at:'2025-11-10T12:00:00Z',planted:'2025-11-01'})
+  .eq('garden_id',garden).in('entity',plants))
 await ok(admin.from('watering_logs').insert({id:water,garden_id:garden,field_row_id:row,method:'Manual',
   date:'2026-12-11',watered_at:'2026-12-11T10:00:00Z',liters_applied:100,duration_minutes:30}))
 const sync=()=>new PlantRowSyncService(storage).syncRowOperationToPlants('watering',water)
@@ -96,6 +99,9 @@ await ok(admin.from('garden_plants').insert({...base,id:tomato,plant_code:'F5',p
 await ok(admin.from('orchard_trees').insert([apple,olive].map((id,i)=>({...base,id,orchard_id:orchard,
   tree_number:i+1,variety:i?'Leccino':'Fuji',position_in_row:i+2}))))
 await ok(admin.from('vineyard_vines').insert({...base,id:vine,vineyard_id:vineyard,vine_number:1,variety:'Sangiovese',position_in_row:4}))
+// Simulate a documented presence predating the synthetic operation, never infer it from today's census.
+await ok(admin.from('season_presence').update({observed_at:'2025-11-10T12:00:00Z',planted:'2025-11-01'})
+  .eq('garden_id',garden).in('entity',[tomato,apple,olive,vine]))
 await ok(admin.from('watering_logs').insert({...base,id:water2,method:'Manual',date:'2025-12-31',
   watered_at:'2025-12-31T12:00:00Z',liters_applied:80,duration_minutes:0,completed:true}))
 const mixedSync=()=>new PlantRowSyncService(storage).syncRowOperationToPlants('watering',water2)

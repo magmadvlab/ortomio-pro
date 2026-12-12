@@ -1,3 +1,4 @@
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import Link from 'next/link'
 import { ArrowRight, CircleCheck, CircleHelp, TriangleAlert } from 'lucide-react'
 import { gardenManagementHref } from '@/lib/gardens/navigation'
@@ -53,6 +54,7 @@ export function AlertPriorityList({rows,activeId}:{rows:OverviewRow[];activeId?:
           <time className="text-slate-600" dateTime={a.computedAt}>{new Date(a.computedAt).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</time>
         </li>)}</ul>
       </details>}
+      <SeasonMemory garden={garden.id}/>
       {garden.coordinates && <WeatherStrip lat={garden.coordinates.latitude} lon={garden.coordinates.longitude}/>}
     </article>
   })}</div>
