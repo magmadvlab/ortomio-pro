@@ -5,12 +5,12 @@ import SectionHeader from '../SectionHeader'
 
 const PLANT_AI = [
   [
-    'Analisi fotografica istantanea',
-    'Scatta una foto all’appezzamento o alla singola pianta: l’AI di OrtoMio valuta salute, vigore e stadio fenologico, indicando sempre il livello di accuratezza della diagnosi.',
+    'Archivio fotografico',
+    'Conserva le foto nel diario della pianta. Le ipotesi dell’analisi visiva vanno verificate in campo.',
   ],
   [
-    'Prevenzione e allerte anticipate',
-    'Intervieni prima che il danno sia visibile. Il sistema incrocia meteo, dati dei sensori e rischi stagionali per avvisarti di stress idrici, deficit nutrizionali o attacchi parassitari imminenti.',
+    'Avvisi da approfondire',
+    'Confronta gli avvisi con le condizioni meteo e le osservazioni raccolte durante il sopralluogo.',
   ],
   [
     'Carta d’identità della singola pianta',
@@ -25,12 +25,10 @@ export default function PlantIntelligence() {
         <SectionHeader index="05" label="plant-intel" />
         <Reveal className="max-w-3xl">
           <h2 className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
-            Mappatura chirurgica e intelligenza visiva al servizio del tuo campo.
+            Ritrova la stessa pianta al prossimo sopralluogo.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-gray-700">
-            Assegna a ogni pianta una carta d’identità digitale. Basta una foto per analizzarne lo
-            stato di salute e la crescita, mentre il sistema registra trattamenti, potature e
-            raccolte punto per punto. Meno sprechi, più precisione.
+            Una foglia ingiallita, una potatura, i primi frutti. Confronta le foto con le operazioni registrate e segui i cambiamenti nel tempo.
           </p>
         </Reveal>
 

@@ -16,6 +16,12 @@ const steps = [
     rows: [['Posizione', 'Filare 3'], ['Lotto utilizzato', 'L-024'], ['Superficie trattata', 'Da verificare']],
   },
   {
+    label: 'Spedisci',
+    title: 'Dal raccolto al documento di trasporto',
+    text: 'Seleziona il lotto e indica quantità e destinazione. Dal DDT puoi risalire alla raccolta di origine. Se spedisci solo una parte, il resto rimane disponibile.',
+    rows: [['Raccolta di origine', '120 kg'], ['In uscita', '80 kg'], ['Disponibili', '40 kg']],
+  },
+  {
     label: 'Esporta',
     title: 'Un file da condividere',
     text: 'Scegli il Quaderno completo o il solo registro fitosanitario. Per un committente puoi selezionare i trattamenti e creare un link a scadenza.',
@@ -33,18 +39,16 @@ export default function CampaignNotebook() {
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
           <p className="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-ortomio-green-100">
-            Gestione professionale
+            Dalla raccolta alla consegna
           </p>
           <h2 id="quaderno-title" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
             Quaderno di campagna digitale
           </h2>
           <p className="mt-5 leading-relaxed text-ortomio-green-50">
-            Collega il CUAA dell’azienda agli appezzamenti e ritrova semine, irrigazioni,
-            trattamenti e raccolte per anno e per terreno. Registra ogni lavoro una volta sola.
+            Un cliente ti chiede da dove arrivano i pomodori consegnati ieri. Dal documento di trasporto (DDT) risali alla raccolta e ritrovi i lavori fatti su quel terreno.
           </p>
           <p className="mt-4 leading-relaxed text-ortomio-green-50">
-            Cerca i fitosanitari nel catalogo del Ministero della Salute, verifica i dati
-            e scarica il Quaderno o il registro fitosanitario in CSV, PDF o JSON.
+            Quando il consulente ti chiede il registro dei trattamenti, puoi scegliere la campagna e condividerlo in PDF, CSV o JSON.
           </p>
           <p className="mt-6 border-l-2 border-ortomio-harvest pl-4 text-sm leading-relaxed text-ortomio-green-100">
             Concorda il formato con il tuo CAA. Il download non invia dati al SIAN o ad AGEA.
@@ -57,7 +61,7 @@ export default function CampaignNotebook() {
             <span className="font-mono text-xs uppercase tracking-wider text-ortomio-green-700">Esempio</span>
           </div>
           <div role="group" aria-label="Passaggi di esempio del Quaderno"
-            className="grid grid-cols-3 gap-1 rounded-lg border border-ortomio-earth-200 bg-white p-1">
+            className="grid grid-cols-2 gap-1 sm:grid-cols-4 rounded-lg border border-ortomio-earth-200 bg-white p-1">
             {steps.map(({ label }, index) => (
               <button key={label} type="button" aria-pressed={selected === index} aria-controls="quaderno-esempio"
                 onClick={() => setSelected(index)}

@@ -5,28 +5,28 @@ import SectionHeader from '../SectionHeader'
 
 const SCORING_FACTORS = [
   [
-    'Confidenza dei dati',
-    'I dati misurati dai tuoi sensori hanno sempre priorità. Se un valore è stimato, il sistema lo dichiara chiaramente.',
+    'Quanto sono recenti le misure?',
+    'Una misura presa prima della pioggia può raccontare una storia diversa da quella di stamattina.',
   ],
   [
-    'Copertura dei segnali',
-    'Satellite, suolo a tre profondità, acqua e stato della pianta. Più segnali reali raccogli, più precisa è la raccomandazione — e ti segnala subito cosa manca per affinarla.',
+    'Cosa sappiamo del terreno?',
+    'Verifica quali informazioni su suolo, acqua e stato della pianta sono disponibili per il terreno selezionato.',
   ],
   [
-    'Fase fenologica e GDD',
-    'Gradi giorno accumulati e stadio di sviluppo della coltura: lo stesso intervento pesa di più in un momento delicato.',
+    'Momento della crescita',
+    'La stessa giornata di caldo può avere conseguenze diverse per una pianta appena trapiantata e una già adulta.',
   ],
   [
-    'Pressione ambientale',
+    'Meteo e rischi',
     'Stress idrico, sbalzi termici e rischio malattie degli ultimi giorni guidano le priorità su irrigazione, nutrizione e difesa.',
   ],
   [
-    'Risposta reale del terreno',
-    'OrtoMio impara dal tuo campo: la risposta registrata dopo gli interventi precedenti calibra le proposte di oggi.',
+    'Lavori precedenti',
+    'Le osservazioni dopo l’ultimo intervento ti aiutano a capire se vale la pena ripeterlo.',
   ],
   [
     'Impatto economico',
-    'Costi e benefici a confronto: il sistema stima le perdite potenziali, così sai quanto costa rinviare o non intervenire.',
+    'Puoi confrontare il costo di un intervento con la perdita stimata se lo rimandi.',
   ],
 ] as const
 
@@ -59,13 +59,10 @@ export default function ReasonWhySection() {
         <SectionHeader index="01" label="score" />
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <h2 className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
-            Niente più dubbi su cosa fare prima: OrtoMio ti mostra le priorità del giorno, spiegate passo dopo passo.
+            Perché un intervento ha la precedenza?
           </h2>
           <p className="max-w-2xl text-lg leading-relaxed text-gray-700">
-            Ogni proposta nasce da un calcolo esplicito: il sistema combina profilo colturale,
-            fenologia, pressione ambientale e storia dei tuoi interventi, e il punteggio finale
-            somma fattori che puoi leggere uno a uno. Margine di errore azzerato: decidi vedendo
-            gli stessi numeri che ha visto il sistema.
+            Una pioggia in arrivo può cambiare il programma della mattina. OrtoMio ti mostra quanto pesano il meteo, lo stato della coltura e i costi nella scelta di cosa fare prima.
           </p>
         </div>
 

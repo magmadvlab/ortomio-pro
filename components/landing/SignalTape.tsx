@@ -1,32 +1,10 @@
 'use client'
 
-/**
- * Le 21 chiavi di segnale che il Director può analizzare
- * (types/agronomicKernel.ts — AgronomicSignalKey). Sono i nomi reali
- * del kernel, non decorazione.
- */
 const SIGNAL_KEYS = [
-  'ndvi',
-  'satellite_vigor',
-  'weather_current',
-  'weather_forecast',
-  'leaf_wetness',
-  'dew_point',
-  'vpd',
-  'rain_gauge_local',
-  'soil_moisture_10cm',
-  'soil_moisture_30cm',
-  'soil_moisture_60cm',
-  'soil_tension_kpa',
-  'canopy_temperature',
-  'flow_rate_actual',
-  'line_pressure',
-  'water_salinity',
-  'water_ph',
-  'water_bicarbonates',
-  'phenology_observation',
-  'quality_result',
-  'operation_ledger',
+  'Vigore della vegetazione', 'Meteo locale', 'Previsioni meteo', 'Bagnatura fogliare',
+  'Punto di rugiada', 'Pioggia', 'Umidità del suolo', 'Temperatura della chioma',
+  'Portata irrigua', 'Pressione di linea', 'Salinità dell’acqua', 'Fase di crescita',
+  'Qualità del raccolto', 'Registro delle operazioni',
 ] as const
 
 function TapeContent({ hidden }: { hidden?: boolean }) {
@@ -48,7 +26,7 @@ function TapeContent({ hidden }: { hidden?: boolean }) {
 export default function SignalTape() {
   return (
     <aside
-      aria-label="Le chiavi di segnale analizzate dal sistema"
+      aria-label="Esempi di dati utilizzabili"
       className="overflow-hidden border-b border-ortomio-earth/30 bg-ortomio-green-50 py-2.5"
     >
       <div className="ortomio-tape">

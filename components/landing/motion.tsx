@@ -1,9 +1,18 @@
 'use client'
 
-import { motion, useReducedMotion, type Variants } from 'motion/react'
-import type { ReactNode } from 'react'
+import { motion, type Variants } from 'motion/react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 
-export { useReducedMotion }
+const preference = () => window.matchMedia('(prefers-reduced-motion: reduce)')
+function subscribe(listener: () => void) {
+  const query = preference()
+  query.addEventListener('change', listener)
+  return () => query.removeEventListener('change', listener)
+}
+
+export function useReducedMotion() {
+  return useSyncExternalStore(subscribe, () => preference().matches, () => false)
+}
 
 /** Ease-out esponenziale: parte visibile, arriva morbida. */
 export const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1]
