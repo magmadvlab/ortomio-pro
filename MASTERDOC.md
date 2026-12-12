@@ -3196,4 +3196,4 @@ Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configur
 
 La [scheda prodotto](PRODUCT.md), il [documento commerciale](docs/DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-15_APPROFONDITO.md) e le [indicazioni per le demo](docs/marketing/campagna-quaderno-2026/06_CONTESTO_ORTOMIO.md) distinguono requisiti degli account, prove simulate e verifiche sul campo. Per lo stato delle singole voci consultare il [registro](config/capabilities.ts).
 
-Per aggiornare le pagine pubbliche usa la [bozza dei testi per il sito](docs/marketing/TESTI_SITO_ORTOMIO_PRO.md). Le note interne sono separate dai testi destinati ai clienti.
+Per aggiornare le pagine pubbliche usa la [bozza dei testi per il sito](docs/marketing/TESTI_SITO_ORTOMIO_PRO.md). Il documento commerciale presenta le funzioni attraverso i benefici per l’azienda. Per requisiti tecnici, simulazioni ed esiti delle prove consultare il [verbale interno](docs/COLLAUDO-MODULI.md).
