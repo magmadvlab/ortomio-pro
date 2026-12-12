@@ -148,6 +148,7 @@ export interface SyncResult {
 }
 
 export interface PlantRowMapping {
+  plantingDate?: string;
   plantId: string;
   plantCode: string;
   gardenRowId?: string;
@@ -242,6 +243,7 @@ export class PlantRowSyncService {
         mappings.push({
           plantId: plant.id,
           plantCode: plant.plantCode,
+          plantingDate: plant.plantingDate,
           gardenRowId: plant.gardenRowId,
           fieldRowId: plant.fieldRowId,
           rowName,
@@ -423,6 +425,9 @@ export class PlantRowSyncService {
         const ids=new Set(selected);
         targetMappings=targetMappings.filter(m=>ids.has(m.plantId));
         if(!ids.size || ids.size!==targetMappings.length) throw Error('Selezione piante incompleta o esterna al filare.');
+      }
+      if (targetMappings.some(m => m.plantingDate && m.plantingDate.slice(0,10)>operationDate.slice(0,10))) {
+        throw Error('Presenza non verificata alla data di impianto. Operazione conservata senza nuove quote.');
       }
       const expected=operationDetails.plantsAffected??operationDetails.plants_affected;
       if(expected!=null && expected!==targetMappings.length) throw Error('Numero di piante diverso da quello registrato.');

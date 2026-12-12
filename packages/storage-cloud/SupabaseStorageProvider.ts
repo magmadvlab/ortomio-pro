@@ -6368,12 +6368,16 @@ export class SupabaseStorageProvider implements IStorageProvider {
       const code = table === 'orchard_trees' ? 'tree_number' : 'vine_number';
       for (let offset=0; ; offset+=500) {
         const query = client.from(table).select(table === 'garden_plants' ? '*' :
-          'id,garden_id,field_row_id,position_in_row,health_status,' + code).eq('garden_id',gardenId);
+          'id,garden_id,field_row_id,position_in_row,planting_date,health_status,' + code).eq('garden_id',gardenId);
         if (table !== 'garden_plants') query.eq('is_active',true).not('field_row_id','is',null);
         const page = await query.order('id').range(offset,offset+499);
         if (page.error) throw page.error;
         for (const row of page.data as unknown as Record<string,any>[]) {
-          plants.push(table === 'garden_plants' ? this.mapIndividualPlantFromDB(row) : {
+          plants.push(table === 'garden_plants' ? {
+            ...this.mapIndividualPlantFromDB(row),
+            plantingDate:row.transplant_date || row.planting_date
+          } : {
+            plantingDate:row.planting_date,
             gardenId, id:String(row.id), plantCode:String(row[code]), positionInRow:Number(row.position_in_row),
             fieldRowId:String(row.field_row_id), status:String(row.health_status)
           });

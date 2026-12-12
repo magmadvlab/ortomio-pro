@@ -89,7 +89,19 @@ type FieldRowSource = FieldRow & {
   areaSqm?: number
 }
 
+function cycleOperations(ops:FieldRowOperationRecord[], start?:string) {
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())
+  return ops.filter(op=>{
+    const day=(op.application_date||op.harvest_date||op.date||'').slice(0,10)
+    return day && day<=today && (!start || day>=start.slice(0,10)) &&
+      op.completed!==false && !op.voided_at && !['planned','cancelled','scheduled'].includes(op.status??'')
+  })
+}
+
 interface FieldRowOperationRecord {
+  completed?:boolean
+  voided_at?:string|null
+  status?:string|null
   type: 'fertilization' | 'treatment' | 'irrigation' | 'harvest' | string
   date?: string
   application_date?: string
@@ -139,7 +151,7 @@ export class FieldRowPredictiveService {
   private storageProvider: IStorageProvider
   private cache: Map<string, FieldRowPrediction> = new Map()
   private cacheExpiry: Map<string, number> = new Map()
-  private readonly CACHE_DURATION = 30 * 60 * 1000 // 30 minuti
+
 
   constructor(storageProvider: IStorageProvider) {
     this.storageProvider = storageProvider
@@ -163,9 +175,6 @@ export class FieldRowPredictiveService {
           const prediction = await this.analyzeFieldRow(fieldRow, context)
           predictions.set(fieldRow.id, prediction)
           
-          // Cache per 30 minuti
-          this.cache.set(fieldRow.id, prediction)
-          this.cacheExpiry.set(fieldRow.id, Date.now() + this.CACHE_DURATION)
           
         } catch (error) {
           console.error(`Error analyzing field row ${fieldRow.id}:`, error)
@@ -188,21 +197,18 @@ export class FieldRowPredictiveService {
    * Analizza un singolo field row
    */
   async analyzeFieldRow(fieldRow: FieldRowSource, context: FieldRowAnalysisContext): Promise<FieldRowPrediction> {
-    // Controlla cache
-    const cached = this.getCachedPrediction(fieldRow.id)
-    if (cached) return cached
 
     console.log('🔍 Analyzing field row:', fieldRow.name)
 
     // Piante di questo filare
     const rowPlants = context.individualPlants.filter(p => p.fieldRowId === fieldRow.id)
-    const rowOperations = context.recentOperations.filter(op => 
+    const rowContext = this.buildFieldRowContext(fieldRow, context)
+    const rowOperations = cycleOperations(context.recentOperations,rowContext.plantedDate).filter(op =>
       op.fieldRowId === fieldRow.id || rowPlants.some(p => p.id === op.plantId)
     )
 
     // Master data per la coltura
     const masterData = fieldRow.cultivar ? getMasterSheetSync(fieldRow.cultivar) : null
-    const rowContext = this.buildFieldRowContext(fieldRow, context)
 
     // Crea task virtuale per le predizioni
     const virtualTask: GardenTask = {
@@ -436,6 +442,7 @@ export class FieldRowPredictiveService {
     masterData: PlantMasterSheet | null,
     task: GardenTask
   ) {
+    operations=cycleOperations(operations,fieldRow.planted_date || fieldRow.plantedDate)
     let overallScore = 100
     const mainIssues: string[] = []
     const preventiveActions: string[] = []
@@ -757,18 +764,6 @@ export class FieldRowPredictiveService {
   /**
    * Utility functions
    */
-  private getCachedPrediction(fieldRowId: string): FieldRowPrediction | null {
-    const expiry = this.cacheExpiry.get(fieldRowId)
-    if (expiry && Date.now() < expiry) {
-      return this.cache.get(fieldRowId) || null
-    }
-    
-    // Rimuovi cache scaduta
-    this.cache.delete(fieldRowId)
-    this.cacheExpiry.delete(fieldRowId)
-    return null
-  }
-
   private createFallbackPrediction(fieldRow: FieldRowSource): FieldRowPrediction {
     return {
       fieldRowId: fieldRow.id,
@@ -817,9 +812,6 @@ export class FieldRowPredictiveService {
    * Ottiene predizione per un singolo field row
    */
   async getFieldRowPrediction(fieldRowId: string): Promise<FieldRowPrediction | null> {
-    // Controlla cache
-    const cached = this.getCachedPrediction(fieldRowId)
-    if (cached) return cached
 
     try {
       // Carica field row
