@@ -24,9 +24,9 @@ export function CapabilityIconView({ icon, size = 18 }: { icon: CapabilityIcon; 
   return <Icon size={size} className="flex-shrink-0" aria-hidden="true" />
 }
 
-export function CapabilityBadge({ capability }: { capability: CapabilityDescriptor }) {
+export function CapabilityBadge({ capability, showBeta = true }: { capability: CapabilityDescriptor; showBeta?: boolean }) {
   const badge = getCapabilityBadge(capability)
-  if (!badge) return null
+  if (!badge || (!showBeta && capability.maturity === 'beta')) return null
   const simulated = capability.maturity === 'simulation'
   return (
     <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
