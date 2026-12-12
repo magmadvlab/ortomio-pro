@@ -1,0 +1,194 @@
+# Manuale tecnico delle funzioni · 11 moduli
+
+[Piano master](README.md) · [Masterdoc](../../MASTERDOC.md) · [Verbali](../COLLAUDO-MODULI.md)
+
+Cerca il nome della voce o il sintomo. Apri la pagina per verificare la selezione del terreno, poi il componente e il servizio per seguire i dati. I riferimenti descrivono il codice della PR #193. Per sapere quali percorsi sono stati effettivamente provati consulta la scheda collegata. Le attività aperte descrivono requisiti ancora da verificare o implementare.
+
+Per problemi di visibilità parti da [config/capabilities.ts](../../config/capabilities.ts). Controlla ruolo, piano, flag, provider e maturità. Per problemi di persistenza confronta azienda, ruolo, ID, data e unità con una nuova sessione indipendente. Registra l’errore senza token o dati personali.
+
+<a id="m01"></a>
+
+## [01 Lavorazioni](01-mechanical.md)
+
+**Registro e costi** · [Pagina /app/mechanical-work](../../app/app/mechanical-work/page.tsx)
+
+- [components/mechanicalWork/MechanicalWorkLogForm.tsx](../../components/mechanicalWork/MechanicalWorkLogForm.tsx)
+- [packages/storage-cloud/SupabaseStorageProvider.ts](../../packages/storage-cloud/SupabaseStorageProvider.ts) · `createMechanicalWork`, `updateMechanicalWork`, `deleteMechanicalWork`
+- Dati da seguire — mechanical_work_register.
+
+Se manca un lavoro nel Diario, cerca prima il suo ID nel registro del terreno e confronta data e durata con la scheda 02.
+
+<a id="m02"></a>
+
+## [02 Diario operativo](02-diary.md)
+
+**Cronologia, note e annullamenti** · [Pagina /app/diary](../../app/app/diary/page.tsx)
+
+- [components/diary/UnifiedTimelineDiary.tsx](../../components/diary/UnifiedTimelineDiary.tsx)
+- [services/operationalDiaryService.ts](../../services/operationalDiaryService.ts) · `getEntries`, `addEntry`, `updateEntry`, `voidEntry`, `exportDiary`
+- Dati da seguire — diary_events e mechanical_work_register.
+
+Se la vista e il file differiscono, separa le note manuali dagli eventi derivati e controlla i limiti del periodo.
+
+<a id="m03"></a>
+
+## [03 Irrigazione](03-irrigation.md)
+
+**Zone, piani ed esecuzioni** · [Pagina /app/irrigation](../../app/app/irrigation/page.tsx)
+
+- [components/irrigation/ProfessionalIrrigationDashboard.tsx](../../components/irrigation/ProfessionalIrrigationDashboard.tsx)
+- [services/advancedIrrigationService.ts](../../services/advancedIrrigationService.ts) · `createIrrigationZone`, `createIrrigationSchedule`, `executeScheduledIrrigation`
+- Dati da seguire — irrigation_zones, irrigation_schedules, irrigation_logs, watering_logs.
+
+Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le misure del sensore passa alla scheda 11.
+
+<a id="m04"></a>
+
+## [04 Nutrizione e trattamenti](04-nutrition.md)
+
+**Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
+
+- [components/nutrition/InventoryManager.tsx](../../components/nutrition/InventoryManager.tsx)
+- [services/notebookFertilizationService.ts](../../services/notebookFertilizationService.ts) · `registerNotebookFertilization`, `recordedFertilizationArea`
+- Dati da seguire — fertilizer_application_logs, notebook_fertilizer_movements, fertilizer_inventory e phyto_inventory.
+
+Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una superficie errata controlla area_applied e la richiesta originale prima della scheda 05.
+
+<a id="m05"></a>
+
+## [05 Export](05-export.md)
+
+**File e registri regionali** · [Pagina /app/export](../../app/app/export/page.tsx)
+
+- [app/api/export/handler.ts](../../app/api/export/handler.ts)
+- [services/basilicataMeasure10.server.ts](../../services/basilicataMeasure10.server.ts) · `loadBasilicataPrintSections`
+- Dati da seguire — Intervallo, garden_id, profilo, movimenti e superficie effettiva.
+
+Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano righe in tutti i formati verifica la lettura del Quaderno.
+
+<a id="m06"></a>
+
+## [06 Certificazioni](06-certifications.md)
+
+**Schede biologico e stato degli altri percorsi** · [Pagina /app/certifications](../../app/app/certifications/page.tsx)
+
+- [components/certifications/CertificationsDashboard.tsx](../../components/certifications/CertificationsDashboard.tsx)
+- [services/bioCertificationService.ts](../../services/bioCertificationService.ts) · `getLatestByGarden`, `upsertForGarden`
+- Dati da seguire — bio_certifications e bio_certifications_with_readiness.
+
+Se la scheda è incompleta, confronta record e vista di riepilogo. Per GlobalG.A.P. consulta il servizio dedicato.
+
+<a id="m07"></a>
+
+## [07 Planner AI](07-planner.md)
+
+**Piano e attività** · [Pagina /app/planner](../../app/app/planner/page.tsx)
+
+- [components/planner/SmartPlanner.tsx](../../components/planner/SmartPlanner.tsx)
+- [services/smartOperationsService.ts](../../services/smartOperationsService.ts) · `getWeatherForecast`
+- Dati da seguire — Attività del terreno tramite createTask, updateTask e getTasks nella pagina.
+
+Se il piano esiste ma manca in calendario verifica il salvataggio nella pagina e confronta gli ID delle attività rilette.
+
+<a id="m08"></a>
+
+## [08 Configurazione satellite](08-satellite-config.md)
+
+**Stato e prova di connessione** · [Pagina /app/satellite-config](../../app/app/satellite-config/page.tsx)
+
+- [components/settings/SatelliteCredentialsManager.tsx](../../components/settings/SatelliteCredentialsManager.tsx)
+- [app/api/ndvi/config-status/route.ts](../../app/api/ndvi/config-status/route.ts) · `GET`
+- Dati da seguire — Configurazione server e risposta del provider Sentinel.
+
+Controlla ruolo e risposta del servizio di stato prima di provare la connessione. Non riportare credenziali nei verbali.
+
+<a id="m09"></a>
+
+## [09 NDVI satellitare](09-ndvi.md)
+
+**Acquisizione e storico Sentinel** · [Pagina /app/ndvi](../../app/app/ndvi/page.tsx)
+
+- [components/ndvi/NDVIDashboard.tsx](../../components/ndvi/NDVIDashboard.tsx)
+- [services/ndviSatelliteService.ts](../../services/ndviSatelliteService.ts) · `fetchSentinelHubData`, `getLatestNDVI`, `getNDVITrend`
+- Dati da seguire — ndvi_data_cache e API Sentinel.
+
+Se l’immagine è vecchia confronta data di acquisizione, geometria e cache. Verifica prima la connessione della scheda 08.
+
+<a id="m10"></a>
+
+## [10 Prescription Maps](10-prescription-maps.md)
+
+**Revisioni, zone ed esportazioni** · [Pagina /app/prescription-maps](../../app/app/prescription-maps/page.tsx)
+
+- [components/prescription/PrescriptionMapsDashboard.tsx](../../components/prescription/PrescriptionMapsDashboard.tsx)
+- [services/prescriptionMapsService.ts](../../services/prescriptionMapsService.ts) · `getPrescriptionMaps`, `createPrescriptionMapRevision`, `getPrescriptionMapExportRecords`
+- Dati da seguire — Revisione della mappa, zone e registro esportazioni.
+
+Se le aree non coincidono confronta revisione, coordinate e unità nel file riaperto. Per il consuntivo verifica il servizio di esecuzione.
+
+<a id="m11"></a>
+
+## [11 Smart Hub](11-smart.md)
+
+**Telemetria e automazioni** · [Pagina /app/smart](../../app/app/smart/page.tsx)
+
+- [components/smart/IntegratedSmartHub.tsx](../../components/smart/IntegratedSmartHub.tsx)
+- [services/sensorDataService.ts](../../services/sensorDataService.ts) · `saveSensorReading`, `getLatestSensorReading`
+- Dati da seguire — sensor_readings, garden_zones e dispositivo associato.
+
+Se manca la misura verifica dispositivo, zona, orario e ultima lettura. Distingui conferma del comando da risposta del sensore.
+
+## Percorsi trasversali
+
+| Sintomo | Percorso da controllare |
+|---|---|
+| Storno assente o saldo duplicato | [Conferma](../../components/quaderno/VoidFertilization.tsx) → [RPC e controllo delle righe](../../supabase/migrations/20261212170000_void_fertilization.sql) → [prova SQL](../../supabase/tests/void_fertilization.sql) |
+| Riga stornata nel PDF o superficie errata | [Lettura del registro](../../services/campaignNotebookService.ts) → [prospetto](../../services/basilicataMeasure10.server.ts) → [test dei profili](../../__tests__/regulatory-exports-admin/notebookPrintProfiles.test.ts) |
+| Mancano dati nel file | [Preparazione export](../../services/regulatoryExportService.server.ts) → [documento Quaderno](../../services/notebookExport.server.ts) |
+| GlobalG.A.P. incompleto | [Servizio CB/FV](../../services/globalGapCbFvService.ts) e scheda 06 |
+| Sentinel non risponde | [Test connessione](../../app/api/ndvi/test-connection/route.ts) → [richiesta scena](../../app/api/ndvi/sentinel/route.ts) |
+| Mappa diversa dal consuntivo | [Esecuzioni](../../services/prescriptionExecutionService.ts) → [test](../../__tests__/precision-hub/prescriptionExecutionService.test.ts) |
+| Automazione senza esito | [Automazione irrigua](../../services/scopeIrrigationAutomationService.ts) → [diagnostica](../../services/irrigationScopeDiagnosticsService.ts) |
+
+### Lavorazioni in sola lettura o costo incoerente
+
+Controllare il calendario in [notebookCampaign](../../services/notebookCampaign.ts) e le date del terreno in [mechanical_campaign_locks](../../supabase/migrations/20261212173000_mechanical_campaign_locks.sql). La funzione set_mechanical_campaign_lock salva gli estremi. Il trigger guard_mechanical_campaign controlla sia la data precedente sia la nuova. Per un archivio controllare invece [guard_notebook_archive](../../supabase/migrations/20261209001000_notebook_archive.sql).
+
+Per il costo confrontare work_metadata.standardCost con [mergeWorkDiary](../../lib/mechanical-work/diary.ts) e [le prove di coerenza](../../__tests__/capabilities/mechanicalWorkTruthfulness.test.ts). Per ripetere il controllo SQL usare un lavoro sintetico su terreno attivo e annata aperta nel database isolato.
+
+```sh
+psql -v work="$WORK_ID" -f supabase/tests/mechanical_campaign_locks.sql
+```
+
+## Diagnosi delle integrazioni · PR #193
+
+- Timeline e JSON — [pagina](../../app/app/diary/page.tsx), [filtri e storico](../../components/diary/UnifiedTimelineDiary.tsx), [lettura](../../services/operationalDiaryService.ts). Confrontare gli ID visibili. Il dataset del Diario Automatico usa invece daily_diary_entries.
+- Evidenze — [gestore PDF](../../components/certifications/CertificationDocuments.tsx), [API](../../app/api/quaderno/documents/route.ts), notebook_documents e bucket privato notebook-private. Controllare terreno, riferimento certification/, campagna e supersedes. [Scheda BIO](../../services/bioCertificationService.ts) usa bio_certifications.
+- Export — per un errore 503 controllare le migrazioni 20261211123000 e 20261211124000. Per gli storni eseguire il [test multiprodotto](../../supabase/tests/multiproduct_fertilization.sql) sul database isolato.
+- Satellite — [stato](../../components/ndvi/SentinelHubStatus.tsx). Distinguere coordinate mancanti, permesso negato e risposta del provider.
+- [Smart Planner](../../components/planner/SmartPlanner.tsx) — una chiave UUID per finestra, garden_tasks.title e metadata.plannerOperation. In caso di conflitto si confrontano id, terreno, giorno e dati della proposta. [Lettura Supabase](../../packages/storage-cloud/SupabaseStorageProvider.ts) e [calendario](../../components/CalendarAlmanac.tsx) usano la stessa riga.
+
+Il [pannello suggerimenti](../../components/planner/tabs/PlannerAISuggestions.tsx) richiede errori espliciti da collaborativeAIService. La [revisione](../../components/planner/PlannerSuggestionTaskDialog.tsx) richiama [accept_planner_suggestion](../../supabase/migrations/20261118211000_atomic_planner_suggestion_tasks.sql). Verifica con [rollback e ritentativo](../../supabase/tests/planner_batch_retry.sql) su terreno isolato.
+
+[Unità produttive](../../components/quaderno/ProductionUnitCycles.tsx) salva declarativeParcel nei campi del ciclo. [Stampe Basilicata](../../services/basilicataMeasure10.server.ts) associa il ciclo valido alla data della fertilizzazione e controlla notebook_documents.reference per SQNPI. [Confronto regionale](../COLLAUDO-MODULI.md).
+
+- [Metriche geografiche](../../lib/prescription/zoneMetrics.ts) — controllo degli anelli, superficie sferica con fori e verifica di sovrapposizione prima di generare o revisionare. [Anteprima](../../components/prescription/MapPreviewModal.tsx) e [GeoJSON](../../services/geoExportService.ts) condividono il calcolo della quantità. Controlli applicativi, non vincoli sulle scritture SQL dirette.
+- [Statistiche Sentinel](../../app/api/ndvi/sentinel/route.ts) — errori sintetici senza testo grezzo del provider. [Parser](../../services/ndviProvenanceService.ts) e [storico](../../services/ndviSatelliteService.ts) distinguono assenza e zero. Verificare anche la data di acquisizione.
+
+Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwright](../../scripts/audit/module-layout.mjs). Le schede di Lavorazioni, Diario, Nutrizione e Planner si dispongono su più righe alle larghezze ridotte. Per i pulsanti dei pannelli controllare anche DiaryPlannerIntegration, ProfessionalNutritionDashboard, CertificationsDashboard e SmartPlanner.
+
+### Diagnosi locale dei cinque moduli
+
+- [Irrigazione](../../components/irrigation/ProfessionalIrrigationDashboard.tsx) e [mappe](../../components/prescription/PrescriptionMapsDashboard.tsx) usano comandi su più righe. Verifica le larghezze con integrationPages in module-layout.mjs.
+- [Autenticazione satellite](../../services/copernicusAuth.server.ts) invalida il token alla verifica forzata. [Verifica](../../services/satelliteConnectionTest.server.ts) distingue credentials_rejected dagli errori di rete.
+- [NDVI](../../app/api/ndvi/sentinel/route.ts) usa la maschera v3. Controlla dataMask prima di interpretare lo zero. [Efficacia](../../services/prescriptionAgronomicIntelligenceService.ts) esclude unknown dalla classifica.
+- [Comandi Smart Hub](../../app/api/iot/devices/command/commandHandler.ts) restituisce 409 per chiave incompatibile o comando già fallito. Controllare commandId e stato prima di un nuovo invio.
+
+### Attivazione account e collegamento IoT
+
+[Guida satellite](../../components/ndvi/SatelliteActivation.tsx) usata da ricerca, NDVI, introduzione mappe e configurazione. Il [menu](../../app/api/auth/capabilities/route.ts) verifica la presenza della stessa coppia SH_CLIENT_ID e SH_CLIENT_SECRET usata dalla lettura. Il test di connessione verifica il client separatamente.
+
+1. In [Smart Hub](../../components/smart/IntegratedSmartHub.tsx) associare identificativo univoco e zona. Configurare IOT_DEVICE_TOKENS_JSON sul server come dizionario tra identificativo inviato e token dedicato.
+2. Il gateway invia POST HTTPS a /api/iot/devices/telemetry con x-device-token, externalDeviceId e telemetry. In telemetry fornire source sensor_gateway, recordedAt UTC ISO, sessionLiters e units.sessionLiters uguale a L per il volume. [Handler](../../app/api/iot/devices/telemetry/handlers.ts). Non usare /api/iot/telemetry per la ricezione.
+3. Per il verso opposto [ThingsboardService](../../services/thingsboardService.ts) usa THINGSBOARD_URL e THINGSBOARD_ACCESS_TOKEN del servizio per pubblicare attributi. Configurare sul lato ThingsBoard un inoltro verso il dispositivo identificato da targetDeviceId. Il dispositivo o gateway deve restituire commandId e lastConfirmedValveState osservato con orario coerente. Non copiare lo stato richiesto come conferma.
+4. Senza hardware eseguire `NODE_OPTIONS=--conditions=react-server ./node_modules/.bin/tsx --test __tests__/precision-hub/{telemetryRoute,commandRoute}.test.ts`. Archivio in memoria e trasporto simulato. Il test non verifica l’inoltro ThingsBoard, il cablaggio o il flusso fisico.

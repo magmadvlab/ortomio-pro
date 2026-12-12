@@ -1,5 +1,6 @@
 'use client'
 
+import SatelliteActivation from '@/components/ndvi/SatelliteActivation'
 import dynamic from 'next/dynamic'
 import { useGarden } from '@/packages/core/hooks/useGarden'
 
@@ -32,7 +33,7 @@ export default function NDVIPage() {
     <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">🛰️ NDVI Satellitare</h1>
-        <p className="text-gray-600 mt-1">Monitoraggio satellitare della vegetazione</p>
+        <SatelliteActivation />
       </div>
       <NDVIDashboard garden={activeGarden} />
     </div>

@@ -261,6 +261,7 @@ export interface CoverageConfiguration {
 }
 
 export interface IrrigationLog {
+  completed?: boolean
   id: string
   zoneId: string
   systemId?: string

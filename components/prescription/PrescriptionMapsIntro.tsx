@@ -3,6 +3,7 @@
  * Guida introduttiva alle mappe prescrizione
  */
 
+import SatelliteActivation from '@/components/ndvi/SatelliteActivation'
 import React, { useState } from 'react';
 import { Map, Target, Zap, TrendingDown, DollarSign, Leaf, CheckCircle, ArrowRight, X, Info } from 'lucide-react';
 
@@ -145,9 +146,7 @@ const PrescriptionMapsIntro: React.FC<PrescriptionMapsIntroProps> = ({ onClose, 
               </div>
               <div>
                 <h4 className="font-semibold text-gray-900 mb-1">Dati NDVI Satellitari</h4>
-                <p className="text-sm text-gray-600">
-                  Immagini Sentinel-2 per valutare la salute della vegetazione
-                </p>
+                <SatelliteActivation />
               </div>
             </div>
 
@@ -285,7 +284,7 @@ const PrescriptionMapsIntro: React.FC<PrescriptionMapsIntroProps> = ({ onClose, 
             </div>
           </div>
           <button
-            onClick={onClose}
+            aria-label="Chiudi introduzione" onClick={onClose}
             className="text-gray-400 hover:text-gray-600 p-2"
           >
             <X size={24} />

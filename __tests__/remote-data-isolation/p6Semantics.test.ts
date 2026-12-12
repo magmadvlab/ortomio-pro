@@ -72,3 +72,13 @@ test('P6 migration provides provenance and atomic map-zone persistence', () => {
   assert.match(sql, /create_prescription_map_atomic/)
   assert.match(sql, /jsonb_array_elements\(p_zones\)/)
 })
+
+test('NDVI distingue lo zero misurato da pixel assenti o conteggi incoerenti',()=>{
+  const read=(noDataCount?:number)=>parseLatestSentinelNDVI({data:[{
+    interval:{from:'2026-07-01',to:'2026-07-02'},
+    outputs:{ndvi:{bands:{B0:{stats:{sampleCount:100,noDataCount,mean:0,min:-0.2,max:0.2}}}}}
+  }]})
+  for(const count of [undefined,100,101,-1,0.5])assert.equal(read(count),null)
+  assert.equal(read(20)?.stats.mean,0)
+  assert.equal(read(20)?.validPixelPercent,80)
+})

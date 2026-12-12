@@ -62,9 +62,9 @@ export class OperationalDiaryService {
     })
   }
 
-  async getEntries(gardenId: string, filters?: { type?: DiaryEvent['type']; category?: DiaryEvent['category']; dateRange?: { start: string; end: string }; tags?: string[]; verified?: boolean }): Promise<DiaryEvent[]> {
+  async getEntries(gardenId: string, filters?: { includeVoided?: boolean; type?: DiaryEvent['type']; category?: DiaryEvent['category']; dateRange?: { start: string; end: string }; tags?: string[]; verified?: boolean }): Promise<DiaryEvent[]> {
     const read = this.require('getDiaryEvents')
-    const entries = await read(gardenId, { type: filters?.type, category: filters?.category, dateFrom: filters?.dateRange?.start, dateTo: filters?.dateRange?.end })
+    const entries = await read(gardenId, { includeVoided: filters?.includeVoided, type: filters?.type, category: filters?.category, dateFrom: filters?.dateRange?.start, dateTo: filters?.dateRange?.end })
     return entries.filter(entry => {
       if (filters?.verified !== undefined && entry.verified !== filters.verified) return false
       if (filters?.tags?.length && !filters.tags.some(tag => entry.tags?.includes(tag))) return false

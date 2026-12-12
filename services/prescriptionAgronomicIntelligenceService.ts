@@ -399,7 +399,7 @@ export function buildPrescriptionAgronomicIntelligenceSummary(
     inferOperationalContextTagsFromProfile(resolvedAgronomicProfile?.profile)
   )
 
-  const sortedZones = [...efficacySummary.zoneScores].sort((left, right) => right.efficacyScore - left.efficacyScore)
+  const sortedZones = efficacySummary.zoneScores.filter(zone => zone.efficacyStatus !== 'unknown').sort((left, right) => right.efficacyScore - left.efficacyScore)
   const bestZone = sortedZones[0]
   const worstZone = [...sortedZones].reverse()[0]
 
@@ -410,6 +410,11 @@ export function buildPrescriptionAgronomicIntelligenceSummary(
     const environmentalSummary = environmentalSummariesByZone?.[zone.zoneId]
     const persistentDeficit = hasPersistentEnvironmentalDeficit(environmentalSummary)
     const persistentHumidity = hasPersistentEnvironmentalHumidity(environmentalSummary)
+
+    if ((!variance || variance.varianceStatus === 'pending') &&
+        (!outcome || outcome.outcomeStatus === 'no_data') &&
+        zone.microclimateStatus === 'no_data' && zone.soilResponseStatus === 'no_data' &&
+        !persistentDeficit && !persistentHumidity) continue
 
     if (zone.soilResponseStatus === 'poor') {
       recommendations.push({
@@ -758,7 +763,7 @@ export function buildPrescriptionAgronomicIntelligenceSummary(
     })
   }
 
-  if ((efficacySummary.averageEfficacyScore ?? 0) < 60) {
+  if (sortedZones.length && efficacySummary.averageEfficacyScore < 60) {
     recommendations.push({
       id: `map:${prescriptionMap.id}`,
       severity: 'high',

@@ -62,3 +62,15 @@ Premi **Avvia timer** quando apri l’acqua. Il timer non aziona l’impianto. A
 Per il bilancio da meteo puoi correggere la percentuale di pioggia efficace e inserire una riserva in millimetri disponibile prima del periodo. Lascia vuota la riserva se è ignota. Una lettura successiva alle irrigazioni considerate richiede un calcolo residuo manuale per evitare una doppia sottrazione.
 
 L’acqua distribuita prima dell’impianto può avere effetto sul terreno. Non è attribuita alle nuove piante. I litri di una zona esclusiva possono contribuire al turno del filare. Se nel periodo risultano irrigazioni territoriali senza ripartizione verificabile, controlla il perimetro e indica i millimetri residui prima di avviare il timer.
+
+## Irrigazione · verifica dei dati
+
+Verifica separatamente i litri pianificati e quelli confermati. Per esempio, con 120 L previsti e 108 L confermati il consuntivo è 108 L. Per stabilire se il volume sia stato misurato controlla anche la fonte del dato.
+
+## Verifica operativa · dicembre 2026
+
+Dopo la conferma manuale confronta i litri effettivi con quelli previsti. Se una seconda scheda segnala un duplicato, riapri il piano e verifica la singola esecuzione. La registrazione manuale non misura il flusso della valvola.
+
+## Verifica dei risultati
+
+Sugli schermi stretti cerca Aggiorna sotto il titolo della dashboard. Confronta i litri confermati con quelli previsti e verifica la lettura del sensore separatamente.

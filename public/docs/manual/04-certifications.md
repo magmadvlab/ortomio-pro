@@ -30,6 +30,10 @@ Un punteggio, “ready” o “readiness” rappresenta lo stato di preparazione
 
 Aggiorna il dossier quando cambia un documento, viene registrata una nuova operazione o emerge una non conformità. Prima di condividere un export verifica completezza, correttezza e perimetro con chi lo utilizzerà.
 
-## Limiti attuali
+## Verifica operativa · dicembre 2026
 
-Il modulo è beta. Il biologico dispone di un percorso di salvataggio; GlobalG.A.P. è un’area di lavoro parziale; SQNPI e GRASP sono schede informative o da completare. Non interpretare una voce presente nel menu come un processo certificativo completo.
+Per BIO, GlobalG.A.P., SQNPI e GRASP seleziona il terreno e lo schema, indica campagna, titolo e validità e carica il PDF privato (massimo 4 MB). Per il rinnovo seleziona il documento precedente nella stessa campagna. Riapri le due versioni e verifica le scadenze. Il punteggio BIO è un indicatore interno. Il salvataggio richiede azienda e organismo di controllo.
+
+## Schermi piccoli
+
+Su schermi stretti lo stato può comparire sotto il nome della certificazione.

@@ -610,7 +610,7 @@ class AdvancedNutritionService {
       return data?.map(this.mapInventoryFromDatabase) || []
     } catch (error) {
       console.error('Error fetching product inventory:', error)
-      return []
+      throw error
     }
   }
 
@@ -626,56 +626,6 @@ class AdvancedNutritionService {
     } catch (error) {
       console.error('Error fetching low stock products:', error)
       return []
-    }
-  }
-
-  async updateProductStock(productId: string, quantity: number, movementType: 'purchase' | 'usage' | 'waste' | 'adjustment', notes?: string): Promise<void> {
-    try {
-      const supabase = requireNutritionSupabaseClient()
-      
-      // Get current user ID
-      const { data: { user } } = await supabase.auth.getUser()
-      
-      // Get current inventory
-      const { data: inventory } = await supabase
-        .from('product_inventory')
-        .select('*')
-        .eq('product_id', productId)
-        .single()
-
-      if (!inventory) throw new Error('Product not found in inventory')
-
-      // Calculate new stock
-      let newStock = inventory.current_stock
-      if (movementType === 'purchase' || movementType === 'adjustment') {
-        newStock += quantity
-      } else {
-        newStock -= quantity
-      }
-
-      // Update inventory
-      await supabase
-        .from('product_inventory')
-        .update({ current_stock: Math.max(0, newStock) })
-        .eq('product_id', productId)
-
-      // Record stock movement
-      await supabase
-        .from('stock_movements')
-        .insert([{
-          product_id: productId,
-          garden_id: inventory.garden_id,
-          movement_type: movementType,
-          quantity: quantity,
-          unit: inventory.stock_unit,
-          date: new Date().toISOString().split('T')[0],
-          notes: notes,
-          operator_id: user?.id
-        }])
-
-    } catch (error) {
-      console.error('Error updating product stock:', error)
-      throw error
     }
   }
 
@@ -705,7 +655,7 @@ class AdvancedNutritionService {
       }))
     } catch (error) {
       console.error('Error fetching stock movements:', error)
-      return []
+      throw error
     }
   }
 

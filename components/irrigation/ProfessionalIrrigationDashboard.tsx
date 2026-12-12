@@ -162,7 +162,7 @@ export default function ProfessionalIrrigationDashboard({
   return (
     <div className="space-y-6">
       {/* Header with Refresh */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
             <Droplets className="text-blue-500" size={28} />
@@ -285,7 +285,7 @@ export default function ProfessionalIrrigationDashboard({
                 <div key={log.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-3">
                     <div className={`w-2 h-2 rounded-full ${
-                      log.endTime ? 'bg-green-500' : 'bg-blue-500'
+                      (log.completed ?? Boolean(log.endTime)) ? 'bg-green-500' : 'bg-blue-500'
                     }`} />
                     <div>
                       <p className="font-medium text-gray-900">
@@ -300,9 +300,9 @@ export default function ProfessionalIrrigationDashboard({
                     </div>
                   </div>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    log.endTime ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+                    (log.completed ?? Boolean(log.endTime)) ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
                   }`}>
-                    {log.endTime ? 'Completata' : 'In Corso'}
+                    {(log.completed ?? Boolean(log.endTime)) ? 'Completata' : 'In Corso'}
                   </span>
                 </div>
               ))}

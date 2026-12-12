@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
       tier: 'PRO',
       providers: {
         supabase: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
-        sentinel: Boolean((process.env.SENTINEL_HUB_CLIENT_ID || process.env.SH_CLIENT_ID) && (process.env.SENTINEL_HUB_CLIENT_SECRET || process.env.SH_CLIENT_SECRET)),
+        sentinel: Boolean(process.env.SH_CLIENT_ID && process.env.SH_CLIENT_SECRET),
         thingsboard: Boolean(process.env.THINGSBOARD_URL && (process.env.THINGSBOARD_TOKEN || process.env.THINGSBOARD_ACCESS_TOKEN || process.env.THINGSBOARD_USERNAME)),
       },
       schema: {

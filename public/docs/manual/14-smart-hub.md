@@ -38,3 +38,23 @@ Se manca una conferma, il sensore è vecchio o la posizione non coincide, chiari
 ## Simulazioni e limiti
 
 **Dispositivi demo** e risultati simulati non rappresentano apparati reali. Non usarli nei registri come prova dell’esecuzione. Il modulo è beta: automazioni, provider e conferme fisiche richiedono verifica operativa, anche se l’interfaccia consente una configurazione.
+
+## Smart Hub · verifica dei dati
+
+Se un dispositivo non risponde controlla l’ultima lettura e l’associazione con la zona prima di ripetere il comando. Un dispositivo demo non conferma il funzionamento dell’impianto reale.
+
+## Verifica operativa · dicembre 2026
+
+Una conferma a video da sola non prova l’esecuzione fisica. Confronta identificativo, orario, misura e unità con il dispositivo. Il collaudo su banco resta aperto.
+
+## Verifica dei risultati
+
+Se un invio fallisce o scade, ripetere la stessa richiesta non aziona nuovamente la valvola. Controlla la telemetria prima di decidere se inviare un nuovo comando. La conferma richiede una risposta del dispositivo.
+
+## Quale account serve
+
+- **Manuale / locale**. Puoi registrare il dispositivo senza un account esterno. Per le misure automatiche serve un dispositivo o un gateway configurato dal tecnico.
+- **ThingsBoard**. Chiedi al tecnico di registrare il dispositivo nell’account del servizio, configurare il collegamento e comunicarti il Device ID. Inserisci solo l’identificativo, scegli la zona e verifica l’ultima misura. Per le valvole serve anche l’inoltro dei comandi e la risposta dal campo.
+- **Tuya**. Usa l’identificativo fornito da chi gestisce l’account Tuya. L’associazione registra il dispositivo. Non abilita comandi remoti Tuya o letture automatiche.
+
+Se i dati non arrivano, comunica al tecnico nome del terreno, identificativo e ora dell’ultima misura. Non inviare password o token.

@@ -16,7 +16,7 @@ import { planClient } from './PlanList'
 import { control, primary, secondary } from './FarmProfileForm'
 
 const groups = [
-  ['Descrizione', [['name','Nome dell’unità produttiva'],['code','Codice identificativo'],['crop','Coltura'],['variety','Varietà / Clone'],['status','Stato produttivo'],['structures','Strutture a supporto']]],
+  ['Descrizione', [['name','Nome dell’unità produttiva'],['code','Codice identificativo'],['declarativeParcel','Parcella dichiarativa'],['crop','Coltura'],['variety','Varietà / Clone'],['status','Stato produttivo'],['structures','Strutture a supporto']]],
   ['Periodo di coltivazione', [['start','Inizio coltivazione'],['planting','Impianto'],['end','Fine coltivazione']]],
   ['Ciclo produttivo', [['flowerStart','Inizio fioritura'],['flowerEnd','Fine fioritura'],['harvest','Prima raccolta prevista']]],
   ['Protocolli e destinazione', [['region','Regione di riferimento'],['nitrates','Zona nitrati'],['natura','Classificazione Natura 2000'],['destination','Sede di conferimento (vuoto per autoconsumo / vendita diretta)']]],

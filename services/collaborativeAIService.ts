@@ -54,7 +54,8 @@ class CollaborativeAIService {
    */
   async getSuggestions(
     userId: string,
-    filter?: SuggestionFilter
+    filter?: SuggestionFilter,
+    propagateError = false
   ): Promise<AISuggestion[]> {
     try {
       let query = this.getClient()
@@ -89,6 +90,7 @@ class CollaborativeAIService {
       return data || []
     } catch (error) {
       logServiceError(error, 'COLLABORATIVE_AI_GET_SUGGESTIONS', { userId, gardenId: filter?.gardenId ?? undefined })
+      if (propagateError) throw error
       return []
     }
   }

@@ -11,7 +11,7 @@ function setup() {
 function evaluatePixel(sample) {
   const cloud = sample.SCL === 3 || sample.SCL === 8 || sample.SCL === 9 || sample.SCL === 10 || sample.SCL === 11;
   const denominator = sample.B08 + sample.B04;
-  const valid = sample.dataMask === 1 && !cloud && sample.SCL !== 6 && denominator !== 0;
+  const valid = sample.dataMask === 1 && !cloud && sample.SCL >= 2 && sample.SCL !== 6 && sample.SCL <= 11 && Number.isFinite(denominator) && denominator !== 0;
   return { ndvi: [valid ? (sample.B08 - sample.B04) / denominator : 0], dataMask: [valid ? 1 : 0] };
 }`
 
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       cloud_cover_filter_max: cloudCoverage, user_id: user.id,
     }
     const { error: persistenceError } = await supabase.from('ndvi_data_cache').upsert(persistence, { onConflict: 'garden_id,latitude,longitude,data_date' })
-    if (persistenceError) throw new Error(`ndvi_persistence_failed:${persistenceError.message}`)
+    if (persistenceError) return NextResponse.json({status:'unavailable', error:'ndvi_persistence_failed'}, {status:500})
     return NextResponse.json({
       success: qualityStatus !== 'rejected', status: qualityStatus === 'rejected' ? 'insufficient_data' : 'available',
       sourceKind: 'real', provider: 'sentinel-hub', algorithmVersion: NDVI_ALGORITHM_VERSION,
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const access = accessErrorResponse(error)
     if (access) return access
-    console.error('NDVI statistics failed:', error)
-    return NextResponse.json({ status: 'unavailable', sourceKind: 'fallback', error: error instanceof Error ? error.message : 'ndvi_failed' }, { status: 500 })
+    console.error('NDVI statistics failed')
+    return NextResponse.json({ status: 'unavailable', sourceKind: 'fallback', error: 'ndvi_failed' }, { status: 500 })
   }
 }

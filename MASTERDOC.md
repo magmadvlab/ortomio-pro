@@ -67,6 +67,18 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 4. dove l'utente vede il risultato;
 5. dove il sistema lo salva o lo riusa.
 
+## 0.4 Completamento degli undici moduli · 12 dicembre 2026
+
+Il [piano master](docs/moduli/README.md) collega le specifiche e i risultati per modulo. Il [manuale tecnico per funzione](docs/moduli/FUNZIONI.md) associa i percorsi alle pagine, ai servizi, ai dati e alle prove. Per il dettaglio delle sessioni consultare il [verbale](docs/COLLAUDO-MODULI.md).
+
+Nel ramo della PR #193 sono stati verificati localmente il collegamento tra lavorazioni e Diario, il consuntivo irriguo, le giacenze condivise e lo storno singolo con rilettura e stampa SRA01. La migrazione 20261212170000 è stata provata sul database isolato. Il passaggio a Stable richiede le prove residue nelle singole schede. Le sezioni storiche successive descrivono le rispettive baseline.
+
+**Lavorazioni · 2c598ecc** — Completate le sei verifiche locali della [scheda 01](docs/moduli/01-mechanical.md). La chiusura esplicita per terreno protegge solo il registro delle lavorazioni. Richiede le migrazioni 20261211150000 e 20261212173000. Il Diario legge anche il costo e distingue zero da valore assente. Restano aperte preview e verifica della versione distribuita.
+
+### Collaudo dei moduli · PR #193
+
+Il [piano master](docs/moduli/README.md) distingue prove locali e rilascio. Il [verbale](docs/COLLAUDO-MODULI.md) registra prove di persistenza, storni, esportazioni e isolamento. La Timeline esporta le righe filtrate in JSON. I quattro percorsi di certificazione condividono ora un archivio PDF privato con rinnovo. Restano da verificare la preview, i modelli regionali, il pianificatore, le mappe e i dispositivi fisici.
+
 ## 0.3 Riuso tra colture e campagne · verifica locale del 12 dicembre 2026
 
 [Diagnosi iniziale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) · [Piano P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md) · [Collaudo e ripristino](docs/superpowers/reports/2026-12-12-riuso-stagioni-collaudo.md).
@@ -3155,3 +3167,27 @@ Limiti residui:
 - drone e blockchain esclusivamente simulati.
 
 La successiva decisione di rilascio deve basarsi sull'endpoint Admin di readiness e su evidenze esterne, non sulla sola presenza del codice.
+
+### Planner · PR #193 · 12 dicembre 2026
+
+Il Planner distingue gli errori dall’assenza di suggerimenti. Il gruppo di semine viene salvato in una transazione. Verificati in locale il recupero degli identificativi e la rilettura in seconda sessione con dati sintetici. Valutazione del generatore esterno e preview restano distinte.
+
+### Stampe Basilicata · PR #193
+
+Il confronto 05.5 è nel [verbale](docs/COLLAUDO-MODULI.md). Aggiornati i riferimenti alle annualità, l’associazione SQNPI e i dati di appezzamento del registro fertilizzazioni. Restano prospetti di consultazione.
+
+### Mappe e NDVI · PR #193 · 12 dicembre 2026
+
+Le nuove mappe usano la superficie del poligono su sfera. Le revisioni ricalcolano l’area. Anteprima e GeoJSON riportano le quantità con unità compatibili. Il test locale 10.2–10.3 è sintetico. Restano aperti il confronto con Sentinel e i test di campo del dispositivo.
+
+### Controllo locale del menu · PR #193
+
+Lavorazioni, Diario, Nutrizione, Export, Certificazioni e Planner verificati in Chrome su quattro larghezze. Confrontati 42 record su nove tabelle da due sessioni e controllato il diniego a un profilo estraneo. Dettagli nel [verbale](docs/COLLAUDO-MODULI.md). Invariati i criteri di rilascio.
+
+## Verifica locale del 12 dicembre 2026 · PR #193
+
+Irrigazione e Prescription Maps adattate agli schermi stretti. Verifica satellite con invalidazione della cache, maschera NDVI v3 e classificazione limitata alle zone valutate. Smart Hub distingue i duplicati falliti dalle conferme. Restano da verificare provider, scena reale, banco e preview. Vedi [piano](docs/moduli/README.md) e [verbale](docs/COLLAUDO-MODULI.md).
+
+### Account esterni e gateway · PR #193
+
+Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configurazione e nell’introduzione alle mappe. Smart Hub spiega i requisiti per provider. [Collegamento e test virtuale](docs/moduli/FUNZIONI.md#attivazione-account-e-collegamento-iot).

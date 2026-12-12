@@ -154,8 +154,9 @@ export class NDVISatelliteService {
       const daily = new Map<string, number[]>();
       for (const row of data || []) {
         const date = String(row.data_date);
+        if (row.ndvi_value == null || !String(row.ndvi_value).trim()) continue;
         const value = Number(row.ndvi_value);
-        if (!Number.isFinite(value)) continue;
+        if (!Number.isFinite(value) || Math.abs(value)>1) continue;
         daily.set(date, [...(daily.get(date) || []), value]);
       }
 

@@ -106,30 +106,6 @@ export default function PlannerPage() {
     setTasks(updatedTasks)
   }
 
-  const handleTasksUpdate = async (updatedTasks: GardenTask[]) => {
-    try {
-      // Aggiorna i task nel storage
-      for (const task of updatedTasks) {
-        const existingTask = tasks.find(t => t.id === task.id)
-        if (!existingTask) {
-          // Nuovo task - rimuovi l'id per createTask
-          const taskWithoutId: Omit<GardenTask, 'id'> & { id?: string } = { ...task }
-          delete taskWithoutId.id
-          await storageProvider.createTask(taskWithoutId)
-        } else {
-          // Task esistente - usa updateTask
-          const normalizedTask = normalizeCompletedTask(task, existingTask)
-          await storageProvider.updateTask(task.id, normalizedTask)
-          await finalizeTaskOutcomeIfNeeded(existingTask, normalizedTask)
-        }
-      }
-      const refreshedTasks = await storageProvider.getTasks()
-      setTasks(refreshedTasks)
-    } catch (error) {
-      console.error('Error updating tasks:', error)
-    }
-  }
-
   // Genera dati timeline basati sui task reali
   const generateTimelineData = () => {
     if (!tasks || tasks.length === 0) return []
@@ -231,7 +207,7 @@ export default function PlannerPage() {
       <div className="bg-white border-b border-gray-200 mb-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Desktop: Single row */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden md:flex flex-wrap gap-x-4">
             {plannerTabs.map((tab) => {
               const Icon = tab.icon
               return (
@@ -256,10 +232,10 @@ export default function PlannerPage() {
             })}
           </nav>
 
-          {/* Mobile: Two rows */}
+          {/* Mobile: tab groups */}
           <div className="md:hidden">
             {/* First row - Main tabs */}
-            <nav className="flex space-x-4 border-b border-gray-100">
+            <nav className="grid grid-cols-2 gap-x-1 sm:grid-cols-4 border-b border-gray-100">
               {plannerTabs.slice(0, 4).map((tab) => {
                 const Icon = tab.icon
                 return (
@@ -285,7 +261,7 @@ export default function PlannerPage() {
             </nav>
 
             {/* Second row - Additional tabs */}
-            <nav className="flex space-x-4">
+            <nav className="grid grid-cols-2 gap-x-1 sm:grid-cols-4">
               {plannerTabs.slice(4).map((tab) => {
                 const Icon = tab.icon
                 return (
@@ -325,16 +301,25 @@ export default function PlannerPage() {
               }
             }}
           />
-          <SmartPlanner 
+          <SmartPlanner
+            key={selectedGarden.id}
             garden={selectedGarden}
-            tasks={tasks}
-            onTasksUpdate={handleTasksUpdate}
+            tasks={tasks.filter(task => task.gardenId === selectedGarden.id)}
+            onRefresh={async () => setTasks(await storageProvider.getTasks())}
+            onTasksUpdate={async updated => {
+              for (const task of updated) {
+                if (task.gardenId === selectedGarden.id && tasks.some(old => old.id === task.id && old !== task)) {
+                  await persistTaskUpdate(task)
+                }
+              }
+            }}
           />
         </div>
       )}
 
       {activeTab === 'ai-suggestions' && (
         <PlannerAISuggestions
+          key={selectedGarden.id}
           garden={selectedGarden}
           tasks={tasks}
           onTasksCreated={async () => {

@@ -37,3 +37,17 @@ Per il riepilogo generato consulta [Diario automatico](./35-automated-diary.md).
 Usa il Diario per ripercorrere la giornata. Nel [Quaderno di campagna](./47-quaderno-campagna.md) puoi invece verificare i lavori per orto, anno e appezzamento. Se hai appena confermato un trattamento, premi **Aggiorna quaderno** e cerca la riga in **Trattamenti** prima di inserirla di nuovo.
 
 Per correggere una registrazione o conservarne il motivo di annullamento, segui la procedura [Rettificare o annullare](./47-quaderno-campagna.md#rettificare-o-annullare).
+
+## Diario operativo · verifica dei dati
+
+Per correggere una lavorazione mostrata nella cronologia apri la voce di origine. Quando confronti il Diario con un file esportato verifica periodo e tipo di voce. Le note manuali e i lavori importati provengono da registri diversi.
+
+Nel **Registro eventi** una lavorazione riporta superficie, durata, operatore e costo quando disponibili. Un costo pari a zero è visibile, mentre un costo mancante viene omesso. Se la lavorazione viene eliminata, alla riapertura del Diario scompare anche la voce derivata.
+
+## Verifica operativa · dicembre 2026
+
+Nella Timeline scegli terreno, categoria e periodo. Le finestre di 7, 30 o 90 giorni includono oggi nel fuso di Roma. Il JSON segue le righe visibili. Le note annullate restano consultabili nello storico e sono escluse dal file. Il Diario Automatico è una vista distinta.
+
+## Schermi piccoli
+
+Su smartphone il selettore del terreno può comparire sotto il titolo. Controlla il terreno prima di inserire una nota.

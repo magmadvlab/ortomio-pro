@@ -3,6 +3,7 @@
  * Dashboard principale per gestione certificazioni
  */
 
+import { CertificationDocuments } from './CertificationDocuments'
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Shield, Leaf, Award, FileText, TrendingUp, CheckCircle } from 'lucide-react';
 import GlobalGapDashboard from '../compliance/GlobalGapDashboard';
@@ -105,7 +106,7 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
       id: 'sqnpi',
       name: 'SQNPI',
       description: 'Sistema Qualità Nazionale Produzione Integrata',
-      maturityLabel: 'Tab informativa / backlog',
+      maturityLabel: 'Archivio documenti',
       icon: Award,
       color: 'purple',
       progress: 0,
@@ -116,7 +117,7 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
       id: 'grasp',
       name: 'GRASP',
       description: 'Risk Assessment on Social Practice',
-      maturityLabel: 'Tab informativa / backlog',
+      maturityLabel: 'Archivio documenti',
       icon: FileText,
       color: 'orange',
       progress: 0,
@@ -239,9 +240,9 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
           <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-purple-600">Progresso Medio</p>
+                <p className="text-sm text-purple-600">Media BIO e GlobalG.A.P.</p>
                 <p className="text-2xl font-bold text-purple-700">
-                  {Math.round(certifications.reduce((acc, c) => acc + c.progress, 0) / certifications.length)}%
+                  {Math.round(certifications.filter(c=>c.id==='bio'||c.id==='globalgap').reduce((acc, c) => acc + c.progress, 0) / 2)}%
                 </p>
               </div>
               <TrendingUp className="h-8 w-8 text-purple-600" />
@@ -276,6 +277,7 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
 
         <div className="p-6">
           {/* Overview Tab */}
+          {activeTab !== 'overview' && <CertificationDocuments key={gardenId+activeTab} garden={gardenId} scheme={activeTab}/>}
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <div>
@@ -292,7 +294,7 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
                     className={getCertificationCardClasses(cert.status)}
                     onClick={() => setActiveTab(cert.id as CertificationType)}
                   >
-                    <div className="flex items-start justify-between mb-4">
+                    <div className="flex flex-wrap gap-2 items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
                         <div className={getColorClasses(cert.color, 'bg') + ' p-3 rounded-lg'}>
                           <cert.icon className={getColorClasses(cert.color, 'text') + ' h-6 w-6'} />
@@ -303,12 +305,12 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
                           <p className="text-xs text-gray-500 mt-1">Maturità: {cert.maturityLabel}</p>
                         </div>
                       </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(cert.status)}`}>
+                      {cert.id!=="sqnpi" && cert.id!=="grasp" && <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(cert.status)}`}>
                         {getStatusText(cert.status)}
-                      </span>
+                      </span>}
                     </div>
 
-                    {/* Progress Bar */}
+                    {cert.id!=="sqnpi" && cert.id!=="grasp" &&
                     <div className="mb-4">
                       <div className="flex justify-between text-sm text-gray-600 mb-2">
                         <span>Progresso</span>
@@ -320,7 +322,7 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
                           style={{ width: `${cert.progress}%` }}
                         ></div>
                       </div>
-                    </div>
+                    </div>}
 
                     {/* Benefits */}
                     <div>
@@ -368,10 +370,10 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
             <div className="text-center py-12">
               <Award className="mx-auto h-16 w-16 text-purple-400 mb-4" />
               <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                SQNPI - Tab informativa
+                SQNPI
               </h3>
               <p className="text-gray-600 mb-4">
-                Questa sezione oggi è informativa: il workflow SQNPI operativo è in backlog.
+                Usa lo storico dei documenti per controllare i rinnovi.
               </p>
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 max-w-2xl mx-auto text-left">
                 <h4 className="font-semibold text-purple-900 mb-2">Cos'è SQNPI?</h4>
@@ -394,10 +396,10 @@ const CertificationsDashboard: React.FC<CertificationsDashboardProps> = ({ garde
             <div className="text-center py-12">
               <FileText className="mx-auto h-16 w-16 text-orange-400 mb-4" />
               <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                GRASP - Tab informativa
+                GRASP
               </h3>
               <p className="text-gray-600 mb-4">
-                Questa sezione oggi è informativa: il workflow GRASP operativo è in backlog.
+                Usa lo storico dei documenti per controllare i rinnovi.
               </p>
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 max-w-2xl mx-auto text-left">
                 <h4 className="font-semibold text-orange-900 mb-2">Cos'è GRASP?</h4>

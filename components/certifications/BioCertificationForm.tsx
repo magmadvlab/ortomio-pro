@@ -66,11 +66,11 @@ const defaultBioCertificationData: BioCertificationData = {
     usesChemicalFertilizers: false,
     usesSyntheticPesticides: false,
     usesGMO: false,
-    hasBufferZones: true,
-    bufferZoneWidth: 5,
-    hasTraceabilitySystem: true,
-    separatesOrganicConventional: true,
-    keepsProductionRecords: true,
+    hasBufferZones: false,
+    bufferZoneWidth: 0,
+    hasTraceabilitySystem: false,
+    separatesOrganicConventional: false,
+    keepsProductionRecords: false,
     lastInspectionDate: '',
     nextInspectionDate: '',
     nonConformities: '',
@@ -170,17 +170,17 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
             <Leaf className="h-8 w-8 text-green-600" />
             <div>
               <h2 className="text-xl font-bold text-gray-900">Certificazione Biologica EU 2018/848</h2>
-              <p className="text-gray-600">Compila il form per verificare la conformità</p>
+              <p className="text-gray-600">Raccogli i dati per la verifica del dossier</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-sm text-gray-600">Conformità</p>
+            <p className="text-sm text-gray-600">Indicatore interno</p>
             <p className={`text-2xl font-bold ${
               complianceScore >= 80 ? 'text-green-600' :
               complianceScore >= 60 ? 'text-yellow-600' :
               'text-red-600'
             }`}>
-              {complianceScore}%
+              {formData.companyName.trim() ? complianceScore + "%" : "—"}
             </p>
           </div>
         </div>
@@ -204,7 +204,7 @@ const BioCertificationForm: React.FC<BioCertificationFormProps> = ({
               complianceScore >= 60 ? 'bg-yellow-600' :
               'bg-red-600'
             }`}
-            style={{ width: `${complianceScore}%` }}
+            style={{ width: `${formData.companyName.trim() ? complianceScore + "%" : "0%"}` }}
           ></div>
         </div>
       </div>

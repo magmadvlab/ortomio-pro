@@ -328,6 +328,8 @@ export default function IrrigationPage() {
 
       {activeTab === 'zones' && activeGarden && (
         <IrrigationZoneManager
+          key={activeGarden.id}
+          onZonesChanged={() => void loadZones(activeGarden.id)}
           garden={activeGarden}
           onZoneSelect={(zone) => {
             setSelectedZoneId(zone.id)

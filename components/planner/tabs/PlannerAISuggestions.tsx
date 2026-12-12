@@ -33,6 +33,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
   const { user } = useAuth()
   const { storageProvider } = useStorage()
   const [suggestions, setSuggestions] = useState<AISuggestion[]>([])
+  const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [selectedSuggestion, setSelectedSuggestion] = useState<AISuggestion | null>(null)
   const [transparencyLog, setTransparencyLog] = useState<AITransparencyLog | null>(null)
@@ -49,12 +50,13 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
 
     try {
       setLoading(true)
+      setFailed(false)
       const resolvedContext = await resolveGardenContext(storageProvider, garden.id).catch(() => null)
       const suggs = await collaborativeAIService.getSuggestions(user.id, {
         statuses: ['PENDING'],
         types: PLANNING_TYPES,
         gardenId: garden.id
-      })
+      }, true)
 
       setSuggestions(
         suggs.map((suggestion) => ({
@@ -64,8 +66,9 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
             : suggestion.context,
         }))
       )
-    } catch (error) {
-      console.error('Error loading suggestions:', error)
+    } catch {
+      setFailed(true)
+      setSuggestions([])
     } finally {
       setLoading(false)
     }
@@ -162,6 +165,11 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
 
   if (!garden) return null
 
+  if (failed) return <div role="alert" className="rounded border p-4">
+    Suggerimenti non disponibili per {garden.name}. Le attività salvate restano nel calendario.
+    <button className="ml-3 underline" onClick={() => void loadSuggestions()}>Riprova</button>
+  </div>
+
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
@@ -183,7 +191,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
             <div className="flex items-center gap-3">
               <Lightbulb className="text-purple-600" size={28} />
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Suggerimenti AI per Pianificazione</h2>
+                <h2 className="text-xl font-bold text-gray-900">Suggerimenti AI per Pianificazione</h2><p>{garden.name}</p>
                 <p className="text-sm text-gray-600">Ottimizza la tua pianificazione con l'intelligenza artificiale</p>
               </div>
             </div>
@@ -290,7 +298,7 @@ export default function PlannerAISuggestions({ garden, onTasksCreated }: Planner
                       <div className="flex items-center gap-4 mb-4 text-xs text-gray-600">
                         <div className="flex items-center gap-1">
                           <TrendingUp size={14} />
-                          Confidenza: {(suggestion.confidence_score * 100).toFixed(0)}%
+                          Confidenza: {suggestion.confidence_score == null ? 'non disponibile' : Math.round(suggestion.confidence_score * 100) + '%'}
                         </div>
                         {suggestion.expected_outcomes && suggestion.expected_outcomes.length > 0 && (
                           <div>

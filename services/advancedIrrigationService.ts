@@ -79,6 +79,7 @@ interface DatabaseErrorLike {
 }
 
 interface LegacyWateringLogRow {
+  completed?: boolean
   id: string
   zone_id: string
   watered_at?: string
@@ -1776,7 +1777,7 @@ class AdvancedIrrigationService {
       zoneId: data.zone_id,
       systemId: undefined,
       startTime,
-      endTime: undefined,
+      completed: data.completed,
       plannedDurationMinutes: durationMinutes,
       actualDurationMinutes: durationMinutes,
       plannedVolumeLiters: litersApplied,

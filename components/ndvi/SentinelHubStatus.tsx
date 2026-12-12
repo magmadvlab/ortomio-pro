@@ -17,7 +17,7 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
     try {
       if (!garden.coordinates) {
         setStatus('error');
-        setErrorMessage('Coordinate del garden mancanti: impossibile richiedere un dato satellitare reale.');
+        setErrorMessage('Coordinate del terreno mancanti. impossibile richiedere un dato satellitare reale.');
         onStatusChange?.(false);
         return;
       }
@@ -42,24 +42,30 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
 
       const data = await response.json();
       
-      if (data.sourceKind !== 'real') {
-        setStatus('error');
-        setErrorMessage('Credenziali Sentinel Hub non configurate. Contatta l\'amministratore per abilitare i dati satellitari reali.');
-        onStatusChange?.(false);
-      } else if (data.status === 'available') {
+      if (response.ok && data.sourceKind === 'real' && data.status === 'available') {
         setStatus('connected');
         setErrorMessage('');
         onStatusChange?.(true);
       } else {
+        const messages = new Map([
+          ['sentinel_credentials_unavailable', 'Servizio satellitare non configurato.'],
+          ['sentinel_auth_failed', 'Autenticazione satellitare non riuscita.'],
+          ['sentinel_statistics_failed', 'Il servizio satellitare non ha restituito le statistiche.'],
+          ['no_valid_satellite_pixels', 'Nessun pixel valido nel periodo richiesto.'],
+          ['ndvi_persistence_failed', 'Impossibile salvare la misura nello storico.'],
+          ['invalid_bbox', 'Verifica le coordinate del terreno.'],
+        ])
         setStatus('error');
-        setErrorMessage(data.error || 'Errore sconosciuto');
+        setErrorMessage(messages.get(data.error) ?? (data.status === 'insufficient_data'
+          ? 'Copertura di pixel validi insufficiente. Prova un altro periodo.'
+          : 'Richiesta satellitare non riuscita. Riprova più tardi.'));
         onStatusChange?.(false);
       }
-      
+
       setLastCheck(new Date());
-    } catch (error) {
+    } catch {
       setStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Errore sconosciuto');
+      setErrorMessage('Servizio satellitare non raggiungibile.');
       setLastCheck(new Date());
       onStatusChange?.(false);
     }
@@ -95,8 +101,8 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
           color: 'text-red-600',
           bgColor: 'bg-red-50',
           borderColor: 'border-red-200',
-          label: 'Credenziali Non Configurate',
-          description: 'Configura Sentinel Hub per dati reali'
+          label: 'Dati satellitari non disponibili',
+          description: 'Controlla il dettaglio della richiesta'
         };
       default:
         return {
@@ -155,24 +161,6 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
           )}
         </div>
       </div>
-
-      {/* Info aggiuntiva per errore configurazione */}
-      {status === 'error' && (
-        <div className="mt-3 pt-3 border-t border-red-200">
-          <div className="flex items-start gap-3">
-            <Satellite className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
-            <div className="text-xs text-red-700">
-              <p className="font-medium mb-1">Configurazione Richiesta</p>
-              <p className="mb-2">Per abilitare i dati satellitari reali Sentinel-2, configura le seguenti variabili d'ambiente:</p>
-              <ul className="list-disc list-inside space-y-1 font-mono text-[10px]">
-                <li>SENTINEL_HUB_CLIENT_ID</li>
-                <li>SENTINEL_HUB_CLIENT_SECRET</li>
-              </ul>
-              <p className="mt-2">Ottieni le credenziali gratuite su: <a href="https://www.sentinel-hub.com/" target="_blank" rel="noopener noreferrer" className="underline">sentinel-hub.com</a></p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Info aggiuntiva per connessione attiva */}
       {status === 'connected' && (

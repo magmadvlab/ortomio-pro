@@ -32,7 +32,7 @@ export interface FertilizerInventoryItem {
   productType: FertilizerProduct['type'];
   category: FertilizerProduct['category'];
   quantity: number;
-  unit: 'kg' | 'L' | 'bags';
+  unit: FertilizerInventoryItemDB['unit'];
   expiryDate?: Date;
   costPerUnit?: number;
   supplier?: string;

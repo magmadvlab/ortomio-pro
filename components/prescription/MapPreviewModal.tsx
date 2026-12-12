@@ -2,18 +2,21 @@
 
 import { useState } from 'react'
 import type { PrescriptionMap } from '@/types/prescriptionMaps'
+import { quantity } from '@/lib/prescription/zoneMetrics'
 import { prescriptionPreview } from '@/lib/prescription/preview'
 import NativeDialog from '@/components/shared/NativeDialog'
 
 const COLORS = ['#166534', '#0369a1', '#a16207', '#7e22ce', '#be123c', '#0f766e']
 export default function MapPreviewModal({ map, onClose }: { map: PrescriptionMap; onClose: () => void }) {
   const [selected, setSelected] = useState<string | null>(null)
+  const total = quantity(map.zones)
   const preview = prescriptionPreview(map.zones)
   const sourceLabels: Record<string, string> = { ndviData: 'NDVI', plantLevelData: 'Piante', rowLevelData: 'Filari', soilData: 'Suolo', weatherData: 'Meteo' }
   const sources = Object.entries(map.dataSources ?? {}).filter(([, used]) => used).map(([key]) => sourceLabels[key] || key)
   const qualities = { measured: 'Misurati', mixed: 'Misure e stime', estimated: 'Stimati', insufficient: 'Dati insufficienti' }
   return <NativeDialog titleId="map-preview-title" onClose={onClose}>
     <div className="flex items-start justify-between gap-4"><div><h2 id="map-preview-title" className="text-xl font-semibold">Anteprima: {map.name}</h2><p className="mt-1 text-sm text-gray-600">{map.gardenName} · Revisione {map.versionNumber ?? 1} · {map.zones.length} zone</p></div><button autoFocus onClick={onClose} className="rounded-lg border px-3 py-2">Chiudi</button></div>
+    <p>Superficie {(map.totalAreaSqm / 10000).toLocaleString('it-IT')} ha · Quantità totale {total ? total.value.toLocaleString('it-IT') + ' ' + total.unit : 'non calcolabile'}</p>
     {preview.paths.length > 0 ? <svg viewBox="0 0 400 400" role="img" aria-label={`Geometrie delle zone di ${map.name}, Nord in alto`} className="my-5 max-h-96 w-full rounded-lg border bg-gray-50">
       <text x="380" y="16" fontSize="10" textAnchor="middle">N ↑</text>
       {preview.paths.map((zone, index) => <path key={zone.id} d={zone.path} fill={COLORS[index % COLORS.length]} fillRule="evenodd" fillOpacity={selected && selected !== zone.id ? 0.25 : 0.65} stroke={selected === zone.id ? '#111827' : '#fff'} strokeWidth={selected === zone.id ? 3 : 1}><title>{map.zones.find(item => item.id === zone.id)?.zoneName}</title></path>)}

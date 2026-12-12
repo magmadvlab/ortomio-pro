@@ -1,3 +1,4 @@
+import { measureZones, polygonArea } from '../lib/prescription/zoneMetrics'
 /**
  * Prescription Maps Service
  * Core engine per generazione mappe prescrizione precision farming
@@ -325,6 +326,8 @@ export class PrescriptionMapsService {
       throw new Error('Prescription map sorgente non trovata per creare una revisione')
     }
 
+    const zones = measureZones(overrides.zones || currentMap.zones)
+    const totalAreaSqm = zones.reduce((sum,z)=>sum+z.areaSqm,0)
     const nextVersionNumber = (currentMap.versionNumber || 1) + 1
     const rootVersionId = currentMap.rootVersionId || currentMap.id
     const baseName = currentMap.name.replace(/\s+v\d+$/i, '')
@@ -345,7 +348,12 @@ export class PrescriptionMapsService {
       // forniti metadati ricalcolati esplicitamente.
       algorithmMetadata: overrides.algorithmMetadata,
       contentChecksum: overrides.contentChecksum,
-      zones: (overrides.zones || currentMap.zones).map((zone: PrescriptionZone) => ({
+      gardenId: currentMap.gardenId,
+      totalAreaSqm,
+      areaHectares: totalAreaSqm / 10000,
+      totalZones: zones.length,
+      zonesCount: zones.length,
+      zones: zones.map((zone: PrescriptionZone) => ({
         ...zone,
         id: crypto.randomUUID(),
         prescriptionMapId: '',
@@ -477,7 +485,7 @@ export class PrescriptionMapsService {
       const zoneResult = await this.generateZones(fusionResult.dataPoints, request.zoneConfig);
 
       // 4. Calculate prescriptions for each zone
-      const zones = await this.calculatePrescriptions(zoneResult.zones, request.prescriptionConfig);
+      const zones = measureZones(await this.calculatePrescriptions(zoneResult.zones, request.prescriptionConfig));
 
       // 5. Perform cost analysis
       // Monetary/yield estimates require verified tariffs and response curves.
@@ -492,7 +500,7 @@ export class PrescriptionMapsService {
         costAnalysis,
         quality: fusionResult.quality,
         algorithmMetadata: {
-          algorithmVersion: 'prescription-value-bands-v3',
+          algorithmVersion: 'prescription-value-bands-v4',
           inputHash,
           sourceQuality: 'mixed',
           generatedFrom: Array.from(new Set(fusionResult.dataPoints.flatMap(point => point.sources))).sort(),
@@ -625,7 +633,7 @@ export class PrescriptionMapsService {
     const zones = clusters.map((cluster, index) => {
       const geometry = this.createPolygonFromPoints(cluster.points);
       const centroid = this.calculateCentroid(cluster.points);
-      const area = this.calculatePolygonArea(geometry);
+      const area = polygonArea(geometry.coordinates);
 
       return {
         id: `zone_${index + 1}`,
@@ -782,7 +790,10 @@ export class PrescriptionMapsService {
       .eq('garden_id', gardenId).eq('source_kind', 'real').in('quality_status', ['accepted', 'warning'])
       .gte('data_date', startDate).lte('data_date', endDate).order('data_date', { ascending: false }).limit(5000)
     if (error) throw new Error(`NDVI cache read failed: ${error.message}`)
-    return ((data ?? []) as NDVICacheRow[]).map((row) => ({
+    return ((data ?? []) as NDVICacheRow[]).filter(row =>
+      [row.latitude,row.longitude,row.ndvi_value].every(v=>v!=null && String(v).trim() && Number.isFinite(Number(v))) &&
+      Math.abs(row.latitude)<=90 && Math.abs(row.longitude)<=180 && Math.abs(row.ndvi_value)<=1
+    ).map((row) => ({
       latitude: Number(row.latitude), longitude: Number(row.longitude), ndviValue: Number(row.ndvi_value),
       date: row.data_date, quality: Number(row.data_quality), sourceKind: row.source_kind, algorithmVersion: row.algorithm_version,
     }));
@@ -996,22 +1007,6 @@ export class PrescriptionMapsService {
       latitude: sumLat / points.length,
       longitude: sumLon / points.length
     };
-  }
-
-  private calculatePolygonArea(geometry: PolygonGeometry): number {
-    // Simplified area calculation
-    // In production would use proper geographic area calculation
-    
-    const coords = geometry.coordinates[0];
-    if (coords.length < 4) return 100; // Minimum area
-    
-    // Calculate approximate area using bounding box
-    const lons = coords.map((c: number[]) => c[0]);
-    const lats = coords.map((c: number[]) => c[1]);
-    const width = (Math.max(...lons) - Math.min(...lons)) * 111000; // Convert to meters
-    const height = (Math.max(...lats) - Math.min(...lats)) * 111000;
-    
-    return Math.max(100, width * height * 0.7); // 70% of bounding box area
   }
 
   private calculateDataCompleteness(dataPoints: FusedDataPoint[], totalGridCells: number): number {

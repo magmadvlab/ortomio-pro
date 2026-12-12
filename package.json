@@ -49,7 +49,8 @@
     "audit:migrations": "node scripts/audit-migration-history.mjs",
     "test:manual": "tsx --test __tests__/manual/*.test.tsx",
     "test:weather": "NODE_OPTIONS=--conditions=react-server tsx --test __tests__/weather/*.test.ts",
-    "docs:check": "npm run test:manual && npm run docs:sync:check",
+    "modules:sync": "node scripts/module-progress.mjs && npm run docs:sync",
+    "docs:check": "node scripts/module-progress.mjs --check && npm run test:manual && npm run docs:sync:check",
     "test:audit-fixes": "NODE_OPTIONS=--conditions=react-server tsx --test __tests__/audit-fixes/*.test.ts",
     "test:app": "npm run test:security && npm run test:capabilities && npm run test:persistence && npm run test:physical-operations && npm run test:health-predictions-monitoring && npm run test:remote-data-isolation && npm run test:regulatory-exports-admin && npm run test:rollout-observability && npm run test:precision-hub && npm run test:audit-fixes && npm run test:weather && npm run test:manual && npm run test:living"
   },

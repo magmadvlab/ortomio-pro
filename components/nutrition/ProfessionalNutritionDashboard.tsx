@@ -154,7 +154,7 @@ export default function ProfessionalNutritionDashboard({
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-3 items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center">
               <FlaskConical className="text-white" size={24} />

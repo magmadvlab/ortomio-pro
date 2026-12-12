@@ -346,12 +346,12 @@ export default function TaskCalendar({ garden, tasks, onTaskUpdate, onTaskCreate
                         className={`text-xs p-1 rounded border cursor-pointer hover:opacity-80 relative ${
                           TASK_COLORS[translateTaskType(task.taskType) as keyof typeof TASK_COLORS] || 'bg-gray-100 text-gray-800 border-gray-200'
                         } ${task.completed ? 'opacity-60 line-through' : ''}`}
-                        title={`${task.plantName} - ${translateTaskType(task.taskType)}${task.completed ? ' (completato)' : ''}\n${lunarAdvice.advice}`}
+                        title={`${task.plannerTitle || task.plantName} - ${translateTaskType(task.taskType)}${task.completed ? ' (completato)' : ''}\n${lunarAdvice.advice}`}
                       >
                         <div className="flex items-center gap-1">
                           {task.completed && <Check size={10} />}
                           {!lunarAdvice.ideal && <span className="text-yellow-600">⚠️</span>}
-                          <span className="truncate">{task.plantName}</span>
+                          <span className="truncate">{task.plannerTitle || task.plantName}</span>
                         </div>
                         <div className="truncate font-medium">{translateTaskType(task.taskType)}</div>
                       </div>

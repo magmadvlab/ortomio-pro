@@ -68,3 +68,15 @@ Con 10 g/m² su due filari di 10 e 20 m² la proposta è 0,3 kg complessivi, ris
 Nel confronto seleziona un ciclo concluso senza filtri di fase. Se i dati lo consentono apri **Simula la disponibilità per il ciclo successivo**. Scegli N, P o K. Indica gli estremi dell’analisi iniziale, la profondità, la disponibilità iniziale, la percentuale disponibile degli apporti, le asportazioni, le altre perdite e la richiesta del ciclo seguente. Usa kg dello stesso elemento sull’intera superficie. I valori devono provenire da una valutazione documentata. Il simulatore non trasforma il saldo in una prescrizione. Le ipotesi sono temporanee.
 
 Per i trattamenti apri la singola fonte. Registra una decisione sulla verifica e l’esito osservato, anche quando resta da valutare. Un avviso territoriale oltre il cambio campagna richiede di verificare la coltura interessata. Non dimostra che la nuova pianta sia stata trattata. Foto e consulti compaiono come riferimenti soltanto con un collegamento esplicito all’episodio. L’assenza di nuovi sintomi registrati non prova l’efficacia.
+
+## Nutrizione e trattamenti · verifica dei dati
+
+In **Inventario** verifica il lotto nel magazzino condiviso con il Quaderno. L’archivio precedente resta separato. Per correggere una fertilizzazione registrata apri **Quaderno → Operazioni → Fertilizzazioni**, espandi la voce e, se disponibile, scegli **Storna fertilizzazione**. Indica il motivo e conferma. Controlla che il magazzino riporti impiego e reintegro e che la stampa escluda l’intervento stornato.
+
+## Verifica operativa · dicembre 2026
+
+In caso di annullamento di una fertilizzazione con più prodotti verifica il reintegro su ciascun lotto. Se la disponibilità è insufficiente ricontrolla tutti i saldi prima di riprovare.
+
+## Schermi piccoli
+
+Su schermi stretti le schede di Nutrizione si dispongono su più righe. Il comando di aggiornamento può comparire sotto il titolo.

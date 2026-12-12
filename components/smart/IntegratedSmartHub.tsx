@@ -2199,6 +2199,15 @@ export default function IntegratedSmartHub({
                   <option value="tuya">Tuya</option>
                   <option value="manual">Manuale / locale</option>
                 </select>
+                <div role="status" className="mt-2 space-y-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-950">
+                  {deviceForm.provider === 'manual' ? <p>Non serve un account esterno. Registra il dispositivo e scegli la zona. Per ricevere misure automatiche chiedi al tecnico di collegare un gateway. I comandi remoti sono disabilitati.</p>
+                    : <>
+                      <p>{deviceForm.provider === 'thingsboard'
+                        ? 'Chiedi al tecnico che gestisce l’account ThingsBoard di registrare il dispositivo, collegare il gateway a OrtoMio e comunicarti il Device ID.'
+                        : 'Chiedi a chi gestisce l’account Tuya il Device ID del dispositivo associato. Qui puoi registrarlo. I comandi Tuya non sono disponibili e la lettura automatica richiede un collegamento esterno.'}</p>
+                      <p>Inserisci solo il Device ID esterno, mai password o token. Scegli tipo e zona, salva e confronta l’ora e il valore dell’ultima misura con il dispositivo.</p>
+                    </>}
+                </div>
               </div>
 
               <div>

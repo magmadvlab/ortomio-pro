@@ -959,6 +959,15 @@ export default function SmartHubPage() {
         <h1 className="text-2xl font-bold text-gray-900">📡 Smart Hub</h1>
         <p className="text-gray-600 mt-1">Centro di controllo per dispositivi IoT e droni</p>
       </div>
+      <details className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+        <summary className="cursor-pointer font-semibold">Come collegare sensori e valvole</summary>
+        <ol className="mt-3 list-decimal space-y-2 pl-5">
+          <li>Associa il dispositivo al terreno e alla zona con il suo identificativo esterno.</li>
+          <li>Chiedi all’amministratore di configurare il sensore o un gateway per inviare le misure a OrtoMio tramite HTTPS con un token dedicato.</li>
+          <li>Verifica valore, unità e ora dell’ultima lettura. La sola associazione non attiva la trasmissione.</li>
+          <li>Per le valvole serve anche un collegamento ThingsBoard che inoltri il comando e restituisca lo stato osservato. Un invio in attesa non conferma l’apertura.</li>
+        </ol>
+      </details>
       {deviceError && (
         <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
           {deviceError}

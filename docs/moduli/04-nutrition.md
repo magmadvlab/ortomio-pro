@@ -1,0 +1,34 @@
+# 04 Nutrizione e trattamenti
+
+[Piano master](README.md) · [Diagnosi e codice](FUNZIONI.md#m04) · [Manuale utente](../manual/16-nutrition-treatments.md)
+
+**Obiettivo** — Lotti, impieghi e storni. Percorso `/app/nutrition`.
+
+**Dati da confrontare** — fertilizer_application_logs, notebook_fertilizer_movements, fertilizer_inventory e phyto_inventory.
+
+## Prove completate in locale
+
+- [x] 04.1 Verificati lotto da 12 kg, rifiuto di 13 kg e saldo storico di 8,5 kg dopo reso e nuovo accesso. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `a51685a7`
+- [x] 04.2 Verificato passaggio da 85 a 81 kg con 4 kg su 1 ha e titoli 12/8/16 in SRA01. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `a51685a7`
+- [x] 04.3 Verificati storno da browser e rilettura di 85 kg in seconda sessione, doppio invio SQL e PDF corretto. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `a51685a7`
+
+## Criteri di accettazione
+
+- [x] 04.4 Stornare un intervento su due prodotti e verificare un reintegro per ciascun lotto senza duplicati.
+- [x] 04.5 Forzare in ambiente isolato un errore sulla seconda riga e verificare che nessuna quantità cambi.
+- [x] 04.6 Completare un trattamento su lotto di agrofarmaci e confrontare scarico, unità e registro dopo nuovo accesso.
+- [ ] 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
+- [ ] 04.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
+
+## Diagnosi iniziale
+
+Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una superficie errata controlla area_applied e la richiesta originale prima della scheda 05.
+
+## Nuove evidenze
+
+| Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
+|---|---|---|---|
+| 04.4 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Scarichi di 1 e 2 kg seguiti da due richieste di storno. Verificati due reintegri su prodotti distinti e ripristino esatto dei saldi. | Prova superata |
+| 04.5 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Richiesti 11 kg su 10 disponibili per la seconda riga. Operazione respinta, nessun movimento residuo e saldi invariati. [Test](../../supabase/tests/multiproduct_fertilization.sql). | Prova superata |
+| 04.6 | 12 dicembre 2026 · locale · PR #193 | Rilettura autenticata Supabase locale del trattamento già completato nella PR #185. Lotto QA185-LOT-SCARICO, carico 10 kg, una riga di registro collegata al piano 94986631 per 2 kg, residuo 8 kg. Nessun nuovo scarico. | Prova superata |
+| 04.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Nutrizione, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |

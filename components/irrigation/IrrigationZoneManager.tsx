@@ -1,5 +1,6 @@
 'use client'
 
+import { ManualZonePlans } from './ManualZonePlans'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
   MapPin, 
@@ -17,6 +18,7 @@ import { advancedIrrigationService } from '@/services/advancedIrrigationService'
 
 interface IrrigationZoneManagerProps {
   garden: Garden
+  onZonesChanged?: () => void
   onZoneSelect?: (zone: IrrigationZone) => void
   onSystemConfig?: (zoneId: string) => void
 }
@@ -49,6 +51,7 @@ const initialFormData: ZoneFormData = {
 
 export default function IrrigationZoneManager({
   garden,
+  onZonesChanged,
   onZoneSelect,
   onSystemConfig
 }: IrrigationZoneManagerProps) {
@@ -113,6 +116,7 @@ export default function IrrigationZoneManager({
     try {
       await advancedIrrigationService.deleteIrrigationZone(zone.id)
       await loadZones()
+      onZonesChanged?.()
     } catch (err) {
       console.error('Error deleting zone:', err)
       setError('Errore nell\'eliminazione della zona')
@@ -147,6 +151,7 @@ export default function IrrigationZoneManager({
       }
 
       await loadZones()
+      onZonesChanged?.()
       setShowForm(false)
       setEditingZone(null)
       setFormData(initialFormData)
@@ -335,6 +340,7 @@ export default function IrrigationZoneManager({
                   )}
                 </div>
 
+                <ManualZonePlans zoneId={zone.id} gardenId={garden.id} />
                 {/* Systems Count */}
                 <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                   <div className="flex items-center gap-2 text-sm text-gray-600">

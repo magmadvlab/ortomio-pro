@@ -90,6 +90,14 @@ export const createCommandPostHandler = (dependencies: CommandRouteDependencies)
 
       const existing = await dependencies.commandStore.findByIdempotency(device.id, idempotencyKey)
       if (existing) {
+        const conflict = existing.desiredValveState !== desiredValveState
+        if (conflict || ['failed', 'timed_out', 'dead_letter'].includes(existing.status)) {
+          return NextResponse.json({
+            error: conflict ? 'idempotency_conflict' : 'previous_command_unsuccessful',
+            accepted: false, acknowledged: false, duplicate: !conflict,
+            commandId: existing.id, status: existing.status,
+          }, { status: 409 })
+        }
         return NextResponse.json({
           accepted: true,
           duplicate: true,
@@ -122,8 +130,8 @@ export const createCommandPostHandler = (dependencies: CommandRouteDependencies)
           requestedAt,
           new Date(now.getTime() + 15_000).toISOString()
         )
-      } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown dispatch error'
+      } catch {
+        const message = 'Invio non confermato. Verifica lo stato del dispositivo.'
         await dependencies.commandStore.markFailed(command.id, requestedAt, message)
         return NextResponse.json(
           { error: 'command_dispatch_failed', commandId: command.id, status: 'failed', message },
@@ -139,10 +147,9 @@ export const createCommandPostHandler = (dependencies: CommandRouteDependencies)
         status: 'sent',
         message: 'Comando inviato; esito operativo in attesa della telemetria del dispositivo.',
       }, { status: 202 })
-    } catch (error) {
-      console.error('Errore invio comando IoT:', error)
+    } catch {
       return NextResponse.json(
-        { error: 'command_request_failed', message: error instanceof Error ? error.message : 'Unknown error' },
+        { error: 'command_request_failed', message: 'Richiesta non completata.' },
         { status: 500 }
       )
     }
