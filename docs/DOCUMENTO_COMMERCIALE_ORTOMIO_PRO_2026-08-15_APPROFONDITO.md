@@ -1,9 +1,6 @@
 # OrtoMio Pro — Documento commerciale approfondito
 
-- **Data:** 2026-08-15
-- **Stato:** in costruzione — versione in aggiornamento continuo mentre prosegue lo scavo nel codice, nei manuali (`docs/manual/*.md`, 35 file) e nella storia git (1117 commit)
-- **Sostituisce/estende:** [DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-01.md](./DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-01.md) (versione precedente, più generica) — questa versione va in profondità sui meccanismi reali, verificati nel codice sorgente, non solo nella prosa dei documenti.
-- **Metodo:** ogni claim in questo documento è verificato in almeno uno di: MASTERDOC.md, codice sorgente (`services/`, `logic/`, `types/`, `components/`), manuali utente (`docs/manual/`), storia git. Nessun numero, formula o meccanismo è inventato. Dove un dato è illustrativo (non un valore reale osservato in produzione), è etichettato esplicitamente.
+Edizione del 15 agosto 2026. Revisione del 12 dicembre 2026 per la PR #193. Per le dimostrazioni verificare la versione installata e le integrazioni attive presso il cliente. Le analisi datate descrivono la versione esaminata all’epoca.
 
 ## 1. Tesi del prodotto
 
@@ -69,13 +66,21 @@ Il calcolatore rapido (portata gocciolatore × numero gocciolatori, ecc. — `ir
 
 Il livello previsionale reale (`services/advancedIrrigationService.ts`) usa il metodo **Penman-Monteith**: evapotraspirazione di riferimento (ET0) moltiplicata per il coefficiente colturale della fase fenologica (Kc) = fabbisogno colturale (ETc), meno la pioggia efficace, corretto per pendenza ed esposizione del sito, bilancio idrico del suolo, qualità dell'acqua (aggiustamento per lisciviazione), efficienza dell'impianto (85% di default) → volume in litri e durata in minuti raccomandati, con un fattore di correzione AI e un livello di confidenza dichiarato, aggiornati dal confronto con l'irrigazione realmente eseguita (`getWaterMeasuredFeedbackSummary`).
 
-### 3.9 IoT: Smart Hub con lifecycle dei comandi a prova di falso positivo
+### 3.9 Smart Hub e irrigazione
 
-`app/api/iot/` integra **ThingsBoard** (telemetria) e dispositivi **Tuya** reali. Ogni comando verso un dispositivo fisico (es. apertura valvola) segue un lifecycle a stati con idempotenza: `requested → sent → acknowledged / failed / timed_out / dead_letter`. Principio dichiarato nel manuale (`docs/manual/14-smart-hub.md`): *"un comando non è considerato fisicamente eseguito finché non arriva un ack o una misura coerente. Automazioni non presidiate e compatibilità universale hardware non sono garantite."*
+L’azienda può associare un dispositivo a un terreno o a una zona. Per visualizzare misure aggiornate serve un sensore o un gateway configurato per inviarle a OrtoMio. Prima di proporre l’automazione, chiedere al cliente modello del dispositivo, sistema di gestione e disponibilità di un tecnico per la prova sul posto.
 
-Sopra la telemetria, `services/smartDeviceAutomationAnalyticsService.ts` calcola un punteggio di severità per dispositivo/zona e rileva automazioni inefficaci — esempio reale dal codice: *"il suolo reagisce poco rispetto ai litri erogati. Controlla uniformità della linea, infiltrazione e profondità dei sensori."* Non solo raccolta dati: diagnosi di malfunzionamento idraulico.
+- **Manuale**. Si può registrare il dispositivo senza un account esterno.
+- **ThingsBoard**. Per comandare una valvola serve un collegamento che inoltri la richiesta e restituisca lo stato osservato. Mostrare separatamente invio, conferma e volume misurato.
+- **Tuya**. È disponibile la registrazione tramite identificativo. I comandi remoti Tuya non sono disponibili.
 
-**Perché questo principio conta:** è la stessa disciplina che ha portato, il 21-22 luglio 2026, a correggere un bug reale in produzione dove l'invio di una notifica veniva marcato "riuscito" senza che la notifica fosse mai stata effettivamente inviata (vedi MASTERDOC §0). Il lifecycle a stati del Smart Hub è progettato apposta per non ripetere quella classe di errore sui comandi fisici.
+In dimostrazione dichiarare quando il gateway è simulato. La prova locale ha verificato la gestione dei messaggi. La compatibilità con l’impianto del cliente richiede una prova fisica. Vedi [guida Smart Hub](manual/14-smart-hub.md).
+
+### 3.9.1 Satellite e mappe di prescrizione
+
+Per acquisire nuove osservazioni Sentinel-2 l’amministratore configura un account Copernicus Data Space con accesso a Sentinel Hub. Gli operatori possono usare la configurazione condivisa. La [guida NDVI](manual/05-ndvi-satellite.md) spiega come richiedere l’attivazione. Prima di una demo dal vivo verificare connessione, confini del terreno, data e qualità dell’immagine.
+
+Le [mappe salvate](manual/06-prescription-maps.md) restano consultabili. Se si mostra un esempio sintetico, identificarlo come tale. Restano da verificare la scena reale di riferimento e la corrispondenza con il file geografico esportato.
 
 ### 3.10 Export bloccato senza audit trail, difeso da CSV injection
 
@@ -103,18 +108,19 @@ Sopra la telemetria, `services/smartDeviceAutomationAnalyticsService.ts` calcola
 
 Verificata con precisione: **21 commit**, concentrati in **3 giorni** (25-27/04/2026), etichettati T1-T16 più alcune chiusure di gap puntuali (`GAP-2026-04-23-A` ... `-AL`, circa 38 item nel registro). Non tocca solo prosa dei manuali: almeno 8 commit modificano **codice applicativo reale** — dashboard analytics, Smart Hub, form di certificazione bio, dashboard predizioni AI, widget di tracciabilità, pagina export. È quindi una correzione di sostanza (badge, stati, componenti UI), non solo di testo. Il documento master che tracciava questi task (`ORTOMIO_EXECUTION_PLAN_MASTER_INDEX_2026-04-19.md`) è stato rimosso dal repo a fine campagna come "superato" — tutti i 16 blocchi risultavano chiusi.
 
-## 4. Maturità e uso corretto — dato di codice, non affermazione
+## 4. Funzioni da presentare al cliente
 
-`config/capabilities.ts` registra 31 capability con un campo `maturity` reale, mostrato nell'interfaccia stessa (`getCapabilityBadge()`). Stato verificato il 22/07/2026:
-- **15 stabili** — nessun badge mostrato, uso pieno.
-- **14 in beta** — badge "Beta" visibile in app (centro operativo, planner AI, diario, irrigazione, nutrizione e trattamenti, certificazioni, NDVI satellitare, prescription maps, Smart Hub e altre). Beta = funzionalmente completo e testato in locale, senza ancora le prove richieste in produzione (RLS su più aziende reali, pilot con cliente vero, contract test sul provider esterno) — non "rotto" o "incompleto".
-- **2 in simulazione** — drone e blockchain/NFT: laboratori isolati, mai promossi finché non c'è hardware o provider reale collegato.
+Il [registro delle funzioni](../config/capabilities.ts) contiene 27 voci al 12 dicembre 2026. Visibilità e accesso dipendono anche dal ruolo e dai servizi configurati.
 
-Nessuna capability beta viene promossa a stabile finché la sua prova specifica non è chiusa con evidenza riproducibile — decisione di prodotto confermata il 22/07/2026.
+- **14 stabili**, tra cui Centro operativo e Quaderno di campagna.
+- **11 in Beta**. Planner AI, Diario operativo, Irrigazione, Nutrizione e trattamenti, Lavorazioni, Certificazioni, NDVI satellitare, Prescription Maps, Smart Hub, Export e Configurazione satellite.
+- **2 simulazioni**. Simulatore missione drone e Tracciabilità demo.
+
+Prima di promettere una funzione in offerta, consultare il [piano dei moduli](moduli/README.md) e il [verbale di collaudo](COLLAUDO-MODULI.md). Le verifiche locali non chiudono il collaudo finale.
 
 ## 4bis. La cultura dell'onestà è verificabile anche nella documentazione stessa
 
-16 dei 35 manuali utente (`docs/manual/*.md`) sono stati riscritti in una passata esplicita di correzione per eliminare marketing gonfiato — non genericamente "aggiornati", ma riportati a dichiarare stati reali con formato uniforme (Stato / descrizione / limiti). Esempi letterali trovati nel codice:
+Nella revisione di agosto, 16 dei 35 manuali utente allora presenti (`docs/manual/*.md`) sono stati riscritti in una passata esplicita di correzione per eliminare marketing gonfiato — non genericamente "aggiornati", ma riportati a dichiarare stati reali con formato uniforme (Stato / descrizione / limiti). Esempi letterali trovati nel codice:
 
 - **Certificazioni** (`04-certifications.md`): *"non dichiara conformità GlobalG.A.P., non sostituisce un audit, non emette certificati."*
 - **Business Intelligence** (`22-business-intelligence.md`): dichiara sé stesso corretto perché il capitolo precedente *"era scritto come se esistesse una suite enterprise di BI completamente chiusa"* — forecasting finanziario, data mining e customer segmentation *"non vanno presentati come funzionalità chiuse."*
@@ -135,7 +141,7 @@ Nessuna capability beta viene promossa a stabile finché la sua prova specifica 
 
 - aziende agricole strutturate — coordinamento di zone, filari, operatori;
 - tecnici e consulenti agronomici — dati confrontabili tra più aziende clienti;
-- gestori di frutteti, oliveti, vigneti — precision farming, monitoraggio specifico (es. maturazione olive e mosca olearia, compliance GlobalG.A.P.);
+- gestori di frutteti, oliveti, vigneti — precision farming, monitoraggio specifico (es. maturazione olive e mosca olearia, preparazione dei dati per le verifiche GlobalG.A.P.);
 - organizzazioni che necessitano ruoli, audit, separazione dei dati.
 
 ## 6. Nota metodologica — cosa NON è (ancora) vero
