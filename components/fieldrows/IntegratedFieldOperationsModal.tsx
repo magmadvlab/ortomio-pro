@@ -77,6 +77,7 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
     // Trattamento
     treatmentType: 'fungicida',
     productName: 'Rame',
+    productLitersPerPlant: 0,
     concentration: 0.5, // %
     applicationMethod: 'spray' as 'spray' | 'soil' | 'systemic',
     
@@ -157,7 +158,7 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
           break
           
         case 'treatment':
-          totalAmount += (targetPlants * 0.5) // 0.5L per pianta
+          totalAmount += targetPlants * operationConfig.productLitersPerPlant
           estimatedDuration += (targetPlants * 1.5) // 1.5 min per pianta
           break
           
@@ -247,6 +248,7 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
           fertilizerType: operationType === 'fertilization' ? operationConfig.fertilizerType : undefined,
           dosagePerPlant: operationType === 'fertilization' ? operationConfig.dosagePerPlant : undefined,
           totalDosage: operationType === 'fertilization' ? calculations.totalAmount : undefined,
+          productLitersPerPlant: operationConfig.productLitersPerPlant,
           treatmentType: operationType === 'treatment' ? operationConfig.treatmentType : undefined,
           productName: operationType === 'treatment' ? operationConfig.productName : undefined,
           concentration: operationType === 'treatment' ? operationConfig.concentration : undefined,
@@ -521,6 +523,11 @@ export const IntegratedFieldOperationsModal: React.FC<IntegratedFieldOperationsM
                 
                 {operationType === 'treatment' && (
                   <>
+                    <label>Litri di prodotto per pianta
+                      <input type="number" min="0.001" step="0.001"
+                        value={operationConfig.productLitersPerPlant || ''}
+                        onChange={e => setOperationConfig({...operationConfig, productLitersPerPlant: Number(e.target.value)})} />
+                    </label>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Prodotto

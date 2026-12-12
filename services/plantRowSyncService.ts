@@ -5,8 +5,10 @@
  */
 
 
+import { nutrientMasses } from './notebookNutrients'
+import { allocateTotal, productAmount } from './plantAllocation'
 import { GardenPlant } from '../types/individualPlant';
-import { PreciseIrrigationService, DripperConfig, PlantPosition, WaterDistributionResult } from './preciseIrrigationService';
+import { PreciseIrrigationService, DripperConfig, PlantPosition } from './preciseIrrigationService';
 import type { IStorageProvider } from '../packages/core/storage/interface';
 
 type PlantRowSyncStorageProvider = Pick<
@@ -59,6 +61,19 @@ interface IrrigationLineConfigSource {
 }
 
 interface SyncOperationDetailsSource {
+  plantIds?:string[]|null;
+  plant_ids?:string[]|null;
+  plantsAffected?:number|null;
+  plants_affected?:number|null;
+  completed?:boolean;
+  npk?: {n?:number|null;p?:number|null;k?:number|null}|null;
+  areaSqm?:number|null;
+  area_applied?:number|null;
+  area_treated?:number|null;
+  revision_no?: number;
+  total_water_hl?: number | null;
+  mixture_liters?:number|null;
+  use_type?:string|null;
   durationMinutes?: number;
   duration_minutes?: number;
   litersApplied?: number;
@@ -183,7 +198,7 @@ export class PlantRowSyncService {
   /**
    * Get plant-row mappings for a garden
    */
-  async getPlantRowMappings(gardenId: string): Promise<PlantRowMapping[]> {
+  async getPlantRowMappings(gardenId: string, resolveNames=true): Promise<PlantRowMapping[]> {
     try {
       console.log('🔗 PLANT ROW SYNC DEBUG - Getting mappings for garden:', gardenId)
       console.log('🔗 PLANT ROW SYNC DEBUG - Storage provider:', this.storageProvider?.constructor?.name)
@@ -196,10 +211,11 @@ export class PlantRowSyncService {
       const mappings: PlantRowMapping[] = [];
 
       for (const plant of plants) {
+        if(plant.gardenId && plant.gardenId!==gardenId) continue;
         let rowName: string | undefined;
 
         // Get row name safely
-        if (plant.gardenRowId) {
+        if (resolveNames && plant.gardenRowId) {
           try {
             console.log('🔗 PLANT ROW SYNC DEBUG - Getting garden row:', plant.gardenRowId)
             const row = await this.storageProvider.getGardenRow?.(plant.gardenRowId);
@@ -208,7 +224,7 @@ export class PlantRowSyncService {
           } catch (error) {
             console.warn('🔗 PLANT ROW SYNC WARN - Error getting garden row:', error);
           }
-        } else if (plant.fieldRowId) {
+        } else if (resolveNames && plant.fieldRowId) {
           try {
             console.log('🔗 PLANT ROW SYNC DEBUG - Getting field row:', plant.fieldRowId)
             const fieldRows = await this.storageProvider.getFieldRows?.(gardenId);
@@ -325,8 +341,8 @@ export class PlantRowSyncService {
       } else if (operationType === 'fertilizer') {
         operationDetails = await this.storageProvider.getFertilizerApplicationLog?.(operationId);
         if (!operationDetails) throw new Error(`Fertilizer log ${operationId} not found`);
-        totalAmount = toNumber(operationDetails.dosageAmount ?? operationDetails.dosage_amount ?? operationDetails.quantity);
-        unit = operationDetails.dosageUnit || operationDetails.dosage_unit || operationDetails.unit || 'kg';
+        totalAmount = toNumber(operationDetails.dosageAmount ?? operationDetails.dosage_amount ?? operationDetails.quantity ?? operationDetails.dosage);
+        unit = operationDetails.dosageUnit || operationDetails.dosage_unit || operationDetails.unit || '';
         productName = operationDetails.fertilizerProductName || operationDetails.fertilizer_product_name || operationDetails.fertilizer_name || 'Fertilizer';
         notes = operationDetails.notes;
         operationDate = operationDetails.applicationDate || operationDetails.application_date || new Date().toISOString().split('T')[0];
@@ -337,7 +353,7 @@ export class PlantRowSyncService {
         operationDetails = await this.storageProvider.getTreatment?.(operationId);
         if (!operationDetails) throw new Error(`Treatment ${operationId} not found`);
         totalAmount = toNumber(operationDetails.dosage);
-        unit = operationDetails.dosage_unit || 'ml';
+        unit = operationDetails.dosage_unit || '';
         productName = operationDetails.product_name || 'Treatment';
         notes = operationDetails.notes;
         operationDate = operationDetails.treatment_date || new Date().toISOString().split('T')[0];
@@ -350,7 +366,17 @@ export class PlantRowSyncService {
       const gardenId = operationDetails?.gardenId || operationDetails?.garden_id;
       if (!gardenId) throw new Error('Garden ID not found in operation');
 
-      const mappings = await this.getPlantRowMappings(gardenId);
+      const mappings = (await this.getPlantRowMappings(gardenId,false)).filter(m=>m.isActive);
+      if (operationType!=='watering') {
+        const area=operationType==='treatment'?operationDetails.area_treated:operationDetails.areaSqm??operationDetails.area_applied;
+        const amount=productAmount(totalAmount,unit,area,
+          operationDetails.mixture_liters ?? (operationDetails.total_water_hl != null
+            ? operationDetails.total_water_hl * 100 : undefined));
+        if (!amount || ['sementi','ambiente_chiuso'].includes(operationDetails.use_type??''))
+          throw Error('Dose, unità o base di calcolo insufficiente per la ripartizione.');
+        totalAmount=amount.value;
+        unit=amount.unit;
+      }
 
       const explicitFieldRowId = operationDetails?.fieldRowId || operationDetails?.field_row_id;
       const explicitGardenRowId =
@@ -360,6 +386,8 @@ export class PlantRowSyncService {
         operationDetails?.row_id;
       const zoneId = operationDetails?.zoneId || operationDetails?.zone_id || operationDetails?.bedId || operationDetails?.bed_id;
 
+      if ((!explicitFieldRowId&&!explicitGardenRowId&&!zoneId)||(explicitFieldRowId&&explicitGardenRowId))
+        throw Error('Ambito della ripartizione assente o ambiguo.');
       let targetMappings = mappings;
       if (explicitFieldRowId || explicitGardenRowId) {
         targetMappings = mappings.filter(m =>
@@ -379,9 +407,23 @@ export class PlantRowSyncService {
           (m.fieldRowId && validRowIds.has(m.fieldRowId)) ||
           (m.gardenRowId && validRowIds.has(m.gardenRowId))
         );
+        if (!(operationDetails.plantIds ?? operationDetails.plant_ids)) {
+          const covered = new Set(targetMappings.flatMap(m => [m.fieldRowId, m.gardenRowId]));
+          if ([...validRowIds].some(id => !covered.has(id))) {
+            throw Error('Zona con filari senza destinatari verificabili. Ripartizione sospesa.');
+          }
+        }
       }
 
-      console.log(`Syncing ${operationType} to ${targetMappings.length} plants`);
+      if(operationDetails.completed===false) throw Error('Intervento non completato.');
+      const selected=operationDetails.plantIds??operationDetails.plant_ids;
+      if(selected){
+        const ids=new Set(selected);
+        targetMappings=targetMappings.filter(m=>ids.has(m.plantId));
+        if(!ids.size || ids.size!==targetMappings.length) throw Error('Selezione piante incompleta o esterna al filare.');
+      }
+      const expected=operationDetails.plantsAffected??operationDetails.plants_affected;
+      if(expected!=null && expected!==targetMappings.length) throw Error('Numero di piante diverso da quello registrato.');
 
       // Group by Row to apply Precise Irrigation per Row
       const rows = new Map<string, typeof targetMappings>();
@@ -391,15 +433,19 @@ export class PlantRowSyncService {
         rows.get(rId)?.push(m);
       }
 
+      const weights:{plantId:string;weight:number}[]=[];
+      let uniform=operationType!=='watering';
+      const durationOnly=operationType==='watering' && totalAmount===0 && durationMinutes>0;
+      if (!rows.size) throw Error('Nessuna pianta attiva associata alla selezione.');
       for (const [rId, plantMappings] of rows) {
-        if (rId === 'unknown') continue;
+        if (rId === 'unknown') throw Error('Fila non identificata.');
 
         // Get Row Config
         // We need to know if it's field or garden row to fetch config
         let row: RowSyncSource | null | undefined = await this.storageProvider.getFieldRow?.(rId);
         if (!row) row = await this.storageProvider.getGardenRow?.(rId);
 
-        if (!row) continue;
+        if (!row) throw Error('Dati della fila non disponibili.');
 
         // Prepare Dripper Config (simulated or real)
         const dripperConfig: DripperConfig = {
@@ -456,80 +502,53 @@ export class PlantRowSyncService {
           distanceFromStartCm: Math.max((m.positionInRow || 1) - 1, 0) * plantSpacingCm
         }));
 
-        // Calculate Water Distribution
-        let distribution: WaterDistributionResult[] = [];
-
-        if (operationType === 'watering') {
-          if (durationMinutes > 0) {
-            distribution = preciseIrrigationService.calculateWatering(
-              Math.max(getRowLengthMeters(row), 10) * 100,
-              dripperConfig,
-              plantPositions,
-              durationMinutes
-            );
-          } else if (totalAmount > 0) {
-            // Se manca la durata ma esistono litri totali, distribuisci proporzionalmente tra le piante.
-            const baseDistribution = preciseIrrigationService.calculateWatering(
-              Math.max(getRowLengthMeters(row), 10) * 100,
-              dripperConfig,
-              plantPositions,
-              30
-            );
-            const baseTotal = baseDistribution.reduce((sum, p) => sum + p.litersReceived, 0);
-            distribution = baseDistribution.map(p => ({
-              ...p,
-              litersReceived: baseTotal > 0 ? (p.litersReceived / baseTotal) * totalAmount : 0
-            }));
-          } else {
-            distribution = [];
-          }
-        } else {
-          // For fertilizer, we can use the same distribution logic effectively
-          // treating "duration" as "amount" if we normalize, or just applying proportional logic
-          // Simplest: Distribute Total Amount based on Water Distribution Ratio
-          // Simulate a watering event to get ratios
-          const waterDist = preciseIrrigationService.calculateWatering(
-            Math.max(getRowLengthMeters(row), 10) * 100,
-            dripperConfig,
-            plantPositions,
-            30 // Arbitrary 30 mins to get ratios
-          );
-
-          const totalSimulatedWater = waterDist.reduce((sum, p) => sum + p.litersReceived, 0);
-
-          distribution = waterDist.map(p => ({
-            ...p,
-            litersReceived: totalSimulatedWater > 0 ? (p.litersReceived / totalSimulatedWater) * totalAmount : 0
-          }));
+        // Keep weights for the entire target before writing any individual operation.
+        if (operationType!=='watering') {
+          for(const p of plantPositions) weights.push({plantId:p.id,weight:1});
+          continue;
         }
-
-        // Create Operations
-        for (const dist of distribution) {
-          if (dist.litersReceived > 0 || operationType !== 'watering') {
-            const plantId = dist.plantId;
-            const createdOperation = await this.storageProvider.createPlantOperation?.({
-              gardenId,
-              plantId,
-              operationType: derivedOperationType,
-              operationDate,
-              operationTime,
-              quantity: Number(dist.litersReceived.toFixed(3)),
-              unit: unit,
-              productName: productName,
-              notes: notes ? `${notes} (Calc: ${dist.efficiency.toFixed(2)}x eff)` : undefined,
-              idempotencyKey: `sync:${parentOperationTable}:${operationId}`,
-              parentOperationId: operationId,
-              parentOperationTable,
-              sourceType: 'orchestrator_sync',
-              actorType: 'orchestrator',
-              weatherConditions
-            });
-            operationsCreated++;
-            if (createdOperation?.id) {
-              createdPlantOperationIds.push(createdOperation.id);
-            }
-          }
+        const configuredFlow=config && (toNumber(config.emitterFlowRateLph??config.emitterFlowRate??config.dripperFlowRate)>0 ||
+          toNumber(config.flowRatePerMeterLph??config.flowRatePerMeter)>0 || toNumber(config.totalFlowRate)>0);
+        const configuredSpacing=toNumber(config?.emitterSpacingCm??config?.emitterSpacing??config?.dripperSpacing)>0;
+        if(!configuredFlow || !configuredSpacing || !(getRowLengthMeters(row)>0) ||
+          !(toNumber(row.plantSpacing??row.plant_spacing)>0) || plantMappings.some(p=>!(p.positionInRow>0))) {
+          uniform=true;
+          if(durationOnly) throw Error('Portata, geometria o posizioni insufficienti per stimare i litri dalla durata.');
+          for(const p of plantPositions) weights.push({plantId:p.id,weight:1});
+          continue;
         }
+        const distribution=preciseIrrigationService.calculateWatering(
+          getRowLengthMeters(row)*100,dripperConfig,plantPositions,durationOnly?durationMinutes:60);
+        for(const p of distribution) weights.push({plantId:p.plantId,weight:p.litersReceived});
+      }
+
+      if(durationOnly) totalAmount=weights.reduce((sum,p)=>sum+p.weight,0);
+      if(!this.storageProvider.createPlantOperation) throw Error('Archivio operazioni non disponibile.');
+      if(weights.length!==targetMappings.length) throw Error('Ripartizione incompleta.');
+      const shares=allocateTotal(totalAmount,uniform?weights.map(p=>({...p,weight:1})):weights);
+      const destinations=new Map(targetMappings.map(m=>[m.plantId,m]));
+      const method=durationOnly?'Stima da durata e portata':uniform?'Quota stimata uniforme':'Quota stimata per portata';
+      for(const {plantId,quantity} of shares){
+        const grade=operationDetails.npk;
+        const nutrients=operationType==='fertilizer'?nutrientMasses([{
+          dosage:quantity,dosage_unit:unit,nitrogen_n:grade?.n,phosphorus_p:grade?.p,potassium_k:grade?.k
+        }],null):undefined;
+        const created=await this.storageProvider.createPlantOperation({
+          operationContext:{allocation:{method,nutrients,revision:operationDetails.revision_no}},
+          gardenId,plantId,operationType:derivedOperationType,operationDate,operationTime,
+          quantity,unit,productName,
+          fieldRowId:destinations.get(plantId)?.fieldRowId,gardenRowId:destinations.get(plantId)?.gardenRowId,
+          notes:[notes,method].filter(Boolean).join(' · '),
+          idempotencyKey:`sync:${parentOperationTable}:${operationId}`,
+          parentOperationId:operationId,parentOperationTable,
+          sourceType:'orchestrator_sync',actorType:'orchestrator',weatherConditions
+        });
+        if(!created?.id) throw Error('Scrittura individuale non confermata.');
+        operationsCreated++;
+        createdPlantOperationIds.push(created.id);
+        result.operationsProcessed=operationsCreated;
+        result.plantsAffected=createdPlantOperationIds.length;
+        result.plantOperationIds=createdPlantOperationIds;
       }
 
       result.operationsProcessed = operationsCreated;

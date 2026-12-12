@@ -69,7 +69,9 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 
 ## 0.1 Dal campo alla pianta · verifica del 12 dicembre 2026
 
-**Esito parziale.** Sul ramo locale `codex/elaborazioni-irrigazioni`, codice `f2030fe7`, esistono registri e storici individuali. Il totale attribuito alle piante non è ancora affidabile per ricostruire gli apporti ricevuti. Questa verifica integra le sezioni 8, 20 e 24. Gli esempi di flusso descritti altrove sono obiettivi quando divergono dagli esiti qui documentati.
+**Aggiornamento locale del 12 dicembre.** Per le nuove ripartizioni di zona, 100 L restano 100 L e 10 kg restano 10 kg anche su due filari. La scheda individuale separa gli apporti stimati dalle registrazioni dirette. Una rettifica rende la vecchia quota incompleta fino alla nuova sincronizzazione. La migrazione conserva il filare delle nuove operazioni al momento della scrittura. Rimangono da verificare i flussi di riuso e la copertura delle colture specializzate. Vedi [specifica](docs/superpowers/specs/2026-12-12-correzioni-campo-pianta.md), [piano](docs/superpowers/plans/2026-12-12-correzioni-campo-pianta.md) e [prove locali](docs/superpowers/reports/2026-12-12-correzioni-campo-pianta.md).
+
+**Situazione precedente alle correzioni.** Sul ramo locale `codex/elaborazioni-irrigazioni`, codice `f2030fe7`, esistono registri e storici individuali. Il totale attribuito alle piante non è ancora affidabile per ricostruire gli apporti ricevuti. Questa verifica integra le sezioni 8, 20 e 24. Gli esempi di flusso descritti altrove sono obiettivi quando divergono dagli esiti qui documentati.
 
 ### Come seguire un intervento
 
@@ -86,9 +88,9 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 
 **Riuso.** `services/campaignNotebookService.ts` combina i registri di campo e le operazioni del Quaderno. Nelle sorgenti esaminate manca una lettura generale di `individual_plant_operations` nel Quaderno. Il flusso inverso non è universale. La funzione SQL `field_operation_totals` somma le unità ammesse, distingue prodotto e fila e include solo operazioni individuali senza padre, per evitare di ricontare le copie derivate. Per queste usa la fila di campo attuale della pianta. Verificare la storia dopo uno spostamento e la copertura delle file di aiuola. La dashboard previsionale mostra il numero di esecuzioni degli ultimi 15 giorni, eventuale costo delle lavorazioni e suggerimenti dalle fotografie delle piante. Il passaggio di dati alla dashboard non certifica un bilancio cumulativo per pianta o il loro impiego in ogni raccomandazione AI.
 
-### Prove riproducibili e anomalie
+### Anomalie storiche prima della correzione
 
-Eseguire `./node_modules/.bin/tsx scripts/audit-field-to-plant.mjs`. Il programma usa i servizi reali con un archivio simulato, due piante per fila e una sola zona. Controlla quattro scritture dirette e stampa otto scenari di ripartizione. La tabella riporta i risultati osservati, da non usare come valori attesi nei test di accettazione.
+Eseguire `./node_modules/.bin/tsx scripts/audit-field-to-plant.mjs`. Il programma usa i servizi reali con un archivio simulato, due piante per fila e una sola zona. Controlla quattro scritture dirette e stampa otto scenari di ripartizione. Lo script attuale verifica i risultati corretti. La tabella riporta i risultati precedenti, da non usare come valori attesi nei test di accettazione.
 
 | Unica registrazione di zona | Somma con una fila | Somma con due file |
 | --- | ---: | ---: |

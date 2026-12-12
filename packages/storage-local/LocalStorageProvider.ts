@@ -2732,7 +2732,7 @@ export class LocalStorageProvider implements IStorageProvider {
     }
   }
 
-  async getPlantOperations(plantId: string): Promise<any[]> {
+  async getPlantOperations(plantId: string, gardenId?: string): Promise<any[]> {
     try {
       const key = 'ortoIndividualPlantOperations';
       const raw = localStorage.getItem(key);
@@ -2740,7 +2740,7 @@ export class LocalStorageProvider implements IStorageProvider {
 
       const allOps = JSON.parse(raw);
       return allOps
-        .filter((op: any) => op.plantId === plantId)
+        .filter((op: any) => op.plantId === plantId && (!gardenId || gardenId === op.gardenId))
         .map((op: any) => {
           const parsedNotes = this.parsePlantOperationNotes(op.notes);
           const operationContext = ensurePlantOperationLineageContext({

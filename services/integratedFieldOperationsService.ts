@@ -68,6 +68,7 @@ export interface FieldRowOperation {
     
     // Fertilizzazione
     fertilizerType?: string
+    productLitersPerPlant?: number
     dosagePerPlant?: number // grammi per pianta
     totalDosage?: number // grammi totali
     fertilizerMethod?: 'soil' | 'foliar' | 'fertigation'
@@ -230,19 +231,17 @@ export class IntegratedFieldOperationsService {
     switch (operationType) {
       case 'irrigation':
         // Calcola litri necessari
-        const duration = config.duration || 30 // minuti
-        const flowRate = this.getFieldRowFlowRateLph(fieldRow) || 10 // L/h
+        const duration = config.duration ?? 0 // minuti
+        const flowRate = this.getFieldRowFlowRateLph(fieldRow) // L/h
         return Math.round((flowRate * duration / 60) * 100) / 100
         
       case 'fertilization':
         // Calcola grammi totali
-        const dosagePerPlant = config.dosagePerPlant || 50 // grammi
+        const dosagePerPlant = config.dosagePerPlant ?? 0 // grammi
         return dosagePerPlant * plantCount
         
       case 'treatment':
-        // Calcola litri soluzione
-        const solutionPerPlant = 0.5 // litri per pianta
-        return Math.round(solutionPerPlant * plantCount * 100) / 100
+        return (config.productLitersPerPlant ?? 0) * plantCount
         
       default:
         return 0
@@ -287,6 +286,10 @@ export class IntegratedFieldOperationsService {
           continue
         }
 
+        if (unifiedOperationType !== 'work' && (!Number.isFinite(operationAmount) || operationAmount <= 0)) {
+          errors.push('Quantità o portata mancante per il filare ' + fieldRowId)
+          continue
+        }
         const { operationDate, operationTime } = this.parseScheduledDateTime(request.scheduledDate)
         const applyToEntireRow = request.plantApplication.applyToAllPlants || targetPlants.length === fieldRowPlants.length
         const baseRequest = {
@@ -294,9 +297,7 @@ export class IntegratedFieldOperationsService {
           operationType: unifiedOperationType,
           operationDate,
           operationTime,
-          quantity: applyToEntireRow
-            ? operationAmount
-            : this.roundTo3(operationAmount / Math.max(targetPlants.length, 1)),
+          quantity: unifiedOperationType === 'work' ? undefined : operationAmount,
           unit: this.getOperationUnit(request.operationType, request.config),
           areaSqm: request.config.areaSqmPerRow,
           productName: this.getOperationProductName(request.operationType, request.config),
@@ -319,6 +320,8 @@ export class IntegratedFieldOperationsService {
           : await unifiedOperationsService.executeUnifiedOperation({
               ...baseRequest,
               level: 'plant',
+              fieldRowId,
+              quantityScope: 'selection',
               plantIds: targetPlants.map(plant => plant.id)
             })
 
@@ -483,9 +486,7 @@ export class IntegratedFieldOperationsService {
     return Math.round(value * 100) / 100
   }
 
-  private roundTo3(value: number): number {
-    return Math.round(value * 1000) / 1000
-  }
+
   
   /**
    * Esegue operazione programmata

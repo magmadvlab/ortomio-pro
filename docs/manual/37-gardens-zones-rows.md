@@ -59,3 +59,13 @@ La scheda **Pianificazione → Esposizione Solare & Semine** raccoglie esposizio
 Devi ritrovare lo stesso terreno, la stessa zona e lo stesso filare dopo il ricaricamento. Se la lista appare vuota dopo un errore, controlla anche **I Miei Orti** e la pagina della coltura specializzata. I punteggi di salute del terreno e i suggerimenti di rotazione sono elaborazioni: non dimostrano che sia stata effettuata un’analisi chimica.
 
 Se un comando di analisi non restituisce dati, conserva l’errore e chiedi assistenza. Non ripetere una creazione per “sbloccare” la pagina.
+
+## Apporti e lavorazioni della pianta
+
+Quando sono presenti operazioni individuali, apri **Apporti e lavorazioni della pianta** nella scheda della pianta, dell’albero o della vite. Imposta le date **Dal** e **Al** per includere anche una campagna che attraversa Capodanno. I due estremi sono inclusi.
+
+- Una quantità totale sulla selezione si divide tra i destinatari. Una quantità per pianta si applica a ciascuno. I totali del filare restano separati.
+- I litri registrati hanno precedenza sulla durata. Nel registro unificato la durata non indicata è salvata come zero. Le quote stimate descrivono una distribuzione ipotizzata. L’assorbimento effettivo richiede una misura distinta.
+- Controlla prodotto, unità e origine prima di confrontare le quantità. Un titolo mancante rende incompleto il relativo apporto NPK. Una dose per ettaro senza superficie verificata non produce litri o kg individuali.
+- Se il trattamento è stato rettificato, attendi il ricalcolo delle quote prima di usare il saldo. Un trattamento annullato è escluso alla rilettura dal registro condiviso.
+- Le lavorazioni del terreno rimangono nel registro di campo. Il conteggio della scheda riguarda le operazioni individuali disponibili. Per frutteto e vigneto consulta anche i registri specializzati. L’assenza di una quota non prova che la pianta non sia stata trattata.

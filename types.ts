@@ -1908,6 +1908,7 @@ export interface MechanicalWorkRecord {
 
 // Treatment Record (per database)
 export interface TreatmentRecordDB {
+  revision_no?: number
   water_application_mode?: TreatmentWaterMode | null
   water_volume_hl_per_ha?: number | null
   total_water_hl?: number | null

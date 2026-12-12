@@ -44,7 +44,14 @@ for (const n of [1,2]) {
       createPlantOperation:async o=>{operations.push(o);return {id:o.plantId}}
     })
     const result=await sync.syncRowOperationToPlants(kind==='duration'?'watering':kind,'op')
-    assert.equal(result.success,true,JSON.stringify(result.errors))
+    if(kind==='treatment'){
+      assert.equal(operations.length,0)
+      assert.ok(result.errors.length)
+    }else{
+      assert.equal(result.success,true,JSON.stringify(result.errors))
+      const ticks=operations.reduce((n,o)=>n+Math.round(o.quantity*1000),0)
+      assert.equal(ticks,kind==='fertilizer'?10000:100000)
+    }
     // Summing a rate is diagnostic only. It never gives a total quantity.
     results.push({filari:n,caso:kind,piante:operations.length,unita:operations[0]?.unit,
       sommaNumerica:operations.reduce((s,o)=>s+o.quantity,0),origine:operations[0]?.parentOperationTable})
