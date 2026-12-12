@@ -36,6 +36,7 @@ const treated=await check([...old,{type:'treatment',application_date:ago(2)}])
 console.log('Filare con nuovo impianto',JSON.stringify([empty,prior,treated]))
 import {PlantRowSyncService} from '../services/plantRowSyncService.ts'
 const scope={gardenId:'G',fieldRowId:'A'}
+const rejected=[]
 for(const type of ['watering','fertilizer','treatment']){
   const shares=[]
   const sync=new PlantRowSyncService({
@@ -48,5 +49,10 @@ for(const type of ['watering','fertilizer','treatment']){
     savePlantShares:async(g,t,id,list)=>{shares.push(...list);return list.map(s=>s.plantId)}
   })
   const result=await sync.syncRowOperationToPlants(type,'storico')
+  if(!shares.length && result.errors.some(e=>/presenza|impianto/.test(e)))rejected.push(type)
   console.log(type,shares.map(s=>[s.plantId,s.operationDate]),result.errors)
 }
+
+assert.deepEqual(rejected,['watering','fertilizer','treatment'])
+assert.deepEqual(prior.mainIssues,empty.mainIssues)
+assert.deepEqual(treated.mainIssues,empty.mainIssues)
