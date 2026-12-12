@@ -22,7 +22,7 @@ export function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () =
     <aside className="h-full w-[min(88vw,340px)] overflow-y-auto bg-white p-4" onClick={event => event.stopPropagation()}>
       <div className="mb-4 flex items-center justify-between"><strong>OrtoMio</strong><button onClick={onClose} aria-label="Chiudi menu"><X /></button></div>
       <nav className="space-y-1">{items.map(item => <Link key={item.id} href={item.route!} onClick={onClose} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${pathname === item.route ? 'bg-green-100 font-semibold' : 'hover:bg-gray-50'}`}>
-        <CapabilityIconView icon={item.icon} /><span className="flex-1">{item.label}</span><CapabilityBadge capability={item} />
+        <CapabilityIconView icon={item.icon} /><span className="flex-1">{item.label}</span><CapabilityBadge capability={item} showBeta={false} />
       </Link>)}</nav>
     </aside>
   </div>

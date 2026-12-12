@@ -62,7 +62,7 @@ export function ProfessionalSidebar() {
             {!hidden && <div className="space-y-1">{items.map(item => {
               const active = pathname === item.route || (item.route !== '/app' && pathname.startsWith(`${item.route}/`))
               return <Link key={item.id} href={item.route!} onClick={() => setOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${active ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50'}`}>
-                <CapabilityIconView icon={item.icon} /><span className="min-w-0 flex-1">{item.label}</span><CapabilityBadge capability={item} />
+                <CapabilityIconView icon={item.icon} /><span className="min-w-0 flex-1">{item.label}</span><CapabilityBadge capability={item} showBeta={false} />
               </Link>
             })}</div>}
           </section>

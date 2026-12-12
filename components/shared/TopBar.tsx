@@ -67,7 +67,7 @@ export default function TopBar() {
           <h3 className="mb-2 px-2 text-xs font-semibold text-slate-600">{group}</h3>
           {matches.filter(item=>item.group===group).map(item=><Link key={item.id} prefetch={false} href={item.route!}
             onClick={()=>dialog.current?.close()} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-emerald-50">
-            <CapabilityIconView icon={item.icon}/>{primary.find(([id])=>id===item.id)?.[1]??item.label}<CapabilityBadge capability={item}/>
+            <CapabilityIconView icon={item.icon}/>{primary.find(([id])=>id===item.id)?.[1]??item.label}<CapabilityBadge capability={item} showBeta={false}/>
           </Link>)}
         </section>)}
       </div>
