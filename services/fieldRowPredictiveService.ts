@@ -89,7 +89,19 @@ type FieldRowSource = FieldRow & {
   areaSqm?: number
 }
 
+function cycleOperations(ops:FieldRowOperationRecord[], start?:string) {
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())
+  return ops.filter(op=>{
+    const day=(op.application_date||op.harvest_date||op.date||'').slice(0,10)
+    return day && day<=today && (!start || day>=start.slice(0,10)) &&
+      op.completed!==false && !op.voided_at && !['planned','cancelled','scheduled'].includes(op.status??'')
+  })
+}
+
 interface FieldRowOperationRecord {
+  completed?:boolean
+  voided_at?:string|null
+  status?:string|null
   type: 'fertilization' | 'treatment' | 'irrigation' | 'harvest' | string
   date?: string
   application_date?: string
@@ -137,9 +149,7 @@ type FieldRowContext = {
  */
 export class FieldRowPredictiveService {
   private storageProvider: IStorageProvider
-  private cache: Map<string, FieldRowPrediction> = new Map()
-  private cacheExpiry: Map<string, number> = new Map()
-  private readonly CACHE_DURATION = 30 * 60 * 1000 // 30 minuti
+
 
   constructor(storageProvider: IStorageProvider) {
     this.storageProvider = storageProvider
@@ -163,9 +173,6 @@ export class FieldRowPredictiveService {
           const prediction = await this.analyzeFieldRow(fieldRow, context)
           predictions.set(fieldRow.id, prediction)
           
-          // Cache per 30 minuti
-          this.cache.set(fieldRow.id, prediction)
-          this.cacheExpiry.set(fieldRow.id, Date.now() + this.CACHE_DURATION)
           
         } catch (error) {
           console.error(`Error analyzing field row ${fieldRow.id}:`, error)
@@ -188,21 +195,18 @@ export class FieldRowPredictiveService {
    * Analizza un singolo field row
    */
   async analyzeFieldRow(fieldRow: FieldRowSource, context: FieldRowAnalysisContext): Promise<FieldRowPrediction> {
-    // Controlla cache
-    const cached = this.getCachedPrediction(fieldRow.id)
-    if (cached) return cached
 
     console.log('🔍 Analyzing field row:', fieldRow.name)
 
     // Piante di questo filare
     const rowPlants = context.individualPlants.filter(p => p.fieldRowId === fieldRow.id)
-    const rowOperations = context.recentOperations.filter(op => 
-      op.fieldRowId === fieldRow.id || rowPlants.some(p => p.id === op.plantId)
+    const rowContext = this.buildFieldRowContext(fieldRow, context)
+    const rowOperations = cycleOperations(context.recentOperations,rowContext.plantedDate).filter(op =>
+      op.fieldRowId ? op.fieldRowId === fieldRow.id : rowPlants.some(p => p.id === op.plantId && (!p.plantingDate || p.plantingDate.slice(0,10)<=(op.date||op.application_date||op.harvest_date||'').slice(0,10)))
     )
 
     // Master data per la coltura
     const masterData = fieldRow.cultivar ? getMasterSheetSync(fieldRow.cultivar) : null
-    const rowContext = this.buildFieldRowContext(fieldRow, context)
 
     // Crea task virtuale per le predizioni
     const virtualTask: GardenTask = {
@@ -436,6 +440,7 @@ export class FieldRowPredictiveService {
     masterData: PlantMasterSheet | null,
     task: GardenTask
   ) {
+    operations=cycleOperations(operations,fieldRow.planted_date || fieldRow.plantedDate)
     let overallScore = 100
     const mainIssues: string[] = []
     const preventiveActions: string[] = []
@@ -602,7 +607,7 @@ export class FieldRowPredictiveService {
   }
 
   private buildFieldRowContext(fieldRow: FieldRowSource, context: FieldRowAnalysisContext): FieldRowContext {
-    const plantedDate = fieldRow.planted_date || fieldRow.plantedDate || context.tasks.find(task => task.rowId === fieldRow.id)?.date
+    const plantedDate = fieldRow.planted_date || fieldRow.plantedDate
     const plantingAgeDays = plantedDate ? this.daysSince(plantedDate) : undefined
 
     return {
@@ -757,18 +762,6 @@ export class FieldRowPredictiveService {
   /**
    * Utility functions
    */
-  private getCachedPrediction(fieldRowId: string): FieldRowPrediction | null {
-    const expiry = this.cacheExpiry.get(fieldRowId)
-    if (expiry && Date.now() < expiry) {
-      return this.cache.get(fieldRowId) || null
-    }
-    
-    // Rimuovi cache scaduta
-    this.cache.delete(fieldRowId)
-    this.cacheExpiry.delete(fieldRowId)
-    return null
-  }
-
   private createFallbackPrediction(fieldRow: FieldRowSource): FieldRowPrediction {
     return {
       fieldRowId: fieldRow.id,
@@ -817,9 +810,6 @@ export class FieldRowPredictiveService {
    * Ottiene predizione per un singolo field row
    */
   async getFieldRowPrediction(fieldRowId: string): Promise<FieldRowPrediction | null> {
-    // Controlla cache
-    const cached = this.getCachedPrediction(fieldRowId)
-    if (cached) return cached
 
     try {
       // Carica field row
@@ -837,28 +827,10 @@ export class FieldRowPredictiveService {
     }
   }
 
-  /**
-   * Invalida cache per un field row
-   */
-  invalidateCache(fieldRowId?: string) {
-    if (fieldRowId) {
-      this.cache.delete(fieldRowId)
-      this.cacheExpiry.delete(fieldRowId)
-    } else {
-      this.cache.clear()
-      this.cacheExpiry.clear()
-    }
-  }
-
-  /**
-   * Ottiene statistiche cache
-   */
-  getCacheStats() {
-    return {
-      cached: this.cache.size,
-      expired: Array.from(this.cacheExpiry.values()).filter((expiry) => Date.now() >= expiry).length
-    }
-  }
+  // Backwards-compatible API. A row ID alone cannot distinguish crop cycles,
+  // membership changes or amendments. Each analysis now loads fresh evidence.
+  invalidateCache(_fieldRowId?: string) {}
+  getCacheStats() { return {cached:0,expired:0} }
 }
 
 /**

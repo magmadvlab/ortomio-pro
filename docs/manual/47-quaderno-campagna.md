@@ -6,6 +6,8 @@ Usa il Quaderno per ricostruire i lavori dell’anno, verificare i trattamenti e
 
 Scegli **Quaderno** in alto oppure **Oggi → Apri Quaderno**. Scegli **Orto** e **Campagna** (anno). Lascia visibili tutti gli appezzamenti per il controllo iniziale. In **Riepilogo** vedi i totali e in **Operazioni** trovi i singoli lavori, dalle semine alle raccolte.
 
+In **Impostazioni → Calendario della campagna** puoi mantenere l’anno solare oppure scegliere il 1 novembre, l’11 novembre o il 15 maggio come inizio dell’annata. Salva la scelta per l’orto. L’annata prende il nome dall’anno di chiusura. Ad esempio, con inizio il 1 novembre, la campagna **2024/2025** comprende le operazioni dal 1 novembre 2024 al 31 ottobre 2025 inclusi. Registro e costi usano queste date. Statistiche e stampe le propongono come periodo iniziale. Il progressivo DDT riparte a gennaio secondo la data di emissione.
+
 Le nove sezioni del Quaderno sono **Azienda**, **Piano di coltivazione**, **Magazzini**, **Monitoraggi**, **Operazioni**, **Rintracciabilità**, **Controlli**, **Stampe** ed **Elaborazioni**. **Riepilogo campagna** dà accesso ai totali dell’anno. In **Azienda** scegli la scheda da consultare o aggiornare, per esempio Operatori o Fornitori.
 
 Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**. In **Operazioni** scegli il tipo di lavoro. Apri una riga per leggere i dettagli. Il link conserva orto, campagna, appezzamento e selezione. Se hai già registrato un’irrigazione, cercala in **Operazioni → Irrigazioni**. Se la pagina era aperta, premi **Aggiorna quaderno** prima di inserire di nuovo il lavoro.
@@ -22,6 +24,10 @@ Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campag
 6. **Piogge**. Confronta il meteo giornaliero e le previsioni archiviate con le letture del pluviometro. Inserisci data e millimetri. Per attribuire la misura a una zona, seleziona un appezzamento collegato a quella zona. Una lettura di zero millimetri indica che hai effettuato la misura.
 7. **Fotografie**. Scegli il campo, indica data dello scatto e titolo, seleziona un JPEG o PNG fino a 4 MB e premi **Archivia foto**. Riapri la fotografia dal fascicolo per controllare l’allegato.
 
+Nella stessa pagina puoi confrontare due immagini e selezionarne fino a dieci per **Scarica ZIP fotografico**. Lo ZIP contiene i file archiviati e un indice con le impronte di controllo. È separato dalla copia generale del Quaderno. Il conteggio dei MB considera solo le dimensioni note dei file filtrati.
+
+Apri **Schede collegate** per associare la foto a una registrazione. Le immagini provenienti da Salute e dal diario della pianta sono copie ottimizzate. Conserva gli originali sul dispositivo se ti occorrono per documentazione o prove Agrifoto.
+
 ## Magazzino
 
 Apri **Quaderno → Magazzini** e controlla il nome dell’orto. In **Agrofarmaci → Giacenze agrofarmaci** cerca un lotto per nome, codice, sostanza attiva o settore. Spunta **Includi giacenze a zero** per ritrovare i lotti esauriti.
@@ -33,25 +39,25 @@ Apri **Quaderno → Magazzini** e controlla il nome dell’orto. In **Agrofarmac
 
 Apri **Quaderno → Magazzini → Fertilizzanti**. In **Nuovo carico** seleziona la voce esistente oppure scegli **Aggiungi nuovo prodotto** per indicare nome, tipo, unità, settore e scadenza. Inserisci data e quantità e premi **Registra carico**. In **Nuovo scarico** scegli il prodotto e la causale (impiego, reso o smaltimento), poi premi **Registra scarico**. Puoi riportare un riferimento al documento e una nota. Se l’impiego è già contabilizzato nell’inventario, un secondo scarico ridurrebbe due volte la disponibilità.
 
-**Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. In modalità locale il saldo del Quaderno somma i movimenti di questo browser alla quantità presente nell’inventario dell’orto. Le altre postazioni vedranno i movimenti dopo l’attivazione del registro condiviso e il trasferimento dal browser di origine. Quando disponibile, il pulsante **Trasferisci al database i movimenti locali** registra ciascun movimento una sola volta.
+**Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. Con il magazzino condiviso attivo, le postazioni autorizzate leggono lo stesso saldo.
 
 In **Magazzino → Sementi**, scegli **Carico**, seleziona la bustina esistente o **Nuova bustina**, indica il numero di semi e registra il movimento. Se l’archivio riporta solo una disponibilità indicativa, conta i semi rimasti e usa **Conteggio iniziale** prima del primo movimento quantitativo. Per un reso o uno scarto scegli la causale corrispondente.
 
 Per registrare i semi utilizzati, apri **Scarico per semina** e seleziona una semina della campagna. Puoi arrivarci anche da **Semine**, aprendo la registrazione e scegliendo **Apri scarico sementi**. Il movimento riprende la data della semina e, se presente, la sua bustina. Controlla il numero effettivo di semi. Se il consumo è già stato scalato altrove, spunta **Consumo già scalato dall’archivio** per documentare il collegamento. In **Movimenti sementi** puoi riaprire la semina. **Giacenze sementi** indica il saldo attuale anche quando consulti una campagna passata.
 
-In modalità locale i movimenti delle sementi restano nel browser per account e orto. Ritrovi le giacenze nel prospetto di magazzino e in stampa. Le bustine con disponibilità indicativa sono elencate fra le **Bustine da contare**. Dopo l’attivazione del registro condiviso, usa il pulsante di trasferimento sul browser di origine.
+Ritrovi le giacenze delle sementi nel prospetto di magazzino e in stampa. Verifica le **Bustine da contare** prima di usare quantità indicative.
 
 In **Magazzino → Piantine** scegli **Carico**, seleziona un lotto del vivaio oppure **Nuovo lotto** e indica data e numero di piantine. Per un nuovo lotto indica specie, origine e ubicazione. Usa **Reso** o **Scarto** per un’uscita manuale.
 
 Da **Trapianti → Apri scarico piantine** ritrovi data e lotto associato. Verifica la quantità. Se il vivaio ha già aggiornato il saldo, lascia selezionata **Quantità già scalata dal vivaio**. Per un trapianto senza lotto associato, scegli il lotto e indica se il consumo è già contabilizzato. Lo storico annuale consente di riaprire il trapianto. **Apri vivaio dell’orto** porta all’archivio originale.
 
-I movimenti locali appartengono all’account e all’orto in questo browser. Le giacenze del Quaderno, i settori e la stampa comprendono questi movimenti. Il vivaio condiviso riceverà gli aggiornamenti con il futuro trasferimento al database.
+Per le piantine verifica carichi e scarichi nel registro condiviso dell’orto selezionato.
 
 **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
 
 Da **Quaderno → Magazzini** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
 
-La dicitura sotto il titolo indica dove sono conservati i dati. In modalità browser ritrovi i lotti con lo stesso account, orto e browser. Quando l’archivio aziendale Supabase sarà attivo, apri ogni categoria nello stesso browser e usa **Trasferisci al database i lotti di questo browser**. Il trasferimento conserva carichi, scarichi e identificativi. Se si interrompe, riapri la categoria e riprendi dai lotti ancora da trasferire.
+Per recuperare i vecchi movimenti, da ogni browser di origine apri **Controlli → Recupera i registri di questo browser → Verifica dati locali**. Controlla l’anteprima e risolvi eventuali conflitti prima di scegliere **Conferma trasferimento**. Verifica la rilettura senza reinserire i movimenti. Dopo aver controllato tutte le postazioni, in **Attivazione del magazzino condiviso** confronta i saldi di ogni categoria e scegli **Conferma saldi e attiva** solo se coincidono.
 
 In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti, sementi, piantine e delle quattro categorie appena descritte, raggruppate per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
 
@@ -59,14 +65,14 @@ Per gli agrofarmaci, gli elenchi di carichi e scarichi manuali partono dall’ag
 
 ## Monitoraggi
 
-Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova registrazione scegli la data. Per la soglia indica il primo giorno di validità, per le catture e i rilievi visivi il giorno del controllo, per l’ispezione il giorno della visita effettiva. Se parti da uno scouting, puoi consultare la data programmata mentre compili il verbale. Le nuove registrazioni sono disponibili nello stesso browser con lo stesso account.
+Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova registrazione scegli la data. Per la soglia indica il primo giorno di validità, per le catture e i rilievi visivi il giorno del controllo, per l’ispezione il giorno della visita effettiva. Se parti da uno scouting, puoi consultare la data programmata mentre compili il verbale. I monitoraggi sono condivisi tra gli utenti autorizzati dell’orto.
 
 1. **Gestione soglie di intervento**. Apri **Nuova area omogenea**, indica la decorrenza, scegli le unità con la stessa coltura e avversità e assegna un nome all’area. In **Gestione soglie** scegli il giorno di decorrenza e l’area, indica misura, valore e fonte. Puoi anche definire una soglia specifica del campo o generale dell’orto. Per il confronto ha precedenza il campo, seguito dall’area e infine dall’orto. **Elenco** mostra aree e versioni delle soglie.
 2. **Trappole e rilievi visivi**. In **Gestione trappole e rilievi visivi** scegli **Installazione**, indica data, unità, codice, coltura e avversità. Puoi aggiungere varietà, tipo e periodo di coltivazione e collegare il lotto del Magazzino. Nel modulo **Nuovo rilievo** scegli il giorno del controllo e il campo. Per le catture seleziona la trappola installata o indica il codice per una trappola già in uso. Per un rilievo visivo scegli **Piante colpite (%)**. Per sostituire l’erogatore di feromone o rimuovere la trappola scegli l’operazione, indica la data e seleziona la trappola. In **Elenco** filtra per unità o codice, coltura, varietà e stato nella campagna selezionata. Se hai spuntato **Da confermare**, la conferma richiede una propria data. Le catture dell’Oliveto sono consultabili selezionando l’intero orto.
 3. **Ispezione in campo**. Apri **Nuova operazione**, scegli il giorno della visita e l’unità produttiva. Per un sopralluogo su più campi seleziona anche le altre unità visitate. Indica operatori e attrezzature dalle anagrafiche, scegli l’esito e scrivi le osservazioni. Puoi associare un rilievo già effettuato in uno dei campi visitati. Per una visita già in agenda usa **Registra esito** accanto allo scouting. In **Elenco** ritrovi il verbale e le date dei rilievi collegati.
 
 
-In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
+In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti fanno parte del registro condiviso dell’orto.
 
 Le operazioni registrate nel Quaderno compaiono anche nelle stampe standard, nei file CSV e JSON e nella copia ZIP privata dell’orto.
 
@@ -157,6 +163,38 @@ Apri **Quaderno → Rintracciabilità → Partite di produzione → Produzioni i
 
 ## Stampare prospetti aziendali
 
+In **Impostazioni → Stampe** puoi attivare il riepilogo **Apporti NPK per ettaro** per l’orto. Per ogni concimazione la stampa somma i chilogrammi di azoto, fosforo e potassio elementari dei prodotti distribuiti e divide per gli ettari effettivamente concimati. Un intervento con due prodotti su mezzo ettaro usa 0,5 ha una sola volta. Il totale del periodo considera una sola volta il terreno raggiunto da più passaggi. Se manca un titolo, una massa o la superficie unica è incerta, la voce interessata riporta **n.d.**. Un prodotto registrato in litri richiede anche una massa documentata per calcolare l’apporto da un titolo in peso.
+
+In **Quaderno → Impostazioni**, attiva **Proponi il calcolo NPK sul secco per i reflui liquidi** per usare questa base come prima scelta per l’orto. In **Nuova fertilizzazione**, seleziona il prodotto e indica **Refluo liquido**. Verifica la scelta **Titoli NPK sulla sostanza secca** in base all’analisi del prodotto. Puoi cambiarla per la singola riga. La preferenza iniziale è disattivata. Inserisci sostanza secca e titoli elementari N, P e K in percentuale. Per quantità in litri o millilitri indica anche la densità misurata in kg/L. La stampa usa la massa del refluo distribuito, la frazione secca e la superficie effettiva dell’intervento. Puoi registrare un intervento con analisi incompleta. Se manca la percentuale di sostanza secca la stampa mostra **Sostanza secca mancante** e **n.d.** per i tre apporti.
+
+In **Quaderno → Impostazioni**, la voce **Attiva il controllo nitrati per appezzamento e campagna** è inizialmente selezionata. Puoi sospendere il controllo per il singolo orto. Quando lo riattivi, riapri **Controlli** per ricalcolare i risultati dalle fertilizzazioni registrate nella campagna e nell’appezzamento selezionati.
+
+In **Controlli → Nitrati** trovi l’azoto da reflui per appezzamento nella campagna selezionata. Il controllo usa i prodotti registrati come reflui e le categorie storiche esplicite, per esempio «liquame» o «letame». La sola categoria «organico» non identifica la provenienza. Il dettaglio elenca i passaggi e i dati mancanti. Il totale somma i kg N documentati e divide per gli ettari effettivamente interessati, contando una volta sola il terreno. Se due passaggi parziali hanno sovrapposizione sconosciuta, oppure manca un dato necessario per l’azoto, i kg N/ha risultano **n.d.**. Un intervento su più appezzamenti richiede una ripartizione documentata per essere attribuito ai singoli campi.
+
+In **Piano di coltivazione → Unità produttive** apri il ciclo e indica gli impegni SRA e gli ecoschemi dichiarati. Le due famiglie possono avere adesioni diverse. Se per una famiglia non hai aderito, seleziona la voce «Nessun…». Per altri interventi usa il campo dei codici SRA aggiuntivi.
+
+In **Quaderno → Impostazioni → Controlli PAC** puoi attivare separatamente i controlli SRA e quelli degli ecoschemi per l’orto. Entrambi sono inizialmente attivi. Per riesaminare una famiglia sospesa, riattivala e riapri **Controlli**. Ritrovi le adesioni del ciclo e la verifica delle evidenze disponibili per la campagna selezionata.
+
+In **Controlli → PAC** seleziona la campagna e l’appezzamento. Per ogni ciclo trovi gli impegni, le operazioni registrate sul campo durante il ciclo e i dati da integrare. Per associare una prova inserisci il codice dell’impegno nel titolo o nel riferimento del documento del fascicolo e collegalo all’appezzamento. Per SRA19 indica anche l’azione. Il controllo considera i documenti della campagna con validità sovrapposta al ciclo ed esclude le versioni sostituite. «Dati documentali disponibili per la verifica» indica che puoi esaminare le evidenze raccolte. Per l’esito di ammissibilità occorre verificare il contenuto e le condizioni del bando applicabile.
+
+In **Quaderno → Impostazioni**, la voce **Gestisci le fasi fenologiche BBCH negli interventi** è inizialmente attiva per ogni orto. Disattivala per sospendere l’inserimento della fase e la proposta dalle osservazioni nei trattamenti. I codici già registrati restano consultabili nel registro, nelle stampe e nelle esportazioni. Riattivala per tornare a indicare la fase nei nuovi interventi.
+
+Negli interventi su unità produttive e in **Nuova fertilizzazione**, indica la **Fase fenologica BBCH** osservata alla data del lavoro, da 00 a 99. Lascia vuoto il campo se la fase è sconosciuta. Per una concimazione con più prodotti basta un codice per l’intervento. Nei trattamenti puoi confermare o modificare la fase proposta dalle osservazioni. Il registro, le stampe, il CSV e il foglio degli interventi nelle statistiche mostrano il codice con due cifre. Nel JSON il campo numerico `bbch` vale 0 per BBCH 00 e `null` quando la fase manca.
+
+In **Quaderno → Impostazioni → Azzera le giacenze residue fino a** puoi impostare la soglia per l’orto. Negli elenchi delle giacenze attuali, nei settori e nella stampa, ogni lotto con saldo positivo inferiore o uguale alla soglia compare a zero. La soglia usa l’unità del lotto. Per vedere questi lotti seleziona **Includi giacenze a zero**. Carichi, scarichi e saldi storici conservano le quantità esatte. Con soglia 0 torni alla visualizzazione dei saldi esatti.
+
+In **Quaderno → Controlli → Controllo superfici grafiche** puoi confrontare gli ettari registrati di ciascun appezzamento con l’area del poligono della zona collegata nel Visual Planner. Lo scostamento è la differenza assoluta divisa per la superficie registrata, espressa in percentuale. In **Impostazioni** puoi cambiare la tolleranza iniziale del 10%. Alla soglia esatta il risultato è «Entro tolleranza». Un appezzamento senza zona collegata o senza un poligono valido risulta «Non verificabile». Il confronto è in sola lettura.
+
+In **Quaderno → Impostazioni → Numerazione delle unità produttive** scegli la modalità per l’orto. In **Piano di coltivazione → Unità produttive**, la modalità automatica assegna al salvataggio un progressivo come `UP-001`. In modalità personalizzata inserisci il codice aziendale. Il codice resta associato all’unità anche cambiando modalità o campagna. Nei CSV puoi conservare un codice esistente nel file se è libero nell’orto. Maiuscole e spazi esterni non distinguono due codici.
+
+In **Nutrizione → Prodotti → Trattamenti** puoi salvare una dose di catalogo e la sua unità. Con **Proponi la dose per ettaro** attivo nelle impostazioni del Quaderno, selezionando l’agrofarmaco trovi la dose in kg/ha o L/ha. Puoi cambiarla per il singolo intervento. Se la dose manca o il prodotto riporta solo una dose per litro, inserisci manualmente dose e unità. Cambiando prodotto viene ricalcolata la proposta. Riaprendo un intervento trovi la dose salvata.
+
+Per proporre la minima, registra nel prodotto la **Dose minima per ettaro** e la sua unità (kg/ha o L/ha). In **Quaderno → Impostazioni**, attiva la proposta e scegli **Criterio della dose proposta → Dose minima per ettaro**. Se manca la minima, dose e unità del nuovo trattamento restano vuote anche quando il prodotto ha una dose ordinaria. La modifica della dose nel trattamento vale per il singolo intervento. Il criterio iniziale è **Dose di catalogo**.
+
+Per consultare le **Schede di prescrizione e preparazione**, apri un trattamento fitosanitario salvato nel planner oppure la registrazione in **Quaderno → Trattamenti**. Nel planner le schede riportano la data prevista e i valori del piano. Nel registro usano la data di esecuzione, i valori registrati e la revisione corrente. La scheda di prescrizione riporta prodotto, dose, destinazione e avversità. La scheda di preparazione riporta anche lotto, quantità di prodotto calcolata, acqua per ettaro, acqua totale, miscela e istruzioni di preparazione disponibili. Le nuove esecuzioni conservano le istruzioni presenti nel piano al momento della registrazione.
+
+Premi **Scarica le due schede in PDF** per stampare il trattamento aperto. I valori mancanti sono indicati sul documento. In **Impostazioni → Stampe** puoi scegliere se mostrare le schede nel registro dell’orto.
+
 In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni, Catasto e rotazioni, SQNPI, CSR Basilicata e condizionalità. Il PDF catastale include le particelle e le superfici assegnate salvate sul server, gli appezzamenti e le successioni ricavate dai cicli. L’archivio della **Misura 214 Basilicata** usa i dati del 2012 e richiama la determinazione regionale di quell’annualità. Per gli adempimenti usa i modelli richiesti dall’ente per la pratica. [Archivio ufficiale Misura 214](https://oldportalebandi.regione.basilicata.it/PortaleBandi/detail-bando.jsp?id=5169)
 
 ## Elaborare il piano colturale
@@ -188,4 +226,54 @@ Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Ve
 
 Apri **Quaderno → Operazioni → Fertilizzazioni → Nuova operazione**. Seleziona le unità produttive e inserisci la data effettiva. Scegli uno o più fertilizzanti dal magazzino e indica la quantità di ciascuno nell’unità esposta accanto al prodotto. Per dichiarare l’acqua inserisci separatamente il volume impiegato e il totale utilizzato, ciascuno con la propria unità. Puoi registrare la modalità di applicazione, le attrezzature, gli operatori e una nota.
 
-Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Il magazzino registra uno scarico per ciascun fertilizzante. In modalità locale la scheda e gli scarichi sono conservati nel browser per l’utente e l’orto selezionati. Per riaprirli usa lo stesso profilo del browser.
+Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Con la gestione del magazzino attiva, verifica uno scarico per ciascun fertilizzante. Se la disattivi, puoi registrare la concimazione senza movimentare le giacenze.
+
+### Attivare o sospendere il magazzino
+
+In **Quaderno → Impostazioni**, seleziona l’orto, modifica **Gestione magazzino attiva** e salva. La gestione è attiva per impostazione predefinita. Durante la sospensione puoi consultare i lotti e lo storico e registrare trattamenti e concimazioni senza scaricare prodotti. Riattivando la gestione riparti dalle giacenze precedenti. Gli interventi registrati durante la sospensione non generano scarichi retroattivi.
+
+### Evidenziazione dei filtri di ricerca
+
+In **Quaderno → Impostazioni**, usa **Evidenzia filtri di ricerca** per mostrare o nascondere il contorno dei campi di ricerca e selezione. La preferenza è attiva per impostazione predefinita e si salva per orto. A parità di criteri, le righe visualizzate e il loro ordine restano gli stessi.
+
+### Numerazione dei DDT nelle partite di produzione
+
+In **Quaderno → Impostazioni**, la voce **Numera automaticamente i DDT nelle partite di produzione** è attiva per impostazione predefinita. Il progressivo si riferisce all’orto e all’anno solare della data del documento. Disattiva la voce per inserire un numero intero positivo alla creazione della partita. Un numero già emesso nello stesso orto e anno viene rifiutato. Alla riattivazione il progressivo riparte dal numero più alto già emesso, compresi quelli manuali. I DDT precedenti conservano numero e contenuto.
+
+### Nota aziendale nella stampa dei DDT
+
+In **Quaderno → Impostazioni**, attiva **Mostra la nota aziendale nella stampa dei nuovi DDT** per proporre la nota al destinatario. La preferenza si salva per orto ed è inizialmente disattivata. Nella nuova partita puoi modificare la nota e la scelta **Indica la nota come condivisibile** prima di emettere il documento. In **Rintracciabilità → Partite di produzione → Produzioni in uscita**, apri il DDT e scegli **Stampa DDT**. La stampa usa il testo e la scelta salvati all’emissione.
+
+### Volumi d’acqua nelle stampe
+
+In **Quaderno → Impostazioni**, la voce **Includi i volumi d’acqua nel registro delle operazioni nei PDF** si applica al PDF del Quaderno, al PDF nella copia ZIP, alle stampe regionali e alle schede di trattamento scaricate. I quantitativi sono riportati nelle unità registrate. L’acqua per ettaro, l’acqua totale e la miscela sono voci distinte. Disattivando la preferenza le operazioni restano elencate. Le registrazioni e i dati in CSV e JSON conservano i valori originali.
+
+### Inserimento manuale della superficie degli interventi
+
+In **Quaderno → Impostazioni**, la voce **Indica manualmente la superficie degli interventi** è inizialmente attiva per ogni orto. Disattivandola puoi confermare che una nuova operazione interessa l’intera superficie delle unità selezionate, se tutte hanno una superficie registrata. Cambiando le unità devi confermare la nuova selezione. Per indicare una superficie parziale in metri quadrati riattiva la preferenza. I riepiloghi in stampa usano le superfici registrate al momento del singolo intervento.
+
+### Somma delle superfici visualizzate in stampa
+
+In **Quaderno → Impostazioni → Stampe**, seleziona **Includi il riepilogo delle superfici nelle stampe del Quaderno**. Nei registri delle operazioni, la superficie lavorata somma i passaggi misurati. Il terreno interessato conta una volta sola ciascun appezzamento interamente lavorato. Se due interventi parziali potrebbero sovrapporsi e manca la ripartizione, la stampa indica che il terreno complessivo non è determinabile. Nei prospetti Piemonte e Lombardia vengono inclusi i cicli selezionati visibili con i filtri correnti. Nel prospetto Catasto il totale delle particelle registrate esclude le relative righe di assegnazione.
+
+### Dettaglio delle superfici parziali in stampa
+
+In **Quaderno → Impostazioni**, attiva **Mostra in stampa il dettaglio delle superfici parziali** per riportare sui PDF la porzione interessata e i metri quadrati della buffer zone esclusa, se registrati. La preferenza aziendale è inizialmente disattivata ed è indipendente dalla somma delle superfici. Indica la superficie effettivamente lavorata già al netto della fascia. Il Quaderno usa questa superficie nei totali anche quando il dettaglio è nascosto.
+
+### Intestazione della stampa SQNPI
+
+In **Quaderno → Impostazioni**, attiva **Usa l’intestazione «SRA01 - ACA 1 - produzione integrata» nella stampa SQNPI** per usare questo titolo su ogni pagina del PDF SQNPI. Disattivando la preferenza torni al titolo «SQNPI · Prospetto delle registrazioni aziendali».
+
+## Confrontare campagne e cicli colturali
+
+Apri **Elaborazioni → Statistiche → Confronta campagne e cicli colturali**. Seleziona l’annata di riferimento. Le due colonne seguono il calendario aziendale. Una campagna in corso si ferma a oggi. Per confrontare due cicli completi, scegli i cicli invece delle annate. Per tornare alla vista temporale seleziona di nuovo la campagna.
+
+Per confrontare una fase scegli un codice BBCH presente nelle registrazioni. La differenza automatica richiede due cicli conclusi e non sovrapposti, in ordine dal più recente, sulla stessa unità, coltura e varietà. Controlla che la copertura sia analoga. Un’operazione senza BBCH resta nello storico generale. Con il filtro filare si considerano solo gli interventi che identificano quella fila. Il filtro del ciclo usa invece l’unità produttiva e le date. Le operazioni condivise prive di ripartizione certa sono escluse dal totale del singolo appezzamento.
+
+**Fonti considerate** mostra gli identificativi e i dettagli. Il volume del Quaderno in m³ è convertito in litri. Le quote individuali non si sommano agli originali. Se un dato manca, n.d. indica che il dato non è determinabile. Il rapporto L/kg descrive solo i dati registrati. I millimetri e i kg/ha di ciclo sono medie sull’intera superficie coltivata.
+
+**Esporta confronto JSON** salva i valori visualizzati, gli identificativi delle fonti e il periodo. **Stampa pagina** usa il browser. Queste due azioni sono distinte dai tracciati regionali. Apri le fonti che desideri stampare e controlla l’anteprima.
+
+### Collegare una foto a un intervento
+
+Apri la fonte e premi **Verifica foto delle piante**. Il comando è disponibile per operazioni con quote individuali. Per le piante dell’orto controlla codice, data, tipo e identificativo della foto. Se hai verificato che si riferisce all’episodio, selezionala e premi **Conferma collegamento foto**. Riapri il confronto per rileggere i riferimenti. **Rimuovi solo il collegamento** conserva la fotografia. La vista non espone indirizzi dei file. Le foto specialistiche di alberi e viti rimangono nelle loro schede.

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import type { PhytoInventoryItemDB } from '../../types'
 import type { OfficialProduct } from '../../services/ministryCatalog'
 import type { NotebookEntry } from '../../services/campaignNotebookService'
-import { stockAlerts, visibleLots, productUsage, stockBySector } from '../../services/notebookStock'
+import { currentStockQuantity, stockAlerts, visibleLots, productUsage, stockBySector } from '../../services/notebookStock'
 
 const day = '2026-12-09'
 const lot = {
@@ -103,4 +103,15 @@ test('il prospetto conserva lotti e unità, include i prodotti senza settore e f
   assert.equal(groups[0][1][1].lot, 'F-1')
   assert.equal(stockBySector(items, fertilizers, true)[1][1].length, 2)
   assert.deepEqual(stockBySector([], [], true), [])
+})
+
+test('la soglia opera per lotto prima del filtro e conserva saldi ignoti e movimenti', () => {
+  const threshold=0.1
+  const lines=[0.09,0.10,0.11].map((quantity,index)=>({id:String(index),category:'Materiale',product:'Prova',lot:String(index),quantity,unit:'kg'}))
+  assert.deepEqual(stockBySector([],[],true,lines,threshold)[0][1].map(row=>row.quantity),[0,0,0.11])
+  assert.deepEqual(stockBySector([],[],false,lines,threshold)[0][1].map(row=>row.quantity),[0.11])
+  assert.deepEqual(lines.map(row=>row.quantity),[0.09,0.10,0.11])
+  assert.equal(currentStockQuantity(null,threshold),null)
+  assert.equal(currentStockQuantity(-0.02,threshold),-0.02)
+  assert.equal(currentStockQuantity(0.09,0),0.09)
 })

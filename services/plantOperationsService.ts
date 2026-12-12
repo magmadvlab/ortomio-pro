@@ -54,7 +54,7 @@ export const createPlantOperation = async (
   };
   const saved = await create(candidate);
   const read = requireStorageMethod(storageProvider, 'getPlantOperations');
-  const persisted = (await read(plantId)).find((item: PlantOperation) => item.id === saved.id);
+  const persisted = (await read(plantId,gardenId)).find((item: PlantOperation) => item.id === saved.id);
   if (!persisted) throw new Error('Plant operation write could not be verified after persistence');
   return persisted;
 };
@@ -62,6 +62,8 @@ export const createPlantOperation = async (
 /**
  * OPERAZIONI DI MASSA
  */
+// Legacy callers retry the same in-memory request. UI callers provide an explicit execution ID.
+const bulkIds = new WeakMap<BulkRowOperation,string>();
 export const createBulkOperation = async (
   storageProvider: Partial<PlantOperationsStorage>,
   gardenId: string,
@@ -69,7 +71,10 @@ export const createBulkOperation = async (
   photos?: File[]
 ): Promise<BulkOperationResult> => {
   try {
-    const plantIds = operation.plantIds || [];
+    const plantIds = [...new Set(operation.plantIds || [])];
+    if (!plantIds.length) throw Error('Seleziona almeno una pianta.');
+    const executionId=operation.executionId || bulkIds.get(operation) || crypto.randomUUID();
+    bulkIds.set(operation,executionId);
     const operationsCreated: string[] = [];
     
     // Upload foto se presenti
@@ -88,7 +93,7 @@ export const createBulkOperation = async (
         productName: operation.productName,
         notes: operation.notes,
         photos: photoUrls,
-        idempotencyKey: `${operation.operationDate}:${operation.operationType}:${plantId}:${operation.rowId || operation.fieldRowId || 'selection'}`,
+        idempotencyKey: `bulk:${executionId}:${plantId}`,
       });
       
       operationsCreated.push(plantOperation.id);
@@ -322,8 +327,8 @@ export const getRowOperationStats = async (
   healthDistribution: Record<string, number>;
 }> => {
   const plants = await requireStorageMethod(storageProvider, 'getIndividualPlants')(gardenId);
-  const scoped = plants.filter(plant => plant.gardenRowId === rowId || plant.fieldRowId === fieldRowId);
-  const histories = await Promise.all(scoped.map(plant => requireStorageMethod(storageProvider, 'getPlantOperations')(plant.id)));
+  const scoped = plants.filter(plant => (rowId && plant.gardenRowId === rowId) || (fieldRowId && plant.fieldRowId === fieldRowId));
+  const histories = await Promise.all(scoped.map(plant => requireStorageMethod(storageProvider, 'getPlantOperations')(plant.id,gardenId)));
   const healthDistribution = scoped.reduce<Record<string, number>>((result, plant) => {
     const key = plant.healthScore >= 90 ? 'excellent' : plant.healthScore >= 70 ? 'good' : plant.healthScore >= 50 ? 'fair' : 'poor';
     result[key] = (result[key] || 0) + 1;

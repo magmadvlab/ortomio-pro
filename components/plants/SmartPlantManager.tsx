@@ -379,11 +379,11 @@ const SmartPlantManager: React.FC<SmartPlantManagerProps> = ({ garden, fieldRow,
           plantIds: []
         });
       } else {
-        alert(`❌ Errore nell'operazione:\n${result.errors?.join('\n')}`);
+        throw new Error(result.errors?.join('\n') || 'Operazione incompleta');
       }
     } catch (error) {
       console.error('Error in bulk operation:', error);
-      alert('Errore nell\'operazione');
+      throw error;
     }
   };
 

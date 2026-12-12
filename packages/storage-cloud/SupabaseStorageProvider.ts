@@ -196,7 +196,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       rowNumber: db.row_number ?? 0,
       lengthMeters: typeof db.length_meters === 'number' ? db.length_meters : Number(db.length_meters),
       distanceFromPreviousRow: db.distance_from_previous_row ? Number(db.distance_from_previous_row) : undefined,
-      plantSpacing: db.plant_spacing ? Number(db.plant_spacing) : undefined,
+      rowWidthMeters: Number(db.row_width_meters) || undefined,
+      plantSpacing: Number(db.plant_spacing_cm ?? db.plant_spacing) || undefined,
       cultivar: db.cultivar ?? undefined,
       plantCount: db.plant_count ?? undefined,
       orientation: db.orientation ?? undefined,
@@ -4955,6 +4956,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       parcel_label: db.parcel_label ?? undefined,
       water_application_mode: db.water_application_mode ?? undefined,
       water_volume_hl_per_ha: db.water_volume_hl_per_ha ?? undefined,
+      revision_no: db.revision_no,
       total_water_hl: db.total_water_hl ?? undefined,
       production_unit_ids: db.production_unit_ids ?? undefined,
       production_unit_labels: db.production_unit_labels ?? undefined,
@@ -6156,6 +6158,15 @@ export class SupabaseStorageProvider implements IStorageProvider {
       notes: db.notes || undefined,
       bedIds: db.bed_ids || undefined,
       rowIds: db.row_ids || undefined,
+      zoneId: db.zone_id ?? undefined,
+      isActive: db.is_active ?? undefined,
+      flowRateLh: Number(db.flow_rate_lh) || undefined,
+      pipeConfig: { diameterMm: Number(db.pipe_diameter_mm) || undefined },
+      emitterConfig: {
+        spacingCm: Number(db.emitter_spacing_cm) || undefined,
+        flowRateLh: Number(db.emitter_flow_rate_lh) || undefined,
+        count: Number(db.emitter_count) || undefined
+      },
       cultivationType: db.cultivation_type || undefined,
       createdAt: db.created_at,
       updatedAt: db.updated_at
@@ -6350,6 +6361,59 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   // Individual Plants (Plant Tracking)
+  async getAllocationPlants(gardenId: string) {
+    const client = this.ensureClient();
+    const plants = [];
+    for (const table of ['garden_plants','orchard_trees','vineyard_vines']) {
+      const code = table === 'orchard_trees' ? 'tree_number' : 'vine_number';
+      for (let offset=0; ; offset+=500) {
+        const query = client.from(table).select(table === 'garden_plants' ? '*' :
+          'id,garden_id,field_row_id,position_in_row,planting_date,health_status,' + code).eq('garden_id',gardenId);
+        if (table !== 'garden_plants') query.eq('is_active',true).not('field_row_id','is',null);
+        const page = await query.order('id').range(offset,offset+499);
+        if (page.error) throw page.error;
+        for (const row of page.data as unknown as Record<string,any>[]) {
+          plants.push(table === 'garden_plants' ? {
+            ...this.mapIndividualPlantFromDB(row),
+            plantingDate:row.transplant_date || row.planting_date
+          } : {
+            plantingDate:row.planting_date,
+            gardenId, id:String(row.id), plantCode:String(row[code]), positionInRow:Number(row.position_in_row),
+            fieldRowId:String(row.field_row_id), status:String(row.health_status)
+          });
+        }
+        if (page.data.length<500) break;
+      }
+    }
+    return plants;
+  }
+
+  async getTreatmentRecipients(gardenId:string,id:string) {
+    const ids:string[]=[];
+    for (let offset=0; ; offset+=500) {
+      const page=await this.ensureClient().from('individual_plant_operations').select('plant_id')
+        .eq('garden_id',gardenId).eq('parent_operation_table','treatment_register')
+        .eq('parent_operation_id',id).order('id').range(offset,offset+499);
+      if (page.error) throw page.error;
+      ids.push(...page.data.map(row=>String(row.plant_id)));
+      if (page.data.length<500) return ids;
+    }
+  }
+
+  async savePlantShares(gardenId:string, table:string, parent:string, rows:Record<string,unknown>[]) {
+    const { data,error } = await this.ensureClient().rpc('save_plant_shares',{
+      p_garden:gardenId, p_table:table, p_parent:parent,
+      p_rows:rows.map(row=>({...row,operationContext:ensurePlantOperationLineageContext({
+        gardenId,plantId:String(row.plantId),fieldRowId:row.fieldRowId as string|undefined,
+        gardenRowId:row.gardenRowId as string|undefined,
+        operationContext:row.operationContext as Record<string,unknown>,eventType:'operation_write'
+      })}))
+    });
+    if (error) throw new Error(error.message);
+    if (!Array.isArray(data) || data.length !== rows.length) throw Error('Quote non confermate.');
+    return data as string[];
+  }
+
   async getIndividualPlants(gardenId: string): Promise<import('@/types/individualPlant').GardenPlant[]> {
     if (!this.client) throw new Error('Supabase client not initialized');
 
@@ -6463,7 +6527,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
       // Campo aperto / aiuole
       fieldRowId: db.field_row_id || undefined,
       fieldRowName: db.field_row_name || undefined,
-      gardenRowId: db.garden_row_id || undefined,
+      gardenRowId: db.garden_row_id || db.row_id || undefined,
       
       // Serra (NUOVO)
       greenhouseBenchId: db.greenhouse_bench_id || undefined,
@@ -6675,41 +6739,47 @@ export class SupabaseStorageProvider implements IStorageProvider {
     }
   }
 
-  async getPlantOperations(plantId: string): Promise<any[]> {
+  async getPlantOperations(plantId: string, gardenId?: string): Promise<any[]> {
     const client = this.ensureClient();
-    console.log('🔍 PLANT OPERATIONS DEBUG - Getting operations for plant:', plantId);
-
-    const { data, error } = await client
-      .from('individual_plant_operations')
-      .select('*')
-      .eq('plant_id', plantId)
-      .order('operation_date', { ascending: false });
-
-    if (error) {
-      // If table doesn't exist yet, return empty array gracefully
-      if (error.code === '42P01' || error.code === 'PGRST205') {
-        console.warn('individual_plant_operations table does not exist yet');
-        return [];
-      }
-      console.error('Error fetching plant operations:', error);
-      return [];
+    const data = [];
+    for (let offset=0; ; offset+=500) {
+      let query = client.from('individual_plant_operations').select('*').eq('plant_id',plantId);
+      if (gardenId) query=query.eq('garden_id',gardenId);
+      const page=await query.order('operation_date',{ascending:false}).order('id').range(offset,offset+499);
+      if(page.error) throw page.error;
+      data.push(...page.data);
+      if(page.data.length<500) break;
     }
 
-    return (data || []).map(db => {
+    const parents = [...new Set(data.filter(row => row.parent_operation_table === 'treatment_register')
+      .map(row => row.parent_operation_id).filter(Boolean))];
+    const active = new Map<string, number>();
+    for (let i = 0; i < parents.length; i += 100) {
+      const result = await client.from('treatment_register').select('garden_id,id,revision_no')
+        .in('id', parents.slice(i, i + 100)).is('voided_at', null);
+      if (result.error) throw result.error;
+      for (const row of result.data) active.set(row.garden_id + '/' + row.id, row.revision_no);
+    }
+    return data.filter(row => row.parent_operation_table !== 'treatment_register' ||
+      active.has(row.garden_id + '/' + row.parent_operation_id)).map(db => {
       const operationTime = db.operation_time ? String(db.operation_time).slice(0, 5) : undefined;
       const parsedNotes = this.parsePlantOperationNotes(db.notes);
       const operationContext = ensurePlantOperationLineageContext({
         gardenId: db.garden_id,
         plantId: db.plant_id,
+        fieldRowId: db.recorded_field_row_id,
+        gardenRowId: db.recorded_bed_row_id,
         operationContext: db.operation_context || parsedNotes.metadata?.operationContext || parsedNotes.metadata?.context,
         eventType: 'operation_read',
       });
+      const outdated = db.parent_operation_table === 'treatment_register' &&
+        active.get(db.garden_id + '/' + db.parent_operation_id) !== ((operationContext?.allocation as { revision?: number } | undefined)?.revision ?? 0);
       const rowScope = extractRowScopeFromOperationContext(operationContext);
       const weatherConditions = db.weather_conditions || parsedNotes.metadata?.weatherConditions || undefined;
       const geoSnapshot = db.geo_snapshot || parsedNotes.metadata?.geoSnapshot || undefined;
       const actorType = db.actor_type || parsedNotes.metadata?.actorType || undefined;
       const deviceId = db.device_id || parsedNotes.metadata?.deviceId || undefined;
-      const sourceType = this.inferPlantOperationSourceType(db.parent_operation_table, parsedNotes.cleanNotes || db.notes);
+      const sourceType = db.source_type || this.inferPlantOperationSourceType(db.parent_operation_table, parsedNotes.cleanNotes || db.notes);
 
       return {
         id: db.id,
@@ -6720,11 +6790,11 @@ export class SupabaseStorageProvider implements IStorageProvider {
         date: operationTime ? `${db.operation_date}T${operationTime}:00` : db.operation_date,
         operationDate: db.operation_date,
         operationTime,
-        quantity: db.quantity ? Number(db.quantity) : undefined,
+        quantity: !outdated && db.quantity != null ? Number(db.quantity) : undefined,
         unit: db.unit,
         productName: db.product_name,
         greenhouseConditions: db.greenhouse_conditions || undefined, // NUOVO
-        notes: parsedNotes.cleanNotes,
+        notes: outdated ? 'Trattamento rettificato. Quota da ricalcolare.' : parsedNotes.cleanNotes,
         context: operationContext,
         operationContext,
         fieldRowId: rowScope.fieldRowId,

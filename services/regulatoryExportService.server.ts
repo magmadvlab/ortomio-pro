@@ -1,3 +1,4 @@
+import {bbchCode} from './notebookBbch'
 import 'server-only'
 import { notebookRows, notebookVersion, notebookV2, notebookPdf, exportUnitLabel, treatmentWaterColumns, exportPdfValue } from './notebookExport.server'
 export { renderExportJson } from './notebookExport.server'
@@ -198,7 +199,7 @@ export function renderExportCsv(envelope: ExportEnvelope): Uint8Array {
     ['source_tables', envelope.sourceTables.join('|')],
   ].map(([key, value]) => `${csvCell(key)},${csvCell(value)}`)
   const headers = [...new Set(envelope.rows.flatMap(row => Object.keys(row)))]
-  const body = envelope.rows.map(row => headers.map(header => csvCell(row[header])).join(','))
+  const body = envelope.rows.map(row => headers.map(header => csvCell(header==='bbch'?bbchCode(row[header]):row[header])).join(','))
   for(const section of envelope.registers??[]){
     body.push('',[section.title,'Data','Appezzamento','Voce','Dettagli'].map(csvCell).join(','))
     for(const row of section.rows)body.push(['',...row].map(csvCell).join(','))

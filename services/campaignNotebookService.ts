@@ -1,3 +1,5 @@
+import {campaignPeriod,inCampaign} from './notebookCampaign'
+import { loadOperationRecords } from './notebookOperationEntries'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
 import { contextOf, evidenceChecks } from './notebookChecks'
@@ -16,7 +18,7 @@ export type NotebookEntry = {
 }
 
 const sources = {
-  treatment_register: 'id,planner_execution_id,production_unit_ids,production_unit_labels,production_unit_farm_id,production_unit_farm_name,production_unit_cuaa,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixture_liters,water_application_mode,water_volume_hl_per_ha,total_water_hl,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
+  treatment_register: 'id,planner_execution_id,production_unit_ids,production_unit_labels,production_unit_farm_id,production_unit_farm_name,production_unit_cuaa,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixing_instructions,mixture_liters,water_application_mode,water_volume_hl_per_ha,total_water_hl,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
   fertilizer_application_logs:'id,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,fertilizer_type,nitrogen_n,phosphorus_p,potassium_k,dosage,dosage_unit,area_applied,application_method,operator_name,notes,notebook_operation_id,notebook_details',
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
   mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',
@@ -65,13 +67,22 @@ export async function notebookSnapshot(db:SupabaseClient, gardenId:string, owner
 }
 
 export async function readNotebookForDisplay(db:SupabaseClient,gardenId:string):Promise<{rows:NotebookData;mode:NotebookMode}> {
+  let rows: NotebookData
+  let mode:NotebookMode='extended'
   try {
-    return {rows:await notebookSnapshot(db,gardenId,null),mode:'extended'}
+    rows=await notebookSnapshot(db,gardenId,null)
   } catch(error) {
     if(!(error instanceof MissingNotebookSnapshot))throw error
+    mode='standard'
+    rows=await readTables(db,gardenId,undefined,false,undefined,()=>{mode='basic'})
   }
-  let mode:NotebookMode='standard'
-  const rows=await readTables(db,gardenId,undefined,false,undefined,()=>{mode='basic'})
+  if (!rows.notebook_operation_records) {
+    try { rows.notebook_operation_records=await loadOperationRecords(db,gardenId) }
+    catch (error) {
+      // Older display-only installations may predate the operations table.
+      if ((error as {code?:string}).code !== 'PGRST205') throw error
+    }
+  }
   return {rows,mode}
 }
 
@@ -104,7 +115,7 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
       if (error) {
         // A missing optional column should not hide the rest of the parcel or operation.
-        const optional=table==='treatment_register' ? ['production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa','water_application_mode','water_volume_hl_per_ha','total_water_hl'] : table==='fertilizer_application_logs' ? ['notebook_operation_id','notebook_details'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
+        const optional=table==='treatment_register' ? ['mixing_instructions','production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa','water_application_mode','water_volume_hl_per_ha','total_water_hl'] : table==='fertilizer_application_logs' ? ['notebook_operation_id','notebook_details'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
           table==='garden_tasks' || table==='planting_batches' ? ['seed_packet_id','seeds_used','seedling_batch_id'] : []
         if (error.code==='42703' && optional.length) {
           const missing=/^column (?:[a-z_]+\.)?"?([a-z_]+)"? does not exist$/.exec(error.message)?.[1]
@@ -218,6 +229,7 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     // Dosage and NPK on the source row refer only to its own product.
     const details = fertilization && fertilization.products.length > 1 ? {...r, dosage:null, dosage_unit:null,
       fertilizer_name:String(title), fertilizer_type:null, nitrogen_n:null, phosphorus_p:null, potassium_k:null} : r
+    if(fertilization?.bbchStage!=null) details.bbch_stage=fertilization.bbchStage
     rows.push({sourceTable,sourceId:String(fertilization ? r.notebook_operation_id : r.id),kind,date,title:String(title || kind),details,
       ...(fertilization ? {fertilization} : {}),
       crop:String(r.crop_name || r.plant_name || ''),
@@ -257,17 +269,19 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
   return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId))
 }
 
-export function matchesNotebookParcel(entry: NotebookEntry, parcelId: string) {
+export function matchesNotebookParcel(entry: Pick<NotebookEntry, 'parcelId' | 'productionUnits'>, parcelId: string) {
   return entry.parcelId === parcelId || Boolean(entry.productionUnits?.some(unit => unit.id === parcelId))
 }
 
-export const campaignView=(rows:NotebookEntry[],year:number,parcelId='')=>rows.filter(r=>
-  r.date.startsWith(year+'-') && (!parcelId || matchesNotebookParcel(r,parcelId)))
+export const campaignView=(rows:NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year))=>rows.filter(r=>
+  inCampaign(r.date,period) && (!parcelId || matchesNotebookParcel(r,parcelId)))
 
-export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='') {
+export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year)) {
   const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at && Number(r.details.pre_harvest_interval_days)>0)
-  return campaignView(rows,year,parcelId).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
-    const sameArea=treatment.productionUnits?.length && harvest.parcelId
+  return campaignView(rows,year,parcelId,period).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
+    const sameArea=harvest.productionUnits?.length
+      ? harvest.productionUnits.some(unit=>(!parcelId||parcelId===unit.id)&&matchesNotebookParcel(treatment,unit.id))
+      : treatment.productionUnits?.length && harvest.parcelId
       ? matchesNotebookParcel(treatment,harvest.parcelId)
       : harvest.details.field_row_id && treatment.details.field_row_id
       ? harvest.details.field_row_id===treatment.details.field_row_id

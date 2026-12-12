@@ -18,32 +18,36 @@ global.fetch = async (input: RequestInfo | URL) => {
 };
 
 // Import DOPO il mock fetch
-const { getFieldAlerts, clearFieldAlertsCache } = await import('../../services/fieldAlertService');
+const { getFieldAlerts } = await import('../../services/fieldAlertService');
 
 describe('fieldAlertService', () => {
   beforeEach(() => {
-    clearFieldAlertsCache();
     lastFetchUrl = '';
   });
 
   test('fetches alerts on first call', async () => {
-    const alerts = await getFieldAlerts('g1', 'http://localhost:54321');
+    const alerts = await getFieldAlerts('g1', 'http://localhost:54321','session-1');
     assert.equal(alerts.length, 1);
     assert.ok(lastFetchUrl.includes('compute-field-alerts'));
   });
 
-  test('returns cache on second call within 5 minutes', async () => {
-    await getFieldAlerts('g1', 'http://localhost:54321');
+  test('rechecks access when the same garden is reopened', async () => {
+    await getFieldAlerts('g1', 'http://localhost:54321','session-1');
     lastFetchUrl = '';
-    const alerts = await getFieldAlerts('g1', 'http://localhost:54321');
+    const alerts = await getFieldAlerts('g1', 'http://localhost:54321','session-1');
     assert.equal(alerts.length, 1);
-    assert.equal(lastFetchUrl, ''); // nessuna fetch
+    assert.ok(lastFetchUrl.includes('compute-field-alerts')); // nessuna fetch
   });
 
   test('fetches fresh data for different gardenId', async () => {
-    await getFieldAlerts('g1', 'http://localhost:54321');
+    await getFieldAlerts('g1', 'http://localhost:54321','session-1');
     lastFetchUrl = '';
-    await getFieldAlerts('g2', 'http://localhost:54321');
+    const foreign = await getFieldAlerts('g2', 'http://localhost:54321','session-1');
+    assert.deepEqual(foreign, []);
     assert.ok(lastFetchUrl.includes('compute-field-alerts'));
   });
+  test('no anonymous request',async()=>{
+    assert.deepEqual(await getFieldAlerts('g1','http://localhost:54321'),[])
+    assert.equal(lastFetchUrl,'')
+  })
 });

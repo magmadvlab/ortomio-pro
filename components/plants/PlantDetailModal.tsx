@@ -3,6 +3,8 @@
  * Mostra dettagli completi pianta con storico operazioni
  */
 
+import { PlantBalance } from '@/components/plants/PlantBalance'
+import { unmatchedRowEvents } from '@/services/plantBalance'
 import PlantObservationJournal from './PlantObservationJournal';
 import React, { useCallback, useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -20,6 +22,7 @@ interface PlantDetailModalProps {
 const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onClose }) => {
   const { storageProvider } = useStorage();
   const unifiedOperationsService = createUnifiedOperationsService(storageProvider);
+  const [historyError,setHistoryError]=useState(false)
   const [operations, setOperations] = useState<PlantOperation[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'all' | 'watering' | 'fertilizing' | 'treatment' | 'work'>('all');
@@ -59,7 +62,8 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
       setLoading(true);
       
       // 1. Carica operazioni dirette sulla pianta
-      const plantOps = await storageProvider.getPlantOperations?.(plant.id) || [];
+      setHistoryError(false);
+      const plantOps = await storageProvider.getPlantOperations?.(plant.id,plant.gardenId) || [];
       
       // 2. Se la pianta è in un filare, carica anche le operazioni del filare
       let fieldRowOps: PlantOperation[] = [];
@@ -68,7 +72,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
           const rowOperations = await storageProvider.getFieldRowOperations?.(plant.fieldRowId, plant.gardenId) || [];
           
           // Converti operazioni filare in formato PlantOperation con flag speciale
-          fieldRowOps = rowOperations.map((op) => ({
+          fieldRowOps = unmatchedRowEvents(plantOps,rowOperations).map((op) => ({
             ...op,
             id: `row-${op.id}`,
             plantId: plant.id,
@@ -88,6 +92,7 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
         return new Date(bDate).getTime() - new Date(aDate).getTime();
       }));
     } catch (error) {
+      setHistoryError(true);
       console.error('Error loading operations:', error);
       setOperations([]);
     } finally {
@@ -613,7 +618,8 @@ const PlantDetailModal: React.FC<PlantDetailModalProps> = ({ plant, isOpen, onCl
 
         {/* Content */}
         <div className="p-6">
-          {loading ? (
+          {!historyError && !(loading) && <PlantBalance garden={plant.gardenId} entries={operations}/>}
+          {historyError ? <p role="alert">Storico non disponibile. Riprova.</p> : loading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
               <p className="text-gray-600">Caricamento operazioni...</p>

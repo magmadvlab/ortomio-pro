@@ -1,5 +1,9 @@
 'use client'
 
+import {WholeAreaField} from './WholeAreaField'
+import {selectedAreaSqm} from '@/services/notebookSelectedArea'
+import {NotebookBbchField} from './NotebookBbchField'
+import {readBbch} from '@/services/notebookBbch'
 import Link from 'next/link'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import { verifyCycleCoverage } from '@/services/productionCycleStorage'
@@ -20,7 +24,7 @@ export const fertilizerMethods: Record<typeof fertilizerApplicationMethods[numbe
 }
 
 type Named = {id: string; name: string}
-type ProductLine = {inventoryId: string; movementId: string; quantity: string}
+type ProductLine = {inventoryId: string; movementId: string; quantity: string; liquidSlurry?:boolean; dryBasis?:boolean}
 
 function ResourceChoices({ title, rows, selected, onChange }: {
   title: string; rows: DirectoryRow[]; selected: string[]; onChange: (ids: string[]) => void
@@ -55,8 +59,8 @@ function readWater(form: FormData, name: string, label: string) {
   return value + ' ' + unit
 }
 
-export function FertilizationForm({ garden, today, onSaved, onCancel }: {
-  garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
+export function FertilizationForm({ manualArea, bbchEnabled, garden, today, stockEnabled, slurryDryDefault, onSaved, onCancel }: {
+  manualArea:boolean; bbchEnabled:boolean; slurryDryDefault:boolean; stockEnabled:boolean; garden: string; today: string; onSaved: (date: string, operationId: string) => void; onCancel: () => void
 }) {
   const store = useFertilizerStock(garden)
   const [choosingUnits, setChoosingUnits] = useState(true)
@@ -108,8 +112,18 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
           const unit = fertilizerUnits.find(value => value === row?.quantity_unit)
           if (!unit || store.data!.blocked.has(line.inventoryId)) throw Error('Verifica la voce di magazzino selezionata.')
           return {inventoryId: line.inventoryId, movementId: index === 0 ? operationId.current : line.movementId,
-            quantity: Number(line.quantity), unit}
+            quantity: Number(line.quantity), unit,
+            ...(line.liquidSlurry && !line.dryBasis ? {liquidSlurry:true} : {}),
+            ...(line.liquidSlurry && line.dryBasis ? {slurryDryAnalysis:Object.fromEntries(
+              ['dryPercent','densityKgL','nitrogen','phosphorus','potassium'].flatMap(key=>{
+                const value=values.get(key+'-'+line.inventoryId)
+                return typeof value==='string' && value!=='' ? [[key,Number(value)]] : []
+              })
+            )} : {})}
         }),
+        ...(bbchEnabled ? readBbch(values) : {}),
+        ...(!manualArea && values.has('wholeSelectedArea') ? {effectiveAreaSqm:selectedAreaSqm(units)} : {}),
+        ...(manualArea && values.get('effectiveAreaSqm')?{effectiveAreaSqm:Number(values.get('effectiveAreaSqm'))}:{}),
         applicationMethod: String(values.get('method') ?? '') || null,
         waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
         totalWater: readWater(values, 'totalWater', 'Totale acqua utilizzata'),
@@ -119,7 +133,7 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
       await store.registerApplication(input, {
         productionUnits: units.map(({id, name}) => ({id, name})),
         operators: named(operatorIds, resources.operators), equipment: named(equipmentIds, resources.equipment),
-      }, today)
+      }, today, stockEnabled)
       onSaved(input.date, input.operationId)
     } catch (cause) {
       setError(registryError(cause))
@@ -140,10 +154,11 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
           <button type="button" className="underline" onClick={() => setChoosingUnits(true)}>Modifica selezione</button>
         </div>
         <fieldset><legend className="font-semibold">Fertilizzanti</legend>
+          {!stockEnabled && <p>Gestione magazzino disattivata. La registrazione conserva le quantità impiegate senza scaricarle.</p>}
           {store.error ? <p role="alert">{store.error} <button type="button" onClick={store.refresh}>Riprova</button></p> : !store.data ?
             <p role="status">Caricamento delle giacenze…</p> : <>
-              {!store.data.rows.some(row => row.quantity > 0) && <p>Nessun fertilizzante in giacenza.</p>}
-              {store.data.rows.filter(row => row.quantity > 0 || products.some(p => p.inventoryId === row.id)).map(row => {
+              {stockEnabled && !store.data.rows.some(row => row.quantity > 0) && <p>Nessun fertilizzante in giacenza.</p>}
+              {store.data.rows.filter(row => !stockEnabled || row.quantity > 0 || products.some(p => p.inventoryId === row.id)).map(row => {
                 const line = products.find(p => p.inventoryId === row.id)
                 const unavailable = store.data!.blocked.has(row.id) || !fertilizerUnits.some(unit => unit === row.quantity_unit)
                 return <div key={row.id} className="space-y-2 border-b py-2">
@@ -161,11 +176,29 @@ export function FertilizationForm({ garden, today, onSaved, onCancel }: {
                         setProducts(previous => previous.map(p => p.inventoryId === row.id ? {...p, quantity} : p))
                       }} />
                   </label>}
+                  {line && <label className="block"><input type="checkbox" checked={!!line.liquidSlurry}
+                    onChange={event=>{const liquidSlurry=event.target.checked
+                      setProducts(previous=>previous.map(p=>p===line?{...p,liquidSlurry,dryBasis:liquidSlurry && slurryDryDefault}:p))}}/>
+                    {' '}Refluo liquido</label>}
+                  {line?.liquidSlurry && <label className="block"><input type="checkbox" checked={!!line.dryBasis}
+                    onChange={event=>{const dryBasis=event.target.checked
+                      setProducts(previous=>previous.map(p=>p===line?{...p,dryBasis}:p))}}/>
+                    {' '}Titoli NPK sulla sostanza secca</label>}
+                  {line?.liquidSlurry && line.dryBasis && <fieldset className="grid gap-2 sm:grid-cols-2"><legend>Analisi di {row.fertilizer_name}</legend>
+                    {[['dryPercent','Sostanza secca sul tal quale (%)'],
+                      ...(['L','ml'].includes(row.quantity_unit)?[['densityKgL','Densità del refluo (kg/L)']]:[]),
+                      ['nitrogen','N sul secco (%)'],['phosphorus','P elementare sul secco (%)'],['potassium','K elementare sul secco (%)']
+                    ].map(([key,label])=><label key={key}>{label}<input className={control} name={key+'-'+row.id}
+                      type="number" step="any" min="0" max={key==='densityKgL'?undefined:100}/></label>)}
+                    <p className="text-sm">Lascia vuoti i dati che mancano nell’analisi. In stampa gli apporti non determinabili riportano «n.d.».</p>
+                  </fieldset>}
                 </div>
               })}
               <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
             </>}
         </fieldset>
+        {bbchEnabled && <NotebookBbchField/>}
+        {manualArea ? <label>Superficie effettiva complessiva (m²)<input className={control} name="effectiveAreaSqm" type="number" step="any" min="0"/></label> : <WholeAreaField key={units.map(u=>u.id).join()} area={selectedAreaSqm(units)}/>}
         <WaterAmount name="waterVolume" label="Volume d’acqua impiegato" />
         <WaterAmount name="totalWater" label="Totale acqua utilizzata" />
         <label className="block">Modalità di applicazione<select name="method" className={control}>

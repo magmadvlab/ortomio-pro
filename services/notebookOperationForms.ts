@@ -1,6 +1,10 @@
 type Field = [key: string, label: string, type?: 'number' | 'date' | 'boolean', optional?: boolean]
 type OperationForm = { units: boolean; equipment?: boolean; fields: Field[] }
 
+export function isOperationWaterField(key:string) {
+  return key==='waterRate' || key==='waterTotal'
+}
+
 const water: Field[] = [
   ['waterRate', 'Volume d’acqua impiegato (hL/ha)', 'number', true],
   ['waterTotal', 'Totale acqua utilizzata (hL)', 'number', true],

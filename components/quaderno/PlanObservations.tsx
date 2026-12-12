@@ -8,6 +8,8 @@ import { notebookHref } from '@/services/workspaceNavigation'
 import { saveSensorReading } from '@/services/sensorDataService'
 import { control, primary, secondary } from './FarmProfileForm'
 import { planClient, PlanList } from './PlanList'
+import {campaignPeriod,type CampaignPeriod} from '@/services/notebookCampaign'
+import PhotoSelection, {type FieldPhoto} from './PhotoSelection'
 
 type Props = { ctx: PlanContext; readOnly: boolean }
 export function PlanRain({ ctx, readOnly, refresh }: Props & { refresh: () => void }) {
@@ -265,7 +267,7 @@ function FieldPicture({ url, title }: { url: string; title: string }) {
   )
 }
 
-export function PlanPhotos({ ctx, readOnly }: Props) {
+export function PlanPhotos({ ctx, readOnly,period=campaignPeriod(ctx.location.year) }: Props & {period?:CampaignPeriod}) {
   const { garden, year, parcel } = ctx.location
   const [revision, setRevision] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -285,8 +287,8 @@ export function PlanPhotos({ ctx, readOnly }: Props) {
                 .from('notebook_documents')
                 .select(
                   parcel
-                    ? 'id,title,category,reference,created_at,notebook_document_links!inner(target_id,target_table)'
-                    : 'id,title,category,reference,created_at',
+                    ? 'id,title,category,reference,created_at,photo_bytes,photo_report,sha256,notebook_document_links!inner(target_id,target_table)'
+                    : 'id,title,category,reference,created_at,photo_bytes,photo_report,sha256',
                 )
                 .eq('garden_id', garden)
                 .eq('campaign', year)
@@ -300,7 +302,7 @@ export function PlanPhotos({ ctx, readOnly }: Props) {
                 .order('id')
                 .range(offset, offset + 99)
                 .returns<
-                  { id: string; title: string; category: string; reference: string; created_at: string }[]
+                  FieldPhoto[]
                 >()
             })
           }
@@ -309,6 +311,7 @@ export function PlanPhotos({ ctx, readOnly }: Props) {
             <ul>
               {rows.map((r) => (
                 <li key={r.id} className="py-2">
+                  {r===rows[0] && <PhotoSelection key={endpoint} rows={rows} endpoint={endpoint}/>}
                   {r.category === 'Fotografia di campo' ? (
                     <FieldPicture url={endpoint + '&id=' + r.id} title={r.title} />
                   ) : (
@@ -335,8 +338,8 @@ export function PlanPhotos({ ctx, readOnly }: Props) {
                 .from('plant_photos')
                 .select('id,captured_at,field_row_id,plant_code')
                 .eq('garden_id', garden)
-                .gte('captured_at', year + '-01-01T00:00:00+01:00')
-                .lt('captured_at', year + 1 + '-01-01T00:00:00+01:00')
+                .gte('captured_at', period.from+'T00:00:00'+(period.from.slice(5,7)==='05'?'+02:00':'+01:00'))
+                .lt('captured_at', new Date(Date.parse(period.to+'T00:00:00'+(period.to.slice(5,7)==='05'?'+02:00':'+01:00'))+86400000).toISOString())
                 .order('captured_at', { ascending: false })
                 .order('id')
                 .range(offset, offset + 99),
@@ -380,21 +383,21 @@ export function PlanPhotos({ ctx, readOnly }: Props) {
             setBusy(true)
             let saved = ''
             try {
-              const response = await fetch(endpoint, { method: 'POST', body })
+              const response = await fetch('/api/quaderno/photos?garden='+encodeURIComponent(garden), { method: 'POST', body })
               if (!response.ok) throw new Error()
               saved = (await response.json()).id
               if (!saved) throw new Error()
               if (target) {
                 const { error } = await planClient()
                   .from('notebook_document_links')
-                  .insert({
+                  .upsert({
                     document_id: saved,
                     garden_id: garden,
                     target_table: 'farm_parcels',
                     target_id: target,
                     event_kind: '',
                     label: String(ctx.data.farm_parcels?.find((p) => p.id === target)?.name || 'Unità produttiva'),
-                  })
+                  },{onConflict:'document_id,target_table,target_id,event_kind',ignoreDuplicates:true})
                 if (error) throw error
               }
               setMessage('Fotografia archiviata.')
@@ -427,8 +430,8 @@ export function PlanPhotos({ ctx, readOnly }: Props) {
                 name="reference"
                 type="date"
                 className={control}
-                min={year + '-01-01'}
-                max={year + '-12-31'}
+                min={period.from}
+                max={period.to}
                 required
               />
             </label>

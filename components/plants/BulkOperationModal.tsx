@@ -41,6 +41,8 @@ const BulkOperationModal: React.FC<BulkOperationModalProps> = ({
   
   const [photos, setPhotos] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
+  const execution = React.useRef<string | null>(null);
+  React.useEffect(() => { if (!isOpen) execution.current = null; }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -136,7 +138,9 @@ const BulkOperationModal: React.FC<BulkOperationModalProps> = ({
     setLoading(true);
 
     try {
+      execution.current ??= crypto.randomUUID();
       const operation: BulkRowOperation = {
+        executionId: execution.current,
         operationType,
         operationDate: new Date().toISOString().split('T')[0],
         quantityPerPlant: parseFloat(formData.quantityPerPlant) || undefined,

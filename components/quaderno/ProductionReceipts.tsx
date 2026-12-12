@@ -99,7 +99,7 @@ export function ProductionReceipts({garden, year, today, readOnly}: {
         const filtered = rows.filter(row => (!filters.year || row.received_on.startsWith(filters.year + '-')) &&
           (!query || [row.product,row.supplier,row.variety,row.lot_code,row.document].some(value => value.toLocaleLowerCase('it').includes(query))))
         return <>
-          <div className="flex flex-wrap items-end gap-3">
+          <div data-notebook-filters className="flex flex-wrap items-end gap-3">
             <label>Prodotto, fornitore, lotto o DDT<input className={control} type="search" value={filters.query}
               onChange={event => setFilters({...filters,query:event.target.value})}/></label>
             <label>Anno<select className={control} value={filters.year}

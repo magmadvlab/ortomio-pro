@@ -41,3 +41,7 @@ Rivedi il piano quando cambia una coltura, una data di trapianto, la disponibili
 I diversi strumenti non hanno tutti lo stesso livello di completamento. Il piano classico è orientato soprattutto a orticole e annuali. Le elaborazioni AI e agronomiche richiedono verifica; la presenza di una proposta non certifica che sia corretta o applicabile.
 
 I vecchi collegamenti “Advice”, “Calendario”, “Planner Classico” e “Almanacco” possono aprire le schede di questa pagina. Usa il menu corrente per orientarti.
+
+## Storico nel pianificatore
+
+Apri **Confronta campagne e cicli colturali** per esaminare le fonti delle indicazioni. Il confronto usa regole locali e non invia i dati a un modello esterno. Verifica gli apporti e gli esiti prima di creare una nuova attività. Un’osservazione non modifica giacenze o dosi.

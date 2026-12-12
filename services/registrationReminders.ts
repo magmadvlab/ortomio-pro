@@ -1,3 +1,4 @@
+import {campaignPeriod,inCampaign} from './notebookCampaign'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NotebookData, NotebookRow } from './campaignNotebookService'
 import { orderedUnitIds } from './treatmentProductionUnits'
@@ -109,8 +110,8 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
   return alerts.sort((a,b)=>a.deadline.localeCompare(b.deadline)||a.id.localeCompare(b.id))
 }
 
-export function remindersForCampaign(alerts:RegistrationReminder[],year:number,parcelId:string) {
-  return alerts.filter(a=>(a.date.startsWith(year+'-') || a.deadline.startsWith(year+'-')) &&
+export function remindersForCampaign(alerts:RegistrationReminder[],year:number,parcelId:string,period=campaignPeriod(year)) {
+  return alerts.filter(a=>(inCampaign(a.date,period) || inCampaign(a.deadline,period)) &&
     (!parcelId || a.parcelIds.includes(parcelId)))
 }
 

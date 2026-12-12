@@ -28,11 +28,31 @@ export async function listPlantObservations(gardenId: string, plantId: string, o
   return (data ?? []) as PlantObservation[]
 }
 
-export async function savePlantObservation(gardenId: string, plantId: string, jpeg: string) {
-  const {error} = await db().from('plant_photos').insert({
-    garden_id:gardenId, plant_id:plantId, url:jpeg, captured_at:new Date().toISOString(), photo_type:'health_issue',
+export async function savePlantObservation(gardenId: string, plantId: string | null, jpeg: string, legacy?:string) {
+  if (!/^data:image\/(jpeg|png);base64,/.test(jpeg)) throw new Error('Foto non valida.')
+  const body = new FormData()
+  body.set('file', await (await fetch(jpeg)).blob(), 'foto')
+  if (plantId) body.set('plant',plantId)
+  if (legacy) body.set('legacy',legacy)
+  const response = await fetch('/api/quaderno/photos?garden='+encodeURIComponent(gardenId),{method:'POST',body})
+  if (!response.ok) throw new Error('Archiviazione non confermata. Verifica il fascicolo.')
+  const saved=await response.json()
+  return {id:String(saved.id),report:reportSchema.safeParse(saved.report).data}
+}
+
+export async function readPrivatePhoto(garden:string,url:string) {
+  if (url.startsWith('data:image/')) return url
+  const prefix='/api/quaderno/documents?garden='+garden+'&id='
+  if (!url.startsWith(prefix)||!/^[-a-f0-9]{36}$/.test(url.slice(prefix.length))) throw new Error('Riferimento non valido.')
+  const res=await fetch(url,{redirect:'error'})
+  if (!res.ok) throw new Error('Foto non disponibile.')
+  const blob=await res.blob()
+  return new Promise<string>((resolve,reject)=>{
+    const reader=new FileReader()
+    reader.onload=()=>resolve(String(reader.result))
+    reader.onerror=()=>reject(reader.error)
+    reader.readAsDataURL(blob)
   })
-  if (error) throw error
 }
 
 export async function plantObservationContext(gardenId: string, rowId?: string) {

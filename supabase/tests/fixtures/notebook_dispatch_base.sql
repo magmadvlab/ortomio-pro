@@ -1,3 +1,5 @@
+create table public.treatment_register (id uuid primary key, garden_id uuid, parcel_id uuid, production_unit_ids uuid[]);
+create table public.treatment_products (id uuid primary key, recommended_dosage numeric not null);
 -- Pre-existing application tables needed by the operation/dispatch migrations in the minimal PG test cluster.
 alter table public.farm_parcels add column field_row_id uuid, add column zone_id uuid;
 create table public.harvest_logs(id uuid primary key,garden_id uuid references public.gardens,

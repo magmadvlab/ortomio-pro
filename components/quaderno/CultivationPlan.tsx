@@ -25,7 +25,7 @@ import { control, primary, secondary } from './FarmProfileForm'
 import { PlanIrrigationSchedule } from './PlanIrrigationSchedule'
 import { PlanRain, PlanPhotos } from './PlanObservations'
 
-type Props = PlanContext & { entries: NotebookEntry[]; cycleEntries?: NotebookEntry[]; readOnly: boolean; farmHref: string }
+type Props = PlanContext & { period?:import('@/services/notebookCampaign').CampaignPeriod; entries: NotebookEntry[]; cycleEntries?: NotebookEntry[]; readOnly: boolean; farmHref: string }
 export function CultivationPlan(props: Props) {
   const { location, data, entries, readOnly, farmHref } = props
   const { garden, year, parcel, detail } = location
@@ -251,7 +251,7 @@ export function CultivationPlan(props: Props) {
             </section>
           )}
           {section === 'piogge' && <PlanRain ctx={props} readOnly={readOnly} refresh={refresh} />}
-          {section === 'fotografie' && <PlanPhotos ctx={props} readOnly={readOnly} />}
+          {section === 'fotografie' && <PlanPhotos period={props.period} ctx={props} readOnly={readOnly} />}
         </div>
       )}
     </section>

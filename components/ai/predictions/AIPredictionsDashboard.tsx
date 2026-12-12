@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Brain, RefreshCw, Calendar, TrendingUp, Droplets } from 'lucide-react'
 import { useGarden } from '@/packages/core/hooks/useGarden'
 import DiseasePredictionsCard from './DiseasePredictionsCard'
@@ -34,7 +34,15 @@ interface PredictionsData {
 }
 
 export default function AIPredictionsDashboard() {
-  const { activeGarden } = useGarden()
+  const {activeGarden,loading,error}=useGarden()
+  if(loading)return <p role="status">Caricamento terreno…</p>
+  if(error)return <p role="alert">Terreno non disponibile. Ricarica la pagina.</p>
+  return <GardenPredictions key={activeGarden?.id} activeGarden={activeGarden}/>
+}
+
+function GardenPredictions({activeGarden}:{activeGarden:ReturnType<typeof useGarden>['activeGarden']}) {
+  const requestRef=useRef<AbortController|null>(null)
+  const [failed,setFailed]=useState(false)
   const [loading, setLoading] = useState(true)
   const [predictions, setPredictions] = useState<PredictionsData | null>(null)
   const [activeTab, setActiveTab] = useState<'diseases' | 'yield' | 'resources'>('diseases')
@@ -42,17 +50,22 @@ export default function AIPredictionsDashboard() {
 
   const loadPredictions = useCallback(async () => {
     if (!activeGarden) return
+    requestRef.current?.abort()
+    const controller=new AbortController()
+    requestRef.current=controller
+    setFailed(false)
+    setPredictions(null)
 
     try {
       setLoading(true)
       const response = await fetch('/api/ai/predictions', {
         method: 'POST',
+        signal: AbortSignal.any([controller.signal,AbortSignal.timeout(30000)]),
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           gardenId: activeGarden.id,
-          garden: activeGarden,
         }),
       })
 
@@ -61,11 +74,14 @@ export default function AIPredictionsDashboard() {
       }
 
       const result = await response.json()
-      setPredictions(result.data)
-    } catch (error) {
-      console.error('Error loading AI predictions:', error)
+      if (!['generated','insufficient_data'].includes(result.data?.status) ||
+          !['diseasePredicitions','yieldPredictions','resourceOptimizations','missingSignals'].every(key=>Array.isArray(result.data[key])))
+        throw Error('Risposta incompleta')
+      if (!controller.signal.aborted) setPredictions(result.data)
+    } catch {
+      if(!controller.signal.aborted)setFailed(true)
     } finally {
-      setLoading(false)
+      if(!controller.signal.aborted)setLoading(false)
     }
   }, [activeGarden])
 
@@ -73,6 +89,7 @@ export default function AIPredictionsDashboard() {
     if (activeGarden) {
       loadPredictions()
     }
+    return ()=>requestRef.current?.abort()
   }, [activeGarden, loadPredictions])
 
   const handleRefresh = async () => {
@@ -108,6 +125,11 @@ export default function AIPredictionsDashboard() {
     )
   }
 
+  if(failed)return <section role="alert" className="rounded-xl border bg-white p-5">
+    <p>Previsioni non disponibili per {activeGarden.name}. Verifica la connessione o l’accesso al terreno.</p>
+    <button className="mt-3 rounded-lg bg-emerald-900 px-4 py-2 text-white" onClick={handleRefresh}>Riprova</button>
+  </section>
+
   const tabs = [
     { id: 'diseases' as const, label: 'Malattie', icon: Brain, count: predictions?.diseasePredicitions.length || 0 },
     { id: 'yield' as const, label: 'Resa', icon: TrendingUp, count: predictions?.yieldPredictions.length || 0 },
@@ -119,22 +141,22 @@ export default function AIPredictionsDashboard() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap gap-3 items-center justify-between">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="p-3 bg-blue-100 rounded-xl">
                 <Brain className="w-8 h-8 text-blue-600" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
-                  AI Predictions
+                  Predizioni AI
                 </h1>
                 <p className="text-sm text-gray-600">
-                  Superficie predittiva in consolidamento per {activeGarden.name}
+                  Stime per {activeGarden.name}
                 </p>
               </div>
             </div>
             
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {predictions && (
                 <div className="text-sm text-gray-500 flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
@@ -154,13 +176,13 @@ export default function AIPredictionsDashboard() {
 
           <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
             Modello {predictions?.modelVersion || 'non disponibile'} · regole {predictions?.ruleVersion || 'non disponibili'} ·
-            orizzonte {predictions?.horizonDays || 0} giorni · qualita fonte {predictions?.sourceQuality || 'insufficiente'}.
-            Modello sperimentale da validare sul campo. I risultati sono stime, non diagnosi o conferme di esecuzione.
+            orizzonte {predictions?.horizonDays || 0} giorni · qualità della fonte {predictions?.sourceQuality || 'insufficiente'}.
+            Modello sperimentale. Verifica le stime sul campo prima di decidere un intervento.
           </div>
           {predictions?.status === 'insufficient_data' && (
             <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               Dati insufficienti per una previsione riproducibile. Mancano: {missingSignalLabels(predictions.missingSignals)}.
-              Registra misure meteo, analisi suolo/umidita e salute osservata delle piante.
+              Registra misure meteo, analisi suolo/umidità e salute osservata delle piante.
             </div>
           )}
           {predictions?.status === 'generated' && (
@@ -192,7 +214,7 @@ export default function AIPredictionsDashboard() {
             {predictions?.photoFollowUps?.map((item,i) => <p key={i}><strong>{item.plantCode}</strong> · {new Date(item.capturedAt).toLocaleDateString('it-IT')} · {item.observation} {item.followUp}</p>)}
           </section>}
       {/* Tabs */}
-          <div className="mt-6 flex gap-2">
+          <div hidden={predictions?.status!=='generated'} className={predictions?.status==='generated'?'mt-6 flex flex-wrap gap-2':'hidden'}>
             {tabs.map((tab) => {
               const Icon = tab.icon
               return (
@@ -228,7 +250,7 @@ export default function AIPredictionsDashboard() {
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {predictions?.status==='generated' && <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'diseases' && (
           <DiseasePredictionsCard predictions={predictions?.diseasePredicitions || []} />
         )}
@@ -238,7 +260,7 @@ export default function AIPredictionsDashboard() {
         {activeTab === 'resources' && (
           <ResourceOptimizationCard optimizations={predictions?.resourceOptimizations || []} />
         )}
-      </div>
+      </div>}
     </div>
   )
 }

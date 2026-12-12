@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic'
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Map, Brain } from 'lucide-react'
+import Link from 'next/link'
+import { ListChecks, Brain } from 'lucide-react'
 import { FeatureGate } from '@/components/shared/FeatureGate'
 
 const FarmCommandCenter = dynamic(() =>
@@ -47,18 +48,26 @@ function FarmPageContent() {
   }, [searchParams])
 
   const tabs = [
-    { id: 'map' as const, label: 'Mappa e priorità', icon: Map },
+    { id: 'map' as const, label: 'Priorità dei terreni', icon: ListChecks },
     { id: 'predictions' as const, label: 'Predizioni AI', icon: Brain },
   ]
 
   return (
-    <main className="h-[calc(100vh-4rem)] p-3 sm:p-4 flex flex-col gap-3 overflow-hidden">
-      <nav className="flex gap-2 shrink-0">
+    <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pb-28 pt-6 text-slate-900 sm:px-6 sm:pt-9">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-2xl">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Centro operativo</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">Confronta i terreni e scegli dove fare un sopralluogo. Gli avvisi più urgenti vengono prima. Aprire un avviso non registra un intervento.</p>
+        </div>
+        <Link href="/app" className="text-sm font-semibold text-emerald-800 underline underline-offset-4">Attività pianificate in Oggi →</Link>
+      </header>
+      <nav aria-label="Viste del Centro operativo" className="flex gap-2 border-b border-slate-200 pb-3">
         {tabs.map((tab) => {
           const Icon = tab.icon
           return (
             <button
               key={tab.id}
+              aria-pressed={activeTab===tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 ${
                 activeTab === tab.id
@@ -76,7 +85,8 @@ function FarmPageContent() {
       {activeTab === 'map' && <FarmCommandCenter />}
 
       {activeTab === 'predictions' && (
-        <div className="flex-1 min-h-0 overflow-y-auto rounded-xl">
+        <div className="rounded-xl">
+          <p className="mb-4 text-sm text-slate-600">Le previsioni riguardano il terreno attivo. Controlla il nome prima di interpretare i risultati.</p>
           <FeatureGate
             feature="AI_PREDICTIONS"
             fallback={

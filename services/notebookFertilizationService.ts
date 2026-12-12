@@ -4,22 +4,29 @@ import { fertilizerUnits } from './notebookFertilizers'
 import { calendarDate } from './qdcaCompliance'
 
 export const fertilizerApplicationMethods = ['broadcast', 'band', 'foliar', 'fertigation', 'manual', 'incorporated', 'surface'] as const
+const percentage=z.number().min(0).max(100).optional()
+const slurryDryAnalysis=z.strictObject({
+  dryPercent:percentage,densityKgL:z.number().positive().optional(),
+  nitrogen:percentage,phosphorus:percentage,potassium:percentage,
+})
+export type SlurryDryAnalysis=z.infer<typeof slurryDryAnalysis>
 const product = z.object({
   inventoryId: z.uuid(), movementId: z.uuid(), quantity: z.number().positive().max(99999999.99).multipleOf(0.01),
-  unit: z.enum(fertilizerUnits),
+  unit: z.enum(fertilizerUnits), liquidSlurry:z.literal(true).optional(), slurryDryAnalysis:slurryDryAnalysis.optional(),
 })
 const text = z.string().trim().nullable().optional()
 const selection = z.array(z.uuid())
+const bbchStage=z.number().int().min(0).max(99).optional()
 const form = z.object({
   operationId: z.uuid(), gardenId: z.uuid(), date: z.iso.date(), productionUnitIds: selection.min(1),
   products: z.array(product).min(1), operatorIds: selection, equipmentIds: selection,
-  applicationMethod: text, notes: text, waterVolume: text, totalWater: text,
+  bbchStage,effectiveAreaSqm:z.number().positive().optional(), applicationMethod: text, notes: text, waterVolume: text, totalWater: text,
 })
 export type NotebookFertilizationInput = z.infer<typeof form>
 
 const named = z.object({ id: z.uuid(), name: z.string().min(1) })
 const details = z.object({
-  productionUnits: z.array(named).min(1), products: z.array(product.extend({ name: z.string().min(1) })).min(1),
+  bbchStage,wholeParcel:z.boolean().optional(), productionUnits: z.array(named).min(1), products: z.array(product.extend({ name: z.string().min(1) })).min(1),
   labelSource: z.enum(['local_transfer', 'directory']).optional(),
   operators: z.array(named), equipment: z.array(named), waterVolume: z.string().nullable(), totalWater: z.string().nullable(),
 })

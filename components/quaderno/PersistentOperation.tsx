@@ -1,13 +1,19 @@
 'use client'
 
+import {WholeAreaField} from './WholeAreaField'
+import {selectedAreaSqm} from '@/services/notebookSelectedArea'
+import {partialAreaText} from '@/services/notebookPartialAreas'
+import {NotebookBbchField} from './NotebookBbchField'
+import {readBbch,bbchCode} from '@/services/notebookBbch'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import {inCampaign,type CampaignPeriod} from '@/services/notebookCampaign'
 import { directoryRows, type DirectoryRow } from '@/services/notebookDirectory'
 import { notebookOperationForms, tankCalculation } from '@/services/notebookOperationForms'
 import { planPages } from '@/services/cultivationPlan'
 import { control, primary, secondary } from './FarmProfileForm'
 import { planClient, PlanList } from './PlanList'
 
-type Choice = { id: string; name: string }
+type Choice = { id: string; name: string; hectares?:number }
 type RecordRow = {
   id: string; occurred_on: string; details: Record<string, string | number | boolean>
   parcel_ids: string[]; operator_ids: string[]; equipment_ids: string[]; notes: string
@@ -22,12 +28,14 @@ function Choices({ name, label, rows }: { name: string; label: string; rows: Cho
   </fieldset>
 }
 
-export function PersistentOperation({ operation, garden, year, parcel, plots, today, readOnly, selectedId }: {
-  operation: string; garden: string; year: number; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string
+export function PersistentOperation({ manualArea, bbchEnabled, operation, garden, period, parcel, plots, today, readOnly, selectedId, onSaved }: {
+  manualArea:boolean; bbchEnabled:boolean; operation: string; garden: string; period: CampaignPeriod; parcel: string; plots: Choice[]; today: string; readOnly: boolean; selectedId?: string; onSaved:()=>void
 }) {
   const definition = notebookOperationForms[operation]
   const calculator = operation === 'Calcola botte'
   const [creating, setCreating] = useState(false)
+  const [selectedIds,setSelectedIds]=useState<string[]>([])
+  const wholeArea=selectedAreaSqm(plots.filter(p=>selectedIds.includes(p.id)))
   const [localized, setLocalized] = useState(false)
   const [revision, refresh] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -49,11 +57,11 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
     const db = planClient()
     return await planPages(offset => {
       let query = db.from('notebook_operation_records').select('*').eq('garden_id', garden).eq('operation', operation)
-        .gte('occurred_on', year+'-01-01').lte('occurred_on', year+'-12-31')
+        .gte('occurred_on', period.from).lte('occurred_on', period.to)
       if (parcel && definition.units) query = query.contains('parcel_ids', [parcel])
       return query.order('occurred_on', {ascending:false}).order('id').range(offset, offset+99)
     }) as RecordRow[]
-  }, [definition.units, garden, operation, parcel, year])
+  }, [definition.units, garden, operation, parcel, period])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,7 +73,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
       const form = new FormData(event.currentTarget)
       const date = String(form.get('date'))
       const parcels = form.getAll('parcel').map(String)
-      if (!date.startsWith(year+'-') || date>today) throw Error('Seleziona una data valida nella campagna.')
+      if (!inCampaign(date,period) || date>today) throw Error('Seleziona una data valida nella campagna.')
       if (definition.units && !parcels.length) throw Error('Seleziona almeno un’unità produttiva.')
       const details: Record<string, string | number | boolean> = {}
       for (const [key,label,type,optional] of definition.fields) {
@@ -76,6 +84,22 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
         const amount = Number(value)
         if (type === 'number' && (!Number.isFinite(amount) || amount < 0)) throw Error('Verifica '+label+'.')
         details[key] = type === 'number' ? amount : value
+      }
+      if (definition.units && bbchEnabled) Object.assign(details,readBbch(form))
+      if (manualArea && definition.units && form.get('effectiveAreaSqm')) {
+        const area=Number(form.get('effectiveAreaSqm'))
+        if (!Number.isFinite(area)||area<=0) throw Error('Indica una superficie effettiva positiva.')
+        details.effectiveAreaSqm=area
+      }
+      if(!manualArea && form.has('wholeSelectedArea') && wholeArea)details.effectiveAreaSqm=wholeArea
+      if(manualArea && definition.units){
+        const portion=String(form.get('fraction')??'').trim()
+        if(portion) details.fraction=portion
+        if(form.get('bufferAreaSqm')){
+          const buffer=Number(form.get('bufferAreaSqm'))
+          if(!Number.isFinite(buffer)||buffer<=0)throw Error('Indica una superficie positiva per la fascia esclusa.')
+          details.bufferAreaSqm=buffer
+        }
       }
       if (operation==='Raccolte' && Number(details.quantity)<=0) throw Error('Indica una quantità raccolta positiva.')
       if (operation === 'Irrigazioni' && localized &&
@@ -94,6 +118,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
       setCreating(false)
       setLocalized(false)
       refresh(value => value + 1)
+      onSaved()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Salvataggio non riuscito.')
     } finally { pending.current = false; setBusy(false) }
@@ -102,15 +127,25 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
   return <div className="space-y-4 py-3">
     <div className="flex flex-wrap gap-2">
       <button type="button" className={secondary} disabled={busy} onClick={() => setCreating(false)}>Elenco</button>
-      {!readOnly && <button type="button" className={primary} onClick={() => setCreating(true)}>
+      {!readOnly && <button type="button" className={primary} onClick={() => {setSelectedIds([]);setCreating(true)}}>
         {calculator ? 'Nuovo calcolo' : 'Nuova operazione'}
       </button>}
     </div>
     {error && <p role="alert">{error}</p>}
-    {creating ? <form onSubmit={save} className="space-y-4">
-      <label className="block">Data<input name="date" type="date" required min={year+'-01-01'}
-        max={year+'-12-31'<today ? year+'-12-31' : today} className={control}/></label>
+    {creating ? <form onChange={event=>{
+      if ((event.target as HTMLInputElement).name==='parcel')setSelectedIds(new FormData(event.currentTarget).getAll('parcel').map(String))
+    }} onSubmit={save} className="space-y-4">
+      <label className="block">Data<input name="date" type="date" required min={period.from}
+        max={period.to<today ? period.to : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
+      {definition.units && bbchEnabled && <NotebookBbchField/>}
+      {definition.units && manualArea && <details><summary>Dettaglio delle superfici parziali</summary>
+        <label>Porzione interessata<input name="fraction" className={control} maxLength={500}/></label>
+        <label>Buffer zone esclusa (m²)<input name="bufferAreaSqm" className={control} type="number" step="any" min="0"/></label>
+        <p>Indica la superficie effettiva già al netto della fascia esclusa.</p>
+      </details>}
+      {definition.units && !manualArea && <WholeAreaField key={selectedIds.join()} area={wholeArea}/>}
+      {definition.units && manualArea && <label>Superficie effettiva complessiva (m²)<input name="effectiveAreaSqm" className={control} type="number" step="any" min="0"/></label>}
       <div className="grid gap-3 sm:grid-cols-2">
         {definition.fields.map(([key,label,type,optional]) => {
           const conditional = operation === 'Irrigazioni' && (key === 'until' || key === 'frequency')
@@ -144,6 +179,7 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
                     p_product:String(values.get('product')).trim(),p_quantity:Number(values.get('quantity')),p_unit:String(values.get('unit')).trim()})
                   if(error)throw error
                   refresh(value=>value+1)
+                  onSaved()
                 } catch {setError('Completamento del lotto non riuscito. Rileggi la raccolta prima di riprovare.')}
                 finally {pending.current=false;setBusy(false)}
               }}>
@@ -156,6 +192,9 @@ export function PersistentOperation({ operation, garden, year, parcel, plots, to
             <dl className="space-y-1 py-2">
               {definition.fields.map(([key,label]) => row.details[key] === undefined ? null :
                 <div key={key}><dt className="inline font-medium">{label}</dt> <dd className="inline">{typeof row.details[key] === 'boolean' ? row.details[key] ? 'Sì' : 'No' : row.details[key]}</dd></div>)}
+              {bbchCode(row.details.bbchStage) && <div>BBCH {bbchCode(row.details.bbchStage)}</div>}
+              {row.details.effectiveAreaSqm!=null&&<div>Superficie effettiva · {row.details.effectiveAreaSqm} m²</div>}
+              {partialAreaText(row.details) && <div>{partialAreaText(row.details)}</div>}
               {calculator && <><div>Acqua totale · {Number(row.details.waterLitres).toLocaleString('it-IT')} L</div>
                 <div>Botti · {row.details.tanks}</div><div>Durata · {Number(row.details.minutes).toLocaleString('it-IT')} min</div></>}
               {([[row.parcel_ids, plots, 'Unità produttive'], [row.operator_ids, resources?.operators, 'Operatori'],

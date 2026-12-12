@@ -6,7 +6,7 @@ import { notebookPdf } from '../../services/notebookExport.server'
 import { loadNotebookPrintProfile } from '../../services/notebookPrintProfiles.server'
 import type { NotebookPrintProfile } from '../../services/notebookPrintProfiles'
 import type { ExportEnvelope } from '../../services/regulatoryExportService.server'
-import { selectedRegionalCycles } from '../../services/notebookRegionalExport.server'
+import { loadNotebookRegionalExport, selectedRegionalCycles } from '../../services/notebookRegionalExport.server'
 
 const tables: Record<string,object[]> = {
   certified_suppliers:[{name:'Impresa Alba',type:'Servizi',status:'Attivo'}],
@@ -105,4 +105,33 @@ test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro O
     assert.ok(pdf.includes(value),value)
   }
   assert.ok(!pdf.includes('Acqua e irrigazione ' + String.fromCharCode(92) + '(0'))
+})
+
+test('i prospetti regionali mantengono le irrigazioni quando la stampa dei volumi è disattivata', async () => {
+  const sources: Record<string,object[]> = {
+    notebook_production_cycles: tables.notebook_production_cycles,
+    farm_parcels: [{id:'p1',name:'Campo Alba',field_row_id:'f1'}],
+    watering_logs: [{id:'log1',completed:true,date:'2026-03-01',field_row_id:'f1',liters_applied:1250}],
+    notebook_operation_records: [{id:'op1',operation:'Irrigazioni',occurred_on:'2026-04-04',parcel_ids:['p1'],
+      details:{waterTotal:2.5,method:'Goccia'},notes:'Prova volumi'}],
+  }
+  const client = {from(table:string){
+    const query = {
+      select(){return query}, eq(){return query}, in(){return query}, order(){return query},
+      range(){const data=sources[table]??[];return Promise.resolve({data,count:data.length,error:null})},
+    }
+    return query
+  }} as unknown as SupabaseClient
+  for(const profile of ['piemonte-sra24','lombardia'] as const){
+    for(const show of [true,false]){
+      const report=await loadNotebookRegionalExport(client,envelope,'owner',profile,['c1'],show)
+      const rows=report?.sections.find(s=>s.title==='Operazioni registrate')?.rows
+      assert.equal(rows?.length,2)
+      const detail=JSON.stringify(rows)
+      assert.match(detail,/Goccia/)
+      assert.match(detail,/Prova volumi/)
+      assert.equal(detail.includes('1250 L'),show)
+      assert.equal(detail.includes('Quantità acqua totale (m³) 2.5'),show)
+    }
+  }
 })

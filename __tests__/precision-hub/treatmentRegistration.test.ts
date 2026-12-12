@@ -182,3 +182,38 @@ test('un trattamento incompleto viene rifiutato prima della scrittura', async ()
   await assert.rejects(executeNutritionTreatmentThroughUnifiedService(provider,treatment),/autorizzazione/)
   assert.equal(writes,0)
 })
+
+test('piano su due piante, prodotti distinti, miscela separata dall’acqua e replay',async()=>{
+  const originals=new Map<string,any>()
+  const entries=new Map<string,any>()
+  const provider={
+    async createTreatment(record:any){
+      const id=record.planner_execution_id
+      const saved={...record,id,revision_no:0,mixture_liters:420}
+      originals.set(id,saved)
+      return saved
+    },
+    async getTreatment(id:string){return originals.get(id)},
+    async getTreatmentRecipients(){return []},
+    async savePlantShares(_garden:string,_table:string,parent:string,rows:any[]){
+      return rows.map(row=>{
+        const id=parent+row.plantId
+        entries.set(id,row)
+        return id
+      })
+    }
+  } as unknown as IStorageProvider
+  for(const id of ['A','B','B']){
+    const result=await executeNutritionTreatmentThroughUnifiedService(provider,{
+      ...plannerTreatment,id,actualApplicationDate:'2020-03-11',productName:id,plantIds:['p1','p2','p2'],
+      dosage:2,dosageUnit:id==='A'?'kg_per_ha':'ml_per_liter',actualCoverage:5000,
+      mixtureLiters:420,totalWaterHl:4.1,waterApplicationMode:'normal'
+    },treatmentContext)
+    assert.ok(result.success,JSON.stringify(result))
+  }
+  assert.equal(originals.size,2)
+  assert.equal(entries.size,4)
+  assert.deepEqual([...entries.values()].map(e=>[e.productName,e.quantity,e.unit]),[
+    ['A',0.5,'kg'],['A',0.5,'kg'],['B',0.42,'L'],['B',0.42,'L']
+  ])
+})

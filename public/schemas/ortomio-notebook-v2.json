@@ -243,6 +243,30 @@
               }
             ]
           },
+          "appliedNitrogenKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "appliedPhosphorusKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "appliedPotassiumKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slurryNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "fertilizerProducts": {
             "type": [
               "string",
@@ -272,6 +296,12 @@
               "number",
               "null"
             ]
+          },
+          "partialAreaDetails": {
+            "type": "string"
+          },
+          "wholeParcel": {
+            "type": "boolean"
           },
           "areaSqm": {
             "type": [

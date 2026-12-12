@@ -1,5 +1,6 @@
 'use client'
 
+import {SeasonMemory} from '@/components/quaderno/SeasonMemory'
 import { fieldRowScope } from '@/services/fieldRowScope'
 import { LandTrail } from '@/components/shared/LandTrail'
 import { landQuery } from '@/services/workspaceNavigation'
@@ -122,6 +123,7 @@ function ScopedRows(){
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-4 py-6">
         <div className="max-w-7xl mx-auto">
+      <SeasonMemory garden={selectedGarden.id}/>
           <LandTrail garden={selectedGarden.id} zone={zone} current="Filari"/>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">

@@ -39,7 +39,7 @@ export function NotebookDocumentTable({docs, associations, garden, year, entries
         aria-pressed={key===view} onClick={()=>{setView(key);setFilters({description:'',type:'',uploaded:'',valid:''})}}>{label}</button>)}
       {create && <button type="button" className={secondary} onClick={()=>{setView('company');create()}}>Nuovo documento azienda</button>}
     </nav>
-    <form key={view} className="flex flex-wrap items-end gap-3" onSubmit={event=>{
+    <form data-notebook-filters key={view} className="flex flex-wrap items-end gap-3" onSubmit={event=>{
       event.preventDefault()
       const fields = new FormData(event.currentTarget)
       setFilters({description:String(fields.get('description')).trim(),type:String(fields.get('type')),

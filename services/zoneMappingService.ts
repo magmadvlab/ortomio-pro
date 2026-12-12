@@ -3,6 +3,7 @@
  * Gestisce la zonazione dell'orto per agricoltura di precisione
  */
 
+import { graphicSquareMeters } from './notebookGraphicArea';
 import { SupabaseClient } from '@supabase/supabase-js';
 
 export interface GardenZone {
@@ -45,7 +46,6 @@ export async function createZone(
   supabase: SupabaseClient,
   input: CreateZoneInput
 ): Promise<GardenZone> {
-  // Calcola area approssimativa dalla bounding box delle coordinate
   const areaSqMeters = calculateZoneArea(input.coordinates);
 
   const { data, error } = await supabase
@@ -61,7 +61,8 @@ export async function createZone(
       soil_depth_cm: input.soilDepthCm,
       sun_exposure: input.sunExposure,
       daily_sun_hours: input.dailySunHours,
-      area_sq_meters: areaSqMeters,
+      size_sq_meters: areaSqMeters,
+      area_sqm: areaSqMeters,
       color: input.color || generateZoneColor(),
       order_index: 0 // Verrà aggiornato dopo
     })
@@ -109,7 +110,7 @@ export async function updateZone(
   if (updates.description !== undefined) updateData.description = updates.description;
   if (updates.coordinates !== undefined) {
     updateData.coordinates = updates.coordinates;
-    updateData.area_sq_meters = calculateZoneArea(updates.coordinates);
+    updateData.area_sqm = calculateZoneArea(updates.coordinates);
   }
   if (updates.soilType !== undefined) updateData.soil_type = updates.soilType;
   if (updates.soilPh !== undefined) updateData.soil_ph = updates.soilPh;
@@ -191,25 +192,9 @@ function isPointInPolygon(
  * Usa Shoelace formula per calcolo area poligono
  */
 function calculateZoneArea(coordinates: Array<{ x: number; y: number }>): number {
-  if (coordinates.length < 3) {
-    return 0;
-  }
-
-  // Shoelace formula per area poligono
-  let area = 0;
-  for (let i = 0; i < coordinates.length; i++) {
-    const j = (i + 1) % coordinates.length;
-    area += coordinates[i].x * coordinates[j].y;
-    area -= coordinates[j].x * coordinates[i].y;
-  }
-  area = Math.abs(area) / 2;
-
-  // Converti da cm² a m² (assumendo coordinate in cm)
-  // Per calcolo preciso serve conoscere scala Visual Planner
-  // Per ora restituisce valore approssimativo
-  const areaM2 = area / 10000; // 1 m² = 10000 cm²
-
-  return Math.max(0.1, areaM2); // Minimo 0.1 m²
+  const area = graphicSquareMeters(coordinates);
+  if (area === null) throw new Error('Disegna un poligono con superficie positiva e senza incroci.');
+  return area;
 }
 
 /**
@@ -245,7 +230,7 @@ function mapZoneFromDB(db: any): GardenZone {
     soilDepthCm: db.soil_depth_cm,
     sunExposure: db.sun_exposure,
     dailySunHours: db.daily_sun_hours,
-    areaSqMeters: db.area_sq_meters ? Number(db.area_sq_meters) : undefined,
+    areaSqMeters: Number(db.area_sqm ?? db.area_sq_meters ?? db.size_sq_meters) || undefined,
     color: db.color || '#3b82f6',
     orderIndex: db.order_index || 0,
     createdAt: db.created_at,

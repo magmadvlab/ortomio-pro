@@ -1,3 +1,4 @@
+import {campaignPeriod} from '@/services/notebookCampaign'
 import { notebookPrintProfiles } from '@/services/notebookPrintProfiles'
 import { basilicataPrintProfiles } from '@/services/basilicataPrintProfiles'
 import Link from 'next/link'
@@ -29,8 +30,8 @@ function EmergencyContacts() {
   </section>
 }
 
-export function NotebookReports({ location, basic, archived = false }: {
-  location: NotebookLocation; basic: boolean; archived?: boolean
+export function NotebookReports({ location, basic, period=campaignPeriod(location.year), archived = false }: {
+  location: NotebookLocation; basic: boolean; period?:ReturnType<typeof campaignPeriod>; archived?: boolean
 }) {
   const notebook = (tab: NotebookTab, detail = '') => notebookHref({...location, tab, detail})
   const exportPage = (dataset: string) => '/app/export?' + new URLSearchParams({
@@ -60,14 +61,13 @@ export function NotebookReports({ location, basic, archived = false }: {
         ...Object.entries(basilicataPrintProfiles).map(([profile,{label}])=>({
           label, href: '/api/export/pdf?' + new URLSearchParams({
             dataset:'campaign_notebook', profile, garden_id:location.garden,
-            from:location.year+'-01-01', to:location.year+'-12-31',
+            ...period,
           }), description:'Scarica il prospetto delle registrazioni della campagna selezionata.',
         })),
         ...Object.entries(notebookPrintProfiles).map(([profile,label])=>({
           label, href: '/api/export/pdf?' + new URLSearchParams({
             dataset:'campaign_notebook', profile, garden_id:location.garden,
-            from:(profile==='misura-214-basilicata' ? 2012 : location.year)+'-01-01',
-            to:(profile==='misura-214-basilicata' ? 2012 : location.year)+'-12-31',
+            ...(profile==='misura-214-basilicata' ? campaignPeriod(2012) : period),
           }), description:profile==='misura-214-basilicata' ? 'Scarica il PDF delle registrazioni di archivio per il 2012.'
             : 'Scarica il PDF per la campagna selezionata.',
         })),

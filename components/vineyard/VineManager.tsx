@@ -1,5 +1,6 @@
 'use client'
 
+import { PlantBalance } from '@/components/plants/PlantBalance'
 import React, { useCallback, useState, useEffect } from 'react'
 import { VineyardVine, VineSearchCriteria, VineHealthStatus, VineVigorLevel } from '@/types/vineyard'
 import type { PlantOperation } from '@/types/individualPlant'
@@ -55,6 +56,7 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
   const unifiedOperationsService = createUnifiedOperationsService(storageProvider)
   const operationContextService = createOperationContextService()
   const [detailTab, setDetailTab] = useState<'info' | 'history'>('info')
+  const [historyError,setHistoryError]=useState(false)
   const [operationsLoading, setOperationsLoading] = useState(false)
   const [vineOperations, setVineOperations] = useState<PlantOperation[]>([])
   const [activeOperationTab, setActiveOperationTab] = useState<'all' | 'watering' | 'fertilizing' | 'treatment' | 'work'>('all')
@@ -485,16 +487,18 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
 
   const loadVineOperations = useCallback(async (vineId: string) => {
     try {
+      setHistoryError(false)
       setOperationsLoading(true)
-      const operations = await storageProvider?.getPlantOperations?.(vineId) || []
+      const operations = await storageProvider?.getPlantOperations?.(vineId,gardenId) || []
       setVineOperations(operations as PlantOperation[])
     } catch (error) {
+      setHistoryError(true)
       console.error('Error loading vine operations:', error)
       setVineOperations([])
     } finally {
       setOperationsLoading(false)
     }
-  }, [storageProvider])
+  }, [storageProvider,gardenId])
 
   useEffect(() => {
     void loadVines()
@@ -1405,7 +1409,8 @@ export default function VineManager({ vineyardId, gardenId, initialSelectedVineI
                     </div>
                   </div>
 
-                  {operationsLoading ? (
+                  {!historyError && !(operationsLoading) && <PlantBalance garden={gardenId} entries={vineOperations}/>}
+          {historyError ? <p role="alert">Storico non disponibile. Riprova.</p> : operationsLoading ? (
                     <div className="text-center py-10">
                       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-3"></div>
                       <p className="text-gray-600 text-sm">Caricamento operazioni...</p>

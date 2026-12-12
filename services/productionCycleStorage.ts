@@ -8,6 +8,12 @@ function database() {
   return db
 }
 
+export async function loadAutomaticUnitCodes(garden: string) {
+  const {data,error} = await database().rpc('notebook_automatic_unit_codes',{p_garden:garden})
+  if (error || typeof data !== 'boolean') throw Error('Impossibile leggere la modalità di numerazione.')
+  return data
+}
+
 export async function loadProductionCycles(garden: string) {
   const db = database()
   const rows = await planPages(offset => db.from('notebook_production_cycles')

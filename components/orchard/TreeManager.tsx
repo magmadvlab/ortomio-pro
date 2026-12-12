@@ -1,5 +1,7 @@
 'use client'
 
+import { PlantBalance } from '@/components/plants/PlantBalance'
+import { unmatchedRowEvents } from '@/services/plantBalance'
 import React, { useState, useEffect, useCallback } from 'react'
 import { OrchardConfiguration, OrchardTree, TreePhoto, TreeSearchCriteria, TreeHealthStatus, TreeVigorLevel } from '@/types/orchard'
 import type { FieldRow, FieldRowOrdering, FieldRowAxis } from '@/types/fieldRow'
@@ -1680,6 +1682,8 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
   }
 
   const [loading, setLoading] = useState(true)
+  const [balance,setBalance]=useState<PlantOperation[]>([])
+  const [historyError,setHistoryError]=useState(false)
   const [timeline, setTimeline] = useState<TreeTimelineItem[]>([])
   const [activeTimelineTab, setActiveTimelineTab] = useState<'all' | 'irrigation' | 'fertilizing' | 'treatment' | 'work' | 'pruning' | 'harvest'>('all')
   const [showQuickEntry, setShowQuickEntry] = useState(false)
@@ -1962,7 +1966,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
         orchardService.getTreePruningRecords(tree.id),
         orchardService.getTreeHarvestRecords(tree.id),
         orchardService.getTreeTreatments(tree.id),
-        storageProvider?.getPlantOperations?.(tree.id) || [],
+        storageProvider?.getPlantOperations?.(tree.id,tree.gardenId) || [],
         tree.fieldRowId
           ? (storageProvider?.getFieldRowOperations?.(tree.fieldRowId, tree.gardenId) || [])
           : [],
@@ -2033,7 +2037,7 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
 
       const allOperations = [
         ...(plantOperations || []),
-        ...(fieldRowOperations || []),
+        ...unmatchedRowEvents(plantOperations || [],fieldRowOperations || []),
       ]
 
       const orchestratorItems: TreeTimelineItem[] = allOperations.map((operation: OrchestratorOperationRecord) => {
@@ -2087,8 +2091,12 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
       )
 
+      setBalance(plantOperations)
+      setHistoryError(false)
       setTimeline(merged)
     } catch (error) {
+      setBalance([])
+      setHistoryError(true)
       console.error('Error loading tree history:', error)
       setTimeline([])
     } finally {
@@ -2504,7 +2512,8 @@ function TreeHistoryTab({ tree }: { tree: OrchardTree }) {
         </div>
       </div>
 
-      {filteredTimeline.length === 0 ? (
+      {!historyError && !(filteredTimeline.length === 0) && <PlantBalance garden={tree.gardenId} entries={balance}/>}
+          {historyError ? <p role="alert">Storico non disponibile. Riprova.</p> : filteredTimeline.length === 0 ? (
         <div className="text-center py-12 border border-gray-200 rounded-lg">
           <Calendar className="mx-auto text-gray-400 mb-4" size={48} />
           <h4 className="text-lg font-semibold text-gray-900 mb-2">Nessun intervento registrato</h4>

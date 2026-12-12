@@ -146,7 +146,7 @@ export function AllGardenDocuments({gardens}:{gardens:{id:string;name:string}[]}
     .order('title').order('id').range(offset,offset+99)),[])
   const found=files.rows.filter(f=>f.title.toLocaleLowerCase('it').includes(query.toLocaleLowerCase('it')))
   return <div className="space-y-2 py-2">
-    <label>Cerca per titolo<input className={control} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    <label data-notebook-filters>Cerca per titolo<input className={control} value={query} onChange={e=>setQuery(e.target.value)}/></label>
     {files.error&&<p role="alert">{files.error}</p>}
     {files.ready&&!found.length&&<p>Nessun documento trovato.</p>}
     <ul className="divide-y">{found.map(f=><li key={f.id} className="py-2">

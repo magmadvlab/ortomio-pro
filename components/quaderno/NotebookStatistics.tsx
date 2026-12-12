@@ -1,5 +1,6 @@
 'use client'
 
+import type {CampaignPeriod} from '@/services/notebookCampaign'
 import { useCallback, useEffect, useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { useAuth } from '@/packages/core/hooks/useAuth'
@@ -10,8 +11,8 @@ import { planClient, PlanList } from './PlanList'
 import { control, primary, secondary } from './FarmProfileForm'
 import { useProductionCycles } from './useProductionCycles'
 
-export function NotebookStatistics({ garden, year, parcel, plots, entries, legacy }: {
-  garden: string; year: number; parcel: string; plots: NotebookRow[]; entries: NotebookEntry[]; legacy: boolean
+export function NotebookStatistics({ garden, year, period, parcel, plots, entries, legacy }: {
+  garden: string; year: number; period:CampaignPeriod; parcel: string; plots: NotebookRow[]; entries: NotebookEntry[]; legacy: boolean
 }) {
   const { user } = useAuth()
   const { cycles, error, refresh } = useProductionCycles(garden, user?.id)
@@ -37,7 +38,7 @@ export function NotebookStatistics({ garden, year, parcel, plots, entries, legac
       .select('occurred_on,operation,parcel_ids,details,notes')
       .eq('garden_id', garden).order('occurred_on').order('id').range(offset, offset + 99)) as StatisticsOperation[]
   }, [garden])
-  const table = (operations: StatisticsOperation[]) => <StatisticsTable key={section} section={section} year={year}
+  const table = (operations: StatisticsOperation[]) => <StatisticsTable key={section} section={section} year={year} period={period}
     {...statisticsData(section, cycles ?? [], plots, entries, parcel, provinces, operations)}/>
 
   return <section className="space-y-4">
@@ -55,11 +56,11 @@ export function NotebookStatistics({ garden, year, parcel, plots, entries, legac
   </section>
 }
 
-function StatisticsTable({ section, year, columns, rows }: {
-  section: StatisticsSection; year: number; columns: string[]; rows: ReturnType<typeof statisticsData>['rows']
+function StatisticsTable({ section, year, period, columns, rows }: {
+  section: StatisticsSection; year: number; period:CampaignPeriod; columns: string[]; rows: ReturnType<typeof statisticsData>['rows']
 }) {
   const units = section === 'Unità produttive'
-  const [filters, setFilters] = useState<StatisticsFilters>({ from: year + '-01-01', to: year + '-12-31' })
+  const [filters, setFilters] = useState<StatisticsFilters>(period)
   const [applied, setApplied] = useState<StatisticsFilters>()
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
@@ -102,7 +103,7 @@ function StatisticsTable({ section, year, columns, rows }: {
 
   return <>
     {section === 'Esportazioni per la sostenibilità' && <p className="text-sm">Dati registrati di irrigazioni, concimazioni e raccolte.</p>}
-    <form className="space-y-4" onSubmit={event => {
+    <form data-notebook-filters className="space-y-4" onSubmit={event => {
       event.preventDefault()
       if (!invalidRange) setApplied(filters)
     }}>

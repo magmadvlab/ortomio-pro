@@ -1,4 +1,6 @@
 'use client'
+import { assessPlantImage, preparePlantJpeg, savePlantObservation } from '@/services/plantPhotoObservationService'
+import type { PlantPhotoReport } from '@/types/plantPhotoReport'
 
 import { HealthIndicator } from '@/components/living/HealthIndicator'
 import { isMonitoredCrop, scoreFromAlerts } from '@/components/living/math'
@@ -511,6 +513,19 @@ export default function PlantHealthPage() {
   const [symptomsText, setSymptomsText] = useState('')
   const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisResult | null>(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [visualReport,setVisualReport]=useState<PlantPhotoReport|null>(null)
+  const photoSession=useRef(0)
+  useEffect(()=>{
+    photoSession.current++
+    setCapturedImage(null)
+    setSelectedFiles([])
+    setPhotoModal({isOpen:false})
+  },[activeGarden?.id])
+  const [photoStatus,setPhotoStatus]=useState('')
+  useEffect(()=>{
+    setVisualReport(null)
+    setPhotoStatus('')
+  },[selectedFiles,capturedImage,activeGarden?.id])
   const [creatingActionKeys, setCreatingActionKeys] = useState<Record<string, boolean>>({})
   const [actionFeedback, setActionFeedback] = useState<Record<string, TaskFeedback>>({})
   const contextBadges = getGardenContextBadges(activeGarden, healthContext)
@@ -914,6 +929,38 @@ export default function PlantHealthPage() {
 
     try {
       setIsAnalyzing(true)
+      if(hasPhoto){
+        if(!activeGarden?.id) return alert('Seleziona un orto prima di salvare la foto.')
+        const garden=activeGarden.id
+        const session=photoSession.current
+        let status='Salvataggio non confermato. Controlla il fascicolo prima di riprovare.'
+        setDiagnosisResult(null)
+        setVisualReport(null)
+        try {
+          const file=capturedImage?new File([await (await fetch(capturedImage)).blob()],'scatto.jpg',{type:'image/jpeg'}):selectedFiles[0]
+          const image=await preparePlantJpeg(file)
+          if(session!==photoSession.current) return
+          const {id,report:previous}=await savePlantObservation(garden,null,image)
+          if(session!==photoSession.current) return
+          if(previous){
+            setVisualReport(previous)
+            setPhotoStatus('Analisi già presente nel Quaderno. Nessun nuovo invio.')
+            return
+          }
+          status='Foto archiviata. Analisi visiva non disponibile.'
+          const report=await assessPlantImage(image,photoModal.alert.plantName||healthContext.areaLabel,
+            [symptomsText,notes].filter(Boolean).join(' · '))
+          if(session!==photoSession.current) return
+          setVisualReport(report)
+          status='Foto archiviata. Risultato non salvato, verifica se esiste già un’analisi.'
+          const saved=await fetch('/api/quaderno/photos?garden='+encodeURIComponent(garden),{
+            method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,report})
+          })
+          if(saved.ok) status='Foto e analisi salvate nel Quaderno.'
+        } catch { /* Il messaggio distingue le fasi già confermate. */ }
+        if(session===photoSession.current) setPhotoStatus(status)
+        return
+      }
       const resolvedGardenContext = await resolveGardenContext(storageProvider, activeGarden?.id || '')
       const gardenHealthContext = buildGardenHealthContext(
         resolvedGardenContext?.garden || activeGarden,
@@ -1739,6 +1786,13 @@ export default function PlantHealthPage() {
               </div>
 
               {/* Risultati Diagnosi */}
+              {photoStatus && <p role="status">{photoStatus}</p>}
+              {visualReport && <section className="space-y-2 rounded-lg border p-3">
+                <h4>Analisi visiva · ipotesi da verificare</h4>
+                <p>{visualReport.observation}</p>
+                {visualReport.hypotheses.map((h,i)=><p key={i}><strong>{h.cause}</strong> · {h.check}</p>)}
+                <p>{visualReport.followUp}</p>
+              </section>}
               {diagnosisResult && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-4">
                   <div className="flex items-center justify-between">
@@ -1837,7 +1891,7 @@ export default function PlantHealthPage() {
                   ) : (
                     <>
                       <FileImage size={16} />
-                      Avvia Diagnosi AI
+                      {capturedImage || selectedFiles.length ? 'Salva nel Quaderno e invia la foto all’AI' : 'Avvia Diagnosi AI'}
                     </>
                   )}
                 </button>

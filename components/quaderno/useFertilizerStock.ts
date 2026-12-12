@@ -124,10 +124,10 @@ export function useFertilizerStock(garden: string) {
     await post(garden, [move])
     window.dispatchEvent(new Event(eventName))
   }
-  async function registerApplication(input: NotebookFertilizationInput, _labels: FertilizationLabels, _today: string) {
+  async function registerApplication(input: NotebookFertilizationInput, _labels: FertilizationLabels, _today: string, stockEnabled=true) {
     if (!key || input.gardenId !== garden || !active?.data) throw Error('Seleziona un orto disponibile.')
-    await requireStockActivation(planClient(),garden,'fertilizzanti')
-    if(active.data.pending.length||active.data.localWarning)throw Error('Verifica prima il registro locale in Controlli.')
+    if(stockEnabled) await requireStockActivation(planClient(),garden,'fertilizzanti')
+    if(stockEnabled && (active.data.pending.length||active.data.localWarning))throw Error('Verifica prima il registro locale in Controlli.')
     await registerNotebookFertilization(planClient(), input)
     window.dispatchEvent(new Event(eventName))
   }

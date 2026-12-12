@@ -260,6 +260,7 @@ export async function executeNutritionTreatmentThroughUnifiedService(
     waterApplicationMode: treatment.waterApplicationMode,
     waterVolumeHlPerHa: treatment.waterVolumeHlPerHa,
     totalWaterHl: treatment.totalWaterHl,
+    mixtureLiters: treatment.mixtureLiters,
     fieldRowId: treatment.fieldRowId,
     plantIds: treatment.plantIds,
     operationType: treatment.treatmentType === 'fertilization' ? 'fertilizing' : 'treatment',

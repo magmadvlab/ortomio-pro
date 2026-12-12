@@ -1,3 +1,4 @@
+import { refreshTreatmentShares } from './refreshTreatmentShares'
 import type { TreatmentWaterMode } from './treatmentWater'
 /**
  * Unified Operations Service
@@ -9,6 +10,7 @@ import {
   PlantOperation,
 } from '../types/individualPlant';
 import { resolveEppo } from '../data/eppoCrops';
+import { allocateTotal, productAmount } from './plantAllocation';
 import { autoSyncRowOperation } from './plantRowSyncService';
 import { createControlledEnvironmentExecutionService } from './controlledEnvironmentExecutionService';
 import { appendSourceTaskReference } from './taskExecutionTraceService';
@@ -27,6 +29,7 @@ export interface UnifiedOperationRequest {
   waterApplicationMode?: TreatmentWaterMode | null
   waterVolumeHlPerHa?: number | null;
   totalWaterHl?: number | null;
+  mixtureLiters?: number | null;
   // Target level
   level: 'garden' | 'row' | 'plant';
   executionMode?: ControlledEnvironmentExecutionMode;
@@ -68,6 +71,7 @@ export interface UnifiedOperationRequest {
   targetPest?: string;
 
   // Quantities and products
+  quantityScope?: 'selection' | 'plant';
   quantity?: number;
   unit?: string;
   productName?: string;
@@ -292,41 +296,13 @@ export class UnifiedOperationsService {
     };
 
     try {
-      // Get all rows in garden
-      const [gardenRows, fieldRows] = await Promise.all([
-        this.storageProvider.getGardenRows?.(request.gardenId) || [],
-        this.storageProvider.getFieldRows?.(request.gardenId) || []
-      ]);
-
-      const allRows = [
-        ...gardenRows.map((r) => ({ ...r, type: 'garden_row' as const })),
-        ...fieldRows.map((r) => ({ ...r, type: 'field_row' as const }))
-      ];
-
-      // Execute operation for each row
-      for (const row of allRows) {
-        const rowRequest: UnifiedOperationRequest = {
-          ...request,
-          level: 'row',
-          gardenRowId: row.type === 'garden_row' ? row.id : undefined,
-          fieldRowId: row.type === 'field_row' ? row.id : undefined
-        };
-
-        const rowResponse = await this.executeRowLevelOperation(rowRequest);
-
-        if (rowResponse.success) {
-          response.operationsCreated += rowResponse.operationsCreated;
-          response.plantsAffected += rowResponse.plantsAffected;
-          response.rowsAffected += 1;
-          response.rowOperationIds.push(...rowResponse.rowOperationIds);
-          response.plantOperationIds.push(...rowResponse.plantOperationIds);
-        } else {
-          response.errors?.push(...(rowResponse.errors || []));
-        }
-      }
-
-      response.success = response.operationsCreated > 0;
-      return response;
+      // A garden quantity is one physical event. Never clone it into every row.
+      if(request.operationType==='watering' && !request.irrigationZoneId && !request.fieldRowId && !request.gardenRowId)
+        throw Error('Seleziona la zona irrigua o un filare prima di registrare il volume.');
+      return await this.executeRowLevelOperation({
+        ...request,
+        propagateToPlants: request.propagateToPlants !== false && Boolean(request.irrigationZoneId || request.targetZoneId)
+      });
     } catch (error) {
       response.errors = [error instanceof Error ? error.message : 'Garden operation failed'];
       return response;
@@ -377,7 +353,7 @@ export class UnifiedOperationsService {
 
       response.rowOperationIds.push(rowOperationId);
       response.operationsCreated += 1;
-      response.rowsAffected += 1;
+      response.rowsAffected += request.level==='row'?1:0;
 
       // If propagation is enabled, trigger the precise irrigation sync
       if (request.propagateToPlants !== false && request.operationType !== 'work') {
@@ -439,13 +415,36 @@ export class UnifiedOperationsService {
         return response;
       }
 
-      // Each planner execution also has one register row, even when targeting individual plants.
+      const targets=[...new Set(request.plantIds)];
+      const spread=request.quantityScope==='selection' ||
+        (request.plannerExecutionId && (request.operationType==='treatment'||request.operationType==='fertilizing'));
+      let shares:Map<string,number>|undefined;
+      let unit=request.unit;
+      if(spread && request.operationType!=='work'){
+        const amount=request.operationType==='watering'
+          ? {value:request.quantity??0,unit:'L'}
+          : request.unit && productAmount(request.quantity??0,normalizeDosageUnit(request.unit),request.areaSqm,
+              request.mixtureLiters);
+        if(!amount) throw Error('Indica quantità, unità e base della dose prima di ripartire il prodotto.');
+        unit=amount.unit;
+        shares=new Map(allocateTotal(amount.value,targets.map(plantId=>({plantId,weight:1})))
+          .map(({plantId,quantity})=>[plantId,quantity]));
+      }
+      // Validate the allocation before creating the original treatment.
       if (request.plannerExecutionId && request.operationType === 'treatment') {
         response.rowOperationIds.push(await this.createTreatmentOperation(request));
         response.operationsCreated++;
       }
+      if (response.rowOperationIds.length && this.storageProvider.savePlantShares) {
+        const ids=await refreshTreatmentShares(this.storageProvider,response.rowOperationIds[0],targets);
+        response.plantOperationIds=ids;
+        response.plantsAffected=ids.length;
+        response.operationsCreated+=ids.length;
+        response.success=true;
+        return response;
+      }
       // Create plant operations directly
-      for (const plantId of request.plantIds) {
+      for (const plantId of targets) {
         const plantOperationId = await this.createPlantOperation({
           plantId,
           gardenId: request.gardenId,
@@ -454,12 +453,12 @@ export class UnifiedOperationsService {
           operationType: request.operationType,
           operationDate: request.operationDate,
           operationTime: request.operationTime,
-          quantity: request.quantity,
-          unit: request.unit,
+          quantity: shares?.get(plantId) ?? request.quantity,
+          unit,
           productName: request.productName,
-          notes: request.notes,
+          notes: shares?[request.notes,'Quota stimata uniforme'].filter(Boolean).join(' · '):request.notes,
           sourceTaskId: request.sourceTaskId,
-          sourceType: request.sourceType || 'manual',
+          sourceType: shares?'orchestrator_sync':request.sourceType || 'manual',
           actorType: request.actorType
             || (request.sourceType === 'iot'
               ? 'iot'
@@ -505,7 +504,7 @@ export class UnifiedOperationsService {
       fieldRowId: request.fieldRowId,
       wateredAt: `${request.operationDate}T${request.operationTime || '12:00'}:00`,
       date: request.operationDate,
-      durationMinutes: request.durationMinutes ?? 30,
+      durationMinutes: request.durationMinutes ?? 0,
       litersApplied: request.quantity || 0,
       method: wateringMethod,
       weatherCondition: typeof request.weatherConditions?.condition === 'string'

@@ -1,11 +1,13 @@
 'use client'
 
+import { currentStockQuantity } from '@/services/notebookStock'
+
 import { useRef, useState, type FormEvent } from 'react'
 import { fertilizerReasons, fertilizerUnits, type FertilizerMovement } from '@/services/notebookFertilizers'
 import { control, primary, secondary } from './FarmProfileForm'
 import { useFertilizerStock } from './useFertilizerStock'
 
-export function FertilizerStock({ garden, today, year }: { garden: string; today: string; year: number }) {
+export function FertilizerStock({ enabled, threshold, garden, today, year }: { enabled: boolean; threshold: number; garden: string; today: string; year: number }) {
   const store = useFertilizerStock(garden)
   const [action, setAction] = useState<'Carico' | 'Scarico'>('Carico')
   const [selected, setSelected] = useState('')
@@ -30,7 +32,7 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
   const choices = receipt ? rows : rows.filter((row) => row.quantity > 0)
   const row = choices.find((r) => r.id === selected)
   const create = receipt && selected === 'new'
-  const visible = rows.filter((r) => showEmpty || r.quantity !== 0)
+  const visible = rows.filter((r) => showEmpty || currentStockQuantity(r.quantity,threshold) !== 0)
   const history = movements
     .filter((m) => Number(m.date.slice(0, 4)) === year)
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -108,7 +110,7 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
           queste voci.
         </p>
       )}
-      {!!pending.length && (
+      {enabled && !!pending.length && (
         <button
           className={secondary}
           disabled={busy}
@@ -119,7 +121,7 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
       )}
       {feedback && <p role="status">{feedback}</p>}
       {failure && <p role="alert">{failure}</p>}
-      <div className="flex flex-wrap gap-2">
+      {enabled && <><div className="flex flex-wrap gap-2">
         {(['Carico', 'Scarico'] as const).map((item) => (
           <button
             key={item}
@@ -245,8 +247,9 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
           </fieldset>
         </form>
       )}
+      </>}
       <h4 className="font-semibold">Giacenze fertilizzanti</h4>
-      <label className="flex gap-2">
+      <label data-notebook-filters className="flex gap-2">
         <input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} />
         Includi giacenze a zero
       </label>
@@ -254,7 +257,7 @@ export function FertilizerStock({ garden, today, year }: { garden: string; today
         <ul className="divide-y">
           {visible.map((r) => (
             <li key={r.id} className="py-2">
-              <strong>{r.fertilizer_name}</strong> · {r.quantity.toLocaleString('it-IT')} {r.quantity_unit}{' '}
+              <strong>{r.fertilizer_name}</strong> · {currentStockQuantity(r.quantity,threshold).toLocaleString('it-IT',{maximumSignificantDigits:15})} {r.quantity_unit}{' '}
               {r.storage_location && ' · ' + r.storage_location}{' '}
               {r.expiry_date && ' · Scadenza ' + r.expiry_date}
             </li>

@@ -1,5 +1,7 @@
 'use client'
 
+import { currentStockQuantity } from '@/services/notebookStock'
+
 import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
@@ -11,10 +13,14 @@ import { control, primary, secondary } from './FarmProfileForm'
 const reasons = ['Carico', 'Semina', 'Reso', 'Scarto', 'Conteggio'] as const
 const levels: Record<string, string> = { High: 'alta', Medium: 'media', Low: 'bassa' }
 export function SeedStock({
+  enabled,
+  threshold,
   location,
   entries,
   today,
 }: {
+  enabled: boolean
+  threshold: number
   location: NotebookLocation
   entries: NotebookEntry[]
   today: string
@@ -52,7 +58,7 @@ export function SeedStock({
     .filter((m) => m.date.startsWith(year + '-'))
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date))
-  const visible = packets.filter((p) => includeEmpty || p.current_quantity !== 0)
+  const visible = packets.filter((p) => includeEmpty || currentStockQuantity(p.current_quantity,threshold) !== 0)
   async function run(work: () => Promise<void>, success: string) {
     if (lock.current) return
     lock.current = true
@@ -130,7 +136,7 @@ export function SeedStock({
       {!!conflicts.size && (
         <p role="alert">Giacenze da verificare per {Array.from(conflicts.values()).join(', ')}.</p>
       )}
-      {!!pending.length && (
+      {enabled && !!pending.length && (
         <button
           disabled={busy}
           className={secondary}
@@ -141,7 +147,7 @@ export function SeedStock({
       )}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      {enabled && <form onSubmit={submit}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
           <legend className="font-semibold">Nuovo movimento</legend>
           <label>
@@ -278,9 +284,9 @@ export function SeedStock({
             Registra movimento
           </button>
         </fieldset>
-      </form>
+      </form>}
       <h4 className="font-semibold">Giacenze sementi</h4>
-      <label className="flex gap-2">
+      <label data-notebook-filters className="flex gap-2">
         <input type="checkbox" checked={includeEmpty} onChange={(e) => setIncludeEmpty(e.target.checked)} />
         Includi giacenze a zero
       </label>
@@ -294,7 +300,7 @@ export function SeedStock({
                   (levels[p.quantity_remaining || '']
                     ? ' · disponibilità ' + levels[p.quantity_remaining!]
                     : '')
-                : p.current_quantity + ' semi'}{' '}
+                : currentStockQuantity(p.current_quantity,threshold) + ' semi'}{' '}
               · Bustina {p.id.slice(-8)} {p.expiry_year && ' · Scadenza ' + p.expiry_year}
             </li>
           ))}

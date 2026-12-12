@@ -17,8 +17,8 @@ import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatme
 import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/services/qdcaCompliance'
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
-export function TreatmentFields({ gardenId, form, product, change, disabled, fieldError }: {
-  gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
+export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, product, change, disabled, fieldError }: {
+  bbchEnabled:boolean; stockEnabled:boolean; gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
   change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean; fieldError?:(key:import('@/services/treatmentCompletenessService').TreatmentRequiredField)=>React.ReactNode
 }) {
   const { storageProvider: storage } = useStorage()
@@ -36,8 +36,8 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
     if (!disabled && guess && form.eppoCode === undefined) change({eppoCode:guess})
   },[guess,disabled,form.eppoCode,change])
   useEffect(()=>{
-    if (!disabled && suggested !== undefined && form.bbchStage === undefined) change({bbchStage:suggested})
-  },[suggested,disabled,form.bbchStage,change])
+    if (bbchEnabled && !disabled && suggested !== undefined && form.bbchStage === undefined) change({bbchStage:suggested})
+  },[bbchEnabled,suggested,disabled,form.bbchStage,change])
   useEffect(()=>{
     let active=true
     Promise.all([storage.getFieldRows(gardenId),storage.getPhytoInventory(gardenId)]).then(([r,i])=>{
@@ -48,7 +48,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
   useEffect(()=>{
     let active=true
     setObservation(undefined)
-    if (form.fieldRowId || plants) {
+    if (bbchEnabled && (form.fieldRowId || plants)) {
       const ids=plants.split(',').filter(Boolean)
       const scopes = [...(form.fieldRowId ? [{fieldRowId:form.fieldRowId}] : []),...ids.map(plantId=>({plantId}))]
       Promise.all(scopes.map(scope=>storage.getPhenologyObservations?.(gardenId,scope) ?? [])).then(groups=>{
@@ -56,7 +56,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
       }).catch(()=>{if(active)setError('Osservazioni BBCH non disponibili.')})
     }
     return ()=>{active=false}
-  },[storage,gardenId,form.fieldRowId,plants,date,scope])
+  },[bbchEnabled,storage,gardenId,form.fieldRowId,plants,date,scope])
   const registration = product?.registrationNumber?.trim()
   const productName = product?.name.trim().toLowerCase()
   const matchingLots = inventory.filter(lot => {
@@ -77,7 +77,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
     {product?.registrationNumber && <ProductStatus number={product.registrationNumber}/>}
     {!form.productionUnitIds?.length && <label>Filare<select className={control} value={form.fieldRowId ?? ''} onChange={e=>{
       const row=rows.find(r=>r.id===e.target.value)
-      change({fieldRowId:row?.id ?? '',zoneId:row?.zoneId ?? '',eppoCode:undefined,bbchStage:undefined})
+      change({fieldRowId:row?.id ?? '',zoneId:row?.zoneId ?? '',eppoCode:undefined,...(bbchEnabled?{bbchStage:undefined}:{})})
     }}><option value="">Nessun filare</option>{rows.map(r=><option key={r.id} value={r.id}>{r.name} {r.cultivar}</option>)}</select></label>}
     <label>Coltura EPPO<select name="eppo" className={control} value={form.eppoCode ?? ''} onChange={e=>change({eppoCode:e.target.value || null})}>
       <option value="">{eppoCandidates(crop).length>1 ? 'Più colture possibili, scegli' : 'Seleziona coltura'}</option>
@@ -85,14 +85,14 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
     </select>{fieldError?.('eppo_code')}</label>
     <label>Avversità bersaglio<input className={control} list="target-pests" value={form.targetPest ?? ''} onChange={e=>change({targetPest:e.target.value})}/>
       <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist>{fieldError?.('target_pest')}</label>
-    <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
-      {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>
+    {bbchEnabled && <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
+      {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>}
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={(farmOperatorId,operatorName)=>change({farmOperatorId,operatorName})} disabled={disabled}/>
     <label>Nome dell’operatore<input className={control} value={form.operatorName??''}
       readOnly={!!form.farmOperatorId&&!!form.operatorName}
       onChange={event=>change({operatorName:event.target.value})}/>{fieldError?.('operator_name')}</label>
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
-    <div>
+    {stockEnabled ? <div>
       <label>Lotto da scaricare<select name="inventoryId" className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
         <option value="">Automatico se univoco</option>
         {matchingLots.map(lot => <option key={lot.id} value={lot.id}>{lot.product_name} · {lot.lot_code || lot.id.slice(0,8)} · {lot.quantity} {lot.quantity_unit || lot.unit}</option>)}
@@ -100,7 +100,7 @@ export function TreatmentFields({ gardenId, form, product, change, disabled, fie
       {!form.inventoryId && matchingLots.length > 1 && <p role="status" className="mt-1 text-amber-900">
         Corrispondono {matchingLots.length} lotti. Seleziona un lotto per lo scarico. In automatico il trattamento verrà registrato con lo scarico sospeso.
       </p>}
-    </div>
+    </div> : <p>Gestione magazzino disattivata. Il trattamento viene registrato senza scarico.</p>}
     <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
       {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>

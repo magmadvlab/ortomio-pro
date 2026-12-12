@@ -1,5 +1,7 @@
 'use client'
 
+import {TreatmentSheetsPanel} from '@/components/quaderno/TreatmentSheetsPanel'
+import {plannedTreatmentSheets} from '@/services/notebookTreatmentSheets'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
   Calendar, 
@@ -36,7 +38,10 @@ import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvid
 import type { PhytoUnitOption } from '@/services/cultivationPlan'
 import { PhytoProductionUnits } from './PhytoProductionUnits'
 import { catalogNumber } from '@/services/ministryCatalog'
+import {WholeAreaField} from '@/components/quaderno/WholeAreaField'
+import {selectedAreaSqm} from '@/services/notebookSelectedArea'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
+import { readNotebookSettings } from '@/services/notebookSettings'
 import { getSupabaseClient } from '@/config/supabase'
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
 import { loadPlannerLinks, recordedWarning, registrationReminders } from '@/services/registrationReminders'
@@ -257,6 +262,7 @@ export default function TreatmentPlanner({
         if (saved) {
           const missing = [...missingTreatmentFields(saved), ...missingQdcaFields(saved)]
           setConfirmation(['Trattamento registrato nel quaderno.', ...(saved.register_warnings ?? []),
+            result.errors?.length ? 'Quote individuali incomplete. Verifica il censimento e le dosi nel Quaderno.' : '',
             missing.length ? 'Dati mancanti · ' + missing.join(', ') : ''].filter(Boolean).join(' '))
         }
       }
@@ -705,6 +711,7 @@ function TreatmentCard({
           </button>
         </div>
       </div>
+      {isPhyto && canExecute && <TreatmentSheetsPanel garden={treatment.gardenId} sheets={plannedTreatmentSheets(treatment)}/>}
       {notice && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-950">{notice}</p>}
     </div>
   )
@@ -832,6 +839,34 @@ function TreatmentModal({
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
 
+  const [dosePreference, setDosePreference] = useState<{garden: string; enabled: boolean; minimum:boolean; manualArea:boolean; bbch:boolean; stockEnabled:boolean}>()
+  useEffect(() => {
+    let current = true
+    const db = getSupabaseClient()
+    const preference = db && storageProvider.persistenceKind === 'cloud'
+      ? readNotebookSettings(db, garden.id).then(settings => ({enabled:settings.suggest_phyto_dose,manualArea:settings.manual_area_enabled,bbch:settings.bbch_enabled,minimum:settings.use_minimum_phyto_dose,stockEnabled:settings.stock_management_enabled})).catch(() => ({enabled:false,manualArea:false,bbch:false,minimum:false,stockEnabled:true}))
+      : Promise.resolve({enabled:true,manualArea:true,bbch:true,minimum:false,stockEnabled:true})
+    void preference.then(options => { if (current) setDosePreference({garden: garden.id, ...options}) })
+    return () => { current = false }
+  }, [garden.id, storageProvider.persistenceKind])
+
+  const manualArea=dosePreference?.garden===garden.id && dosePreference.manualArea
+  const bbchEnabled=dosePreference?.garden===garden.id && dosePreference.bbch
+
+  function productDose(product?: FertilizerProduct | TreatmentProduct) {
+    if (!product) return {dosage: undefined, dosageUnit: ''}
+    if ('treatmentType' in product) {
+      const rate = dosePreference?.minimum ? product.minimumDosage : product.recommendedDosage
+      const unit = dosePreference?.minimum ? product.minimumDosageUnit : product.dosageUnit
+      if (!dosePreference?.enabled || (unit !== 'kg_per_ha' && unit !== 'l_per_ha') ||
+          typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return {dosage: undefined, dosageUnit: ''}
+      }
+      return {dosage: rate, dosageUnit: unit}
+    }
+    return {dosage: product.recommendedDosage ?? undefined, dosageUnit: product.dosageUnit}
+  }
+
   const treatmentProducts = products.filter((product): product is TreatmentProduct => 'treatmentType' in product)
   const fertilizerProducts = products.filter((product): product is FertilizerProduct => 'fertilizerType' in product)
   const searchTerm = productSearch.trim().toLocaleLowerCase('it')
@@ -957,7 +992,7 @@ function TreatmentModal({
           setSaveError('Seleziona un prodotto dall’archivio dei trattamenti fitosanitari.')
           return
         }
-        if (newPhyto && (!formData.dosageUnit || !Number.isFinite(formData.dosage) || Number(formData.dosage) <= 0)) {
+        if (formData.treatmentType !== 'fertilization' && (!formData.dosageUnit || !Number.isFinite(formData.dosage) || Number(formData.dosage) <= 0)) {
           setSaveError('Inserisci la dose e la relativa unità.')
           return
         }
@@ -973,7 +1008,7 @@ function TreatmentModal({
           fieldRowId: formData.fieldRowId,
           targetPest: formData.targetPest?.trim() || null,
           eppoCode: formData.eppoCode ?? null,
-          bbchStage: formData.bbchStage ?? null,
+          bbchStage: (bbchEnabled ? formData.bbchStage : (item as NutritionTreatment | undefined)?.bbchStage) ?? null,
           farmOperatorId: formData.farmOperatorId,
           equipmentId: formData.equipmentId,
           inventoryId: formData.inventoryId,
@@ -1043,6 +1078,11 @@ function TreatmentModal({
           await advancedNutritionService.updateNutritionTreatment(formData.id, treatmentPayload)
         }
       } else {
+        if (selectedScheduleProduct && 'treatmentType' in selectedScheduleProduct &&
+            (!formData.scheduleDosageUnit || !(Number(formData.scheduleDosage) > 0))) {
+          setSaveError('Inserisci la dose e la relativa unità.')
+          return
+        }
         const schedulePayload: Omit<NutritionSchedule, 'id' | 'createdAt' | 'updatedAt'> = {
           gardenId: formData.gardenId || garden.id,
           name: formData.name || '',
@@ -1128,7 +1168,7 @@ function TreatmentModal({
           {newPhyto && choosingUnits ? (
             <PhytoProductionUnits gardenId={garden.id} selected={selectedUnits} onProceed={units => {
               setSelectedUnits(units)
-              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id) }))
+              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id), ...(!manualArea ? {actualCoverage:undefined} : {}) }))
               setChoosingUnits(false)
               setSaveError('')
             }}/>
@@ -1163,6 +1203,13 @@ function TreatmentModal({
                   setFormData((prev) => ({ ...prev, followUpRequired: value }))
                 }}
               />
+              {formData.fieldRowId && formData.treatmentType === 'fertilization' && (
+                <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
+                  <strong>Proposta iniziale sul filare</strong>
+                  <p>{formData.notes}</p>
+                  {formData.actualCoverage != null && <p>Superficie interessata {formData.actualCoverage} m²</p>}
+                </div>
+              )}
               <TaskExecutionQuickNotes
                 sourceTaskId={formData.sourceTaskId}
                 storageProvider={storageProvider}
@@ -1215,7 +1262,7 @@ function TreatmentModal({
                   </div>
                   <div>
                     <label htmlFor="treatment-actual-coverage" className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
-                    <input
+                    {manualArea ? <input
                       type="number"
                       min="0"
                       step="any"
@@ -1232,6 +1279,9 @@ function TreatmentModal({
                       placeholder="es. 0.8"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                     />
+                    : newPhyto && !isReadOnly ? <WholeAreaField key={selectedUnits.map(u=>u.id).join()} area={selectedAreaSqm(selectedUnits)}
+                        onChange={actualCoverage=>setFormData(prev=>({...prev,actualCoverage}))}/> :
+                      <p>{formData.actualCoverage==null?'Superficie non registrata':formData.actualCoverage.toLocaleString('it-IT')+' m²'}</p>}
                     {fieldError('area_treated')}
                   </div>
                 </div>
@@ -1249,7 +1299,8 @@ function TreatmentModal({
                       setFormData((prev) => ({
                         ...prev,
                         productId: '', productName: '', inventoryId: null, targetPest: null,
-                        ...(newPhyto ? { dosage: undefined, dosageUnit: '', applicationMethod: '' } : {}),
+                        dosage: undefined, dosageUnit: '',
+                        ...(newPhyto ? { applicationMethod: '' } : {}),
                         treatmentType
                       }))
                     }}
@@ -1281,13 +1332,12 @@ function TreatmentModal({
                         inventoryId: null, targetPest: null,
                         productId: e.target.value,
                         productName: product?.name || '',
-                        dosage: newPhyto ? product?.recommendedDosage : prev.dosage || product?.recommendedDosage || 0,
-                        dosageUnit: newPhyto ? product?.dosageUnit || '' : prev.dosageUnit || product?.dosageUnit || 'ml_per_liter',
+                        ...productDose(product),
                         applicationMethod: newPhyto ? product?.applicationMethod || '' : prev.applicationMethod || product?.applicationMethod || 'spray',
                         organicCompliant: product ? ('organicApproved' in product ? product.organicApproved : prev.organicCompliant) : prev.organicCompliant
                       }))
                     }}
-                    disabled={isReadOnly}
+                    disabled={isReadOnly || dosePreference?.garden !== garden.id}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
                     <option value="">Seleziona prodotto</option>
@@ -1324,9 +1374,9 @@ function TreatmentModal({
                   <input
                     type="number"
                     min="0"
-                    step="0.1"
-                    aria-label="Dose" value={formData.dosage ?? (newPhyto ? '' : 0)}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, dosage: Number(e.target.value) || 0 }))}
+                    step="any"
+                    aria-label="Dose" value={formData.dosage ?? ''}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, dosage: e.target.value === '' ? undefined : Number(e.target.value) }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
@@ -1335,12 +1385,12 @@ function TreatmentModal({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Unità dose</label>
                   <select
-                    aria-label="Unità dose" value={formData.dosageUnit || (requiresCompleteRegister ? '' : 'ml_per_liter')}
+                    aria-label="Unità dose" value={formData.dosageUnit || ''}
                     onChange={(e) => setFormData((prev) => ({ ...prev, dosageUnit: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
-                    {requiresCompleteRegister && <option value="" disabled>Seleziona unità</option>}
+                    <option value="" disabled>Seleziona unità</option>
                     <option value="ml_per_liter">ml/L</option>
                     <option value="g_per_liter">g/L</option>
                     <option value="g_per_sqm">g/m²</option>
@@ -1362,6 +1412,7 @@ function TreatmentModal({
                     <option value="seed_treatment">Concia del seme</option>
                     <option value="trunk_injection">Iniezione al tronco</option>
                     <option value="fumigation">Fumigazione</option>
+                    {formData.treatmentType === 'fertilization' && <option value="side_dress">In banda laterale</option>}
                     <option value="soil">Terreno</option>
                     <option value="foliar">Fogliare</option>
                     <option value="fertigation">Fertirrigazione</option>
@@ -1377,7 +1428,7 @@ function TreatmentModal({
                   <input
                     type="date"
                     value={formData.scheduledDate || ''}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduledDate: e.target.value, bbchStage: undefined }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduledDate: e.target.value, ...(bbchEnabled ? {bbchStage:undefined} : {}) }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
@@ -1387,7 +1438,7 @@ function TreatmentModal({
                     Data effettiva del trattamento
                     <input type="date" required max={today} value={formData.actualApplicationDate || ''}
                       disabled={isReadOnly} className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2"
-                      onChange={e => setFormData(prev => ({ ...prev, actualApplicationDate: e.target.value, bbchStage: undefined }))} />
+                      onChange={e => setFormData(prev => ({ ...prev, actualApplicationDate: e.target.value, ...(bbchEnabled ? {bbchStage:undefined} : {}) }))} />
                     {fieldError('treatment_date')}
                   </label>
                 )}
@@ -1423,7 +1474,7 @@ function TreatmentModal({
               </div>
 
               {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
-                <TreatmentFields gardenId={garden.id} form={formData} disabled={isReadOnly}
+                <TreatmentFields bbchEnabled={bbchEnabled} stockEnabled={dosePreference?.stockEnabled??true} gardenId={garden.id} form={formData} disabled={isReadOnly}
                   fieldError={fieldError}
                   product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
                   change={patch=>setFormData(prev=>({...prev,...patch}))} />
@@ -1537,16 +1588,17 @@ function TreatmentModal({
                     value={formData.scheduleProductId || ''}
                     onChange={(e) => {
                       const product = products.find((item) => item.id === e.target.value)
+                      const suggestion = productDose(product)
                       setFormData((prev) => ({
                         ...prev,
                         scheduleProductId: e.target.value,
                         scheduleProductName: product?.name || '',
-                        scheduleDosage: prev.scheduleDosage || product?.recommendedDosage || 0,
-                        scheduleDosageUnit: prev.scheduleDosageUnit || product?.dosageUnit || 'ml_per_liter',
+                        scheduleDosage: suggestion.dosage,
+                        scheduleDosageUnit: suggestion.dosageUnit,
                         scheduleApplicationMethod: prev.scheduleApplicationMethod || product?.applicationMethod || 'soil'
                       }))
                     }}
-                    disabled={isReadOnly}
+                    disabled={isReadOnly || dosePreference?.garden !== garden.id}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
                     <option value="">Seleziona prodotto</option>
@@ -1593,9 +1645,9 @@ function TreatmentModal({
                   <input
                     type="number"
                     min="0"
-                    step="0.1"
-                    value={formData.scheduleDosage ?? 0}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduleDosage: Number(e.target.value) || 0 }))}
+                    step="any"
+                    value={formData.scheduleDosage ?? ''}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduleDosage: e.target.value === '' ? undefined : Number(e.target.value) }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   />
@@ -1603,11 +1655,12 @@ function TreatmentModal({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Unità dose</label>
                   <select
-                    value={formData.scheduleDosageUnit || 'ml_per_liter'}
+                    value={formData.scheduleDosageUnit || ''}
                     onChange={(e) => setFormData((prev) => ({ ...prev, scheduleDosageUnit: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
+                    <option value="" disabled>Seleziona unità</option>
                     <option value="ml_per_liter">ml/L</option>
                     <option value="g_per_liter">g/L</option>
                     <option value="g_per_sqm">g/m²</option>

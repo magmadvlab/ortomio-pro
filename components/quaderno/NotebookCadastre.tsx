@@ -106,7 +106,7 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
           <button className={primary}>Salva particella</button>
         </fieldset>
       </form>:<>
-        <form className="flex flex-wrap items-end gap-3" onSubmit={event=>{
+        <form data-notebook-filters className="flex flex-wrap items-end gap-3" onSubmit={event=>{
           event.preventDefault()
           setFilters(Object.fromEntries(Array.from(new FormData(event.currentTarget),([name,value])=>[name,String(value)])))
         }}>

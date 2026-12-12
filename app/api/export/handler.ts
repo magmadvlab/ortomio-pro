@@ -1,6 +1,6 @@
 import { readNotebookSettings } from '@/services/notebookSettings'
 import { loadNotebookRegionalExport, selectedRegionalCycles } from '@/services/notebookRegionalExport.server'
-import { isNotebookPrintProfile, isRegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
+import { sqnpiSra01Heading, isNotebookPrintProfile, isRegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
 import { loadNotebookPrintProfile } from '@/services/notebookPrintProfiles.server'
 import { basilicataPrintProfiles, isBasilicataPrintProfile } from '@/services/basilicataPrintProfiles'
 import { loadBasilicataPrintSections } from '@/services/basilicataMeasure10.server'
@@ -48,28 +48,29 @@ export async function exportFile(request: NextRequest, format: 'csv'|'pdf'|'json
     const envelope = await loadAuthorizedExportDataset(supabase, garden, dataset, { from, to, includeVoided, v2: notebook && request.nextUrl.searchParams.get('schema')==='v2' })
     const render = {csv:renderExportCsv,pdf:renderExportPdf,json:renderExportJson}
     const mime = {csv:'text/csv; charset=utf-8',pdf:'application/pdf',json:'application/json; charset=utf-8'}
+    const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     const report = isBasilicataPrintProfile(profile) ? {
-      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile),
+      ...await loadBasilicataPrintSections(supabase,garden,envelope.period,profile,settings?.print_water,settings?.print_partial_areas),
       title:basilicataPrintProfiles[profile].title,
       irrigationSection:profile==='basilicata-sra01'?'Acqua e irrigazione':undefined,
-    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile)
-      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles) : null
+    } : isNotebookPrintProfile(profile) ? await loadNotebookPrintProfile(supabase,envelope,profile,settings?.print_water,settings?.print_areas,settings?.print_partial_areas)
+      : isRegionalNotebookPrintProfile(profile) ? await loadNotebookRegionalExport(supabase,envelope,user.id,profile,cycles,settings?.print_water,settings?.print_areas,settings?.print_npk,settings?.print_partial_areas) : null
     if (regional && !report) return NextResponse.json({error:'export_cycles_not_available'},{status:422})
     if(!(report && 'sectionsOnly' in report && report.sectionsOnly) && dataset==='campaign_notebook'&&(format==='pdf'||request.nextUrl.searchParams.get('registers')==='1')){
       envelope.registers=await readRegisterReport(supabase,garden.id,from,to)
       envelope.sourceTables=[...new Set([...envelope.sourceTables,...registerSources])].sort()
     }
+    const printedOperationRows = envelope.rows
     // These profiles print the operation records in dedicated sections.
     if (isBasilicataPrintProfile(profile) || profile==='tracciatura-operazioni') {
       envelope.rows=envelope.rows.filter(row=>row.sourceTable!=='notebook_operation_records' ||
         (isBasilicataPrintProfile(profile) && row.title==='Smaltimento rifiuti'))
     }
     if (report) envelope.sourceTables = [...new Set([...envelope.sourceTables,...report.sources])].sort()
-    const settings = notebook && format==='pdf' ? await readNotebookSettings(supabase,garden.id,true) : null
     if (report && profile==='sqnpi' && settings?.sqnpi_sra01_heading) {
-      report.title = 'SQNPI - SRA01 / ACA01 - Produzione integrata'
+      report.title = sqnpiSra01Heading
     }
-    const content = settings ? notebookPdf(envelope,report??undefined,settings.print_water) : render[format](envelope)
+    const content = settings ? notebookPdf(envelope,report??undefined,settings.print_water,settings.print_areas,settings.print_npk,printedOperationRows,settings.print_partial_areas) : render[format](envelope)
     const checksum = sha256Hex(content)
     const { error: auditError } = await supabase.from('export_audit_log').insert({
       user_id: user.id, garden_id: gardenId, dataset, format, schema_version: envelope.schemaVersion,

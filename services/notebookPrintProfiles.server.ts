@@ -1,10 +1,12 @@
+import {partialAreaText} from './notebookPartialAreas'
+import {bbchCode} from './notebookBbch'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { readRegisterReport } from './notebookRegisterReport'
 import { readCadastre } from './notebookCadastre'
 import { groupCadastralRotations } from './cadastralRotations'
 import { planPages } from './cultivationPlan'
-import { notebookOperationForms } from './notebookOperationForms'
+import { isOperationWaterField, notebookOperationForms } from './notebookOperationForms'
 import type { NotebookPdfSection } from './notebookExport.server'
 import { notebookPrintProfiles, type NotebookPrintProfile } from './notebookPrintProfiles'
 import type { ExportEnvelope } from './regulatoryExportService.server'
@@ -13,7 +15,7 @@ import type { ProductionCycle } from './productionCycleRegister'
 const join = (...values: unknown[]) => values.filter(value => value != null && value !== '').join(' · ')
 const text = (value: unknown) => String(value ?? '')
 
-export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: ExportEnvelope, profile: NotebookPrintProfile) {
+export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: ExportEnvelope, profile: NotebookPrintProfile, printWater=true, printAreas=true, printPartialAreas=false) {
   const sources: string[] = []
   const sections: NotebookPdfSection[] = []
   const { gardenId, period } = envelope
@@ -129,6 +131,13 @@ export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: Exp
         ]))] },
         { title: 'Cicli senza riferimenti catastali', rows: unmatched.map(name => ['',name,'Riferimenti mancanti','']) },
       )
+      if(printAreas && cadastre.length){
+        // Allocation rows describe portions or successive uses of these same parcels.
+        const hectares=cadastre.reduce((total,parcel)=>total+parcel.area,0)
+        sections.push({title:'Riepilogo delle superfici catastali',rows:[
+          ['','','Superficie delle particelle registrate',hectares.toLocaleString('it-IT',{maximumFractionDigits:8})+' ha'],
+        ]})
+      }
       const history = await readRegisterReport(db,gardenId,period.from,period.to)
       sections.push(...history.filter(section => ['Rotazioni catastali','Rotazioni storiche del browser'].includes(section.title)))
       sources.push('notebook_cadastral_rotations','notebook_cadastral_rotation_cycles','notebook_legacy_rotations')
@@ -146,9 +155,9 @@ export async function loadNotebookPrintProfile(db: SupabaseClient, envelope: Exp
         row.occurred_on, row.parcel_ids.map((id:string) => names.get(id) ?? id).join(', '), row.operation,
         join(...(notebookOperationForms[row.operation]?.fields ?? []).flatMap(([key,label]) => {
           const value = row.details?.[key]
-          if (value == null || value === '') return []
+          if ((!printWater && isOperationWaterField(key)) || value == null || value === '') return []
           return [label + ' ' + (typeof value === 'boolean' ? value ? 'Sì' : 'No' : value)]
-        }),row.notes),
+        }),printPartialAreas ? partialAreaText(row.details??{}) : '',row.details?.effectiveAreaSqm!=null ? 'Superficie effettiva '+row.details.effectiveAreaSqm+' m²' : '',bbchCode(row.details?.bbchStage) && 'BBCH '+bbchCode(row.details?.bbchStage),row.notes),
       ]) })
     }
   }

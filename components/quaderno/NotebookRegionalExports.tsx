@@ -1,17 +1,18 @@
 'use client'
 
+import type {CampaignPeriod} from '@/services/notebookCampaign'
 import { useState } from 'react'
 import { useAuth } from '@/packages/core/hooks/useAuth'
 import { regionalNotebookPrintProfiles, type RegionalNotebookPrintProfile } from '@/services/notebookPrintProfiles'
 import { control, primary, secondary } from './FarmProfileForm'
 import { useProductionCycles } from './useProductionCycles'
 
-export function NotebookRegionalExports({garden,year,parcel}: {garden:string;year:number;parcel:string}) {
+export function NotebookRegionalExports({garden,period,parcel}: {garden:string;period:CampaignPeriod;parcel:string}) {
   const { user } = useAuth()
   const registry = useProductionCycles(garden,user?.id)
   const [region,setRegion] = useState<RegionalNotebookPrintProfile>('piemonte-sra24')
-  const [from,setFrom] = useState(year+'-01-01')
-  const [to,setTo] = useState(year+'-12-31')
+  const [from,setFrom] = useState(period.from)
+  const [to,setTo] = useState(period.to)
   const [query,setQuery] = useState('')
   const [selected,setSelected] = useState<string[]>([])
   const valid = !!from && !!to && from <= to
@@ -19,14 +20,14 @@ export function NotebookRegionalExports({garden,year,parcel}: {garden:string;yea
     cycle.fields.end>=from && cycle.fields.start<=to) : []
   const visible = eligible.filter(cycle => [cycle.fields.name,cycle.fields.code,cycle.fields.crop,cycle.fields.variety]
     .some(value=>value?.toLocaleLowerCase('it').includes(query.trim().toLocaleLowerCase('it'))))
-  const ids = eligible.filter(cycle=>selected.includes(cycle.id)).map(cycle=>cycle.id)
+  const ids = visible.filter(cycle=>selected.includes(cycle.id)).map(cycle=>cycle.id)
   const params = new URLSearchParams({dataset:'campaign_notebook',profile:region,garden_id:garden,from,to})
   for (const id of ids) params.append('cycle',id)
 
   return <section className="space-y-4">
     <h2 className="text-xl font-semibold">Esportazioni Regione</h2>
     <p>Genera un prospetto di supporto con i cicli selezionati e le operazioni registrate nel periodo.</p>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div data-notebook-filters className="grid gap-3 sm:grid-cols-3">
       <label>Regione<select className={control} value={region}
         onChange={event=>setRegion(event.target.value as RegionalNotebookPrintProfile)}>
         {Object.entries(regionalNotebookPrintProfiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -38,7 +39,7 @@ export function NotebookRegionalExports({garden,year,parcel}: {garden:string;yea
     {!valid && <p role="alert">Indica un periodo valido.</p>}
     {registry.error ? <p role="alert">Lettura delle unità produttive non riuscita. <button className={secondary} onClick={registry.refresh}>Riprova</button></p>
       : !registry.cycles ? <p role="status">Caricamento delle unità produttive…</p> : valid && <>
-        <label className="block max-w-sm">Nome, codice, coltura o varietà<input className={control}
+        <label data-notebook-filters className="block max-w-sm">Nome, codice, coltura o varietà<input className={control}
           type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
         <fieldset className="space-y-2">
           <legend className="font-semibold">Unità produttive da includere</legend>

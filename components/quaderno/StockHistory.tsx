@@ -23,7 +23,7 @@ export function StockHistory({garden,today}:{garden:string;today:string}) {
   return <section className="space-y-3 rounded-xl border p-4">
     <h4 className="font-semibold">Giacenza storica</h4>
     <p className="text-sm">Saldo a fine giornata, ricostruito dai movimenti registrati per lotto.</p>
-    <form className="flex flex-wrap items-end gap-3" onSubmit={event=>{
+    <form data-notebook-filters className="flex flex-wrap items-end gap-3" onSubmit={event=>{
       event.preventDefault()
       const date=String(new FormData(event.currentTarget).get('date')??'')
       if(date&&date<=today)setSelection(current=>({date,revision:(current?.revision??0)+1}))
@@ -39,9 +39,9 @@ export function StockHistory({garden,today}:{garden:string;today:string}) {
         [row.product_name,row.lot_code,row.active_ingredient,row.storage_location]
           .some(value=>value?.toLocaleLowerCase('it').includes(search)))
       return <>
-        <label>Cerca prodotto, lotto, sostanza attiva o settore<input className={control}
+        <label data-notebook-filters>Cerca prodotto, lotto, sostanza attiva o settore<input className={control}
           type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
-        <label className="flex gap-2"><input type="checkbox" checked={includeEmpty}
+        <label data-notebook-filters className="flex gap-2"><input type="checkbox" checked={includeEmpty}
           onChange={event=>setIncludeEmpty(event.target.checked)}/> Includi giacenze storiche a zero</label>
         {visible.length?<ul className="divide-y">{visible.map(row=><li key={row.id} className="py-2">
           <strong>{row.product_name}</strong> · {row.lot_code||'Lotto non indicato'} ·

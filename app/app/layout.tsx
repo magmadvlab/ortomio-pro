@@ -6,6 +6,7 @@ import { TierProvider } from '@/packages/core/context/TierContext'
 import { StorageProvider } from '@/packages/core/context/StorageContext'
 import { AppTier } from '@/packages/core/config/tiers'
 import GlobalAIChat from '@/components/ai/GlobalAIChat'
+import { IrrigationReminders } from '@/components/irrigation/IrrigationReminders'
 import TopBar from '@/components/shared/TopBar'
 import AuthGuard from '@/components/auth/AuthGuard'
 import { CapabilityProvider } from '@/components/capabilities/CapabilityProvider'
@@ -26,6 +27,7 @@ export default function AppLayout({
               <TopBar />
               <main className="min-w-0 flex-1">
                 <CapabilityPageBadge />
+                <IrrigationReminders />
                 {children}
               </main>
               {/* Footer con credits */}

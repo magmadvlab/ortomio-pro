@@ -10,7 +10,7 @@ Il modulo Vigneto descrive l’impianto e permette di ritrovare le singole viti.
 4. In **Layout e Design** indica le distanze e la forma di allevamento reali.
 5. Aggiungi varietà e portinnesti quando conosciuti.
 6. In **Impianto Viti** scegli il metodo di registrazione. Controlla numero di filari, posizioni e totale prima della creazione automatica.
-7. Completa la procedura e riapri il vigneto dalla Dashboard.
+7. Completa la procedura e riapri il vigneto da **Menu → Vigneto**.
 
 ## Leggere le viste
 

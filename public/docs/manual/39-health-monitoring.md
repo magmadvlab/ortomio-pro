@@ -21,10 +21,10 @@ Apri **Salute** e verifica il terreno. La pagina può mostrare segnali microclim
 2. Premi **Scatta Foto** se vuoi usare la fotocamera e concedi il permesso del browser; in alternativa scegli **Carica Immagine**.
 3. Controlla che la foto rappresenti la pianta e il problema corretti. Puoi cambiarla prima dell’analisi.
 4. Inserisci posizione e note, oppure descrivi i sintomi nel campo testuale.
-5. Premi **Avvia Diagnosi AI** e attendi l’esito.
-6. Leggi l’**Ipotesi di analisi AI**, i sintomi riconosciuti e le raccomandazioni. Verifica con il professionista prima di usarle per un intervento.
+5. Con una foto premi **Salva nel Quaderno e invia la foto all’AI**. Controlla prima l’orto attivo. La foto viene ridimensionata a un massimo di 1.280 pixel sul lato lungo e archiviata in JPEG. Con i soli sintomi usa **Avvia Diagnosi AI**.
+6. Leggi i segni osservati e le verifiche consigliate. Le ipotesi richiedono conferma in campo. Se il modello non risponde dopo l’archiviazione, la foto rimane nel fascicolo. Ripresentando la stessa immagine con un rapporto già disponibile puoi rileggerlo senza un nuovo invio.
 
-La parola “diagnosi” presente sul pulsante non trasforma il risultato in una diagnosi confermata. Se il servizio è indisponibile, conserva foto e osservazioni senza inventare un esito.
+Nel **Diario fotografico** della singola pianta puoi salvare una foto senza richiedere l’analisi. Per una vecchia foto JPEG o PNG usa **Trasferisci nel fascicolo privato**. La conversione mantiene il collegamento alla pianta, la data e il risultato storico.
 
 ## Quando intervenire
 

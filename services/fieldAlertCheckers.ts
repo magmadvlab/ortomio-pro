@@ -29,29 +29,31 @@ export function checkWaterAlert(
     ? Math.floor((today.getTime() - lastIrrigationDate.getTime()) / 86400000)
     : null; // null = no irrigation history known
 
-  // Stima deficit: ETP semplificata = 4mm/giorno per estate mediterranea
-  const etpWeek = 28;
-  const deficit = etpWeek - totalPrecipMm;
-
-  // Recent irrigation (≤3 days) means soil is adequately hydrated
-  if (daysSinceIrrigation !== null && daysSinceIrrigation <= 3) {
-    return makeAlert(gardenId, 'water', 'ok', 'Idratazione adeguata');
+  const et = weather.daily.et0_fao_evapotranspiration;
+  if (!et || et.length !== 7 || weather.daily.precipitation_sum.length !== 7 ||
+      [...et,...weather.daily.precipitation_sum].some(v=>!Number.isFinite(v)||v<0)) {
+    throw Error('Serie meteo incompleta');
   }
-
+  const deficit = et.reduce((sum,value)=>sum+value,0) - totalPrecipMm;
+  const recent = daysSinceIrrigation !== null && daysSinceIrrigation >= 0 && daysSinceIrrigation <= 3;
+  const message = `Negli ultimi 7 giorni la differenza tra evapotraspirazione di riferimento e pioggia è di ${Math.round(deficit)} mm.`;
+  if (recent && deficit > 10) {
+    return makeAlert(gardenId,'water','warning',message+' Irrigazione recente registrata. Verifica la copertura.',{deficit,daysSinceIrrigation});
+  }
   // Known irrigation history that is 5+ days stale combined with high deficit → critical
   if (daysSinceIrrigation !== null && daysSinceIrrigation >= 5 && deficit > 25) {
     return makeAlert(gardenId, 'water', 'critical',
-      `Deficit idrico critico: ${Math.round(deficit)}mm · ultima irrigazione ${daysSinceIrrigation}gg fa`,
+      message + ' Ultima irrigazione registrata ' + daysSinceIrrigation + ' giorni fa.',
       { deficit, daysSinceIrrigation }
     );
   }
   if (deficit > 10) {
     return makeAlert(gardenId, 'water', 'warning',
-      `Deficit idrico: ${Math.round(deficit)}mm negli ultimi 7gg`,
+      message,
       { deficit }
     );
   }
-  return makeAlert(gardenId, 'water', 'ok', 'Idratazione adeguata');
+  return makeAlert(gardenId, 'water', 'ok', 'Differenza tra evapotraspirazione e pioggia entro la soglia di attenzione.');
 }
 
 // ─── TREATMENT ────────────────────────────────────────────────────────────────
@@ -133,17 +135,17 @@ export function checkDiseaseAlert(
 
   if (rainyDays >= 5) {
     return makeAlert(gardenId, 'disease', 'critical',
-      `Rischio malattia critico: ${rainyDays} giorni piovosi negli ultimi 7gg`,
+      `Controlla la vegetazione dopo ${rainyDays} giorni piovosi negli ultimi 7gg`,
       { rainyDays }
     );
   }
   if (rainyDays >= 3) {
     return makeAlert(gardenId, 'disease', 'warning',
-      `Rischio peronospora/oidio: ${rainyDays} giorni piovosi recenti`,
+      `Controlla la vegetazione dopo ${rainyDays} giorni piovosi recenti`,
       { rainyDays }
     );
   }
-  return makeAlert(gardenId, 'disease', 'ok', 'Condizioni sfavorevoli alle malattie');
+  return makeAlert(gardenId, 'disease', 'ok', 'Meno di tre giorni piovosi nella settimana.');
 }
 
 // ─── HARVEST ──────────────────────────────────────────────────────────────────

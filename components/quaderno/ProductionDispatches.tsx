@@ -1,7 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import { DispatchPrint } from './DispatchPrint'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {campaignYear,campaignPeriod,inCampaign,type CampaignStart} from '@/services/notebookCampaign'
+import { readNotebookSettings } from '@/services/notebookSettings'
+import { readFarmNotes,type FarmNote } from '@/services/notebookFarmNotes'
 import { planPages } from '@/services/cultivationPlan'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 import { ProductionReceipts } from './ProductionReceipts'
@@ -23,13 +27,17 @@ type Dispatch = {
   destination: string; qualification: string; notes: string; share_notes: boolean
 }
 
-export function ProductionDispatches({ location, today, readOnly, plots }: {
-  location: NotebookLocation; today: string; readOnly: boolean; plots: Plot[]
+export function ProductionDispatches({ location, today, readOnly, plots, campaignStart }: {
+  location: NotebookLocation; campaignStart:CampaignStart; today: string; readOnly: boolean; plots: Plot[]
 }) {
   const { garden, year } = location
   const [view, setView] = useState<'farm' | 'in' | 'out' | 'new'>('farm')
   const [data, setData] = useState<{harvests: Harvest[]; dispatches: Dispatch[]; lines: Line[]; sites: string[]}>()
   const [revision, refresh] = useState(0)
+  const [farms,setFarms]=useState<FarmNote[]>([])
+  const [automaticNumber,setAutomaticNumber]=useState(true)
+  const [note,setNote]=useState('')
+  const [shareNote,setShareNote]=useState(false)
   const [error, setError] = useState('')
   const [date, setDate] = useState(today)
   const [selected, setSelected] = useState<string[]>([])
@@ -74,14 +82,30 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
     row.parcel_ids ? row.parcel_ids.includes(plot.id) : row.field_row_id ? plot.field_row_id===row.field_row_id : !!row.zone_id && plot.zone_id===row.zone_id)
   const available = harvests.filter(row => row.harvest_date<=date && remaining(row)>0)
   const products = [...new Set([...harvests.map(row=>row.plant_name),...lines.map(row=>row.product)])].sort()
-  const years = [...new Set([String(year),...harvests.map(row=>row.harvest_date.slice(0,4)),...dispatches.map(row=>String(row.ddt_year))])].sort()
+  const years = [...new Set([String(year),...(view==='out'?dispatches.map(row=>String(row.ddt_year)):harvests.map(row=>String(campaignYear(row.harvest_date,campaignStart))))])].sort()
   const predicted = Math.max(0,...dispatches.filter(row=>String(row.ddt_year)===date.slice(0,4)).map(row=>row.ddt_number))+1
-  const farmRows = harvests.filter(row=>(!filters.year||row.harvest_date.startsWith(filters.year+'-'))
+  const harvestPeriod=filters.year ? campaignPeriod(Number(filters.year),campaignStart) : null
+  const farmRows = harvests.filter(row=>(!harvestPeriod||inCampaign(row.harvest_date,harvestPeriod))
     && (!filters.product||row.plant_name===filters.product) && (!filters.plot||sources(row).some(plot=>plot.id===filters.plot)))
   const outRows = dispatches.filter(row=>(!filters.year||String(row.ddt_year)===filters.year)
     && (!filters.ddt||(`${row.ddt_number}/${row.ddt_year}`).includes(filters.ddt))
     && (byDispatch.get(row.id)??[]).some(line=>(!filters.product||line.product===filters.product)
       && (!filters.plot||line.parcel_ids.includes(filters.plot))))
+
+  async function newDispatch() {
+    if (busy || readOnly || view==='new') return
+    setBusy(true);setError('');setSaved('')
+    try {
+      const db=planClient()
+      const [current,settings]=await Promise.all([readFarmNotes(db,garden),readNotebookSettings(db,garden)])
+      setAutomaticNumber(settings.automatic_ddt_number)
+      setFarms(current)
+      setNote(current.length===1 ? current[0].ddt_default_note : '')
+      setShareNote(settings.show_ddt_note)
+      setView('new')
+    } catch {setError('Lettura delle impostazioni della partita non riuscita. Riprova ad aprire una nuova partita.')}
+    finally {setBusy(false)}
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -92,6 +116,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
     try {
       const form = new FormData(event.currentTarget)
       const input = {
+        ...(!automaticNumber && {ddtNumber:Number(form.get('ddtNumber'))}),
         date, otherDocument:String(form.get('otherDocument')??'').trim(), destination:String(form.get('destination')??'').trim(),
         qualification:String(form.get('qualification')??'').trim(), notes:String(form.get('notes')??'').trim(),
         shareNotes:form.has('shareNotes'),
@@ -123,7 +148,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
       <button type="button" className={view==='farm'?primary:secondary} disabled={busy} onClick={()=>setView('farm')}>Produzioni aziendali</button>
       <button type="button" className={view==='in'?primary:secondary} disabled={busy} onClick={()=>setView('in')}>Produzioni in ingresso</button>
       <button type="button" className={view==='out'?primary:secondary} disabled={busy} onClick={()=>setView('out')}>Produzioni in uscita</button>
-      {!readOnly && <button type="button" className={view==='new'?primary:secondary} disabled={busy} onClick={()=>{setSaved('');setView('new')}}>Nuova partita di produzione</button>}
+      {!readOnly && <button type="button" className={view==='new'?primary:secondary} disabled={busy||!data} onClick={newDispatch}>Nuova partita di produzione</button>}
     </nav>
     {view==='in' ? <ProductionReceipts garden={garden} year={year} today={today} readOnly={readOnly}/> : <>
     {saved && <p role="status">{saved}</p>}
@@ -133,16 +158,23 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Data<input type="date" className={control} required max={today} value={date}
           onChange={event=>{setDate(event.target.value);setSelected([])}}/></label>
-        <div><p>Numero DDT proposto · {date ? `${predicted}/${date.slice(0,4)}` : 'Seleziona la data'}</p>
+        {automaticNumber ? <div><p>Numero DDT proposto · {date ? `${predicted}/${date.slice(0,4)}` : 'Seleziona la data'}</p>
           <button type="button" className={secondary} onClick={()=>refresh(value=>value+1)}>Ricalcola numero DDT</button>
-          <p className="text-sm">Il numero definitivo viene assegnato al salvataggio.</p></div>
+          <p className="text-sm">Il numero definitivo viene assegnato al salvataggio.</p></div> :
+          <label>Numero DDT<input name="ddtNumber" type="number" className={control} min="1" max="2147483647" step="1" required/>
+            <span className="text-sm">Anno del documento · {date.slice(0,4)}</span></label>}
         <label>Altro documento fiscale<input className={control} name="otherDocument" maxLength={200}/></label>
         <label>Produzione conferita a<input className={control} name="destination" list="dispatch-sites" required maxLength={200} defaultValue="Vendita diretta / altro"/>
           <datalist id="dispatch-sites">{data.sites.map(name=><option key={name} value={name}/>)}</datalist></label>
         <label>Qualifica<input className={control} name="qualification" required maxLength={200} defaultValue="AA - Altro"/></label>
-        <label>Descrizione / note<textarea className={control} name="notes" maxLength={4000}/></label>
+        {farms.length>1&&<label>Carica nota aziendale<select defaultValue="" className={control}
+          onChange={event=>{const farm=farms.find(row=>row.id===event.target.value);if(farm)setNote(farm.ddt_default_note)}}>
+          <option value="">Scegli azienda</option>{farms.map(farm=><option key={farm.id} value={farm.id}>{farm.legal_name}</option>)}</select></label>}
+        <label>Descrizione / note<textarea className={control} name="notes" maxLength={4000}
+          value={note} onChange={event=>setNote(event.target.value)}/></label>
       </div>
-      <label className="block"><input type="checkbox" name="shareNotes"/> Indica la nota come condivisibile</label>
+      <label className="block"><input type="checkbox" name="shareNotes" checked={shareNote} onChange={event=>setShareNote(event.target.checked)}/> Indica la nota come condivisibile</label>
+      <p>Anteprima nota destinatario · {shareNote && note.trim() ? note.trim() : 'Nessuna nota condivisa'}</p>
       <fieldset className="space-y-3">
         <legend className="font-semibold">Raccolte / Produzioni aziendali</legend>
         {!available.length && <p>Nessuna raccolta disponibile alla data indicata. <Link className="underline" href={notebookHref({...location,tab:'Raccolte',detail:''})}>Apri Raccolte</Link></p>}
@@ -160,7 +192,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
       <button className={primary} disabled={busy||!selected.length}>Salva partita</button>
     </form>}
     {data && view!=='new' && <>
-      <form className="flex flex-wrap items-end gap-3" key={JSON.stringify(filters)} onSubmit={event=>{
+      <form data-notebook-filters className="flex flex-wrap items-end gap-3" key={JSON.stringify(filters)} onSubmit={event=>{
         event.preventDefault()
         const form=new FormData(event.currentTarget)
         setFilters({ddt:String(form.get('ddt')??'').trim(),product:String(form.get('product')),plot:String(form.get('plot')),year:String(form.get('year'))})
@@ -168,7 +200,7 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
         {view==='out' && <label>DDT<input className={control} name="ddt" defaultValue={filters.ddt}/></label>}
         <label>Produzione agricola<select className={control} name="product" defaultValue={filters.product}><option value="">Qualsiasi</option>{products.map(product=><option key={product}>{product}</option>)}</select></label>
         <label>Unità produttiva<select className={control} name="plot" defaultValue={filters.plot}><option value="">Qualsiasi</option>{plots.map(plot=><option value={plot.id} key={plot.id}>{plot.name}</option>)}</select></label>
-        <label>Anno<select className={control} name="year" defaultValue={filters.year}><option value="">Qualsiasi</option>{years.map(value=><option key={value}>{value}</option>)}</select></label>
+        <label>{view==='out'?'Anno DDT':'Campagna'}<select className={control} name="year" defaultValue={filters.year}><option value="">Qualsiasi</option>{years.map(value=><option key={value}>{value}</option>)}</select></label>
         <button className={secondary}>Filtra tabella</button>
       </form>
       {view==='farm' ? <ul className="divide-y">
@@ -180,11 +212,12 @@ export function ProductionDispatches({ location, today, readOnly, plots }: {
         {outRows.map(row=><li key={row.id} className="py-2">
           <details>
             <summary>{row.dispatched_on} · DDT {row.ddt_number}/{row.ddt_year} · {row.destination}</summary>
-            <p>{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
+            <DispatchPrint document={row} lines={byDispatch.get(row.id)??[]}/>
+            <p className="print:hidden">{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
             <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.source_key}>
               {line.product} · {line.quantity} {line.unit}{line.packages ? ` · ${line.packages} colli` : ''}
               <p>{[line.intended_use,line.variety,...line.parcel_names].filter(Boolean).join(' · ')}</p>
-              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:Number(line.harvest_on.slice(0,4)),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
+              <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:campaignYear(line.harvest_on,campaignStart),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
                 Raccolta di origine · {line.harvest_on}
               </Link>
             </li>)}</ul>

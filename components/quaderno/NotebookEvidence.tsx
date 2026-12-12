@@ -16,7 +16,7 @@ function fieldsFor(e:NotebookEntry):Field[]{
   if(e.kind==='Irrigazione') return [
     ['waterArea','Superficie irrigata (m²)','number'],['waterSource','Fonte idrica'],['permit','Concessione ed ente'],
     ['permitExpiry','Scadenza concessione','date'],['fertilizerId','ID concimazione collegata'],...actors]
-  if(e.kind!=='Trattamento') return actors
+  if(e.kind!=='Trattamento') return [...actors]
   const fields:Field[]=[['medium','Supporto iniziale',['carta','digitale','ignoto']],['firstNote','Prima annotazione','date'],
     ['converted','Conversione digitale','date'],['reference','Riferimento area e campagna'],['labelVersion','Etichetta e versione']]
   if(e.details.area_identification_method==='gps') fields.push(['latitude','Latitudine','number'],['longitude','Longitudine','number'])
@@ -32,6 +32,10 @@ export function NotebookEvidence({entry:e,readOnly,refresh}:{entry:NotebookEntry
   const [busy,setBusy]=useState(false)
   const attempt=useRef({key:'',id:''})
   const details=detailOf(e.details), fields=fieldsFor(e), total=totalApplied(e.details)
+  if(e.kind!=='Trattamento' || (e.details.use_type||'superfici')==='superfici'){
+    if(!fields.some(([key])=>key==='fraction'))fields.push(['fraction','Porzione interessata'])
+    fields.push(['bufferAreaSqm','Buffer zone esclusa (m²)','number'])
+  }
   const garden=e.details.garden_id
   if(!garden || !e.details.book_context) return null
   const load=async()=>{

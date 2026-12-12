@@ -148,6 +148,11 @@ export interface PlantOperation {
   
   // Contesto ambientale (meteo, luna, stagione)
   context?: {
+    allocation?: {
+      revision?: number;
+      method: string;
+      nutrients?: {appliedNitrogenKg:number|null;appliedPhosphorusKg:number|null;appliedPotassiumKg:number|null};
+    };
     timestamp: string;
     weather: {
       temperature: number;
@@ -357,6 +362,7 @@ export interface FieldConfiguration {
 
 // Operazioni di massa per filare
 export interface BulkRowOperation {
+  executionId?: string;
   operationType: PlantOperation['operationType'];
   rowId?: string;
   fieldRowId?: string;

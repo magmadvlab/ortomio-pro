@@ -3,6 +3,13 @@ import { totalApplied } from './notebookChecks'
 import type { PhytoInventoryItemDB } from '@/types'
 import type { OfficialProduct } from './ministryCatalog'
 
+/** Current balance in the lot's own unit. Movement quantities and historical balances stay exact. */
+export function currentStockQuantity(quantity: number, threshold: number): number
+export function currentStockQuantity(quantity: number | null, threshold: number): number | null
+export function currentStockQuantity(quantity: number | null, threshold: number) {
+  return quantity !== null && quantity > 0 && quantity <= threshold ? 0 : quantity
+}
+
 export function visibleLots(items: PhytoInventoryItemDB[], query: string, includeEmpty: boolean) {
   const term = query.trim().toLocaleLowerCase('it')
   return items.filter(
@@ -103,6 +110,7 @@ export function stockBySector(
   fertilizers: FertilizerStockRow[],
   includeEmpty: boolean,
   materialLines: StockLine[] = [],
+  threshold = 0,
 ) {
   const lines: StockLine[] = [
     ...materialLines,
@@ -127,7 +135,8 @@ export function stockBySector(
     })),
   ]
   const sectors = new Map<string, StockLine[]>()
-  for (const line of lines) {
+  for (const source of lines) {
+    const line = {...source, quantity: currentStockQuantity(source.quantity,threshold)}
     if (!includeEmpty && line.quantity === 0) continue
     const sector = line.sector?.trim() || ''
     const group = sectors.get(sector)
