@@ -1,5 +1,6 @@
 'use client'
 
+import { mechanicalWriteError } from '@/lib/mechanical-work/errors'
 import React, { useState, useEffect } from 'react'
 import { Tractor, Calendar, User, CloudRain, Layers } from 'lucide-react'
 import { Garden, GardenBed, GardenRow } from '@/types'
@@ -149,7 +150,7 @@ export function MechanicalWorkLogForm({
       } as MechanicalWorkLog)
     } catch (error) {
       console.error('Error submitting mechanical work log:', error)
-      alert('Errore nel salvare la lavorazione')
+      alert(mechanicalWriteError(error, 'Errore nel salvare la lavorazione'))
     } finally {
       setLoading(false)
     }

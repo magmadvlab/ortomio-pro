@@ -1,6 +1,10 @@
 'use client'
 
+import { mechanicalWriteError } from '@/lib/mechanical-work/errors'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { campaignPeriod, campaignYear, type CampaignStart } from '@/services/notebookCampaign'
+import { readNotebookSettings } from '@/services/notebookSettings'
+import { planClient } from '@/components/quaderno/PlanList'
 import { useSearchParams } from 'next/navigation'
 import { BarChart3, Calendar, Clock, MapPin, Plus, Tractor, Wrench, X } from 'lucide-react'
 import type { Garden, MechanicalWorkRecord } from '@/types'
@@ -143,8 +147,8 @@ function MechanicalWorkContent() {
     try {
       await storageProvider.deleteMechanicalWork(work.id)
       await loadMechanicalWorks()
-    } catch {
-      alert('Eliminazione non confermata. Ricarica il registro.')
+    } catch (error) {
+      alert(mechanicalWriteError(error, 'Eliminazione non confermata. Ricarica il registro.'))
     }
   }
 
@@ -323,7 +327,7 @@ function MechanicalWorkContent() {
       ) : activeTab === 'overview' ? (
         <Overview works={mechanicalWorks} onCreate={() => openMechanicalExecution()} />
       ) : activeTab === 'records' ? (
-        <WorkRegister onEdit={editWork} onRemove={removeWork} works={mechanicalWorks} onCreate={() => openMechanicalExecution()} />
+        <WorkRegister key={activeGarden?.id} garden={activeGarden?.id} onEdit={editWork} onRemove={removeWork} works={mechanicalWorks} onCreate={() => openMechanicalExecution()} />
       ) : (
         <MechanicalAnalytics works={mechanicalWorks} />
       )}
@@ -404,7 +408,45 @@ function Overview({ works, onCreate }: { works: MechanicalWorkRecord[]; onCreate
 
 type WorkActions = { onEdit: (work: MechanicalWorkRecord) => void; onRemove: (work: MechanicalWorkRecord) => void }
 
-function WorkRegister({ works, onCreate, ...actions }: WorkActions & { works: MechanicalWorkRecord[]; onCreate: () => void }) {
+type CampaignLock = { starts_on: string; ends_on: string }
+
+function WorkRegister({ garden, works, onCreate, ...actions }: WorkActions & { garden?: string; works: MechanicalWorkRecord[]; onCreate: () => void }) {
+  const [locks, setLocks] = useState<CampaignLock[]>([])
+  const [start, setStart] = useState<CampaignStart>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const reload = useCallback(async () => {
+    if (!garden) return
+    const db = planClient()
+    const settings = await readNotebookSettings(db, garden)
+    const result = await db.from('mechanical_campaign_locks').select('starts_on,ends_on').eq('garden_id', garden)
+    if (result.error) throw result.error
+    setLocks(result.data)
+    setStart(settings.campaign_start)
+  }, [garden])
+  useEffect(() => {
+    reload().catch(() => setError('Stato delle annate non disponibile.'))
+  }, [reload])
+  const locked = (date: string) => locks.some(l => l.starts_on <= date && date <= l.ends_on)
+  const periods = new Map(locks.map(l => [l.starts_on, {end:l.ends_on, closed:true}]))
+  if (start) for (const work of works) {
+    if (locked(work.work_date)) continue
+    const period = campaignPeriod(campaignYear(work.work_date, start), start)
+    periods.set(period.from, {end:period.to, closed:false})
+  }
+  async function toggle(from:string, end:string, closed:boolean) {
+    if (!confirm((closed ? 'Riaprire' : 'Bloccare')+' le lavorazioni dal '+from+' al '+end+' per questo terreno?')) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await planClient().rpc('set_mechanical_campaign_lock', {p_garden:garden,p_start:from,p_closed:!closed})
+      if (result.error) throw result.error
+      await reload()
+    } catch {
+      setError('Cambio non confermato. Ricarica e verifica il calendario e le annate già chiuse.')
+    } finally { setBusy(false) }
+  }
+
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
@@ -418,7 +460,14 @@ function WorkRegister({ works, onCreate, ...actions }: WorkActions & { works: Me
           Nuova
         </button>
       </div>
-      {works.length === 0 ? <EmptyRegister onCreate={onCreate} /> : <WorkRows works={works} actions={actions} />}
+      {error && <p role="alert">{error}</p>}
+      {[...periods].map(([from, period]) => <div key={from} className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 p-3 text-sm">
+        <span>{period.closed ? 'Annata chiusa' : 'Annata aperta'} · {from} – {period.end}</span>
+        <button type="button" className="text-green-800 underline" disabled={busy} onClick={()=>toggle(from,period.end,period.closed)}>
+          {period.closed ? 'Riapri annata' : 'Chiudi annata'}
+        </button>
+      </div>)}
+      {works.length === 0 ? <EmptyRegister onCreate={onCreate} /> : <WorkRows works={works} locked={locked} actions={actions} />}
     </section>
   )
 }
@@ -440,7 +489,7 @@ function EmptyRegister({ onCreate }: { onCreate: () => void }) {
   )
 }
 
-function WorkRows({ works, actions }: { actions?: WorkActions; works: MechanicalWorkRecord[] }) {
+function WorkRows({ works, actions, locked }: { locked?: (date:string)=>boolean; actions?: WorkActions; works: MechanicalWorkRecord[] }) {
   return (
     <div className="divide-y divide-gray-100">
       {works.map((work) => (
@@ -464,7 +513,7 @@ function WorkRows({ works, actions }: { actions?: WorkActions; works: Mechanical
                 ),
               ].filter(Boolean).join(' · ')}
             </p>
-            {actions && <div className="flex gap-4 mt-2 text-sm">
+            {actions && !locked?.(work.work_date) && <div className="flex gap-4 mt-2 text-sm">
               <button onClick={() => actions.onEdit(work)} className="text-green-700">Modifica</button>
               <button onClick={() => actions.onRemove(work)} className="text-red-700">Elimina</button>
             </div>}

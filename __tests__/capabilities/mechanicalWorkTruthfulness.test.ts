@@ -86,3 +86,10 @@ test('diary uses the current work record and isolates gardens without duplicatin
   assert.match(mergeWorkDiary([], [{ ...saved, duration_minutes: 50 }], 'garden-1')[0].description, /50 min/)
   assert.equal(mergeWorkDiary([], [], 'garden-1').length, 0)
 })
+
+test('diary distinguishes a missing cost from zero and follows cost changes', () => {
+  const description = (cost?: number) => mergeWorkDiary([], [work({work_metadata:{standardCost:cost}})], 'garden-1')[0].description
+  assert.doesNotMatch(description(), /€/)
+  assert.match(description(0), /€0\.00/)
+  assert.match(description(38), /€38\.00/)
+})
