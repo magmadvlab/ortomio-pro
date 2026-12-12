@@ -1,7 +1,5 @@
 alter table public.notebook_settings add column automatic_unit_codes boolean not null default true;
 
--- Reserve historical spellings without renaming any unit, including legacy collisions.
-lock table public.notebook_production_cycles in share row exclusive mode;
 create table public.notebook_unit_codes (
   garden_id uuid not null references public.gardens(id) on delete cascade,
   code_key text not null,
@@ -11,9 +9,6 @@ create table public.notebook_unit_codes (
 );
 alter table public.notebook_unit_codes enable row level security;
 revoke all on public.notebook_unit_codes from public, anon, authenticated;
-insert into public.notebook_unit_codes(garden_id,code_key)
-select distinct garden_id,lower(btrim(fields->>'code')) from public.notebook_production_cycles
-where nullif(btrim(fields->>'code'),'') is not null;
 
 create function public.assign_notebook_unit_code() returns trigger
 language plpgsql security definer set search_path='' as $$
@@ -60,8 +55,18 @@ begin
   return new;
 end $$;
 revoke all on function public.assign_notebook_unit_code() from public,anon,authenticated;
+-- Keep the lock through trigger installation even with statement-by-statement runners.
+do $reserve$
+begin
+-- Reserve historical spellings without renaming any unit, including legacy collisions.
+lock table public.notebook_production_cycles in share row exclusive mode;
+insert into public.notebook_unit_codes(garden_id,code_key)
+select distinct garden_id,lower(btrim(fields->>'code')) from public.notebook_production_cycles
+where nullif(btrim(fields->>'code'),'') is not null;
+
 create trigger assign_notebook_unit_code before insert or update of fields,garden_id on public.notebook_production_cycles
 for each row execute function public.assign_notebook_unit_code();
+end $reserve$;
 
 -- Changing settings never renumbers units. Fill only missing historic codes in stable order.
 do $$

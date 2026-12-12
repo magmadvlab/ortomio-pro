@@ -11,7 +11,7 @@ Dalla pagina iniziale scegli **Accedi**. La schermata mostra due schede: **Acced
 1. Seleziona **Accedi**.
 2. Inserisci l’email usata per l’account e la password. Controlla spazi aggiunti per errore e maiuscole.
 3. Premi il pulsante **Accedi** sotto i campi una sola volta.
-4. Attendi la Dashboard o la pagina richiesta. Se compare un errore, leggilo prima di riprovare.
+4. Attendi la pagina **Oggi** o la pagina richiesta. Se compare un errore, leggilo prima di riprovare.
 5. Verifica il nome del terreno prima di lavorare: l’accesso riuscito non seleziona necessariamente quello che avevi in mente.
 
 ## Registrarsi

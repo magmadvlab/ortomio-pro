@@ -4,7 +4,7 @@ Il modulo Frutteto distingue il terreno dall’impianto e dagli alberi che conti
 
 ## Dove andare e prima configurazione
 
-Apri **Frutteto** e controlla **Seleziona Giardino**. Se il terreno non esiste, crealo dalla Dashboard o da **Impostazioni → I Miei Orti**. Se esiste ma non ha un impianto, usa **Nuovo Frutteto**.
+Apri **Frutteto** e controlla **Seleziona Giardino**. Se il terreno non esiste, crealo da **Oggi** o da **Impostazioni → I Miei Orti**. Se esiste ma non ha un impianto, usa **Nuovo Frutteto**.
 
 ## Configurare il frutteto
 

@@ -5,7 +5,7 @@ Questa lista aiuta a organizzare il lavoro senza scambiare un suggerimento per u
 ## All’inizio della giornata
 
 1. Entra e controlla **appezzamento e data**.
-2. Apri Dashboard e **Centro operativo**. Leggi priorità, fonte dei dati, ora dell’ultima misura e informazioni mancanti.
+2. Apri **Oggi** per le attività pianificate, poi **Menu → Centro operativo** per confrontare i terreni. Leggi priorità, fonte dei dati, ora dell’ultima misura e informazioni mancanti.
 3. Apri **Salute** e verifica se ci sono nuovi rischi. Un alert richiede un controllo; non conferma una malattia.
 4. Apri **Planner AI → Calendario** e **Lista Task**. Distingui lavori scaduti, previsti oggi e già completati.
 5. Concorda con il responsabile cosa fare. Se i dati sono vecchi o assenti, raccogli prima osservazioni o misure.
