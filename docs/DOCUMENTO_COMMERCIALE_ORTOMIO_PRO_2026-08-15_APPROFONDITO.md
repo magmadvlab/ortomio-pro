@@ -1,6 +1,6 @@
-# OrtoMio Pro
+# Il cervello agronomico della tua azienda. Dalla decisione al raccolto, zero improvvisazione.
 
-*Per aziende agricole, responsabili di campo e consulenti agronomici*
+*OrtoMio Pro · Per aziende agricole, responsabili di campo e consulenti agronomici*
 
 ## Da quale campo cominciamo oggi?
 

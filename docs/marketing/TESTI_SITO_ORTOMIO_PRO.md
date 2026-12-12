@@ -2,7 +2,7 @@
 
 *12 dicembre 2026 · Contenuti per la landing e le pagine di approfondimento*
 
-## Pagina iniziale
+## Il cervello agronomico della tua azienda. Dalla decisione al raccolto, zero improvvisazione.
 
 ### Da quale campo cominciamo oggi?
 
