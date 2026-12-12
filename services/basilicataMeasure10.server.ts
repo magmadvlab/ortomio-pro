@@ -25,6 +25,12 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     const values = await planPages(offset => db.from(table).select(columns)
       .eq(scope,scope==='garden_id'?garden.id:garden.user_id!).order('id').range(offset,offset+99).overrideTypes<Row[], {merge:false}>()
       .then(result => {
+        if (table==='fertilizer_application_logs' && result.error?.code==='42703' &&
+          result.error.message.includes('voided_at') && columns.includes(',voided_at,')) {
+          columns=columns.replace(',voided_at,',',')
+          return db.from(table).select(columns).eq('garden_id',garden.id).order('id')
+            .range(offset,offset+99).overrideTypes<Row[], {merge:false}>()
+        }
         if (optional && (result.error?.code==='42P01'||result.error?.code==='PGRST205')) {
           absent=true
           return {data:[],error:null}
@@ -47,7 +53,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     rows('notebook_fertilizer_movements','id,inventory_id,payload', 'garden_id', true),
     rows('notebook_operation_records','id,operation,occurred_on,parcel_ids,details,notes'),
     sra01 ? rows('notebook_documents','id,title,category,campaign,valid_from,valid_until') : Promise.resolve([]),
-    sra01 ? rows('fertilizer_application_logs','id,application_date,fertilizer_name,dosage,dosage_unit,nitrogen_n,phosphorus_p,potassium_k,area_applied,notebook_details,notebook_operation_id,requested_area:notebook_request->effectiveAreaSqm') : Promise.resolve([]),
+    sra01 ? rows('fertilizer_application_logs','id,voided_at,application_date,fertilizer_name,dosage,dosage_unit,nitrogen_n,phosphorus_p,potassium_k,area_applied,notebook_details,notebook_operation_id,requested_area:notebook_request->effectiveAreaSqm') : Promise.resolve([]),
   ])
   const plotNames = new Map(plots?.map(plot=>[plot.id,plot.name]))
   const farmIds = new Set(plots?.map(plot=>plot.farm_id))
@@ -91,7 +97,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
       fertilizerMoves.flatMap(row=>{
         const payload=(row.payload??{}) as Row
         return within(payload.date,period)?[[text(payload.date),'',text(fertilizerNames.get(row.inventory_id)??row.inventory_id),
-          join(payload.reason,payload.quantity,payload.unit)]]:[]
+          join(payload.reason==='Carico' && text(payload.notes).startsWith('Storno fertilizzazione · ') ? 'Storno fertilizzazione' : payload.reason,payload.quantity,payload.unit)]]:[]
       })},
     { title: 'Giacenze consultate alla data di stampa', rows: [
       ...(stock??[]).map(row=>['','','Agrofarmaco',join(row.product_name,row.lot_code,row.quantity,row.quantity_unit)]),
@@ -106,7 +112,7 @@ export async function loadBasilicataPrintSections(db: SupabaseClient, garden: {i
     .map(row => [row.id, recordedFertilizationArea(row)]))
   if (sra01) sections.push({
     title: 'Registro delle fertilizzazioni - dettaglio per prodotto',
-    rows: (fertilizations ?? []).filter(row => within(row.application_date, period)).map(row => {
+    rows: (fertilizations ?? []).filter(row => !row.voided_at && within(row.application_date, period)).map(row => {
       const units = isNotebookFertilizationDetails(row.notebook_details) ? row.notebook_details.productionUnits : []
       const areas = units.map(unit => {
         const active = (cycles ?? []).filter(cycle => {

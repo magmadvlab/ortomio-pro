@@ -85,6 +85,7 @@ test('SRA01 stampa titoli e superficie per prodotto e irrigazioni del registro O
     nitrogen_n:12,phosphorus_p:8,potassium_k:0,area_applied:20000}
   const partial = {...product,area_applied:null,notebook_operation_id:'head'}
   const products = [product,
+    {...product,id:'void',voided_at:'2026-07-15',fertilizer_name:'Stornato'},
     {...partial,id:'child',fertilizer_name:'Secondo'},
     {...partial,id:'head',requested_area:10000,fertilizer_name:'Primo'},
   ]

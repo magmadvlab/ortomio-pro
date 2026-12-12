@@ -29,7 +29,7 @@ Ambiente Supabase locale ortomio-audit-local, server Next su localhost 3120. Tut
 | Lavorazioni | Corretto il trigger senza updated_at. Dopo nuovo accesso due arature, 250 m² totali e costo osservato aggiornato da 35 a 38 euro. Cancellazione SQL con ruolo authenticated, una riga cancellata e zero residue, poi rollback | Conferma da interfaccia su dato eliminabile e test su annata chiusa |
 | Diario operativo | Due arature dal registro. Seconda sessione con 125 m² e durata corretta da 45 a 50 minuti. Le righe derivate rimandano al modulo di origine | Nota manuale, annullamento, filtri e confronto con export Diario che legge daily_diary_entries |
 | Irrigazione | Dopo integrazione dei rami, dashboard con 108 L e stato Completata | Verifiche automatiche e fisiche della tabella precedente |
-| Nutrizione | Saldi verificati dopo nuovo accesso e superficie parziale corretta nel PDF SRA01 | Annullamento da interfaccia e controllo in preview |
+| Nutrizione | Saldi verificati dopo nuovo accesso e superficie parziale corretta nel PDF SRA01 | Ripetere lo storno in preview e su un intervento multiprodotto |
 | Export | CSV Quaderno 2026 rispondeva export_unavailable. Applicate 13 migrazioni locali dei registri dal 20261211095900 al 20261211120000 esclusa 20261211113000. Recuperata e verificata la particella 185/902 e assegnazione. Nuovo audit CSV con 10 righe | Riapertura file e confronto checksum. Dipendenza post_notebook_seeds risolta nel collaudo successivo |
 | Certificazioni | Biologico con dati DB, GlobalG.A.P. parziale, SQNPI e GRASP informative | Completare gestione delle evidenze per ciascuna prima di dichiarare operativa la sezione |
 | Planner AI | Pagina aperta, intestazione Centrale Operativa | Generazione e salvataggio senza duplicare attività |
@@ -53,4 +53,12 @@ Sul solo Supabase locale sono state applicate le migrazioni 20261209150000, 2026
 - Browser, lotto QA-NUT-1212. Carico 12 kg, scarico di 13 respinto, reso di 3,5. Storico al 12 dicembre e nuovo accesso con 8,5 kg.
 - Fertilizzante Concime test PR185. Da 85 kg a 90, tentativo da 91 respinto, reso da 5 e rilettura di 85 kg. Impiego da 4 kg su 10.000 m² di un campo di 2 ha, saldo dopo nuovo accesso 81 kg.
 - PDF SRA01 Basilicata generato via API locale. Per la registrazione precedente alla migrazione il PDF riportava 2 ha. Dopo la correzione il testo estratto riporta Concime test PR185, N 12%, P 8%, K 16%, 4 kg e 1 ha.
-- Prova SQL autenticata dopo la migrazione. Due invii identici con nuovo identificativo hanno prodotto una riga da 4 kg, area 10.000 m² e saldo 77 kg. Rollback della prova. Resta da verificare separatamente lo storno applicativo.
+- Prova SQL autenticata dopo la migrazione. Due invii identici con nuovo identificativo hanno prodotto una riga da 4 kg, area 10.000 m² e saldo 77 kg. Rollback della prova.
+
+### Storno della fertilizzazione · 12 dicembre
+
+Migrazione 20261212170000 applicata solo a ortomio-audit-local. Da Quaderno → Operazioni → Fertilizzazioni aprire il dettaglio, scegliere Storna fertilizzazione, indicare il motivo e confermare. Si reintegrano tutti i prodotti alla data di impiego. L’operazione originale rimane in archivio.
+
+In Chrome il reintegro QA-NUT-STORNO-1212 ha riportato il saldo da 81 a 85 kg. Un nuovo accesso indipendente ha mostrato tre fertilizzazioni attive, lo scarico di 4 kg e il reintegro di 4 kg. Nel PDF SRA01 rigenerato il dettaglio riporta solo 3, 5 e 7 kg. I movimenti includono impiego e storno. La prova SQL supabase/tests/void_fertilization.sql su un altro intervento ha verificato il doppio invio con un solo reintegro e la conservazione del record originale, poi ha eseguito rollback.
+
+La preview Vercel iniziale della PR 193 richiede SSO. Il controllo Supabase Preview è stato saltato. Nessuna migrazione remota applicata.
