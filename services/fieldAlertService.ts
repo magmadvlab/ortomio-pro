@@ -1,26 +1,10 @@
 import type { FieldAlert } from '@/types/fieldAlerts';
 
-interface CacheEntry {
-  alerts: FieldAlert[]
-  ts: number
-}
-
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minuti
-const cache = new Map<string, CacheEntry>();
-
-export function clearFieldAlertsCache(): void {
-  cache.clear();
-}
-
+// Do not reuse a previous user's results or bypass a fresh authorization check.
 export async function getFieldAlerts(
-  gardenId: string,
-  supabaseFunctionsUrl: string
+  gardenId:string, supabaseFunctionsUrl:string, accessToken?:string
 ): Promise<FieldAlert[]> {
-  const cached = cache.get(gardenId);
-  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-    return cached.alerts;
-  }
-
+  if(!accessToken)return []
   try {
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
     const res = await fetch(`${supabaseFunctionsUrl}/compute-field-alerts`, {
@@ -29,7 +13,7 @@ export async function getFieldAlerts(
       headers: {
         'Content-Type': 'application/json',
         apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
+        Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify({ gardenId }),
     });
@@ -38,7 +22,6 @@ export async function getFieldAlerts(
 
     const { alerts } = await res.json() as { alerts: FieldAlert[] };
     if (!Array.isArray(alerts) || alerts.some(a=>!a || a.gardenId!==gardenId || typeof a.message!=='string')) return [];
-    cache.set(gardenId, { alerts, ts: Date.now() });
     return alerts;
   } catch {
     return [];

@@ -18,6 +18,7 @@ const makeWeather = (precipMm: number[] = [0,0,0,0,0,0,0], tempMax: number[] = [
     temperature_2m_max: tempMax,
     temperature_2m_min: tempMax.map(t => t - 10),
     precipitation_sum: precipMm,
+    et0_fao_evapotranspiration: Array(7).fill(4),
     sunshine_duration: [36000,36000,36000,36000,36000,36000,36000],
     precipitation_probability_max: [10,10,10,10,10,10,10],
     windspeed_10m_max: [12,12,12,12,12,12,12],
@@ -29,7 +30,7 @@ describe('checkWaterAlert', () => {
   test('ok when irrigation within 3 days and no deficit', () => {
     const today = new Date('2026-06-22');
     const lastIrrigation = new Date('2026-06-20').toISOString();
-    const result = checkWaterAlert(gardenId, [lastIrrigation], makeWeather([2,2,2,2,2,2,2]), today);
+    const result = checkWaterAlert(gardenId, [lastIrrigation], makeWeather([4,4,4,4,4,4,4]), today);
     assert.equal(result.severity, 'ok');
   });
 

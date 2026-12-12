@@ -14,6 +14,7 @@ export interface FieldAlert {
 
 export interface WeatherData {
   daily: {
+    et0_fao_evapotranspiration?: number[]
     time: string[]                        // YYYY-MM-DD per 7 giorni
     temperature_2m_max: number[]          // °C
     temperature_2m_min: number[]          // °C

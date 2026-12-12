@@ -16,12 +16,18 @@ try{
   const ctx=await browser.newContext({serviceWorkers:'block'})
   await ctx.addCookies([{name:'sb-access-token',value:session.access_token,url:app}])
   await ctx.addInitScript(s=>localStorage.setItem('sb-127-auth-token',JSON.stringify(s)),session)
-  let refreshed=false
+  let refreshed=false,authenticated=false,failForecast=true
   await ctx.route('**/*',route=>{
     const url=new URL(route.request().url())
     if(url.hostname!=='127.0.0.1')return route.abort()
     if(url.pathname==='/rest/v1/gardens' && !url.searchParams.has('id'))return route.fulfill({json:gardens})
+    if(url.pathname==='/api/ai/predictions'){
+      if(failForecast)return route.fulfill({status:503,json:{error:'unavailable'}})
+      return route.fulfill({json:{data:{status:'insufficient_data',missingSignals:['persisted_weather'],generatedAt:new Date().toISOString(),
+        diseasePredicitions:[],yieldPredictions:[],resourceOptimizations:[]}}})
+    }
     if(url.pathname==='/functions/v1/compute-field-alerts'){
+      authenticated=route.request().headers().authorization==='Bearer '+session.access_token
       const {gardenId}=route.request().postDataJSON()
       if(gardenId===gardens[2].id && !refreshed)return route.fulfill({status:422,json:{error:'No data'}})
       const alerts=['water','heat','disease','harvest','treatment'].map(category=>{
@@ -55,6 +61,15 @@ try{
     await page.getByRole('button',{name:/^Tutti /}).click()
     await rows.nth(2).waitFor()
   }
+  assert.ok(authenticated)
+  await page.getByRole('button',{name:'Predizioni AI',exact:true}).click()
+  await page.getByText(/Previsioni non disponibili per/).waitFor()
+  failForecast=false
+  await page.getByRole('button',{name:'Riprova',exact:true}).click()
+  await page.getByText(/Dati insufficienti per una previsione/).waitFor()
+  assert.equal(await page.getByRole('button',{name:'Malattie'}).count(),0)
+  await page.getByRole('button',{name:'Priorità dei terreni'}).click()
+  await rows.nth(2).waitFor()
   refreshed=true
   await page.getByRole('button',{name:'Aggiorna',exact:true}).click()
   await page.getByRole('button',{name:/Senza avvisi 2/}).waitFor()
