@@ -1,4 +1,5 @@
 'use client'
+import {SeasonPhotos} from './SeasonPhotos'
 import {SeasonBudget} from './SeasonBudget'
 import {useEffect,useState} from 'react'
 import {getSupabaseClient} from '@/config/supabase'
@@ -58,6 +59,7 @@ function Observation({garden,entry,source,proposal}:{garden:string;entry:Source[
       {issues.length>0&&' · Quote da verificare '+issues.length}{history.length>0&&' · Osservazioni '+history.length}</summary>
     <p className="break-all text-xs">Fonte {entry.sourceId}</p>
     {coverage.map(r=><p key={r.id}>Ripartizione · {r.state} · {r.recipients} destinatari · {r.assigned??'n.d.'} di {r.amount??'n.d.'} {r.unit}</p>)}
+    {coverage.some(r=>r.recipients>0)&&<SeasonPhotos garden={garden} table={entry.sourceTable} ids={parents}/>}
     {evidence.map(r=><p className="break-all" key={r.evidence_id}>{r.label} · {r.event_day} · {r.evidence_id}</p>)}
     {entry.kind==='Trattamento'&&<p>Avversità · {entry.details.target_pest||'n.d.'} · Principio attivo · {entry.details.active_ingredient||'n.d.'} · Dose · {entry.details.dosage??'n.d.'} {entry.details.dosage_unit} · BBCH {entry.details.bbch_stage??'n.d.'} · Revisione {entry.details.revision_no??'n.d.'}. L’assenza di segnalazioni non prova l’efficacia.</p>}
     {issues.map(r=><p className="break-all text-amber-900" key={r.id}>{r.plant_id} · {r.evidence} · {r.quantity} {r.unit}</p>)}

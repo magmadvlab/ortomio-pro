@@ -40,6 +40,16 @@ for(const [i,type] of ['OpenField','Orchard','OliveGrove','Vineyard'].entries())
     application_date:day,fertilizer_name:'N',dosage:10,dosage_unit:'kg',nitrogen_n:5}))
   await ok(admin.from('treatment_register').insert({garden_id:garden,user_id:user.id,field_row_id:row,
     crop_name:'Prova',treatment_date:day,product_name:'Prova T'}))
+  const photo=randomUUID()
+  if(!i){
+    const plant=randomUUID()
+    await ok(admin.from('garden_plants').insert({id:plant,garden_id:garden,plant_code:'P1',plant_name:'Pomodoro',position_in_row:1,field_row_id:row}))
+    const [share]=await ok(db.rpc('save_plant_shares',{p_garden:garden,p_table:'watering_logs',p_parent:water,
+      p_rows:[{plantId:plant,quantity:16,unit:'L',operationDate:day}]}))
+    await ok(admin.from('plant_photos').insert({id:photo,garden_id:garden,plant_id:plant,captured_at:new Date().toISOString(),photo_type:'general',url:'local-fixture'}))
+    assert.ok((await other.db.from('season_photo_links').insert({garden_id:garden,photo_id:photo,share_id:share})).error)
+    assert.deepEqual(await ok(other.db.from('season_photo_choices').select('photo_id').eq('garden_id',garden)),[])
+  }
   for(const width of [1240,390]){
     await page.setViewportSize({width,height:820})
     await page.goto(app+'/app/irrigation?garden='+garden)
@@ -58,6 +68,15 @@ for(const [i,type] of ['OpenField','Orchard','OliveGrove','Vineyard'].entries())
     assert.equal(report[0].sources.length,3)
     await page.getByText('Fonti considerate (3)').click()
     await page.locator('summary').filter({hasText:'Irrigazione · 16 L'}).click()
+    if(!i){
+      await button('Verifica foto delle piante').click()
+      await page.getByRole('combobox',{name:'Foto dell’episodio'}).selectOption({index:1})
+      await button(width===1240?'Conferma collegamento foto':'Rimuovi solo il collegamento').click()
+      await page.getByText(/Collegamento aggiornato/).first().waitFor()
+      const linked=await ok(db.from('season_evidence').select('evidence_id').eq('evidence_id',photo))
+      assert.equal(linked.length,width===1240?1:0)
+      assert.equal((await ok(db.from('plant_photos').select('url').eq('id',photo)))[0].url,'local-fixture')
+    }
     if(width===1240){
       await page.getByRole('textbox',{name:'Esito osservato o motivo'}).fill('Verificato in campo')
       if(i===0){

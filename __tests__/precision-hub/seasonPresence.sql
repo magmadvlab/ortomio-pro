@@ -6,6 +6,7 @@ declare
   g uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid();
   plant uuid:=gen_random_uuid(); parent uuid:=gen_random_uuid();
   d date:=(now() at time zone 'Europe/Rome')::date;
+  photo uuid:=gen_random_uuid(); task uuid:=gen_random_uuid(); advisor uuid:=gen_random_uuid();
   shares jsonb;
   ids uuid[];
   t text;
@@ -47,6 +48,23 @@ begin
       values(g,'watering_logs',parent,'Controllo','verificare','Prova');
     raise exception 'Osservazione duplicata';
   exception when unique_violation then null;end;
+  reset role;
+  insert into public.garden_tasks(id,garden_id,plant_name,task_type,date)
+    values(task,g,'Lattuga','Irrigation',d);
+  update public.watering_logs set task_id=task where id=parent;
+  insert into public.agronomists(id,user_id,name) values(advisor,owner_id,'Tecnico prova');
+  insert into public.agronomist_consultations(agronomist_id,user_id,date,garden_id,task_id,topic)
+    values(advisor,owner_id,d,g,task,'Controllo');
+  insert into public.plant_photos(id,garden_id,plant_id,captured_at,photo_type,url)
+    values(photo,g,plant,now(),'general','local-fixture');
+  set local role authenticated;
+  assert exists(select from public.season_evidence where source_id=parent and label='Consulto');
+  assert not exists(select from public.season_evidence where evidence_id=photo);
+  insert into public.season_photo_links(garden_id,photo_id,share_id) values(g,photo,ids[1]);
+  assert exists(select from public.season_evidence where source_id=parent and evidence_id=photo);
+  delete from public.season_photo_links where photo_id=photo;
+  assert exists(select from public.plant_photos where id=photo);
+  assert not exists(select from public.season_evidence where evidence_id=photo);
   reset role;
   -- Simulate a correction and restore only the identified synthetic share.
   update public.individual_plant_operations set quantity=15 where id=ids[1];
