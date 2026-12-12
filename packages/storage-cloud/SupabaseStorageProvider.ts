@@ -4391,8 +4391,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
     if (updates.work_type !== undefined) dbData.work_type = updates.work_type;
     if (updates.work_date !== undefined) dbData.work_date = updates.work_date;
     if (updates.area_m2 !== undefined) dbData.area_m2 = updates.area_m2;
-    if (updates.duration_minutes !== undefined) dbData.duration_minutes = updates.duration_minutes;
-    if (updates.depth_cm !== undefined) dbData.depth_cm = updates.depth_cm;
+    if ('duration_minutes' in updates) dbData.duration_minutes = updates.duration_minutes ?? null;
+    if ('depth_cm' in updates) dbData.depth_cm = updates.depth_cm ?? null;
     if (updates.equipment_type !== undefined) dbData.equipment_type = updates.equipment_type || null;
     if (updates.equipment_attachment !== undefined) dbData.equipment_attachment = updates.equipment_attachment || null;
     if (updates.work_metadata !== undefined) dbData.work_metadata = updates.work_metadata || null;
@@ -4416,7 +4416,7 @@ export class SupabaseStorageProvider implements IStorageProvider {
     const { error } = await client
       .from('mechanical_work_register')
       .delete()
-      .eq('id', id);
+      .eq('id', id).select('id').single();
 
     if (error) throw error;
   }
