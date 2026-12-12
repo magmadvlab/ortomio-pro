@@ -48,6 +48,13 @@ interface UnifiedTimelineDiaryProps {
   tasks?: GardenTask[]
 }
 
+function diaryRange(filter: string) {
+  const end = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Rome'}).format(new Date())
+  const first = new Date(end+'T00:00:00Z')
+  first.setUTCDate(first.getUTCDate() - (filter === 'last7' ? 6 : filter === 'last90' ? 89 : 29))
+  return {start:first.toISOString().slice(0,10), end}
+}
+
 export default function UnifiedTimelineDiary({ 
   gardenId, 
   garden, 
@@ -57,6 +64,8 @@ export default function UnifiedTimelineDiary({
   const diaryService = useMemo(() => createOperationalDiaryService(storageProvider), [storageProvider])
   const [activeView, setActiveView] = useState<'timeline' | 'photos' | 'lifecycle' | 'analytics'>('timeline')
   const [entries, setEntries] = useState<DiaryEvent[]>([])
+  const request = React.useRef(0)
+  const [voided,setVoided] = useState<DiaryEvent[]>([])
   const [photos, setPhotos] = useState<DiaryPhoto[]>([])
   const [loading, setLoading] = useState(true)
   const [showQuickEvent, setShowQuickEvent] = useState(false)
@@ -68,19 +77,24 @@ export default function UnifiedTimelineDiary({
   })
 
   const loadDiaryData = useCallback(async () => {
+    const seq = ++request.current
     setLoading(true)
     try {
       // Carica entries dal servizio esistente
       setError(null)
-      const diaryEntries = await diaryService.getEntries(gardenId, {
-        dateRange: getDateRangeFromFilter(filters.dateRange),
+      const range = diaryRange(filters.dateRange)
+      const records = await diaryService.getEntries(gardenId, {
+        includeVoided: true,
+        dateRange: range,
         category: filters.category !== 'all' ? filters.category as 'harvest' | 'analysis' | 'growth' | 'planning' | 'protection' | 'seeding' | 'care' : undefined
       })
       
-      const range = getDateRangeFromFilter(filters.dateRange)
+      const diaryEntries = records.filter(e => e.status !== 'voided')
       const works = filters.category === 'all' || filters.category === 'care'
         ? await storageProvider.getMechanicalWorks(gardenId, {dateFrom: range.start, dateTo: range.end})
         : []
+      if (request.current !== seq) return
+      setVoided(records.filter(e=>e.status==='voided'))
       setEntries(mergeWorkDiary(diaryEntries, works, gardenId))
       
       // Estrai foto dalle entries
@@ -99,15 +113,20 @@ export default function UnifiedTimelineDiary({
       setPhotos(photoEntries)
 
     } catch (error) {
+      if (request.current !== seq) return
+      setEntries([])
+      setVoided([])
+      setPhotos([])
       console.error('Error loading diary data:', error)
       setError(error instanceof Error ? error.message : 'Diario non disponibile')
     } finally {
-      setLoading(false)
+      if (request.current === seq) setLoading(false)
     }
   }, [diaryService, gardenId, filters, storageProvider])
 
   useEffect(() => {
-    loadDiaryData()
+    void loadDiaryData()
+    return () => { request.current++ }
   }, [loadDiaryData])
 
   const saveQuickEvent = async (event: QuickEvent) => {
@@ -126,38 +145,21 @@ export default function UnifiedTimelineDiary({
 
   const editEntry = async (entry: DiaryEvent) => {
     const title = window.prompt('Titolo evento', entry.title)
-    if (!title || title === entry.title) return
-    await diaryService.updateEntry(entry.id, { title })
+    if (!title?.trim() || title === entry.title) return
+    try { await diaryService.updateEntry(entry.id, { title: title.trim() }) }
+    catch { setError('Modifica non confermata. Ricarica il Diario.'); return }
     await loadDiaryData()
   }
 
   const voidEntry = async (entry: DiaryEvent) => {
     const reason = window.prompt('Motivo dell’annullamento')
-    if (!reason) return
-    await diaryService.voidEntry(entry.id, reason)
+    if (!reason?.trim()) return
+    try { await diaryService.voidEntry(entry.id, reason) }
+    catch { setError('Annullamento non confermato. Ricarica il Diario.'); return }
     await loadDiaryData()
   }
 
-  const getDateRangeFromFilter = (filter: string) => {
-    const today = new Date()
-    const ranges: Record<string, { start: string; end: string }> = {
-      last7: {
-        start: new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0]
-      },
-      last30: {
-        start: new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0]
-      },
-      last90: {
-        start: new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0]
-      }
-    }
-    return ranges[filter] || ranges.last30
-  }
 
-  // Converti entries in tasks per TimelineView
   const convertEntriesToTasks = () => {
     return entries
       .filter(entry => entry.type === 'operation')
@@ -208,7 +210,11 @@ export default function UnifiedTimelineDiary({
             <TimelineView garden={garden} tasks={convertEntriesToTasks()} onUpdateTask={() => {}} />
             <section className="rounded-xl border border-gray-200 bg-white p-4">
               <h3 className="mb-3 font-semibold text-gray-900">Registro eventi</h3>
-              <div className="divide-y">{entries.map(entry => <article key={entry.id} className="flex items-start gap-3 py-3">
+              <p className="text-sm">Export JSON include gli eventi attivi e le lavorazioni del registro filtrato. Gli annullamenti sono esclusi.</p>
+              {voided.length > 0 && <details className="my-3"><summary>Eventi annullati ({voided.length})</summary>
+                {voided.map(e=><p key={e.id}>{e.date} · {e.title} · {e.voidReason}</p>)}
+              </details>}
+              <div className="divide-y">{entries.map(entry => <article data-event-id={entry.id} key={entry.id} className="flex items-start gap-3 py-3">
                 <div className="min-w-0 flex-1"><p className="text-sm font-medium text-gray-900">{entry.title}</p><p className="text-xs text-gray-500">{entry.date} · {entry.type} · {entry.category}</p><p className="mt-1 text-sm text-gray-700">{entry.description}</p></div>
                 {entry.id.startsWith('work:') ? <a href="/app/mechanical-work" className="text-sm text-green-700">Apri Lavorazioni</a> : <>
                 <button onClick={() => editEntry(entry)} className="text-xs font-medium text-blue-700 hover:underline">Modifica</button>
@@ -318,7 +324,13 @@ export default function UnifiedTimelineDiary({
               <Plus size={16} />
               Nuova Entry
             </button>
-            <button className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+            <button disabled={loading || !!error || !entries.length} onClick={()=>{
+              const link = document.createElement('a')
+              link.href = URL.createObjectURL(new Blob([JSON.stringify({gardenId,filters,entries},null,2)],{type:'application/json'}))
+              link.download = 'diario-'+gardenId+'.json'
+              link.click()
+              setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+            }} className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
               <Download size={16} />
               Export
             </button>
@@ -351,7 +363,7 @@ export default function UnifiedTimelineDiary({
         {/* Filters */}
         <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t border-gray-200">
           <select
-            value={filters.dateRange}
+            aria-label="Periodo eventi" value={filters.dateRange}
             onChange={(e) => setFilters(prev => ({ ...prev, dateRange: e.target.value }))}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
           >
@@ -361,15 +373,17 @@ export default function UnifiedTimelineDiary({
           </select>
           
           <select
-            value={filters.category}
+            aria-label="Categoria eventi" value={filters.category}
             onChange={(e) => setFilters(prev => ({ ...prev, category: e.target.value }))}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
           >
             <option value="all">Tutte le categorie</option>
             <option value="seeding">Semine</option>
-            <option value="irrigation">Irrigazione</option>
-            <option value="fertilization">Fertilizzazione</option>
-            <option value="treatment">Trattamenti</option>
+            <option value="care">Cura e lavorazioni</option>
+            <option value="protection">Protezione</option>
+            <option value="growth">Crescita</option>
+            <option value="analysis">Analisi</option>
+            <option value="planning">Pianificazione</option>
             <option value="harvest">Raccolti</option>
           </select>
         </div>

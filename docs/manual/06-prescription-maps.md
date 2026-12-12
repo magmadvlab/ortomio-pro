@@ -42,3 +42,7 @@ Se una zona ha coordinate non valide, l’anteprima la segnala. Correggi la geom
 ## Prescription Maps · verifica dei dati
 
 Prima di usare una mappa esportata riaprila e confronta confini, superficie e unità della dose con la revisione scelta. Verifica separatamente le quantità effettivamente distribuite.
+
+## Verifica operativa · dicembre 2026
+
+Prima di utilizzare un file confronta le superfici delle zone e la somma delle dosi moltiplicate per gli ettari. La verifica con una scena satellitare di riferimento è ancora aperta.

@@ -72,11 +72,11 @@ function mapBioRow(row: BioCertificationRow): BioCertificationRecord {
     usesChemicalFertilizers: row.uses_chemical_fertilizers ?? false,
     usesSyntheticPesticides: row.uses_synthetic_pesticides ?? false,
     usesGMO: row.uses_gmo ?? false,
-    hasBufferZones: row.has_buffer_zones ?? true,
+    hasBufferZones: row.has_buffer_zones ?? false,
     bufferZoneWidth: toNumber(row.buffer_zone_width),
-    hasTraceabilitySystem: row.has_traceability_system ?? true,
-    separatesOrganicConventional: row.separates_organic_conventional ?? true,
-    keepsProductionRecords: row.keeps_production_records ?? true,
+    hasTraceabilitySystem: row.has_traceability_system ?? false,
+    separatesOrganicConventional: row.separates_organic_conventional ?? false,
+    keepsProductionRecords: row.keeps_production_records ?? false,
     lastInspectionDate: row.last_inspection_date || '',
     nextInspectionDate: row.next_inspection_date || '',
     nonConformities: row.non_conformities || '',
@@ -143,10 +143,16 @@ class BioCertificationService {
   }
 
   async upsertForGarden(gardenId: string, data: BioCertificationData, existingId?: string | null): Promise<BioCertificationRecord> {
+    if (!data.companyName.trim() || !data.certificationBody.trim()) {
+      throw new Error('Indica azienda e organismo di controllo.')
+    }
+    if (data.certificationDate && data.expiryDate && data.expiryDate < data.certificationDate) {
+      throw new Error('La scadenza precede la data di certificazione.')
+    }
     const payload = toBioPayload(gardenId, data)
 
     const query = existingId
-      ? this.getSupabase().from('bio_certifications').update(payload).eq('id', existingId)
+      ? this.getSupabase().from('bio_certifications').update(payload).eq('garden_id', gardenId).eq('id', existingId)
       : this.getSupabase().from('bio_certifications').insert(payload)
 
     const { data: saved, error } = await query.select('*').single()

@@ -42,3 +42,7 @@ Se manca una conferma, il sensore è vecchio o la posizione non coincide, chiari
 ## Smart Hub · verifica dei dati
 
 Se un dispositivo non risponde controlla l’ultima lettura e l’associazione con la zona prima di ripetere il comando. Un dispositivo demo non conferma il funzionamento dell’impianto reale.
+
+## Verifica operativa · dicembre 2026
+
+Una conferma a video da sola non prova l’esecuzione fisica. Confronta identificativo, orario, misura e unità con il dispositivo. Il collaudo su banco resta aperto.

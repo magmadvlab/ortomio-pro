@@ -72,3 +72,7 @@ Per i trattamenti apri la singola fonte. Registra una decisione sulla verifica e
 ## Nutrizione e trattamenti · verifica dei dati
 
 In **Inventario** verifica il lotto nel magazzino condiviso con il Quaderno. L’archivio precedente resta separato. Per correggere una fertilizzazione registrata apri **Quaderno → Operazioni → Fertilizzazioni**, espandi la voce e, se disponibile, scegli **Storna fertilizzazione**. Indica il motivo e conferma. Controlla che il magazzino riporti impiego e reintegro e che la stampa escluda l’intervento stornato.
+
+## Verifica operativa · dicembre 2026
+
+In caso di annullamento di una fertilizzazione con più prodotti verifica il reintegro su ciascun lotto. Se la disponibilità è insufficiente ricontrolla tutti i saldi prima di riprovare.

@@ -12,7 +12,7 @@
 
 ## Criteri di accettazione
 
-- [ ] 08.2 Verificare che entrambe le API neghino accesso a utenti ordinari, anche senza interfaccia.
+- [x] 08.2 Verificare che entrambe le API neghino accesso a utenti ordinari, anche senza interfaccia.
 - [ ] 08.3 Eseguire prova amministrativa con configurazione di collaudo valida, assente e revocata, distinguendo gli esiti.
 - [ ] 08.4 Controllare che risposte, log e archiviazione browser non contengano credenziali e ripristinare il provider di prova.
 - [ ] 08.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
@@ -26,3 +26,4 @@ Controlla ruolo e risposta del servizio di stato prima di provare la connessione
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 08.2 | 12 dicembre 2026 · locale · PR #193 | Sessione ordinaria, chiamate dirette GET config-status e POST test-connection respinte con 403. Risposte con sola chiave error. | Prova superata |

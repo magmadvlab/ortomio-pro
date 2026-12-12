@@ -26,7 +26,7 @@ Se manca un lavoro nel Diario, cerca prima il suo ID nel registro del terreno e 
 
 - [components/diary/UnifiedTimelineDiary.tsx](../../components/diary/UnifiedTimelineDiary.tsx)
 - [services/operationalDiaryService.ts](../../services/operationalDiaryService.ts) · `getEntries`, `addEntry`, `updateEntry`, `voidEntry`, `exportDiary`
-- Dati da seguire — daily_diary_entries e registro della lavorazione.
+- Dati da seguire — diary_events e mechanical_work_register.
 
 Se la vista e il file differiscono, separa le note manuali dagli eventi derivati e controlla i limiti del periodo.
 
@@ -159,3 +159,10 @@ Per il costo confrontare work_metadata.standardCost con [mergeWorkDiary](../../l
 ```sh
 psql -v work="$WORK_ID" -f supabase/tests/mechanical_campaign_locks.sql
 ```
+
+## Diagnosi delle integrazioni · PR #193
+
+- Timeline e JSON — [pagina](../../app/app/diary/page.tsx), [filtri e storico](../../components/diary/UnifiedTimelineDiary.tsx), [lettura](../../services/operationalDiaryService.ts). Confrontare gli ID visibili. Il dataset del Diario Automatico usa invece daily_diary_entries.
+- Evidenze — [gestore PDF](../../components/certifications/CertificationDocuments.tsx), [API](../../app/api/quaderno/documents/route.ts), notebook_documents e bucket privato notebook-private. Controllare terreno, riferimento certification/, campagna e supersedes. [Scheda BIO](../../services/bioCertificationService.ts) usa bio_certifications.
+- Export — per un errore 503 controllare le migrazioni 20261211123000 e 20261211124000. Per gli storni eseguire il [test multiprodotto](../../supabase/tests/multiproduct_fertilization.sql) sul database isolato.
+- Satellite — [stato](../../components/ndvi/SentinelHubStatus.tsx). Distinguere coordinate mancanti, permesso negato e risposta del provider.

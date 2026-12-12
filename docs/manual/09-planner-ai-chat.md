@@ -49,3 +49,7 @@ Apri **Confronta campagne e cicli colturali** per esaminare le fonti delle indic
 ## Planner AI · verifica dei dati
 
 Dopo aver confermato una proposta verifica terreno e date sia nella lista sia nel calendario. Se manca un’attività riapri il piano prima di confermare di nuovo.
+
+## Verifica operativa · dicembre 2026
+
+Nel pianificatore una proposta visualizzata può essere temporanea. Prima di considerarla registrata controlla lo stesso terreno nel calendario dopo un nuovo accesso.

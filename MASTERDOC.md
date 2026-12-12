@@ -75,6 +75,10 @@ Nel ramo della PR #193 sono stati verificati localmente il collegamento tra lavo
 
 **Lavorazioni · 2c598ecc** — Completate le sei verifiche locali della [scheda 01](docs/moduli/01-mechanical.md). La chiusura esplicita per terreno protegge solo il registro delle lavorazioni. Richiede le migrazioni 20261211150000 e 20261212173000. Il Diario legge anche il costo e distingue zero da valore assente. Restano aperte preview e verifica della versione distribuita.
 
+### Collaudo dei moduli · PR #193
+
+Il [piano master](docs/moduli/README.md) distingue prove locali e rilascio. Il [verbale](docs/COLLAUDO-MODULI.md) registra prove di persistenza, storni, esportazioni e isolamento. La Timeline esporta le righe filtrate in JSON. I quattro percorsi di certificazione condividono ora un archivio PDF privato con rinnovo. Restano da verificare la preview, i modelli regionali, il pianificatore, le mappe e i dispositivi fisici.
+
 ## 0.3 Riuso tra colture e campagne · verifica locale del 12 dicembre 2026
 
 [Diagnosi iniziale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) · [Piano P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md) · [Collaudo e ripristino](docs/superpowers/reports/2026-12-12-riuso-stagioni-collaudo.md).

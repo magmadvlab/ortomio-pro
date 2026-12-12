@@ -34,3 +34,7 @@ La voce **Configurazione satellite** è riservata agli amministratori. Se la con
 ## NDVI satellitare · verifica dei dati
 
 Controlla i confini del terreno e la data di acquisizione. Se la scena è coperta da nuvole o manca il dato, evita di interpretare il valore assente come indice zero.
+
+## Verifica operativa · dicembre 2026
+
+Se mancano le coordinate controlla prima il terreno. Un dato assente non equivale a NDVI zero. La verifica della connessione è riservata agli amministratori.

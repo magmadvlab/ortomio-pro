@@ -7,6 +7,7 @@ import CertificationsDashboard from '@/components/certifications/CertificationsD
 
 export default function CertificationsPage() {
   const { storageProvider } = useStorage()
+  const [available,setAvailable] = useState<Garden[]>([])
   const [activeGarden, setActiveGarden] = useState<Garden | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -14,6 +15,7 @@ export default function CertificationsPage() {
     const loadGarden = async () => {
       try {
         const gardens = await storageProvider.getGardens()
+        setAvailable(gardens)
         if (gardens.length > 0) {
           setActiveGarden(gardens[0])
         }
@@ -51,7 +53,11 @@ export default function CertificationsPage() {
 
   return (
     <div className="p-6">
-      <CertificationsDashboard gardenId={activeGarden.id} />
+      <label>Terreno del dossier <select className="mb-4 rounded border p-2" value={activeGarden.id}
+        onChange={e=>setActiveGarden(available.find(g=>g.id===e.target.value)??null)}>
+        {available.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
+      </select></label>
+      <CertificationsDashboard key={activeGarden.id} gardenId={activeGarden.id} />
     </div>
   )
 }

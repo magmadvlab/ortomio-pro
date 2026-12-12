@@ -12,9 +12,9 @@
 
 ## Criteri di accettazione
 
-- [ ] 06.2 Salvare e rinnovare una scheda biologica con scadenza, controllare data e storico in seconda sessione.
-- [ ] 06.3 Completare GlobalG.A.P., SQNPI e GRASP con campi, allegati e stato per ciascun percorso, poi ripetere rinnovo e rilettura.
-- [ ] 06.4 Verificare documento scaduto, allegato mancante e diniego di lettura diretta da un altro account.
+- [x] 06.2 Salvare e rinnovare una scheda biologica con scadenza, controllare data e storico in seconda sessione.
+- [x] 06.3 Completare GlobalG.A.P., SQNPI e GRASP con campi, allegati e stato per ciascun percorso, poi ripetere rinnovo e rilettura.
+- [x] 06.4 Verificare documento scaduto, allegato mancante e diniego di lettura diretta da un altro account.
 - [ ] 06.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
 - [ ] 06.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
 
@@ -26,3 +26,6 @@ Se la scheda è incompleta, confronta record e vista di riepilogo. Per GlobalG.A
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 06.2 | 12 dicembre 2026 · locale · PR #193 | BIO sintetico TEST-193 con scadenza 2026 riletto e rinnovato come TEST-193-R fino al 2027. Download delle due versioni del PDF in seconda sessione. | Prova superata |
+| 06.3 | 12 dicembre 2026 · locale · PR #193 | Archivio documentale privato comune ai quattro percorsi. In Chrome titolo, validità e rinnovo, otto PDF riaperti byte per byte dopo nuovo login. Nessuna attestazione ufficiale. | Prova superata |
+| 06.4 | 12 dicembre 2026 · locale · PR #193 | Documento 2025 marcato scaduto, invio senza PDF bloccato. Altro account di collaudo senza accesso alle otto copie da API e Storage. Storage locale separato per la prova. | Prova superata |

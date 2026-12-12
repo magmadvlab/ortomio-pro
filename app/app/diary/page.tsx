@@ -143,7 +143,7 @@ export default function DiaryPage() {
           </form>
           <DirectorBriefingWidget key={activeGarden.id + '/' + activeGarden.primaryCrop?.canonicalPlantName} gardenId={activeGarden.id} />
           {activeView === 'timeline' && (
-            <UnifiedTimelineDiary gardenId={activeGarden.id} garden={activeGarden} />
+            <UnifiedTimelineDiary key={activeGarden.id} gardenId={activeGarden.id} garden={activeGarden} />
           )}
           
           {activeView === 'automated' && (

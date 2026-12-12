@@ -75,3 +75,9 @@ Prove locali con Chrome e nuovi accessi indipendenti sullo stesso utente sinteti
 - **01.5** — L’annata solare 2026 è stata chiusa e poi riaperta dal registro. Una scheda già aperta ha tentato modifica del costo da 38 a 99 € e cancellazione. Entrambe respinte con mechanical_campaign_closed. Ripetizione con un terreno sintetico separato archiviato tramite RPC e risposta archived_garden_read_only. Entrambi i record verificati nel database con i valori iniziali. La prova SQL in transazione verifica anche le date estreme, il tentativo di spostare la data fuori periodo e il diniego di lettura e riapertura da identità diversa.
 - **01.6** — Distinti campo vuoto e zero esplicito. Ripetuto cambio da 38 a 0 e ritorno a 38 € sul lavoro residuo. Verificati costo, durata, operatore e superficie in entrambe le viste dopo nuovi accessi. Nessuna voce del terreno archiviato nella cronologia attiva.
 - **01.V e 01.R** — La verifica remota e il controllo della versione distribuita restano aperti. Il blocco riguarda le sole lavorazioni del terreno. Non chiude altri registri del Quaderno.
+
+## 12 dicembre 2026 · PR #193 · integrazione locale
+
+Chrome e Supabase isolato con utenti sintetici. Le schede [del piano](moduli/README.md) riportano dati e risultati per caso. Timeline verificata con due terreni, storico e confronto JSON. Irrigazione manuale con doppio invio e singola registrazione. Storno multiprodotto con rollback SQL. Esportazioni riaperte dopo le due migrazioni locali. Per gli otto PDF è stato avviato Storage locale con database e volume qa193_storage e bucket notebook-private. Verificati rinnovo, nuovo accesso e diniego a un altro utente.
+
+La preview richiede accesso Vercel e il controllo Supabase Preview risulta saltato. Nessuna promozione da queste sole prove. In locale mancano una scena Sentinel validata, credenziali del provider e dispositivi fisici. Il salvataggio delle proposte del Planner richiede verifica separata.

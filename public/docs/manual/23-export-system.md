@@ -74,3 +74,7 @@ Per gli utilizzatori professionali, l’[articolo 67 del regolamento (CE) 1107/2
 ## Export · verifica dei dati
 
 Prima di esportare verifica azienda, profilo e date. Nel dettaglio delle fertilizzazioni SRA01 confronta la superficie trattata con quella dichiarata. Dopo uno storno verifica anche la sezione movimenti, dove rimangono impiego e reintegro.
+
+## Verifica operativa · dicembre 2026
+
+Confronta il periodo e gli identificativi nei file scaricati. Lo ZIP globale può includere anche record annullati, riconoscibili dallo stato. Il JSON della Timeline è distinto dal dataset del Diario Automatico.

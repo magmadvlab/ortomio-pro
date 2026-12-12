@@ -66,3 +66,7 @@ L’acqua distribuita prima dell’impianto può avere effetto sul terreno. Non 
 ## Irrigazione · verifica dei dati
 
 Verifica separatamente i litri pianificati e quelli confermati. Per esempio, con 120 L previsti e 108 L confermati il consuntivo è 108 L. Per stabilire se il volume sia stato misurato controlla anche la fonte del dato.
+
+## Verifica operativa · dicembre 2026
+
+Dopo la conferma manuale confronta i litri effettivi con quelli previsti. Se una seconda scheda segnala un duplicato, riapri il piano e verifica la singola esecuzione. La registrazione manuale non misura il flusso della valvola.

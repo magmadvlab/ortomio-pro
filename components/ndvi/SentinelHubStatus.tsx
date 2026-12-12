@@ -17,7 +17,7 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
     try {
       if (!garden.coordinates) {
         setStatus('error');
-        setErrorMessage('Coordinate del garden mancanti: impossibile richiedere un dato satellitare reale.');
+        setErrorMessage('Coordinate del terreno mancanti. impossibile richiedere un dato satellitare reale.');
         onStatusChange?.(false);
         return;
       }
@@ -95,8 +95,8 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
           color: 'text-red-600',
           bgColor: 'bg-red-50',
           borderColor: 'border-red-200',
-          label: 'Credenziali Non Configurate',
-          description: 'Configura Sentinel Hub per dati reali'
+          label: 'Dati satellitari non disponibili',
+          description: 'Controlla il dettaglio della richiesta'
         };
       default:
         return {
@@ -155,24 +155,6 @@ const SentinelHubStatus: React.FC<SentinelHubStatusProps> = ({ garden, onStatusC
           )}
         </div>
       </div>
-
-      {/* Info aggiuntiva per errore configurazione */}
-      {status === 'error' && (
-        <div className="mt-3 pt-3 border-t border-red-200">
-          <div className="flex items-start gap-3">
-            <Satellite className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
-            <div className="text-xs text-red-700">
-              <p className="font-medium mb-1">Configurazione Richiesta</p>
-              <p className="mb-2">Per abilitare i dati satellitari reali Sentinel-2, configura le seguenti variabili d'ambiente:</p>
-              <ul className="list-disc list-inside space-y-1 font-mono text-[10px]">
-                <li>SENTINEL_HUB_CLIENT_ID</li>
-                <li>SENTINEL_HUB_CLIENT_SECRET</li>
-              </ul>
-              <p className="mt-2">Ottieni le credenziali gratuite su: <a href="https://www.sentinel-hub.com/" target="_blank" rel="noopener noreferrer" className="underline">sentinel-hub.com</a></p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Info aggiuntiva per connessione attiva */}
       {status === 'connected' && (
