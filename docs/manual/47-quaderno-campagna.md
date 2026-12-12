@@ -35,25 +35,25 @@ Apri **Quaderno → Magazzini** e controlla il nome dell’orto. In **Agrofarmac
 
 Apri **Quaderno → Magazzini → Fertilizzanti**. In **Nuovo carico** seleziona la voce esistente oppure scegli **Aggiungi nuovo prodotto** per indicare nome, tipo, unità, settore e scadenza. Inserisci data e quantità e premi **Registra carico**. In **Nuovo scarico** scegli il prodotto e la causale (impiego, reso o smaltimento), poi premi **Registra scarico**. Puoi riportare un riferimento al documento e una nota. Se l’impiego è già contabilizzato nell’inventario, un secondo scarico ridurrebbe due volte la disponibilità.
 
-**Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. In modalità locale il saldo del Quaderno somma i movimenti di questo browser alla quantità presente nell’inventario dell’orto. Le altre postazioni vedranno i movimenti dopo l’attivazione del registro condiviso e il trasferimento dal browser di origine. Quando disponibile, il pulsante **Trasferisci al database i movimenti locali** registra ciascun movimento una sola volta.
+**Giacenze fertilizzanti** mostra il saldo attuale nell’unità originale. **Movimenti fertilizzanti** elenca le registrazioni dell’anno selezionato. Con il magazzino condiviso attivo, le postazioni autorizzate leggono lo stesso saldo.
 
 In **Magazzino → Sementi**, scegli **Carico**, seleziona la bustina esistente o **Nuova bustina**, indica il numero di semi e registra il movimento. Se l’archivio riporta solo una disponibilità indicativa, conta i semi rimasti e usa **Conteggio iniziale** prima del primo movimento quantitativo. Per un reso o uno scarto scegli la causale corrispondente.
 
 Per registrare i semi utilizzati, apri **Scarico per semina** e seleziona una semina della campagna. Puoi arrivarci anche da **Semine**, aprendo la registrazione e scegliendo **Apri scarico sementi**. Il movimento riprende la data della semina e, se presente, la sua bustina. Controlla il numero effettivo di semi. Se il consumo è già stato scalato altrove, spunta **Consumo già scalato dall’archivio** per documentare il collegamento. In **Movimenti sementi** puoi riaprire la semina. **Giacenze sementi** indica il saldo attuale anche quando consulti una campagna passata.
 
-In modalità locale i movimenti delle sementi restano nel browser per account e orto. Ritrovi le giacenze nel prospetto di magazzino e in stampa. Le bustine con disponibilità indicativa sono elencate fra le **Bustine da contare**. Dopo l’attivazione del registro condiviso, usa il pulsante di trasferimento sul browser di origine.
+Ritrovi le giacenze delle sementi nel prospetto di magazzino e in stampa. Verifica le **Bustine da contare** prima di usare quantità indicative.
 
 In **Magazzino → Piantine** scegli **Carico**, seleziona un lotto del vivaio oppure **Nuovo lotto** e indica data e numero di piantine. Per un nuovo lotto indica specie, origine e ubicazione. Usa **Reso** o **Scarto** per un’uscita manuale.
 
 Da **Trapianti → Apri scarico piantine** ritrovi data e lotto associato. Verifica la quantità. Se il vivaio ha già aggiornato il saldo, lascia selezionata **Quantità già scalata dal vivaio**. Per un trapianto senza lotto associato, scegli il lotto e indica se il consumo è già contabilizzato. Lo storico annuale consente di riaprire il trapianto. **Apri vivaio dell’orto** porta all’archivio originale.
 
-I movimenti locali appartengono all’account e all’orto in questo browser. Le giacenze del Quaderno, i settori e la stampa comprendono questi movimenti. Il vivaio condiviso riceverà gli aggiornamenti con il futuro trasferimento al database.
+Per le piantine verifica carichi e scarichi nel registro condiviso dell’orto selezionato.
 
 **Derrate · raccolte** porta alle raccolte registrate. **Etichette e SDS · fascicolo** apre il fascicolo. Per caricare un documento scegli la categoria **Etichetta** o **Scheda di sicurezza (SDS)**.
 
 Da **Quaderno → Magazzini** apri **Corroboranti**, **Sostanze di base**, **Trappole** o **Ausiliari**. Con **Nuovo carico** inserisci prodotto, codice del lotto, data, quantità e unità. Puoi aggiungere settore, scadenza, fornitore e riferimento del documento. Ogni carico conserva la propria giacenza. Per un impiego, un reso o uno smaltimento, apri **Nuovo scarico** e scegli il lotto. In **Movimenti** trovi lo storico della categoria.
 
-La dicitura sotto il titolo indica dove sono conservati i dati. In modalità browser ritrovi i lotti con lo stesso account, orto e browser. Quando l’archivio aziendale Supabase sarà attivo, apri ogni categoria nello stesso browser e usa **Trasferisci al database i lotti di questo browser**. Il trasferimento conserva carichi, scarichi e identificativi. Se si interrompe, riapri la categoria e riprendi dai lotti ancora da trasferire.
+Per recuperare i vecchi movimenti, da ogni browser di origine apri **Controlli → Recupera i registri di questo browser → Verifica dati locali**. Controlla l’anteprima e risolvi eventuali conflitti prima di scegliere **Conferma trasferimento**. Verifica la rilettura senza reinserire i movimenti. Dopo aver controllato tutte le postazioni, in **Attivazione del magazzino condiviso** confronta i saldi di ogni categoria e scegli **Conferma saldi e attiva** solo se coincidono.
 
 In **Settori di stoccaggio** trovi le giacenze di agrofarmaci, fertilizzanti, sementi, piantine e delle quattro categorie appena descritte, raggruppate per ubicazione. I prodotti senza ubicazione compaiono sotto **Settore non indicato**. Apri **Stampa situazione magazzino**, verifica orto, data e quantità, quindi scegli **Stampa o salva PDF**. Il prospetto riporta i saldi attuali nelle unità originali. Se ti servono anche i prodotti esauriti, spunta **Includi giacenze a zero** prima di stampare.
 
@@ -61,14 +61,14 @@ Per gli agrofarmaci, gli elenchi di carichi e scarichi manuali partono dall’ag
 
 ## Monitoraggi
 
-Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova registrazione scegli la data. Per la soglia indica il primo giorno di validità, per le catture e i rilievi visivi il giorno del controllo, per l’ispezione il giorno della visita effettiva. Se parti da uno scouting, puoi consultare la data programmata mentre compili il verbale. Le nuove registrazioni sono disponibili nello stesso browser con lo stesso account.
+Apri **Quaderno → Monitoraggi** e scegli orto e campagna. Per ogni nuova registrazione scegli la data. Per la soglia indica il primo giorno di validità, per le catture e i rilievi visivi il giorno del controllo, per l’ispezione il giorno della visita effettiva. Se parti da uno scouting, puoi consultare la data programmata mentre compili il verbale. I monitoraggi sono condivisi tra gli utenti autorizzati dell’orto.
 
 1. **Gestione soglie di intervento**. Apri **Nuova area omogenea**, indica la decorrenza, scegli le unità con la stessa coltura e avversità e assegna un nome all’area. In **Gestione soglie** scegli il giorno di decorrenza e l’area, indica misura, valore e fonte. Puoi anche definire una soglia specifica del campo o generale dell’orto. Per il confronto ha precedenza il campo, seguito dall’area e infine dall’orto. **Elenco** mostra aree e versioni delle soglie.
 2. **Trappole e rilievi visivi**. In **Gestione trappole e rilievi visivi** scegli **Installazione**, indica data, unità, codice, coltura e avversità. Puoi aggiungere varietà, tipo e periodo di coltivazione e collegare il lotto del Magazzino. Nel modulo **Nuovo rilievo** scegli il giorno del controllo e il campo. Per le catture seleziona la trappola installata o indica il codice per una trappola già in uso. Per un rilievo visivo scegli **Piante colpite (%)**. Per sostituire l’erogatore di feromone o rimuovere la trappola scegli l’operazione, indica la data e seleziona la trappola. In **Elenco** filtra per unità o codice, coltura, varietà e stato nella campagna selezionata. Se hai spuntato **Da confermare**, la conferma richiede una propria data. Le catture dell’Oliveto sono consultabili selezionando l’intero orto.
 3. **Ispezione in campo**. Apri **Nuova operazione**, scegli il giorno della visita e l’unità produttiva. Per un sopralluogo su più campi seleziona anche le altre unità visitate. Indica operatori e attrezzature dalle anagrafiche, scegli l’esito e scrivi le osservazioni. Puoi associare un rilievo già effettuato in uno dei campi visitati. Per una visita già in agenda usa **Registra esito** accanto allo scouting. In **Elenco** ritrovi il verbale e le date dei rilievi collegati.
 
 
-In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti sono salvati nel browser per account e orto.
+In **Operazioni → Trattamenti fitosanitari** apri il trattamento. Sotto **Rilievi che motivano il trattamento**, scegli il controllo e premi **Collega rilievo**. Puoi scegliere un rilievo del campo o dell’intero orto, della stessa coltura se indicata, effettuato entro il giorno del trattamento. Il dettaglio mostra il giorno del trattamento, la data del rilievo e, se presente, la decorrenza della soglia usata. Dopo una rettifica i collegamenti precedenti riportano versione e data originali. I collegamenti fanno parte del registro condiviso dell’orto.
 
 Le operazioni registrate nel Quaderno compaiono anche nelle stampe standard, nei file CSV e JSON e nella copia ZIP privata dell’orto.
 
@@ -222,7 +222,7 @@ Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Ve
 
 Apri **Quaderno → Operazioni → Fertilizzazioni → Nuova operazione**. Seleziona le unità produttive e inserisci la data effettiva. Scegli uno o più fertilizzanti dal magazzino e indica la quantità di ciascuno nell’unità esposta accanto al prodotto. Per dichiarare l’acqua inserisci separatamente il volume impiegato e il totale utilizzato, ciascuno con la propria unità. Puoi registrare la modalità di applicazione, le attrezzature, gli operatori e una nota.
 
-Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Il magazzino registra uno scarico per ciascun fertilizzante. In modalità locale la scheda e gli scarichi sono conservati nel browser per l’utente e l’orto selezionati. Per riaprirli usa lo stesso profilo del browser.
+Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Con la gestione del magazzino attiva, verifica uno scarico per ciascun fertilizzante. Se la disattivi, puoi registrare la concimazione senza movimentare le giacenze.
 
 ### Attivare o sospendere il magazzino
 

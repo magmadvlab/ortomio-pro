@@ -1,4 +1,11 @@
 # Quaderno 2027 — Specifica persistenza condivisa
+
+## Aggiornamento del 12 dicembre 2026
+
+La PR #191 estende il registro condiviso con impostazioni per orto e nota DDT aziendale. Due schede che modificano preferenze diverse devono conservare entrambe le modifiche. I 22 valori devono essere riletti dopo il salvataggio. I cambi di preferenza non devono riscrivere gli interventi, i movimenti o i DDT emessi. Le stampe rispettano la campagna e i filtri senza sommare due volte le superfici.
+
+## Base storica dell’intervento
+
 Data: 2026-12-11. Stato: implementata sul branch dedicato; collaudo e consegna tracciati nel verbale. Base: PR #184, merge 3cbeb36b7b9d6841e17193d6eb2a525ca188ba96.
 ## Evidenze al commit di partenza
 NotebookCadastre.tsx e CycleReferences.tsx scrivono localStorage; HomogeneousPlanAreas.tsx mantiene fertilizzazione locale e irrigazione ibrida. productionCycleStorage.ts e ProductionUnitCycles.tsx usano notebook_production_cycles e notebook_delivery_sites; useNotebookMonitoring.ts importa record legacy. useNotebookMaterials/useSeedStock/useSeedlingStock richiedono flag supabase; useFertilizerStock usa cloud salvo browser. Verificare configurazione effettiva senza accedere a produzione. Le policy delle migrazioni 20261209232000/233000/234000 sono owner-based.

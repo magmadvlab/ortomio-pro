@@ -9,6 +9,9 @@ create table public.fertilizer_inventory(id uuid primary key,user_id uuid,garden
 create table public.fertilizer_application_logs(id uuid primary key,user_id uuid,garden_id uuid,application_date date,fertilizer_product_id text,fertilizer_name text,
   fertilizer_type text,dosage numeric,dosage_unit text,application_method text,operator_name text,notes text,nitrogen_n numeric,phosphorus_p numeric,potassium_k numeric);
 create table public.farm_profiles(id uuid primary key,user_id uuid);
+alter table public.farm_profiles enable row level security;
+create policy farm_profile_owner on public.farm_profiles for all to authenticated
+  using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
 alter table public.farm_parcels add column farm_id uuid,add column name text;
 create table public.farm_equipment(id uuid primary key,user_id uuid,name text);
 create table public.farm_operators(id uuid primary key,user_id uuid,name text);

@@ -1,5 +1,23 @@
 # Verbale di collaudo del Quaderno 2027
 
+## Quaderno 2027 · collaudo locale del 12 dicembre 2026
+
+[PR #191](https://github.com/magmadvlab/ortomio-pro/pull/191) in bozza. Base e225bb31, 28 commit funzionali fino a cdf66be0. Nessun accesso al database di produzione, merge o deploy in produzione.
+
+- Applicate 21/21 migrazioni da 20261211140000 a 20261212003500. Ripristinato un dump sintetico precedente alle modifiche in un nuovo database Supabase locale, poi eseguito ogni file in ordine con psql -1 -v ON_ERROR_STOP=1 -f. Il primo tentativo senza transazione si era fermato su LOCK TABLE. La prova valida è ripartita da un nuovo ripristino.
+- Superati 10 test SQL notebook sullo schema completo e notebookProductionReceipts.sql a parte su database vuoto. Il runner scripts/test-notebook-registers.py usa prerequisiti minimi fino alla migrazione 20261211230000. Superati farmRegistry, 8 test SQL dei registri, concorrenza sulle superfici e confronto dei registri dopo ripristino.
+- Build riuscita. npm run test:release ha superato 785 test, zero falliti e zero saltati. Lint con 0 errori e 635 avvisi. Manuale sincronizzato, 47 capitoli.
+- Superati 19 script funzionali locali. Verificati 22 valori dopo modifiche da due schede, stampe SQNPI, isolamento aziendale, recupero, documenti e landing. Ripetuto il test documentale con Storage locale attivo dopo il primo errore di archiviazione.
+- Irrigazione di 6 m³ presente una sola volta nei due PDF regionali. Doppio import con 2 cicli e 1 importazione, ID invariati. Raccolta di 12 kg, DDT da 5 kg, residuo di 7 kg al nuovo accesso anche dopo una seconda richiesta identica.
+
+Il collaudo riguarda la PR. Non comprende la ricostruzione storica da zero della piattaforma, bloccata dal prerequisito individual_plants, né i due script storici Q1–Q8 su istanze separate alle porte 58261 e 58361.
+
+### Ripristino
+
+Prima del merge basta mantenere la PR fuori da main. In caso di futura regressione sospendere le scritture, conservare copia di database e oggetti Storage, provare il client precedente in isolamento e controllare compatibilità, saldi, identificativi dei cicli, DDT e permessi. Conservare colonne, registrazioni e storico. Se serve correggere lo schema, provare una migrazione correttiva sulla copia e riconciliare le scritture successive al backup prima di riaprire il servizio.
+
+## Storico delle verifiche precedenti
+
 Base di intervento `1c084d58344a1429eed05ff0e89a8123dbbc2ebe`. Worktree dedicato su NETAC. La PR #184 è stata integrata il 9 dicembre. Le verifiche descritte nei documenti precedenti sono storico.
 
 ## Verifica per la rimozione del badge Beta · 11 dicembre 2026
@@ -360,7 +378,7 @@ La preferenza aziendale era già persistente con valore iniziale disattivato. Un
 
 ### Confronto finale con le impostazioni del Quaderno di riferimento
 
-Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al primo collaudo OrtoMio persisteva 15 preferenze per orto. Il criterio della dose è stato aggiunto successivamente. Le altre cinque funzioni hanno un comportamento contestuale. Il confronto riguarda le funzioni provate in locale.
+Lo screenshot ha 20 righe, contando SRA ed ecoschemi nella stessa riga PAC. Al primo collaudo OrtoMio persisteva 15 preferenze per orto. Il criterio della dose è stato aggiunto successivamente. Le cinque funzioni inizialmente contestuali hanno ora preferenze dedicate. Il collaudo combinato verifica 22 valori. Il confronto riguarda le funzioni provate in locale.
 
 | Voce dello screenshot | Comportamento in OrtoMio |
 | --- | --- |

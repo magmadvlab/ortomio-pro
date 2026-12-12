@@ -117,12 +117,18 @@ try{
     show_ddt_note:true,highlight_search_filters:false,suggest_phyto_dose:false,
     show_treatment_sheets:false,print_npk:false,print_partial_areas:true,print_areas:true,
     print_water:false,sqnpi_sra01_heading:true,
+    manual_area_enabled:false,bbch_enabled:false,default_slurry_dry:true,
+    sra_control_enabled:false,eco_control_enabled:false,nitrate_control_enabled:false,use_minimum_phyto_dose:true,
   }
   await page.getByLabel('Calendario della campagna').selectOption(combined.campaign_start)
   await page.getByLabel('Numerazione delle unità produttive').selectOption('custom')
   await page.getByLabel(/Tolleranza sulle superfici/).fill('7.5')
   await page.getByLabel(/Azzera le giacenze/).fill('0.25')
+  await page.getByLabel('Criterio della dose proposta').selectOption('minimum')
   for(const [label,value] of [
+    [/Indica manualmente la superficie/,false],[/Gestisci le fasi fenologiche/,false],
+    [/Proponi il calcolo NPK/,true],[/Attiva i controlli SRA/,false],
+    [/Attiva i controlli ecoschemi/,false],[/Attiva il controllo nitrati/,false],
     [/Gestione magazzino attiva/,false],[/Numera automaticamente/,false],[/Mostra la nota aziendale/,true],
     [/Evidenzia filtri/,false],[/Proponi la dose/,false],[/Mostra le schede/,false],
     [/Includi gli apporti/,false],[/Mostra in stampa il dettaglio/,true],[/Includi i volumi/,false],
@@ -148,5 +154,5 @@ try{
     assert.ok(report.includes(value),value)
   for(const value of ['317 L/ha','157 L','Apporti NPK per ettaro'])assert.ok(!report.includes(value),value)
   assert.deepEqual(await snapshot(),original)
-  console.log('PASS 15 valori aziendali dopo due salvataggi da schede indipendenti, PDF SQNPI combinato e quattro registri invariati.')
+  console.log('PASS 22 valori aziendali dopo due salvataggi da schede indipendenti, PDF SQNPI combinato e quattro registri invariati.')
 }finally{await browser.close()}

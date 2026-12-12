@@ -1,4 +1,11 @@
 # Piano esecutivo — Quaderno 2027 persistenza condivisa
+
+## Aggiornamento del 12 dicembre 2026
+
+Branch `codex/elaborazioni-irrigazioni`, PR #191 in bozza. Ripristinare il dump sintetico precedente alle modifiche in un database locale nuovo. Applicare in ordine le 21 migrazioni da 20261211140000 a 20261212003500, ciascuna in transazione. Eseguire i test SQL sullo schema completo, isolando la prova delle produzioni in ingresso in un database vuoto. Eseguire separatamente il runner dei registri minimi, le prove browser, la build, la suite di rilascio e il controllo del manuale. Esiti nel verbale. Nessun merge o rilascio.
+
+## Base storica dell’intervento
+
 Spec: ../specs/2026-12-11-quaderno-persistenza-condivisa.md
 Branch dedicato; nessun merge su main o intervento produzione.
 ## Verifica successiva alla PR #188
