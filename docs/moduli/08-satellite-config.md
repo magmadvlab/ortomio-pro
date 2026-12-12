@@ -1,0 +1,28 @@
+# 08 Configurazione satellite
+
+[Piano master](README.md) · [Diagnosi e codice](FUNZIONI.md#m08) · [Manuale utente](../manual/05-ndvi-satellite.md)
+
+**Obiettivo** — Stato e prova di connessione. Percorso `/app/satellite-config`.
+
+**Dati da confrontare** — Configurazione server e risposta del provider Sentinel.
+
+## Prove completate in locale
+
+- [x] 08.1 Verificato avviso di restrizione e pulsante disabilitato per profilo ordinario. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `67346411`
+
+## Criteri di accettazione
+
+- [ ] 08.2 Verificare che entrambe le API neghino accesso a utenti ordinari, anche senza interfaccia.
+- [ ] 08.3 Eseguire prova amministrativa con configurazione di collaudo valida, assente e revocata, distinguendo gli esiti.
+- [ ] 08.4 Controllare che risposte, log e archiviazione browser non contengano credenziali e ripristinare il provider di prova.
+- [ ] 08.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
+- [ ] 08.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
+
+## Diagnosi iniziale
+
+Controlla ruolo e risposta del servizio di stato prima di provare la connessione. Non riportare credenziali nei verbali.
+
+## Nuove evidenze
+
+| Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
+|---|---|---|---|

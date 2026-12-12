@@ -1,0 +1,151 @@
+# Manuale tecnico delle funzioni · 11 moduli
+
+[Piano master](README.md) · [Masterdoc](../../MASTERDOC.md) · [Verbali](../COLLAUDO-MODULI.md)
+
+Cerca il nome della voce o il sintomo. Apri la pagina per verificare la selezione del terreno, poi il componente e il servizio per seguire i dati. I riferimenti descrivono il codice della PR #193. Per sapere quali percorsi sono stati effettivamente provati consulta la scheda collegata. Le attività aperte descrivono requisiti ancora da verificare o implementare.
+
+Per problemi di visibilità parti da [config/capabilities.ts](../../config/capabilities.ts). Controlla ruolo, piano, flag, provider e maturità. Per problemi di persistenza confronta azienda, ruolo, ID, data e unità con una nuova sessione indipendente. Registra l’errore senza token o dati personali.
+
+<a id="m01"></a>
+
+## [01 Lavorazioni](01-mechanical.md)
+
+**Registro e costi** · [Pagina /app/mechanical-work](../../app/app/mechanical-work/page.tsx)
+
+- [components/mechanicalWork/MechanicalWorkLogForm.tsx](../../components/mechanicalWork/MechanicalWorkLogForm.tsx)
+- [packages/storage-cloud/SupabaseStorageProvider.ts](../../packages/storage-cloud/SupabaseStorageProvider.ts) · `createMechanicalWork`, `updateMechanicalWork`, `deleteMechanicalWork`
+- Dati da seguire — mechanical_work_register.
+
+Se manca un lavoro nel Diario, cerca prima il suo ID nel registro del terreno e confronta data e durata con la scheda 02.
+
+<a id="m02"></a>
+
+## [02 Diario operativo](02-diary.md)
+
+**Cronologia, note e annullamenti** · [Pagina /app/diary](../../app/app/diary/page.tsx)
+
+- [components/diary/UnifiedTimelineDiary.tsx](../../components/diary/UnifiedTimelineDiary.tsx)
+- [services/operationalDiaryService.ts](../../services/operationalDiaryService.ts) · `getEntries`, `addEntry`, `updateEntry`, `voidEntry`, `exportDiary`
+- Dati da seguire — daily_diary_entries e registro della lavorazione.
+
+Se la vista e il file differiscono, separa le note manuali dagli eventi derivati e controlla i limiti del periodo.
+
+<a id="m03"></a>
+
+## [03 Irrigazione](03-irrigation.md)
+
+**Zone, piani ed esecuzioni** · [Pagina /app/irrigation](../../app/app/irrigation/page.tsx)
+
+- [components/irrigation/ProfessionalIrrigationDashboard.tsx](../../components/irrigation/ProfessionalIrrigationDashboard.tsx)
+- [services/advancedIrrigationService.ts](../../services/advancedIrrigationService.ts) · `createIrrigationZone`, `createIrrigationSchedule`, `executeScheduledIrrigation`
+- Dati da seguire — irrigation_zones, irrigation_schedules, irrigation_logs, watering_logs.
+
+Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le misure del sensore passa alla scheda 11.
+
+<a id="m04"></a>
+
+## [04 Nutrizione e trattamenti](04-nutrition.md)
+
+**Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
+
+- [components/nutrition/InventoryManager.tsx](../../components/nutrition/InventoryManager.tsx)
+- [services/notebookFertilizationService.ts](../../services/notebookFertilizationService.ts) · `registerNotebookFertilization`, `recordedFertilizationArea`
+- Dati da seguire — fertilizer_application_logs, notebook_fertilizer_movements, fertilizer_inventory e phyto_inventory.
+
+Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una superficie errata controlla area_applied e la richiesta originale prima della scheda 05.
+
+<a id="m05"></a>
+
+## [05 Export](05-export.md)
+
+**File e registri regionali** · [Pagina /app/export](../../app/app/export/page.tsx)
+
+- [app/api/export/handler.ts](../../app/api/export/handler.ts)
+- [services/basilicataMeasure10.server.ts](../../services/basilicataMeasure10.server.ts) · `loadBasilicataPrintSections`
+- Dati da seguire — Intervallo, garden_id, profilo, movimenti e superficie effettiva.
+
+Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano righe in tutti i formati verifica la lettura del Quaderno.
+
+<a id="m06"></a>
+
+## [06 Certificazioni](06-certifications.md)
+
+**Schede biologico e stato degli altri percorsi** · [Pagina /app/certifications](../../app/app/certifications/page.tsx)
+
+- [components/certifications/CertificationsDashboard.tsx](../../components/certifications/CertificationsDashboard.tsx)
+- [services/bioCertificationService.ts](../../services/bioCertificationService.ts) · `getLatestByGarden`, `upsertForGarden`
+- Dati da seguire — bio_certifications e bio_certifications_with_readiness.
+
+Se la scheda è incompleta, confronta record e vista di riepilogo. Per GlobalG.A.P. consulta il servizio dedicato.
+
+<a id="m07"></a>
+
+## [07 Planner AI](07-planner.md)
+
+**Piano e attività** · [Pagina /app/planner](../../app/app/planner/page.tsx)
+
+- [components/planner/SmartPlanner.tsx](../../components/planner/SmartPlanner.tsx)
+- [services/smartOperationsService.ts](../../services/smartOperationsService.ts) · `getWeatherForecast`
+- Dati da seguire — Attività del terreno tramite createTask, updateTask e getTasks nella pagina.
+
+Se il piano esiste ma manca in calendario verifica il salvataggio nella pagina e confronta gli ID delle attività rilette.
+
+<a id="m08"></a>
+
+## [08 Configurazione satellite](08-satellite-config.md)
+
+**Stato e prova di connessione** · [Pagina /app/satellite-config](../../app/app/satellite-config/page.tsx)
+
+- [components/settings/SatelliteCredentialsManager.tsx](../../components/settings/SatelliteCredentialsManager.tsx)
+- [app/api/ndvi/config-status/route.ts](../../app/api/ndvi/config-status/route.ts) · `GET`
+- Dati da seguire — Configurazione server e risposta del provider Sentinel.
+
+Controlla ruolo e risposta del servizio di stato prima di provare la connessione. Non riportare credenziali nei verbali.
+
+<a id="m09"></a>
+
+## [09 NDVI satellitare](09-ndvi.md)
+
+**Acquisizione e storico Sentinel** · [Pagina /app/ndvi](../../app/app/ndvi/page.tsx)
+
+- [components/ndvi/NDVIDashboard.tsx](../../components/ndvi/NDVIDashboard.tsx)
+- [services/ndviSatelliteService.ts](../../services/ndviSatelliteService.ts) · `fetchSentinelHubData`, `getLatestNDVI`, `getNDVITrend`
+- Dati da seguire — ndvi_data_cache e API Sentinel.
+
+Se l’immagine è vecchia confronta data di acquisizione, geometria e cache. Verifica prima la connessione della scheda 08.
+
+<a id="m10"></a>
+
+## [10 Prescription Maps](10-prescription-maps.md)
+
+**Revisioni, zone ed esportazioni** · [Pagina /app/prescription-maps](../../app/app/prescription-maps/page.tsx)
+
+- [components/prescription/PrescriptionMapsDashboard.tsx](../../components/prescription/PrescriptionMapsDashboard.tsx)
+- [services/prescriptionMapsService.ts](../../services/prescriptionMapsService.ts) · `getPrescriptionMaps`, `createPrescriptionMapRevision`, `getPrescriptionMapExportRecords`
+- Dati da seguire — Revisione della mappa, zone e registro esportazioni.
+
+Se le aree non coincidono confronta revisione, coordinate e unità nel file riaperto. Per il consuntivo verifica il servizio di esecuzione.
+
+<a id="m11"></a>
+
+## [11 Smart Hub](11-smart.md)
+
+**Telemetria e automazioni** · [Pagina /app/smart](../../app/app/smart/page.tsx)
+
+- [components/smart/IntegratedSmartHub.tsx](../../components/smart/IntegratedSmartHub.tsx)
+- [services/sensorDataService.ts](../../services/sensorDataService.ts) · `saveSensorReading`, `getLatestSensorReading`
+- Dati da seguire — sensor_readings, garden_zones e dispositivo associato.
+
+Se manca la misura verifica dispositivo, zona, orario e ultima lettura. Distingui conferma del comando da risposta del sensore.
+
+## Percorsi trasversali
+
+| Sintomo | Percorso da controllare |
+|---|---|
+| Storno assente o saldo duplicato | [Conferma](../../components/quaderno/VoidFertilization.tsx) → [RPC e controllo delle righe](../../supabase/migrations/20261212170000_void_fertilization.sql) → [prova SQL](../../supabase/tests/void_fertilization.sql) |
+| Riga stornata nel PDF o superficie errata | [Lettura del registro](../../services/campaignNotebookService.ts) → [prospetto](../../services/basilicataMeasure10.server.ts) → [test dei profili](../../__tests__/regulatory-exports-admin/notebookPrintProfiles.test.ts) |
+| Mancano dati nel file | [Preparazione export](../../services/regulatoryExportService.server.ts) → [documento Quaderno](../../services/notebookExport.server.ts) |
+| GlobalG.A.P. incompleto | [Servizio CB/FV](../../services/globalGapCbFvService.ts) e scheda 06 |
+| Sentinel non risponde | [Test connessione](../../app/api/ndvi/test-connection/route.ts) → [richiesta scena](../../app/api/ndvi/sentinel/route.ts) |
+| Mappa diversa dal consuntivo | [Esecuzioni](../../services/prescriptionExecutionService.ts) → [test](../../__tests__/precision-hub/prescriptionExecutionService.test.ts) |
+| Automazione senza esito | [Automazione irrigua](../../services/scopeIrrigationAutomationService.ts) → [diagnostica](../../services/irrigationScopeDiagnosticsService.ts) |

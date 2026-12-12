@@ -36,3 +36,7 @@ Dopo ogni operazione reale registra i dati disponibili. A fine giornata confront
 Se una lavorazione non appare, controlla terreno e filtri. Se il salvataggio restituisce errore, verifica la lista prima di ripetere. Il modulo è beta e la scrittura richiede l’archivio disponibile; un’apertura del modulo non equivale a una registrazione.
 
 Per i percorsi da vigneto e oliveto controlla che il contesto dell’impianto sia rimasto corretto.
+
+## Lavorazioni · verifica dei dati
+
+Per un lavoro assente apri prima il registro del terreno. Confronta data, durata in minuti, superficie in m² e costo con il Diario operativo. Correggi il lavoro nel registro di origine.

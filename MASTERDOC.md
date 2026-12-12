@@ -67,6 +67,12 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 4. dove l'utente vede il risultato;
 5. dove il sistema lo salva o lo riusa.
 
+## 0.4 Completamento degli undici moduli · 12 dicembre 2026
+
+Il [piano master](docs/moduli/README.md) collega le specifiche e i risultati per modulo. Il [manuale tecnico per funzione](docs/moduli/FUNZIONI.md) associa i percorsi alle pagine, ai servizi, ai dati e alle prove. Per il dettaglio delle sessioni consultare il [verbale](docs/COLLAUDO-MODULI.md).
+
+Nel ramo della PR #193 sono stati verificati localmente il collegamento tra lavorazioni e Diario, il consuntivo irriguo, le giacenze condivise e lo storno singolo con rilettura e stampa SRA01. La migrazione 20261212170000 è stata provata sul database isolato. Il passaggio a Stable richiede le prove residue nelle singole schede. Le sezioni storiche successive descrivono le rispettive baseline.
+
 ## 0.3 Riuso tra colture e campagne · verifica locale del 12 dicembre 2026
 
 [Diagnosi iniziale](docs/superpowers/reports/2026-12-12-riuso-stagioni.md) · [Piano P0–P9](docs/superpowers/plans/2026-12-12-riuso-stagioni.md) · [Collaudo e ripristino](docs/superpowers/reports/2026-12-12-riuso-stagioni-collaudo.md).

@@ -26,3 +26,11 @@ Quando un’area differisce dal suo andamento abituale, prima verifica immagine,
 ## Limiti
 
 Il modulo è beta e dipende dal servizio esterno. Le etichette sintetiche come “ottimale” sono interpretazioni del sistema, non una verifica universale della salute delle colture. Per la configurazione consulta [Integrazioni](./26-integration-api.md).
+
+## Configurazione satellite · verifica dei dati
+
+La voce **Configurazione satellite** è riservata agli amministratori. Se la connessione risulta disabilitata controlla il profilo. Comunica al supporto solo l’esito e l’orario della prova.
+
+## NDVI satellitare · verifica dei dati
+
+Controlla i confini del terreno e la data di acquisizione. Se la scena è coperta da nuvole o manca il dato, evita di interpretare il valore assente come indice zero.

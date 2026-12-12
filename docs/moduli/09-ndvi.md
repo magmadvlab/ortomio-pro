@@ -1,0 +1,28 @@
+# 09 NDVI satellitare
+
+[Piano master](README.md) · [Diagnosi e codice](FUNZIONI.md#m09) · [Manuale utente](../manual/05-ndvi-satellite.md)
+
+**Obiettivo** — Acquisizione e storico Sentinel. Percorso `/app/ndvi`.
+
+**Dati da confrontare** — ndvi_data_cache e API Sentinel.
+
+## Prove completate in locale
+
+- [x] 09.1 Verificato accesso alla dashboard. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `67346411`
+
+## Criteri di accettazione
+
+- [ ] 09.2 Dopo la prova 08 acquisire una scena Sentinel con poligono e data noti, confrontare campione e indice con la stessa scena di riferimento.
+- [ ] 09.3 Verificare separatamente copertura nuvolosa, poligono privo di dati ed errore del provider senza sostituire i valori con zero.
+- [ ] 09.4 Riaprire lo storico in seconda sessione e verificare che la data di acquisizione resti distinta da quella di consultazione.
+- [ ] 09.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
+- [ ] 09.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
+
+## Diagnosi iniziale
+
+Se l’immagine è vecchia confronta data di acquisizione, geometria e cache. Verifica prima la connessione della scheda 08.
+
+## Nuove evidenze
+
+| Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
+|---|---|---|---|

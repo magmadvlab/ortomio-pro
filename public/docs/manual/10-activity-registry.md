@@ -37,3 +37,7 @@ Per il riepilogo generato consulta [Diario automatico](./35-automated-diary.md).
 Usa il Diario per ripercorrere la giornata. Nel [Quaderno di campagna](./47-quaderno-campagna.md) puoi invece verificare i lavori per orto, anno e appezzamento. Se hai appena confermato un trattamento, premi **Aggiorna quaderno** e cerca la riga in **Trattamenti** prima di inserirla di nuovo.
 
 Per correggere una registrazione o conservarne il motivo di annullamento, segui la procedura [Rettificare o annullare](./47-quaderno-campagna.md#rettificare-o-annullare).
+
+## Diario operativo · verifica dei dati
+
+Per correggere una lavorazione mostrata nella cronologia apri la voce di origine. Quando confronti il Diario con un file esportato verifica periodo e tipo di voce. Le note manuali e i lavori importati provengono da registri diversi.

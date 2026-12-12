@@ -1,0 +1,30 @@
+# 04 Nutrizione e trattamenti
+
+[Piano master](README.md) · [Diagnosi e codice](FUNZIONI.md#m04) · [Manuale utente](../manual/16-nutrition-treatments.md)
+
+**Obiettivo** — Lotti, impieghi e storni. Percorso `/app/nutrition`.
+
+**Dati da confrontare** — fertilizer_application_logs, notebook_fertilizer_movements, fertilizer_inventory e phyto_inventory.
+
+## Prove completate in locale
+
+- [x] 04.1 Verificati lotto da 12 kg, rifiuto di 13 kg e saldo storico di 8,5 kg dopo reso e nuovo accesso. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `a51685a7`
+- [x] 04.2 Verificato passaggio da 85 a 81 kg con 4 kg su 1 ha e titoli 12/8/16 in SRA01. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `a51685a7`
+- [x] 04.3 Verificati storno da browser e rilettura di 85 kg in seconda sessione, doppio invio SQL e PDF corretto. [Verbale del 12 dicembre 2026](../COLLAUDO-MODULI.md) · `a51685a7`
+
+## Criteri di accettazione
+
+- [ ] 04.4 Stornare un intervento su due prodotti e verificare un reintegro per ciascun lotto senza duplicati.
+- [ ] 04.5 Forzare in ambiente isolato un errore sulla seconda riga e verificare che nessuna quantità cambi.
+- [ ] 04.6 Completare un trattamento su lotto di agrofarmaci e confrontare scarico, unità e registro dopo nuovo accesso.
+- [ ] 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
+- [ ] 04.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
+
+## Diagnosi iniziale
+
+Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una superficie errata controlla area_applied e la richiesta originale prima della scheda 05.
+
+## Nuove evidenze
+
+| Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
+|---|---|---|---|

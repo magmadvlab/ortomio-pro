@@ -38,3 +38,7 @@ Rivedi la mappa se cambiano geometria, coltura, prodotto, dati o dose concordata
 ## Controlli prima dell’uso
 
 Se una zona ha coordinate non valide, l’anteprima la segnala. Correggi la geometria prima dell’esportazione. Il responsabile verifica dose, fonti, qualità dei dati e compatibilità con il mezzo previsto.
+
+## Prescription Maps · verifica dei dati
+
+Prima di usare una mappa esportata riaprila e confronta confini, superficie e unità della dose con la revisione scelta. Verifica separatamente le quantità effettivamente distribuite.

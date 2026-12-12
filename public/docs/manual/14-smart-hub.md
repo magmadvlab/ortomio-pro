@@ -38,3 +38,7 @@ Se manca una conferma, il sensore è vecchio o la posizione non coincide, chiari
 ## Simulazioni e limiti
 
 **Dispositivi demo** e risultati simulati non rappresentano apparati reali. Non usarli nei registri come prova dell’esecuzione. Il modulo è beta: automazioni, provider e conferme fisiche richiedono verifica operativa, anche se l’interfaccia consente una configurazione.
+
+## Smart Hub · verifica dei dati
+
+Se un dispositivo non risponde controlla l’ultima lettura e l’associazione con la zona prima di ripetere il comando. Un dispositivo demo non conferma il funzionamento dell’impianto reale.

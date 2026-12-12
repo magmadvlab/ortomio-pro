@@ -33,3 +33,7 @@ Aggiorna il dossier quando cambia un documento, viene registrata una nuova opera
 ## Limiti attuali
 
 Il modulo è beta. Il biologico dispone di un percorso di salvataggio; GlobalG.A.P. è un’area di lavoro parziale; SQNPI e GRASP sono schede informative o da completare. Non interpretare una voce presente nel menu come un processo certificativo completo.
+
+## Certificazioni · verifica dei dati
+
+Il percorso biologico legge le registrazioni aziendali. GlobalG.A.P. è parziale e SQNPI e GRASP sono informativi nella versione esaminata. Prima di considerare un documento disponibile riapri la scheda e controlla la scadenza e il documento originale.

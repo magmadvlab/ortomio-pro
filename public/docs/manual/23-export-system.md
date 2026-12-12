@@ -70,3 +70,7 @@ Con **PDF per controllo** o **JSON leggibile da macchina** scarichi il registro 
 Il Quaderno non prevede cancellazione automatica dei trattamenti e delle revisioni. Le registrazioni protette impediscono anche la cancellazione a cascata dell’orto o dell’account associato. Per una richiesta di cancellazione occorre valutare gli obblighi di conservazione applicabili.
 
 Per gli utilizzatori professionali, l’[articolo 67 del regolamento (CE) 1107/2009](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX%3A32009R1107) prevede almeno tre anni per i registri dei prodotti fitosanitari utilizzati. Concorda con il consulente la decorrenza e gli eventuali termini più lunghi per la tua azienda. Conserva copie periodiche protette e verificabili.
+
+## Export · verifica dei dati
+
+Prima di esportare verifica azienda, profilo e date. Nel dettaglio delle fertilizzazioni SRA01 confronta la superficie trattata con quella dichiarata. Dopo uno storno verifica anche la sezione movimenti, dove rimangono impiego e reintegro.

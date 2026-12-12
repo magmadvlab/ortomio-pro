@@ -1,5 +1,9 @@
 # Collaudo dei moduli OrtoMio
 
+[Piano master e stato corrente](moduli/README.md) · [Manuale tecnico per funzione](moduli/FUNZIONI.md)
+
+Le tabelle iniziali conservano le osservazioni al momento della prova. Per le verifiche successive fanno fede le schede del piano e le integrazioni datate in fondo al verbale.
+
 Ambiente di prova locale, 12 dicembre 2026. Perimetro ricavato da config/capabilities.ts. Il registro delle prove distingue i test automatici dal collaudo con utente autenticato. Per ogni modifica verificare anche la rilettura dopo logout, il rifiuto di dati invalidi e l'isolamento tra aziende. Usare dati sintetici identificabili, senza inviare comandi a dispositivi in produzione.
 
 | Ordine e modulo | Prova di accettazione | Evidenza iniziale e verifica residua |
