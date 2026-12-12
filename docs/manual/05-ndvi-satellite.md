@@ -40,3 +40,7 @@ Controlla i confini del terreno e la data di acquisizione. Se la scena è copert
 Se mancano le coordinate controlla prima il terreno. Un dato assente non equivale a NDVI zero. La verifica della connessione è riservata agli amministratori.
 
 Un valore misurato di zero può essere valido. In assenza di pixel utilizzabili il pannello segnala l’indisponibilità. La percentuale di pixel mascherati non indica necessariamente la sola nuvolosità. Distingui gli errori di accesso al servizio da quelli di salvataggio nello storico.
+
+## Verifica dei risultati
+
+Aggiorna stato rimuove la conferma precedente. Se le credenziali sono rifiutate, richiedi una verifica della configurazione server. Un indice zero è valido se il pixel ha dati utilizzabili. La versione v3 esclude anche i pixel senza dati o difettosi.

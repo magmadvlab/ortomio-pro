@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-export const NDVI_ALGORITHM_VERSION = 'sentinel-statistics-ndvi-v2'
+export const NDVI_ALGORITHM_VERSION = 'sentinel-statistics-ndvi-v3'
 
 export type NDVIStats = {
   mean: number

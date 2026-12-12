@@ -13,7 +13,7 @@ export default function SatelliteCredentialsManager() {
   const [error, setError] = useState('')
   const [checkedAt, setCheckedAt] = useState('')
   const load = useCallback(async () => {
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setCheckedAt('')
     try {
       const response = await fetch('/api/ndvi/config-status', { cache: 'no-store' })
       const data = await response.json()
@@ -31,7 +31,7 @@ export default function SatelliteCredentialsManager() {
       const response = await fetch('/api/ndvi/test-connection', { method: 'POST' })
       const data = await response.json()
       if (!response.ok || data.success !== true || data.status !== 'connected' || typeof data.checkedAt !== 'string' || !Number.isFinite(Date.parse(data.checkedAt))) {
-        throw new Error(typeof data.error === 'string' ? data.error : 'Il servizio non ha confermato la connessione.')
+        throw new Error(data.code === 'credentials_rejected' ? 'Credenziali satellite rifiutate.' : 'Il servizio non ha confermato la connessione.')
       }
       setCheckedAt(data.checkedAt)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Test non riuscito.') }

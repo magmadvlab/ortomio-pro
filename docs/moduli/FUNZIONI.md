@@ -176,3 +176,10 @@ Il [pannello suggerimenti](../../components/planner/tabs/PlannerAISuggestions.ts
 - [Statistiche Sentinel](../../app/api/ndvi/sentinel/route.ts) — errori sintetici senza testo grezzo del provider. [Parser](../../services/ndviProvenanceService.ts) e [storico](../../services/ndviSatelliteService.ts) distinguono assenza e zero. Verificare anche la data di acquisizione.
 
 Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwright](../../scripts/audit/module-layout.mjs). Le schede di Lavorazioni, Diario, Nutrizione e Planner si dispongono su più righe alle larghezze ridotte. Per i pulsanti dei pannelli controllare anche DiaryPlannerIntegration, ProfessionalNutritionDashboard, CertificationsDashboard e SmartPlanner.
+
+### Diagnosi locale dei cinque moduli
+
+- [Irrigazione](../../components/irrigation/ProfessionalIrrigationDashboard.tsx) e [mappe](../../components/prescription/PrescriptionMapsDashboard.tsx) usano comandi su più righe. Verifica le larghezze con integrationPages in module-layout.mjs.
+- [Autenticazione satellite](../../services/copernicusAuth.server.ts) invalida il token alla verifica forzata. [Verifica](../../services/satelliteConnectionTest.server.ts) distingue credentials_rejected dagli errori di rete.
+- [NDVI](../../app/api/ndvi/sentinel/route.ts) usa la maschera v3. Controlla dataMask prima di interpretare lo zero. [Efficacia](../../services/prescriptionAgronomicIntelligenceService.ts) esclude unknown dalla classifica.
+- [Comandi Smart Hub](../../app/api/iot/devices/command/commandHandler.ts) restituisce 409 per chiave incompatibile o comando già fallito. Controllare commandId e stato prima di un nuovo invio.

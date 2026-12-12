@@ -214,6 +214,18 @@ test('buildPrescriptionAgronomicIntelligenceSummary returns high-signal recommen
     ],
   }
 
+  const missing = buildPrescriptionAgronomicIntelligenceSummary(
+    prescriptionMap,
+    { ...efficacySummary, averageEfficacyScore: 0, zoneScores: efficacySummary.zoneScores.map(zone => ({
+      ...zone, efficacyScore: 0, efficacyStatus: 'unknown',
+    })) },
+    varianceSummary,
+    outcomeSummary,
+  )
+  assert.equal(missing.bestZoneLabel, undefined)
+  assert.equal(missing.worstZoneLabel, undefined)
+  assert.ok(!missing.recommendations.some(item => item.title === 'Strategia da rivedere a livello mappa'))
+
   const summary = buildPrescriptionAgronomicIntelligenceSummary(
     prescriptionMap,
     efficacySummary,

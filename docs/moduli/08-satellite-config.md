@@ -28,3 +28,4 @@ Controlla ruolo e risposta del servizio di stato prima di provare la connessione
 |---|---|---|---|
 | 08.2 | 12 dicembre 2026 · locale · PR #193 | Sessione ordinaria, chiamate dirette GET config-status e POST test-connection respinte con 403. Risposte con sola chiave error. | Prova superata |
 | 08.3 e 08.4 | 12 dicembre 2026 · locale · PR #193 | Test con risposte simulate di autenticazione riuscita, negata e servizio indisponibile. Manca verifica amministrativa con client di prova reale e revocabile. | Parziale |
+| 08.3 e 08.4 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | In Chrome con risposte simulate, verifica positiva, aggiornamento senza vecchia conferma e rifiuto senza dettaglio privato. Test server di revoca e invalidazione cache. Profilo ordinario respinto con 403. | Parziale, serve account di prova |

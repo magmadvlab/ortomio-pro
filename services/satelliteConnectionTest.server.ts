@@ -1,5 +1,5 @@
 import 'server-only'
-import { copernicusToken } from '@/services/copernicusAuth.server'
+import { copernicusToken, CredentialsRejected } from '@/services/copernicusAuth.server'
 import { NextRequest, NextResponse } from 'next/server'
 import { accessErrorResponse, requireAdmin } from '@/lib/auth.server'
 
@@ -19,6 +19,9 @@ export async function testSatelliteConnection(request: NextRequest, dependencies
   } catch (error) {
     const access = accessErrorResponse(error)
     if (access) return access
+    if (error instanceof CredentialsRejected) {
+      return NextResponse.json({ code: 'credentials_rejected', error: 'Credenziali satellite rifiutate.' }, { status: 502 })
+    }
     return NextResponse.json({ error: 'Connessione satellite non riuscita. Riprova tra poco.' }, { status: 502 })
   }
 }

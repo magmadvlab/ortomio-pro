@@ -46,3 +46,7 @@ Se un dispositivo non risponde controlla l’ultima lettura e l’associazione c
 ## Verifica operativa · dicembre 2026
 
 Una conferma a video da sola non prova l’esecuzione fisica. Confronta identificativo, orario, misura e unità con il dispositivo. Il collaudo su banco resta aperto.
+
+## Verifica dei risultati
+
+Se un invio fallisce o scade, ripetere la stessa richiesta non aziona nuovamente la valvola. Controlla la telemetria prima di decidere se inviare un nuovo comando. La conferma richiede una risposta del dispositivo.

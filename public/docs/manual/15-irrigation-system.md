@@ -70,3 +70,7 @@ Verifica separatamente i litri pianificati e quelli confermati. Per esempio, con
 ## Verifica operativa · dicembre 2026
 
 Dopo la conferma manuale confronta i litri effettivi con quelli previsti. Se una seconda scheda segnala un duplicato, riapri il piano e verifica la singola esecuzione. La registrazione manuale non misura il flusso della valvola.
+
+## Verifica dei risultati
+
+Sugli schermi stretti cerca Aggiorna sotto il titolo della dashboard. Confronta i litri confermati con quelli previsti e verifica la lettura del sensore separatamente.

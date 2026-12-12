@@ -383,14 +383,14 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
               const fieldOpsSummary = fieldOpsSummaries[map.id];
 
               return (
-              <div key={map.id} className="p-6 hover:bg-gray-50 transition-colors">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+              <div key={map.id} className="p-3 sm:p-6 [overflow-wrap:anywhere] hover:bg-gray-50 transition-colors">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4">
                     {getMapTypeIcon(map.mapType)}
                     <div>
                       <h4 className="font-semibold text-gray-900">{map.name}</h4>
                       <p className="text-sm text-gray-600">{map.description}</p>
-                      <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-gray-500">
                         <span>{map.totalZones} zone</span>
                         <span>{(map.totalAreaSqm / 10000).toFixed(1)} ha</span>
                         <span>{map.versionLabel || `v${map.versionNumber || 1}`}</span>
@@ -409,7 +409,7 @@ const PrescriptionMapsDashboard: React.FC<PrescriptionMapsDashboardProps> = ({ g
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <button
                       onClick={() => handleCreateRevision(map)}
                       className="p-3 text-violet-600 hover:text-violet-900 hover:bg-violet-100 rounded-lg transition-colors"

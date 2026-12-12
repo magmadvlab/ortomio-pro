@@ -26,3 +26,4 @@ Se manca la misura verifica dispositivo, zona, orario e ultima lettura. Distingu
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 11.3 e 11.4 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | Invio simulato fallito, timeout e stato dead_letter. Nessun secondo invio, conflitto sulla richiesta opposta e conferma solo con stato acknowledged. | Parziale, serve banco |

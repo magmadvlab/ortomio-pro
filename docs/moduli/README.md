@@ -32,6 +32,10 @@ Moduli con collaudo finale completato **0/11**
 
 PR #193, commit 75d5ca26. Branch remoto non creato, funzionalità non inclusa nel piano Supabase. Ricostruzione indipendente locale riuscita con 36 versioni e tre prove SQL. [Verbale e procedura di ripresa](../COLLAUDO-MODULI.md). Le prove locali non incrementano i conteggi V o R.
 
+## Verifiche locali del 12 dicembre 2026 · PR #193
+
+Completate le prove locali su 03, 08, 09, 10 e 11 descritte nel [verbale](../COLLAUDO-MODULI.md). Per proseguire servono un banco isolato per 11 e 03 e accesso amministrativo al provider di prova per 08, poi la stessa scena di riferimento per 09 e 10. Le prove in preview restano separate.
+
 ## Protocollo
 
 - Identificare commit, URL di prova, progetto Supabase e migrazioni applicate. Verificare che l’ambiente sia isolato. L’ultima preview richiedeva SSO e il controllo Supabase Preview era stato saltato.

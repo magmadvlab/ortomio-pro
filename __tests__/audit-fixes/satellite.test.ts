@@ -44,3 +44,32 @@ test('Copernicus authentication uses the documented CDSE endpoint and form encod
   assert.equal(await copernicusToken('cache-fixture', 'special &+ fixture', { fetcher }), 'cache-token')
   assert.equal(calls, 1)
 })
+
+test('rejected forced check invalidates the previously valid cached token', async () => {
+  const { copernicusToken } = await import('@/services/copernicusAuth.server')
+  const { clientId, clientSecret } = credentials
+  await copernicusToken(clientId, clientSecret, { force: true, fetcher: async () => Response.json({ access_token: 'old', expires_in: 300 }) })
+  for (const status of [401, 403, 400]) {
+    const fetcher = async () => Response.json({ error: 'invalid_client', detail: clientSecret }, { status })
+    const response = await testSatelliteConnection(request(), { authorize: async () => {}, credentials, fetch: fetcher })
+    assert.equal(response.status, 502)
+    const body = await response.json()
+    assert.equal(body.code, 'credentials_rejected')
+    assert.ok(!JSON.stringify(body).includes(clientSecret))
+    await assert.rejects(copernicusToken(clientId, clientSecret, { fetcher }), /credentials_rejected/)
+  }
+})
+
+test('Sentinel evalscript separates real zero, valid vegetation and masked pixels', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { runInNewContext } = await import('node:vm')
+  const source = readFileSync('app/api/ndvi/sentinel/route.ts', 'utf8')
+  const script = source.split('const evalscript = `')[1]!.split('`')[0]
+  const pixel = (SCL: number, B08 = 0.8, B04 = 0.2, dataMask = 1) =>
+    runInNewContext(script + '\nevaluatePixel(sample)', { sample: { SCL, B08, B04, dataMask } }, { timeout: 500 })
+  assert.ok(Math.abs(pixel(4).ndvi[0] - 0.6) < 1e-10)
+  assert.equal(pixel(4, 0.2).dataMask[0], 1)
+  assert.equal(pixel(4, 0.2).ndvi[0], 0)
+  for (const scl of [0, 1, 3, 6, 8, 9, 10, 11]) assert.equal(pixel(scl).dataMask[0], 0)
+  for (const value of [pixel(4, 0, 0), pixel(4, NaN), pixel(4, 1, 0, 0)]) assert.equal(value.dataMask[0], 0)
+})

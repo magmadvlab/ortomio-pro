@@ -3183,3 +3183,7 @@ Le nuove mappe usano la superficie del poligono su sfera. Le revisioni ricalcola
 ### Controllo locale del menu · PR #193
 
 Lavorazioni, Diario, Nutrizione, Export, Certificazioni e Planner verificati in Chrome su quattro larghezze. Confrontati 42 record su nove tabelle da due sessioni e controllato il diniego a un profilo estraneo. Dettagli nel [verbale](docs/COLLAUDO-MODULI.md). Invariati i criteri di rilascio.
+
+## Verifica locale del 12 dicembre 2026 · PR #193
+
+Irrigazione e Prescription Maps adattate agli schermi stretti. Verifica satellite con invalidazione della cache, maschera NDVI v3 e classificazione limitata alle zone valutate. Smart Hub distingue i duplicati falliti dalle conferme. Restano da verificare provider, scena reale, banco e preview. Vedi [piano](docs/moduli/README.md) e [verbale](docs/COLLAUDO-MODULI.md).

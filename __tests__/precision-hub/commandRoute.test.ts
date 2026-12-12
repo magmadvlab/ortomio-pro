@@ -91,3 +91,27 @@ test('unsupported providers and foreign gardens are rejected before dispatch', a
   )).status, 404)
   assert.equal(dispatches, 0)
 })
+
+test('offline, timeout and conflicting replays never signal success or dispatch twice', async () => {
+  const { store, commands } = createStore()
+  let calls = 0
+  const post = createCommandPostHandler(dependencies(store, async () => { calls++; throw Error('private-provider-detail') }))
+  const send = (desiredValveState = true) => post(createRequest({ deviceId: 'device-1', desiredValveState }) as never)
+  const first = await send()
+  assert.equal(first.status, 502)
+  assert.doesNotMatch(await first.text(), /private-provider-detail/)
+  const command = [...commands.values()][0]!
+  for (const status of ['failed', 'timed_out', 'dead_letter'] as const) {
+    command.status = status
+    const response = await send()
+    assert.equal(response.status, 409)
+    const result = await response.json()
+    assert.equal(result.status, status)
+    assert.equal(result.accepted, false)
+    assert.equal(result.acknowledged, false)
+  }
+  command.status = 'acknowledged'
+  assert.equal((await (await send(false)).json()).error, 'idempotency_conflict')
+  assert.equal((await (await send()).json()).acknowledged, true)
+  assert.equal(calls, 1)
+})

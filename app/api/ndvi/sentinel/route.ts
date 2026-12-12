@@ -11,7 +11,7 @@ function setup() {
 function evaluatePixel(sample) {
   const cloud = sample.SCL === 3 || sample.SCL === 8 || sample.SCL === 9 || sample.SCL === 10 || sample.SCL === 11;
   const denominator = sample.B08 + sample.B04;
-  const valid = sample.dataMask === 1 && !cloud && sample.SCL !== 6 && denominator !== 0;
+  const valid = sample.dataMask === 1 && !cloud && sample.SCL >= 2 && sample.SCL !== 6 && sample.SCL <= 11 && Number.isFinite(denominator) && denominator !== 0;
   return { ndvi: [valid ? (sample.B08 - sample.B04) / denominator : 0], dataMask: [valid ? 1 : 0] };
 }`
 

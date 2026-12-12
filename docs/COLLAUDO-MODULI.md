@@ -131,3 +131,11 @@ PR #193, base 03371973 con correzioni responsive. Chrome locale con due terreni 
 | Planner | 4 attività e 1 suggerimento |
 
 I conteggi e i primi 16 caratteri esadecimali delle impronte SHA-256 per tabella coincidono su 42 righe ordinate per ID dopo due accessi indipendenti dello stesso utente. Un utente estraneo ha letto zero righe dalle nove tabelle. Download documentali negati da API e Storage e risposta 404 per JSON, CSV, PDF e ZIP. Account estraneo rimosso. I controlli integrano le prove locali e non sostituiscono V e R.
+
+## Cinque moduli · 12 dicembre 2026 · PR #193 su 067388c3
+
+Chrome locale a 320, 375, 768 e 1440 px, senza scorrimento orizzontale della pagina dopo le correzioni. Su Supabase locale il titolare vede due zone, due registrazioni irrigue e due mappe. Il profilo estraneo vede zero righe ed è stato eliminato. Cache NDVI e dispositivi vuoti anche per il titolare, quindi isolamento con dati ancora da provare per queste due tabelle.
+
+462 test selezionati superati. Il test SQL dei piani manuali termina con rollback. Provider, pixel e comandi simulati. Consultare le schede 03 e 08–11 per gli esiti e i requisiti residui. Nessun comando fisico o cambio di piano Supabase.
+
+Nel menu PRO ordinario senza Sentinel, ricerca e apertura di Irrigazione, Prescription Maps e Smart Hub su desktop e mobile. Configurazione satellite riservata agli amministratori e NDVI subordinato al provider risultano assenti come previsto dal registro. Accesso diretto alle due pagine verificato separatamente.

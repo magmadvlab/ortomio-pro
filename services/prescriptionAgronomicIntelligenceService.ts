@@ -399,7 +399,7 @@ export function buildPrescriptionAgronomicIntelligenceSummary(
     inferOperationalContextTagsFromProfile(resolvedAgronomicProfile?.profile)
   )
 
-  const sortedZones = [...efficacySummary.zoneScores].sort((left, right) => right.efficacyScore - left.efficacyScore)
+  const sortedZones = efficacySummary.zoneScores.filter(zone => zone.efficacyStatus !== 'unknown').sort((left, right) => right.efficacyScore - left.efficacyScore)
   const bestZone = sortedZones[0]
   const worstZone = [...sortedZones].reverse()[0]
 
@@ -763,7 +763,7 @@ export function buildPrescriptionAgronomicIntelligenceSummary(
     })
   }
 
-  if ((efficacySummary.averageEfficacyScore ?? 0) < 60) {
+  if (sortedZones.length && efficacySummary.averageEfficacyScore < 60) {
     recommendations.push({
       id: `map:${prescriptionMap.id}`,
       severity: 'high',
