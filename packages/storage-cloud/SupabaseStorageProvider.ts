@@ -6351,6 +6351,55 @@ export class SupabaseStorageProvider implements IStorageProvider {
   }
 
   // Individual Plants (Plant Tracking)
+  async getAllocationPlants(gardenId: string) {
+    const client = this.ensureClient();
+    const plants = [];
+    for (const table of ['garden_plants','orchard_trees','vineyard_vines']) {
+      const code = table === 'orchard_trees' ? 'tree_number' : 'vine_number';
+      for (let offset=0; ; offset+=500) {
+        const query = client.from(table).select(table === 'garden_plants' ? '*' :
+          'id,garden_id,field_row_id,position_in_row,health_status,' + code).eq('garden_id',gardenId);
+        if (table !== 'garden_plants') query.eq('is_active',true).not('field_row_id','is',null);
+        const page = await query.order('id').range(offset,offset+499);
+        if (page.error) throw page.error;
+        for (const row of page.data as unknown as Record<string,any>[]) {
+          plants.push(table === 'garden_plants' ? this.mapIndividualPlantFromDB(row) : {
+            gardenId, id:String(row.id), plantCode:String(row[code]), positionInRow:Number(row.position_in_row),
+            fieldRowId:String(row.field_row_id), status:String(row.health_status)
+          });
+        }
+        if (page.data.length<500) break;
+      }
+    }
+    return plants;
+  }
+
+  async getTreatmentRecipients(gardenId:string,id:string) {
+    const ids:string[]=[];
+    for (let offset=0; ; offset+=500) {
+      const page=await this.ensureClient().from('individual_plant_operations').select('plant_id')
+        .eq('garden_id',gardenId).eq('parent_operation_table','treatment_register')
+        .eq('parent_operation_id',id).order('id').range(offset,offset+499);
+      if (page.error) throw page.error;
+      ids.push(...page.data.map(row=>String(row.plant_id)));
+      if (page.data.length<500) return ids;
+    }
+  }
+
+  async savePlantShares(gardenId:string, table:string, parent:string, rows:Record<string,unknown>[]) {
+    const { data,error } = await this.ensureClient().rpc('save_plant_shares',{
+      p_garden:gardenId, p_table:table, p_parent:parent,
+      p_rows:rows.map(row=>({...row,operationContext:ensurePlantOperationLineageContext({
+        gardenId,plantId:String(row.plantId),fieldRowId:row.fieldRowId as string|undefined,
+        gardenRowId:row.gardenRowId as string|undefined,
+        operationContext:row.operationContext as Record<string,unknown>,eventType:'operation_write'
+      })}))
+    });
+    if (error) throw new Error(error.message);
+    if (!Array.isArray(data) || data.length !== rows.length) throw Error('Quote non confermate.');
+    return data as string[];
+  }
+
   async getIndividualPlants(gardenId: string): Promise<import('@/types/individualPlant').GardenPlant[]> {
     if (!this.client) throw new Error('Supabase client not initialized');
 

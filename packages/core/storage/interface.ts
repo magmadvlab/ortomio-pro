@@ -393,6 +393,12 @@ export interface IStorageProvider extends FarmRegistryStorage {
   // Individual Plant Operations
   getPlantOperations?(plantId: string, gardenId?: string): Promise<any[]>;
   getFieldRowOperations?(fieldRowId: string, gardenId: string): Promise<PlantOperation[]>;
+  getAllocationPlants?(gardenId: string): Promise<Array<{
+    id: string; gardenId: string; plantCode: string; positionInRow: number;
+    gardenRowId?: string; fieldRowId?: string; status: string
+  }>>;
+  getTreatmentRecipients?(gardenId:string,id:string):Promise<string[]>;
+  savePlantShares?(gardenId:string, table:string, parent:string, rows:Record<string,unknown>[]):Promise<string[]>;
   createPlantOperation?(operation: any): Promise<any>;
 
   // Individual Plant Harvests

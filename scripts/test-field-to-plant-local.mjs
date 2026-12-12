@@ -84,3 +84,84 @@ await ok(again.client.rpc('revise_notebook_treatment',{p_id:treatment,p_patch:{}
   p_reason:'Annullamento prova locale',p_expected_revision:1}))
 for (const id of plants) assert.equal((await again.storage.getPlantOperations(id,garden)).length,2)
 console.log('PASS annullamento trattamento')
+
+// Cross-year, mixed inventory and replay after a change of membership.
+const orchard=randomUUID(), vineyard=randomUUID(), mixed=randomUUID(), water2=randomUUID()
+const [tomato,apple,olive,vine]=Array.from({length:4},()=>randomUUID())
+await ok(admin.from('field_rows').insert({id:mixed,garden_id:garden,name:'Prova mista',row_number:2,length_meters:10,plant_count:5}))
+await ok(admin.from('orchard_configurations').insert({id:orchard,garden_id:garden,name:'Frutteto'}))
+await ok(admin.from('vineyard_configurations').insert({id:vineyard,garden_id:garden,name:'Vigneto'}))
+const base={garden_id:garden,field_row_id:mixed}
+await ok(admin.from('garden_plants').insert({...base,id:tomato,plant_code:'F5',plant_name:'Pomodoro',position_in_row:1}))
+await ok(admin.from('orchard_trees').insert([apple,olive].map((id,i)=>({...base,id,orchard_id:orchard,
+  tree_number:i+1,variety:i?'Leccino':'Fuji',position_in_row:i+2}))))
+await ok(admin.from('vineyard_vines').insert({...base,id:vine,vineyard_id:vineyard,vine_number:1,variety:'Sangiovese',position_in_row:4}))
+await ok(admin.from('watering_logs').insert({...base,id:water2,method:'Manual',date:'2025-12-31',
+  watered_at:'2025-12-31T12:00:00Z',liters_applied:80,duration_minutes:0,completed:true}))
+const mixedSync=()=>new PlantRowSyncService(storage).syncRowOperationToPlants('watering',water2)
+const snapshot=()=>ok(again.client.from('individual_plant_operations').select('id,plant_id,quantity,recorded_field_row_id')
+  .eq('parent_operation_id',water2).order('id'))
+assert.equal((await mixedSync()).success,false)
+assert.deepEqual(await snapshot(),[])
+await ok(admin.from('field_rows').update({plant_count:4}).eq('id',mixed))
+const saved=await mixedSync()
+assert.ok(saved.success,saved.errors.join(' '))
+const baseline=await snapshot()
+assert.equal(baseline.length,4)
+for(const id of [tomato,apple,olive,vine]){
+  assert.equal(baseline.find(r=>r.plant_id===id)?.quantity,20)
+  assert.equal(plantBalance(await again.storage.getPlantOperations(id,garden),'2025-11-01','2026-10-31').groups[0].amount,20)
+}
+const metrics=await ok(again.client.rpc('field_operation_totals',{p_garden:garden,p_start:'2025-11-01',p_end:'2026-10-31'}))
+assert.deepEqual(metrics.map(m=>[m.executions,m.total]),[[1,80]])
+const mixedF=randomUUID(),mixedT=randomUUID()
+await ok(admin.from('fertilizer_application_logs').insert({...base,id:mixedF,user_id:user.id,
+  application_date:'2026-01-01',fertilizer_name:'F2',dosage:4,dosage_unit:'kg',nitrogen_n:5}))
+await ok(admin.from('treatment_register').insert({...base,id:mixedT,user_id:user.id,
+  crop_name:'Prova',treatment_date:'2026-01-02',product_name:'T2',dosage:2,dosage_unit:'l_per_ha',area_treated:5000}))
+for (const [kind,id] of [['fertilizer',mixedF],['treatment',mixedT]]) {
+  const operation=()=>new PlantRowSyncService(storage).syncRowOperationToPlants(kind,id)
+  const first=await operation(),second=await operation()
+  assert.equal(first.plantsAffected,4,first.errors.join(' '))
+  assert.deepEqual(first.plantOperationIds.sort(),second.plantOperationIds.sort())
+}
+for(const id of [tomato,apple,olive,vine]){
+  for(const key of ['passaggio1','passaggio2','passaggio2']){
+    await again.storage.createPlantOperation({gardenId:garden,plantId:id,operationType:'work',operationDate:'2026-01-03',
+      fieldRowId:mixed,idempotencyKey:key,notes:'Lavorazione individuale'})
+  }
+  const balance=plantBalance(await again.storage.getPlantOperations(id,garden),'2025-11-01','2026-10-31')
+  assert.equal(balance.work,2)
+  assert.equal(balance.groups.find(g=>g.product==='F2').amount,1)
+  assert.equal(balance.npk[0].kg,0.05)
+  assert.equal(balance.groups.find(g=>g.product==='T2').amount,0.25)
+}
+console.log('PASS quattro colture, concime, N, prodotto, due lavorazioni e un reinvio per pianta')
+await ok(admin.from('orchard_trees').update({field_row_id:row}).eq('id',apple))
+await ok(admin.from('garden_plants').insert({...base,id:randomUUID(),plant_code:'F6',plant_name:'Cambio',position_in_row:2}))
+assert.equal((await mixedSync()).success,false)
+assert.deepEqual(await snapshot(),baseline)
+assert.equal((await again.storage.getPlantOperations(apple,garden))[0].fieldRowId,mixed)
+assert.deepEqual(await other.storage.getPlantOperations(apple,garden),[])
+console.log('PASS censimento parziale, orto, melo, olivo, vite, campagna e indicatore AI, cambio destinatari')
+// Revoke ownership only on this disposable garden, using the same logged-in session.
+await ok(admin.from('gardens').update({user_id:other.user.id}).eq('id',garden))
+try {
+  assert.deepEqual(await again.storage.getPlantOperations(apple,garden),[])
+  assert.deepEqual(await snapshot(),[])
+  const revoked=await again.client.rpc('save_plant_shares',{p_garden:garden,p_table:'watering_logs',p_parent:water2,
+    p_rows:[{plantId:tomato,quantity:1,operationDate:'2025-12-31',unit:'L'}]})
+  assert.ok(revoked.error)
+} finally {
+  await ok(admin.from('gardens').update({user_id:user.id}).eq('id',garden))
+}
+assert.deepEqual(await snapshot(),baseline)
+console.log('PASS revoca e ripristino nella stessa sessione')
+const rollbackId=randomUUID()
+await ok(admin.from('watering_logs').insert({id:rollbackId,garden_id:garden,field_row_id:row,method:'Manual',
+  date:'2026-01-01',watered_at:'2026-01-01T10:00:00Z',liters_applied:10,duration_minutes:0}))
+const invalid=await again.client.rpc('save_plant_shares',{p_garden:garden,p_table:'watering_logs',p_parent:rollbackId,
+  p_rows:[plants[0],randomUUID()].map(plantId=>({plantId,quantity:5,operationDate:'2026-01-01',unit:'L'}))})
+assert.ok(invalid.error)
+assert.deepEqual(await ok(admin.from('individual_plant_operations').select('id').eq('parent_operation_id',rollbackId)),[])
+console.log('PASS rollback integrale del lotto con un destinatario inesistente')

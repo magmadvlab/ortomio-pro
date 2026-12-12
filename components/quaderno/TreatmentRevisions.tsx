@@ -1,5 +1,7 @@
 'use client'
 
+import { useStorage } from '@/packages/core/hooks/useStorage'
+import { refreshTreatmentShares } from '@/services/refreshTreatmentShares'
 import { useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { treatmentWaterModes } from '@/services/treatmentWater'
@@ -35,6 +37,7 @@ function historyValue(key: string, value: unknown) {
 }
 
 export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualArea}:{manualArea:boolean;bbchEnabled:boolean;readOnly?:boolean;entry:NotebookEntry;refresh:()=>void}) {
+  const {storageProvider}=useStorage()
   const [mode,setMode]=useState<'edit'|'void'|'history'>()
   const [history,setHistory]=useState<Revision[]>([])
   const [error,setError]=useState('')
@@ -52,7 +55,22 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
       setHistory(data??[]);setMode('history')
     } catch {setError('Storico non disponibile. Riprova.')} finally {setBusy(false)}
   }
+  const [shareStatus,setShareStatus]=useState('')
+  async function recalculate() {
+    setBusy(true)
+    setError('')
+    setShareStatus('')
+    try {
+      if (!storageProvider) throw Error()
+      const ids=await refreshTreatmentShares(storageProvider,entry.sourceId)
+      setShareStatus(ids.length===1 ? 'Quote aggiornate per una pianta.' : ids.length ? 'Quote aggiornate per '+ids.length+' piante.' :
+        'Nessun destinatario storico. Nessuna quota creata.')
+    } catch {
+      setShareStatus('Quote non aggiornate. Controlla dose e posizione delle piante. I dati precedenti sono conservati.')
+    } finally {setBusy(false)}
+  }
   async function save(form: FormData) {
+    setShareStatus('')
     setError('');setBusy(true)
     try {
       const db=getSupabaseClient()
@@ -68,6 +86,12 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
           patch[key]=!value?null:type==='number'?Number(value):key==='eppo_code'?value.toUpperCase():value
         }
         await service.amendTreatment(entry.sourceId,patch,reason)
+        try {
+          if (!storageProvider) throw Error()
+          await refreshTreatmentShares(storageProvider,entry.sourceId)
+        } catch {
+          setError('Rettifica salvata. Quote individuali non aggiornate. Verifica destinatari, posizione e dose prima di ricalcolare.')
+        }
       }
       setMode(undefined);refresh()
     } catch(e) {setError(e instanceof Error && e.message ? e.message : 'Salvataggio non riuscito. Ricarica il quaderno e riprova.')}
@@ -75,6 +99,8 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
   }
   return <div className="mt-4 space-y-3 text-sm">
     <div className="flex flex-wrap gap-2">
+      {!readOnly && !row.voided_at && <button type="button" disabled={busy} className={secondary}
+        onClick={recalculate}>Ricalcola quote esistenti</button>}
       <button disabled={busy} className={secondary} onClick={view}>Storico ({String(row.revision_no??0)})</button>
       {!readOnly && !row.voided_at && <><button disabled={busy} className={secondary} onClick={()=>{setMode('edit');setError('')}}>Rettifica</button>
       <button disabled={busy} className={secondary} onClick={()=>{setMode('void');setError('')}}>Annulla registrazione</button></>}
@@ -95,6 +121,7 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
       <div className="flex flex-wrap gap-2"><button disabled={busy} className={primary}>{mode==='edit'?'Salva rettifica':'Conferma annullamento'}</button>
       <button type="button" disabled={busy} className={secondary} onClick={()=>{setMode(undefined);setError('')}}>Chiudi</button></div>
     </form>}
+    {shareStatus && <p role="status">{shareStatus}</p>}
     {error && <p role="alert" className="text-red-800">{error}</p>}
   </div>
 }

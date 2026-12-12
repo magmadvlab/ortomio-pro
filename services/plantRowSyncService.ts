@@ -18,6 +18,8 @@ type PlantRowSyncStorageProvider = Pick<
   | 'getFieldRow'
   | 'getFieldRows'
   | 'getIndividualPlants'
+  | 'getAllocationPlants'
+  | 'savePlantShares'
   | 'getWateringLog'
   | 'getFertilizerApplicationLog'
   | 'getTreatment'
@@ -33,6 +35,7 @@ interface StorageErrorLike {
 }
 
 interface RowSyncSource {
+  plantCount?: number;
   id?: string;
   zoneId?: string | null;
   name?: string;
@@ -205,7 +208,7 @@ export class PlantRowSyncService {
 
       // This would query individual_plants with row information
       console.log('🔗 PLANT ROW SYNC DEBUG - Getting garden plants...')
-      const plants = await this.getGardenPlants(gardenId);
+      const plants = await (this.storageProvider.getAllocationPlants?.(gardenId) ?? this.getGardenPlants(gardenId));
       console.log('🔗 PLANT ROW SYNC DEBUG - Plants loaded:', plants?.length || 0)
 
       const mappings: PlantRowMapping[] = [];
@@ -370,8 +373,7 @@ export class PlantRowSyncService {
       if (operationType!=='watering') {
         const area=operationType==='treatment'?operationDetails.area_treated:operationDetails.areaSqm??operationDetails.area_applied;
         const amount=productAmount(totalAmount,unit,area,
-          operationDetails.mixture_liters ?? (operationDetails.total_water_hl != null
-            ? operationDetails.total_water_hl * 100 : undefined));
+          operationDetails.mixture_liters);
         if (!amount || ['sementi','ambiente_chiuso'].includes(operationDetails.use_type??''))
           throw Error('Dose, unità o base di calcolo insufficiente per la ripartizione.');
         totalAmount=amount.value;
@@ -446,6 +448,9 @@ export class PlantRowSyncService {
         if (!row) row = await this.storageProvider.getGardenRow?.(rId);
 
         if (!row) throw Error('Dati della fila non disponibili.');
+
+        if (!selected && row.plantCount && row.plantCount > plantMappings.length)
+          throw Error('Censimento incompleto del filare. Nessuna quota registrata.');
 
         // Prepare Dripper Config (simulated or real)
         const dripperConfig: DripperConfig = {
@@ -528,12 +533,12 @@ export class PlantRowSyncService {
       const shares=allocateTotal(totalAmount,uniform?weights.map(p=>({...p,weight:1})):weights);
       const destinations=new Map(targetMappings.map(m=>[m.plantId,m]));
       const method=durationOnly?'Stima da durata e portata':uniform?'Quota stimata uniforme':'Quota stimata per portata';
-      for(const {plantId,quantity} of shares){
+      const pending=shares.map(({plantId,quantity})=>{
         const grade=operationDetails.npk;
         const nutrients=operationType==='fertilizer'?nutrientMasses([{
           dosage:quantity,dosage_unit:unit,nitrogen_n:grade?.n,phosphorus_p:grade?.p,potassium_k:grade?.k
         }],null):undefined;
-        const created=await this.storageProvider.createPlantOperation({
+        return {
           operationContext:{allocation:{method,nutrients,revision:operationDetails.revision_no}},
           gardenId,plantId,operationType:derivedOperationType,operationDate,operationTime,
           quantity,unit,productName,
@@ -542,13 +547,21 @@ export class PlantRowSyncService {
           idempotencyKey:`sync:${parentOperationTable}:${operationId}`,
           parentOperationId:operationId,parentOperationTable,
           sourceType:'orchestrator_sync',actorType:'orchestrator',weatherConditions
-        });
-        if(!created?.id) throw Error('Scrittura individuale non confermata.');
-        operationsCreated++;
-        createdPlantOperationIds.push(created.id);
-        result.operationsProcessed=operationsCreated;
-        result.plantsAffected=createdPlantOperationIds.length;
-        result.plantOperationIds=createdPlantOperationIds;
+        };
+      });
+      if (this.storageProvider.savePlantShares) {
+        createdPlantOperationIds.push(...await this.storageProvider.savePlantShares(
+          gardenId,parentOperationTable,operationId,pending));
+        operationsCreated=createdPlantOperationIds.length;
+      } else {
+        for (const share of pending) {
+          const created=await this.storageProvider.createPlantOperation(share);
+          if(!created?.id) throw Error('Scrittura individuale non confermata.');
+          createdPlantOperationIds.push(created.id);
+          result.operationsProcessed=++operationsCreated;
+          result.plantsAffected=operationsCreated;
+          result.plantOperationIds=createdPlantOperationIds;
+        }
       }
 
       result.operationsProcessed = operationsCreated;

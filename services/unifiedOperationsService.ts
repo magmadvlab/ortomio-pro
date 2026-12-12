@@ -1,3 +1,4 @@
+import { refreshTreatmentShares } from './refreshTreatmentShares'
 import type { TreatmentWaterMode } from './treatmentWater'
 /**
  * Unified Operations Service
@@ -28,6 +29,7 @@ export interface UnifiedOperationRequest {
   waterApplicationMode?: TreatmentWaterMode | null
   waterVolumeHlPerHa?: number | null;
   totalWaterHl?: number | null;
+  mixtureLiters?: number | null;
   // Target level
   level: 'garden' | 'row' | 'plant';
   executionMode?: ControlledEnvironmentExecutionMode;
@@ -422,7 +424,7 @@ export class UnifiedOperationsService {
         const amount=request.operationType==='watering'
           ? {value:request.quantity??0,unit:'L'}
           : request.unit && productAmount(request.quantity??0,normalizeDosageUnit(request.unit),request.areaSqm,
-              request.totalWaterHl!=null?request.totalWaterHl*100:undefined);
+              request.mixtureLiters);
         if(!amount) throw Error('Indica quantità, unità e base della dose prima di ripartire il prodotto.');
         unit=amount.unit;
         shares=new Map(allocateTotal(amount.value,targets.map(plantId=>({plantId,weight:1})))
@@ -432,6 +434,14 @@ export class UnifiedOperationsService {
       if (request.plannerExecutionId && request.operationType === 'treatment') {
         response.rowOperationIds.push(await this.createTreatmentOperation(request));
         response.operationsCreated++;
+      }
+      if (response.rowOperationIds.length && this.storageProvider.savePlantShares) {
+        const ids=await refreshTreatmentShares(this.storageProvider,response.rowOperationIds[0],targets);
+        response.plantOperationIds=ids;
+        response.plantsAffected=ids.length;
+        response.operationsCreated+=ids.length;
+        response.success=true;
+        return response;
       }
       // Create plant operations directly
       for (const plantId of targets) {

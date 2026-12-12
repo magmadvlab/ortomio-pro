@@ -18,3 +18,9 @@ Ripetere le prove con due aziende, campagna a cavallo di Capodanno, orto, frutte
 ## Rettifiche e dati storici
 
 Un trattamento rettificato sospende il conteggio delle quote con versione precedente. Dopo il ricalcolo sugli stessi destinatari, gli identificativi delle quote devono rimanere stabili. Un annullamento conserva lo storico ed esclude il prodotto dal saldo attivo. Un cambio dei destinatari richiede riconciliazione esplicita. Per operazioni antecedenti alla migrazione, il filare attuale della pianta non costituisce prova del filare storico.
+
+## Comportamento verificato in locale
+
+La distribuzione condivisa salva tutte le quote in una transazione. Una fila con meno piante censite del numero dichiarato sospende la distribuzione integrale. Una selezione esplicita usa solo i suoi destinatari. Il reinvio sul medesimo originale conserva gli ID. Il ricalcolo dopo una rettifica usa le piante storiche. Una variazione di destinatari o posizione blocca una sostituzione implicita. Il volume della miscela è la base per le dosi per litro. La sola acqua vettore non la sostituisce.
+
+Il [verbale locale](../reports/2026-12-12-correzioni-campo-pianta.md) distingue prove su database, interfaccia e servizi simulati.

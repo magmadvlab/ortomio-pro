@@ -69,24 +69,24 @@ La regola di lettura e semplice: quando il documento dice che una funzione "calc
 
 ## 0.1 Dal campo alla pianta · verifica del 12 dicembre 2026
 
-**Aggiornamento locale del 12 dicembre.** Per le nuove ripartizioni di zona, 100 L restano 100 L e 10 kg restano 10 kg anche su due filari. La scheda individuale separa gli apporti stimati dalle registrazioni dirette. Una rettifica rende la vecchia quota incompleta fino alla nuova sincronizzazione. La migrazione conserva il filare delle nuove operazioni al momento della scrittura. Rimangono da verificare i flussi di riuso e la copertura delle colture specializzate. Vedi [specifica](docs/superpowers/specs/2026-12-12-correzioni-campo-pianta.md), [piano](docs/superpowers/plans/2026-12-12-correzioni-campo-pianta.md) e [prove locali](docs/superpowers/reports/2026-12-12-correzioni-campo-pianta.md).
+**Aggiornamento locale del 12 dicembre.** Per le nuove ripartizioni di zona, 100 L restano 100 L e 10 kg restano 10 kg anche su due filari. La scheda individuale separa gli apporti stimati dalle registrazioni dirette. Una rettifica rende la vecchia quota incompleta fino alla nuova sincronizzazione. La migrazione conserva il filare delle nuove operazioni al momento della scrittura. P0–P7 completate localmente. Il riparto legge anche orchard_trees e vineyard_vines. Verificati costi, export, magazzino, foto e dati di ingresso delle previsioni. Il riuso tra colture e stagioni successive è un tema separato. Vedi [specifica](docs/superpowers/specs/2026-12-12-correzioni-campo-pianta.md), [piano](docs/superpowers/plans/2026-12-12-correzioni-campo-pianta.md) e [prove locali](docs/superpowers/reports/2026-12-12-correzioni-campo-pianta.md).
 
 **Situazione precedente alle correzioni.** Sul ramo locale `codex/elaborazioni-irrigazioni`, codice `f2030fe7`, esistono registri e storici individuali. Il totale attribuito alle piante non è ancora affidabile per ricostruire gli apporti ricevuti. Questa verifica integra le sezioni 8, 20 e 24. Gli esempi di flusso descritti altrove sono obiettivi quando divergono dagli esiti qui documentati.
 
 ### Come seguire un intervento
 
-| Intervento | Campo e filare | Pianta e limiti |
-| --- | --- | --- |
-| Acqua | `watering_logs` con litri, durata, metodo e riferimento spaziale. Il Quaderno legge le irrigazioni completate e anche le proprie operazioni in `notebook_operation_records`. | Dalla scheda si può inserire una quantità individuale. La sincronizzazione usa posizione, distanza, portata e pressione, anche con valori predefiniti. È una stima della distribuzione, non una misura dell’assorbimento. |
-| Concime | `fertilizer_application_logs` conserva prodotto, dose, unità, superficie, titoli e dettagli del Quaderno. | Quantità e prodotto nella scheda. Il servizio di sincronizzazione usa i pesi di un’irrigazione simulata anche per il concime. Non è dimostrata una ripartizione corretta dei singoli nutrienti per pianta. |
-| Fitosanitario | `treatment_register` registra prodotto, dose, unità, unità produttive e volumi d’acqua. | È possibile annotare un intervento sulla pianta. Una dose per ettaro non è una quantità per pianta. Il modello dei gocciolatori non dimostra l’effettiva copertura della chioma. Non presumere che ogni annotazione manuale generi un trattamento nel registro. |
-| Lavorazione | `mechanical_work_register` per data, tipo, area in m², eventuale fila, attrezzatura e note. Il percorso unificato per fila richiede area positiva. | In **Piante → dettaglio → Lavorazione** si registrano data, eventuale ora, descrizione e note. La lavorazione di fila è esclusa dalla propagazione automatica. Per una potatura puntuale selezionare la pianta. Una lavorazione del suolo non prova che si sia intervenuti sulla chioma. |
+| Intervento | Origine e utilizzo |
+|---|---|
+| Irrigazione | watering_logs conserva il volume originale. La durata da sola richiede portata e geometria. Le quote stimate non misurano l’assorbimento. |
+| Concime | fertilizer_application_logs conserva il prodotto. La scheda distingue quantità e apporti NPK. Un titolo assente resta incompleto. |
+| Fitosanitario | treatment_register conserva intervento, dose e versione. La superficie effettiva o la miscela determinano le quantità assolute. La rettifica dal Quaderno ricalcola le quote esistenti. L’annullamento le esclude. |
+| Lavorazione | mechanical_work_register conserva le lavorazioni del terreno. Quelle individuali hanno destinatari espliciti. Ogni esecuzione in blocco ha una propria chiave, riutilizzata nei tentativi della stessa operazione. |
 
-**Consultazione.** In `components/plants/PlantDetailModal.tsx` lo storico è filtrabile per acqua, concimazione, trattamenti e lavorazioni. La selezione multipla in `SmartPlantManager` prevede acqua, concime, trattamento e salute. La quantità è per pianta. La chiave degli invii multipli usa giorno, tipo, pianta e fila o selezione. Due passaggi distinti nello stesso giorno possono quindi avere la stessa chiave. Verificare che un secondo intervento legittimo non sovrascriva il primo.
+**Consultazione.** La scheda della pianta, dell’albero o della vite mostra il bilancio individuale per intervallo inclusivo. L’origine distingue stime e registrazioni dirette. La consultazione non trasforma una lavorazione del terreno in un intervento sulla chioma.
 
-**Persistenza.** `packages/storage-cloud/SupabaseStorageProvider.ts` legge `garden_plants` per orto e scrive `individual_plant_operations` con identificativo della pianta, origine, eventuale record padre e chiave di idempotenza. La lettura per pianta filtra il solo ID e richiede politiche di accesso efficaci. Verificare la separazione aziendale anche cambiando orto e profilo. Le selezioni multiple sono scritture successive. Provare recupero dopo interruzione.
+**Persistenza.** Per le quote condivise SupabaseStorageProvider legge garden_plants, orchard_trees e vineyard_vines per orto. save_plant_shares scrive in individual_plant_operations in una transazione per originale. Se il gruppo o il filare storico cambia, il reinvio non sostituisce le quote precedenti. Nessuna attribuzione retroattiva del filare.
 
-**Riuso.** `services/campaignNotebookService.ts` combina i registri di campo e le operazioni del Quaderno. Nelle sorgenti esaminate manca una lettura generale di `individual_plant_operations` nel Quaderno. Il flusso inverso non è universale. La funzione SQL `field_operation_totals` somma le unità ammesse, distingue prodotto e fila e include solo operazioni individuali senza padre, per evitare di ricontare le copie derivate. Per queste usa la fila di campo attuale della pianta. Verificare la storia dopo uno spostamento e la copertura delle file di aiuola. La dashboard previsionale mostra il numero di esecuzioni degli ultimi 15 giorni, eventuale costo delle lavorazioni e suggerimenti dalle fotografie delle piante. Il passaggio di dati alla dashboard non certifica un bilancio cumulativo per pianta o il loro impiego in ogni raccomandazione AI.
+**Riuso.** Quaderno, stampe, costi e magazzino usano l’originale. Le singole quote non diventano ulteriori registrazioni di campo. field_operation_totals include anche interventi individuali senza padre nella posizione registrata. Le previsioni interrogano questo aggregato e le osservazioni fotografiche. La prova locale usa il fornitore AI simulato.
 
 ### Anomalie storiche prima della correzione
 
@@ -107,8 +107,8 @@ Altri 23 test superati nelle suite `unifiedOperationsService`, `plantOperationLi
 
 - **Orto e pieno campo.** Gestione individuale da `/app/plants`. Serra, tunnel, aiuole, vasi, contenitori, indoor e sistemi fuori suolo sono ambienti o tecniche. Non considerarli specie aggiuntive.
 - **Frutteto.** `/app/orchard` espone il gestore piante e `TreeManager`, con storico e inserimento su albero. Le categorie sono drupacee, pomacee, agrumi, frutta a guscio, mediterranee, kiwi ed esotiche.
-- **Vigneto.** `/app/vineyard` espone il gestore piante e `VineManager`, con storico e inserimento su vite. Verificare la corrispondenza tra identificativo della vite e anagrafica delle piante, come per gli alberi.
-- **Oliveto.** `/app/olives` espone il gestore piante e legge alberi del frutteto, attività, potature, trinciatura e piani di raccolta. Sono presenti monitoraggi di maturazione e mosca. Non è stata verificata la continuità fra scheda dell’olivo, registri e bilanci per albero.
+- **Vigneto.** `/app/vineyard` espone il gestore piante e `VineManager`, con storico e inserimento su vite. La prova locale usa direttamente gli ID di vineyard_vines e orchard_trees per le quote e lo storico.
+- **Oliveto.** `/app/olives` espone il gestore piante e legge alberi del frutteto, attività, potature, trinciatura e piani di raccolta. Sono presenti monitoraggi di maturazione e mosca. Il test sul Leccino ha verificato la continuità fra ID di albero, registri e bilancio individuale sui servizi condivisi.
 
 Il catalogo aggregato in `services/plantMasterService.ts` comprende **207 schede e 198 ID distinti**. Comprende varietà e sovrapposizioni, quindi il conteggio non indica specie distinte. Gli ID ripetuti sono basilico, rosmarino, salvia, timo, origano, menta, lavanda e alchechengi. Conservare le varianti finché non siano riconciliati i riferimenti.
 
@@ -129,7 +129,7 @@ fragola di bosco, fragola elsanta, fragola albion, fragola seascape, fragola can
 
 </details>
 
-### Criteri per chiudere la verifica
+### Criteri verificati localmente
 
 1. Conservare un evento originale per intervento. Separare volume registrato, quantità calcolata, stima e quota non attribuita. Con due file il totale distribuito più il residuo deve coincidere con il totale originale, anche con arrotondamenti e piante mancanti.
 2. Distinguere prodotto, acqua vettore, titolo, dose per superficie e quantità assoluta. In assenza della base di calcolo mostrare dato insufficiente. Evitare di attribuire una quota alle piante escluse da un intervento parziale.

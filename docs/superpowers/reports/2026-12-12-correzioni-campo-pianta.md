@@ -2,7 +2,7 @@
 
 [Specifica](../specs/2026-12-12-correzioni-campo-pianta.md) · [Piano](../plans/2026-12-12-correzioni-campo-pianta.md)
 
-Stato parziale, ramo codex/elaborazioni-irrigazioni. Dati sintetici e Supabase locale. Nessuna applicazione remota della migrazione 20261212100000.
+Prima verifica intermedia, ramo codex/elaborazioni-irrigazioni. Dati sintetici e Supabase locale. Nessuna applicazione remota della migrazione 20261212100000.
 
 | Prova | Risultato osservato |
 |---|---|
@@ -14,10 +14,24 @@ Stato parziale, ramo codex/elaborazioni-irrigazioni. Dati sintetici e Supabase l
 | npm run test:release | 796 superati, 0 falliti, 0 saltati. I test mirati sovrapposti non vanno sommati. |
 | TypeScript e build | Corrette le tipizzazioni della revisione e del volume vettore. tsc --noEmit --incremental false superato. Build Next completata, 187 pagine. La modifica della durata predefinita durante la build è coperta dalla successiva suite di rilascio. |
 
-## Rischi e prossime prove
+## Verbale finale P0–P7 · 12 dicembre 2026
 
-Prima di una promozione, collaudare in browser la campagna a cavallo d’anno e la revoca di accesso nella stessa sessione. Confrontare ID e quantità con stampe, export, costi, magazzino, foto e dati riutilizzati dall’AI. Provare più prodotti dal pianificatore. Verificare che un cambio di composizione del filare tra due invii conservi i destinatari storici prima di abilitare riconciliazioni automatiche. Il test di trasferimento SQL non dimostra la propagazione automatica su alberi e viti delle anagrafiche specializzate. Le prove sulle rettifiche non dimostrano un ricalcolo automatico dalla schermata del Quaderno.
+Esito positivo su ambiente isolato. Eseguire nell’ordine le migrazioni locali 20261212100000 e 20261212110000 sui prerequisiti del Quaderno. Il secondo script crea save_plant_shares con i permessi dell’utente. Il blocco dell’originale serializza gli invii e la scrittura è atomica per singolo originale. Una rettifica del registro e il successivo ricalcolo sono due azioni separate. Se il secondo fallisce, l’originale resta valido, le vecchie quote non concorrono al saldo e il Quaderno permette di riprovare.
+
+| Fase | Risultato finale |
+|---|---|
+| P0–P1 | Cinque piante dichiarate e quattro disponibili sospendono la scrittura. Quattro confermate ricevono 20 L ciascuna. L’indicatore delle previsioni restituisce 80 L e una sola esecuzione. Il reinvio dopo sostituzione sul filare conserva gli ID e le quantità iniziali. |
+| P2–P3 | Per pomodoro, Fuji, Leccino e Sangiovese, 1 kg di fertilizzante, 0,05 kg N e 0,25 L di trattamento per pianta. Nel test del pianificatore con archivio simulato, due prodotti su due piante danno rispettivamente 0,5 kg e 0,42 L a testa. La miscela è 420 L e l’acqua 410 L. Ripetere il secondo prodotto lascia quattro quote. |
+| P4–P5 | Due lavorazioni individuali nello stesso giorno più un reinvio restano due per ciascuna pianta. Storico SQL invariato dopo spostamento. Il componente React in Chromium distingue stime e registrazioni, segnala dati incompleti, esclude padre e duplicati e filtra l’annata attraverso Capodanno. |
+| P6 | Dal pianificatore al Quaderno, la rettifica nel browser da 1,25 a 1,5 kg/ha su 4000 m² porta la quota da 0,5 a 0,6 kg. Confermati ID, revisione, PDF e JSON. Il ricalcolo manuale conserva l’ID. Il costo compare una volta e varia di 1,80 € con i parametri standard. La stima economica usa i coefficienti esistenti, senza validazione dei prezzi reali. Lo scarico iniziale lascia 9,5 kg su 10. La rettifica non genera un altro movimento né rettifica fisicamente il magazzino. Foto private, confronto, ZIP, integrità e analisi con fornitore simulato superati. |
+| P7 | Due account sintetici, nuova sessione, revoca nella sessione attiva e ripristino, accesso incrociato negato. Un destinatario inesistente annulla anche la quota valida della stessa transazione. Verificati semina e raccolta a cavallo di Capodanno, DDT annuali, esportazioni regionali e standard, ZIP, costi e statistiche. Importazione doppia con cicli 0 → 2 → 2. Raccolta 12 kg, DDT 5 kg, residuo 7 kg dopo il reinvio. |
+
+### Riproduzione
+
+- Sullo stack di prova con i due utenti sintetici, eseguire con tsx scripts/test-field-to-plant-local.mjs e con psql ON_ERROR_STOP il file __tests__/precision-hub/fieldToPlant.sql. Il primo crea dati sintetici con ID casuali, il secondo termina con rollback. Le segnalazioni di censimento e cambio dei destinatari sono attese nei test negativi.
+- Con app compilata su 127.0.0.1 porta 54830 e Supabase locale porta 54541, eseguire con Node gli script test-notebook-treatment-sheets.mjs, test-notebook-campaign.mjs, test-notebook-operation-flows.mjs, test-private-photos.mjs e test-plant-balance-browser.mjs nella cartella scripts. Tutti superati. Nel primo test il selettore del motivo inizialmente ambiguo è stato circoscritto al modulo di rettifica.
+- npm run test:release ha superato 797 test con zero errori e zero esclusioni. Build Next completata con 187 pagine. Controllo TypeScript superato. I test delle quattro colture esercitano i servizi e Supabase. Il test della scheda monta il componente reale con dati sintetici. Le prove non costituiscono una verifica del database remoto o di un fornitore AI esterno.
 
 ## Ripristino locale
 
-Fermare la sincronizzazione e salvare una copia del database di prova. Ripristinare il codice 587f95c6 su una copia isolata con lo schema precedente. Conservare separatamente i nuovi riferimenti di filare e le quote. Confrontare ID, quantità e versioni per azienda e padre prima di riattivare le scritture. Evitare di rilanciare in massa il vecchio algoritmo. Nessuna riscrittura dello storico in questo intervento.
+Per annullare solo il secondo blocco, tornare ad a1d70274 su copia isolata e rimuovere dalla copia la funzione public.save_plant_shares(uuid,text,uuid,jsonb) dopo aver fermato i client aggiornati. Per il ripristino integrale fermare la sincronizzazione e salvare una copia del database di prova. Ripristinare il codice 587f95c6 su una copia isolata con lo schema precedente. Conservare separatamente i nuovi riferimenti di filare e le quote. Confrontare ID, quantità e versioni per azienda e padre prima di riattivare le scritture. Evitare di rilanciare in massa il vecchio algoritmo. Nessuna riscrittura dello storico in questo intervento.

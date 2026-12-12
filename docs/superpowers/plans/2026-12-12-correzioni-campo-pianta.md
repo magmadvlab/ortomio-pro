@@ -2,9 +2,9 @@
 
 [Specifica](../specs/2026-12-12-correzioni-campo-pianta.md) · Baseline locale 587f95c6
 
-Per ogni fase conservare una prova del difetto, correggere la causa, ripetere test mirati e regressioni e aggiornare lo stato. I casi non ancora riprodotti sono verifiche aperte.
+Per ogni fase conservare una prova del difetto, correggere la causa, ripetere test mirati e regressioni e aggiornare lo stato. Gli esiti sono raccolti nel verbale collegato.
 
-| Fase | Modifica prevista | Prova di uscita |
+| Fase | Intervento | Prova di uscita |
 |---|---|---|
 | P0 | Verificare in plantRowSyncService la selezione di zona, campo e fila. Isolare i destinatari prima dei calcoli. | Una fila estranea non riceve quote. Nessuna scrittura su selezione ambigua. |
 | P1 | Correggere il ciclo per fila e la precedenza della durata. Verificare anche la creazione dei registri in unifiedOperationsService. | 100 L su due file restano 100 con o senza durata. Verificare residui e arrotondamento su tre piante. |
@@ -19,10 +19,6 @@ Per ogni fase conservare una prova del difetto, correggere la causa, ripetere te
 
 Lavorare solo in locale. In caso di regressione sospendere la propagazione, conservare originali e collegamenti e ripristinare il codice precedente in ambiente isolato. Confrontare gli ID e le quantità prima di qualsiasi riconciliazione. Nessun merge o deploy.
 
-## Avanzamento locale
+## Chiusura locale · 12 dicembre 2026
 
-[Verbale e prove da completare](../reports/2026-12-12-correzioni-campo-pianta.md)
-
-- P0–P2. Ripartizione, precedenza dei litri e titoli coperti dai test mirati. Verificare ancora il censimento parziale di una fila popolata.
-- P3–P5. Corretti i percorsi di selezione e conversione, le ripetizioni in blocco e il filare storico. Restano le prove del pianificatore con più prodotti e del reinvio dopo un cambio dei destinatari.
-- P6–P7. Bilancio e rettifiche verificati sui servizi. Superati i test SQL di spostamento e isolamento. Aperto il collaudo completo dei consumatori e delle schermate.
+P0–P7 completate sul ramo di lavoro. Il [verbale finale](../reports/2026-12-12-correzioni-campo-pianta.md) riporta i risultati, i limiti delle prove e il ripristino. Le verifiche sui dati riutilizzati nella coltura successiva e nella stagione seguente costituiscono un intervento separato.

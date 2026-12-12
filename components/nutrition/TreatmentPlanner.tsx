@@ -262,6 +262,7 @@ export default function TreatmentPlanner({
         if (saved) {
           const missing = [...missingTreatmentFields(saved), ...missingQdcaFields(saved)]
           setConfirmation(['Trattamento registrato nel quaderno.', ...(saved.register_warnings ?? []),
+            result.errors?.length ? 'Quote individuali incomplete. Verifica il censimento e le dosi nel Quaderno.' : '',
             missing.length ? 'Dati mancanti · ' + missing.join(', ') : ''].filter(Boolean).join(' '))
         }
       }

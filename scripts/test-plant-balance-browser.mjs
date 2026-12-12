@@ -1,0 +1,39 @@
+import {build} from 'esbuild'
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+
+// Mount the actual client component with a parent, duplicate, estimates and a manual operation.
+const [script]=(await build({bundle:true,write:false,jsx:'automatic',platform:'browser',stdin:{
+  resolveDir:process.cwd(),loader:'tsx',contents:`
+    import {createRoot} from 'react-dom/client'
+    import {PlantBalance} from './components/plants/PlantBalance'
+    const a={id:'a',operationType:'watering',operationDate:'2025-12-31',quantity:20,unit:'L',sourceType:'orchestrator_sync'}
+    createRoot(document.body).render(<PlantBalance entries={[
+      a,a,{...a,id:'parent',isFieldRowOperation:true,quantity:80},
+      {...a,id:'b',operationDate:'2026-01-01',quantity:5,sourceType:'manual'},
+      {...a,id:'c',operationType:'work'},
+      {...a,id:'d',operationType:'treatment',quantity:undefined}
+    ]}/>)
+  `
+}})).outputFiles
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
+try{
+  const page=await browser.newPage()
+  await page.route('**/*',route=>route.abort())
+  await page.addScriptTag({content:script.text})
+  await page.locator('summary').click({timeout:4000})
+  const content=()=>page.locator('details').innerText()
+  assert.match(await content(),/Stima · 20 L/)
+  assert.match(await content(),/Registrata · 5 L/)
+  assert.doesNotMatch(await content(),/80 L/)
+  assert.match(await content(),/Lavorazioni individuali · 1/)
+  assert.match(await content(),/dati incompleti · 1/)
+  await page.getByLabel('Dal',{exact:true}).fill('2026-01-01')
+  assert.doesNotMatch(await content(),/20 L/)
+  assert.match(await content(),/Registrata · 5 L/)
+  await page.getByLabel('Dal',{exact:true}).fill('2025-11-01')
+  await page.getByLabel('Al',{exact:true}).fill('2026-10-31')
+  assert.match(await content(),/Stima · 20 L/)
+  assert.match(await content(),/Registrata · 5 L/)
+  console.log('PASS bilancio pianta nel browser, filtri, stime, dati mancanti, doppioni e lavorazioni')
+}finally{await browser.close()}

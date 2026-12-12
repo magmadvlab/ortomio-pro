@@ -19,12 +19,15 @@ await ok(admin.from('gardens').insert({id:garden,user_id:owner,name:'Prova sched
 await ok(admin.from('farm_parcels').insert({id:plot,garden_id:garden,farm_id:owner,name:'Campo schede',area_ha:1,source:'manual'}))
 
 
+const field=randomUUID(),plant=randomUUID()
+await ok(admin.from('field_rows').insert({id:field,garden_id:garden,name:'Filare prova',row_number:1,length_meters:10}))
+await ok(admin.from('garden_plants').insert({id:plant,garden_id:garden,plant_code:'P1',plant_name:'Pomodoro',position_in_row:1,field_row_id:field}))
 const product=randomUUID(),plan=randomUUID(),stock=randomUUID()
 const name='Prodotto prova A'
 await ok(admin.from('treatment_products').insert({id:product,garden_id:garden,name,treatment_type:'fungicide',active_ingredient:'Campione',
   concentration:1,concentration_unit:'percentage',recommended_dosage:9,dosage_unit:'kg_per_ha',application_method:'spray',registration_number:'TEST001',requires_license:false}))
 await ok(admin.from('phyto_inventory').insert({id:stock,garden_id:garden,user_id:owner,product_name:name,quantity:10,quantity_unit:'kg',registration_number:'TEST001',lot_code:'LOTTO-A'}))
-await ok(admin.from('nutrition_treatments').insert({id:plan,garden_id:garden,operator_id:owner,operator_name:'Operatore di prova',product_type:'treatment',
+await ok(admin.from('nutrition_treatments').insert({id:plan,garden_id:garden,field_row_id:field,operator_id:owner,operator_name:'Operatore di prova',product_type:'treatment',
   product_id:product,product_name:name,treatment_type:'pest_control',production_unit_ids:[plot],inventory_id:stock,status:'planned',
   dosage:1.25,dosage_unit:'kg_per_ha',application_method:'spray',scheduled_date:'2025-03-01',application_time:'10:00',
   eppo_code:'LYPES',target_pest:'Avversità di prova',actual_coverage:4000,mixture_liters:420,
@@ -74,7 +77,50 @@ try{
   await open()
   await checkSheets(page,[...values,['Lotto prodotto','LOTTO-A']],'Registro trattamenti')
   assert.equal((await records()).length,1)
-  await ok(db.rpc('revise_notebook_treatment',{p_id:record.id,p_patch:{dosage:1.5,total_water_hl:0},p_reason:'Rettifica di prova',p_void:false,p_expected_revision:record.revision_no}))
+  const shares=()=>ok(db.from('individual_plant_operations').select('id,quantity,unit').eq('parent_operation_id',record.id))
+  async function checkExport(dose,revision) {
+    const url=app.origin+'/api/export/json?'+new URLSearchParams({dataset:'campaign_notebook',garden_id:garden,from:'2025-01-01',to:'2025-12-31'})
+    const response=await ctx.request.get(url)
+    assert.equal(response.status(),200)
+    const {rows}=await response.json()
+    const matches=rows.filter(r=>r.sourceId===record.id)
+    assert.equal(matches.length,1)
+    assert.equal(matches[0].dose,dose)
+    assert.equal(Number(matches[0].revision),revision)
+    assert.equal(rows.filter(r=>r.sourceTable==='individual_plant_operations').length,0)
+    assert.equal((await ok(db.from('phyto_inventory').select('quantity').eq('id',stock)))[0].quantity,9.5)
+  }
+  async function treatmentCost(){
+    const costs=await ctx.newPage()
+    try {
+      await costs.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year:'2025',tab:'Elaborazioni',detail:'costi'}))
+      const item=costs.locator('li').filter({hasText:'Trattamento · '+name})
+      await item.first().waitFor({timeout:15000})
+      assert.equal(await item.count(),1)
+      const value=(await item.innerText()).match(/([0-9]+,[0-9]{2})\s*€/)
+      assert.ok(value,await item.innerText())
+      return Number(value[1].replace(',','.'))
+    } finally {await costs.close()}
+  }
+  await checkExport(1.25,0)
+  const originalCost=await treatmentCost()
+  const initial=await shares()
+  assert.equal(initial.length,1)
+  assert.equal(initial[0].quantity,0.5)
+  await page.getByRole('button',{name:'Rettifica',exact:true}).first().click()
+  await page.locator('input[name=dosage]').fill('1.5')
+  await page.locator('input[name=total_water_hl]').fill('0')
+  await page.locator('input[name=reason][maxlength="1000"]').fill('Rettifica di prova')
+  await page.getByRole('button',{name:'Salva rettifica'}).click()
+  await page.locator('input[name=reason][maxlength="1000"]').waitFor({state:'hidden',timeout:10000})
+  assert.deepEqual(await shares(),[{...initial[0],quantity:0.6}])
+  await checkExport(1.5,1)
+  const revisedCost=await treatmentCost()
+  assert.ok(revisedCost>originalCost,JSON.stringify({originalCost,revisedCost}))
+  console.log('PASS stessi ID in export, quota aggiornata, giacenza invariata, costo singolo',originalCost,revisedCost)
+  await page.getByRole('button',{name:'Ricalcola quote esistenti'}).first().click()
+  await page.getByText('Quote aggiornate per una pianta.').first().waitFor({timeout:8000})
+  assert.deepEqual(await shares(),[{...initial[0],quantity:0.6}])
   await open()
   await checkSheets(page,values.map(([k,v])=>[k,k==='Dose'?'1,5 kg/ha':k==='Acqua totale'?'0 hL':k==='Quantità di prodotto calcolata'?'0,6 kg':v]),'Revisione 1')
   const register=await ctx.request.get(app.origin+'/api/export/pdf?'+new URLSearchParams({dataset:'phyto_register_eu',garden_id:garden}))
