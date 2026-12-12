@@ -56,3 +56,13 @@ for(const type of ['watering','fertilizer','treatment']){
 assert.deepEqual(rejected,['watering','fertilizer','treatment'])
 assert.deepEqual(prior.mainIssues,empty.mainIssues)
 assert.deepEqual(treated.mainIssues,empty.mainIssues)
+const fresh=await check([{type:'irrigation',date:ago(0),completed:true}])
+assert.ok(!fresh.mainIssues.includes('Irrigazione non recente'))
+assert.ok(fresh.mainIssues.includes('Fertilizzazione non recente'))
+for(const op of [
+  {type:'irrigation',date:ago(0),completed:false},
+  {type:'irrigation',date:ago(-2),completed:true},
+  {type:'fertilization',application_date:ago(0),status:'planned'},
+  {type:'fertilization',application_date:ago(0),voided_at:ago(0)}
+])assert.deepEqual((await check([op])).mainIssues,empty.mainIssues)
+console.log('PASS cambio di una sola evidenza, bozze, interventi futuri e annullati')
