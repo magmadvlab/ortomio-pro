@@ -202,3 +202,5 @@ Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwr
 Da bbbe76db. NotebookRain e save_plot_rain per le serie per particella, notebook_stock_detail e reconcileStock per la quadratura, check_lot_evidence per le nuove dichiarazioni, notebookTechnicalReview per NPK e allegati, notebookProfileChecks per i profili. Vedere il [verbale delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
 
 NotebookAdvanced carica i modelli aziendali mediante company_notebook_models e le fonti regionali da notebookRegions.json. reusableTemplate prepara la versione per il salvataggio separando le prove della singola verifica.
+
+NotebookTechnicalReview legge i piani grafici dell’orto selezionato. identifyZone e zoneRelation verificano il perimetro rispetto all’estratto fornito. Il risultato confluisce nelle note del bilancio reflui e nel CSV.

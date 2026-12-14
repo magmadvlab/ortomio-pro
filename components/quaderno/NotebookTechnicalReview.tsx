@@ -1,4 +1,5 @@
 'use client'
+import {identifyZone} from '@/services/notebookVulnerableZones'
 import sources from '@/data/notebookSources.json'
 import {useRef,useState} from 'react'
 import {planPages} from '@/services/cultivationPlan'
@@ -12,6 +13,8 @@ import {catalogNumber} from '@/services/ministryCatalog'
 export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitrates}:{garden:string;entries:NotebookEntry[];period:CampaignPeriod;parcel:string;logs:NotebookData['fertilizer_application_logs'];nitrates:boolean}){
   const [results,setResults]=useState<Review[]>()
   const [error,setError]=useState('')
+  const mapFile=useRef<HTMLInputElement>(null)
+  const technicalFile=useRef<HTMLInputElement>(null)
   const attempt=useRef(0)
   function template(){
     const dates={fonte:'',dal:'',al:''}
@@ -20,7 +23,7 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
       numero:catalogNumber(String(e.details.registration_number??'')),coltura:e.crop,avversita:e.details.target_pest??'',
       unita:'',ammesso:null,bio:null,minHa:null,maxHa:null,maxAnnoHa:null,passaggiAnno:null,giorni:null,rameGrammiPerUnita:null,etichetta:'',sds:null})))
     const concimi=unique(entries.flatMap(e=>e.fertilization?.products.map(p=>({...dates,idProdotto:p.inventoryId,bio:null}))??[]))
-    const piani=unique(entries.filter(e=>e.kind==='Concimazione'&&e.parcelId).map(e=>({...dates,appezzamento:e.parcelId,zona:'',npk:{N:null,P:null,K:null},pianoNRefluiHa:null,limiteNRefluiHa:null})))
+    const piani=unique(entries.filter(e=>e.kind==='Concimazione'&&e.parcelId).map(e=>({...dates,appezzamento:e.parcelId,regione:'',zona:'',npk:{N:null,P:null,K:null},pianoNRefluiHa:null,limiteNRefluiHa:null})))
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify({orto:garden,storicoDal:null,fitosanitari,concimi,piani},null,2)],{type:'application/json'}))
     a.download='fonti-quaderno.json'
@@ -35,7 +38,13 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
       {sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="block underline">{s.title}</a>)}
     </details>
     <button className="underline" onClick={template}>Scarica modello JSON</button>
-    <label className="block">Carica fonti verificate<input className="block max-w-full" type="file" accept=".json" onChange={async e=>{
+    {nitrates&&parcel&&<label className="block">Cartografia nitrati facoltativa · prima del file tecnico
+      <input ref={mapFile} className="block max-w-full" type="file" accept=".geojson,.json" onChange={()=>{
+        attempt.current++;setResults(undefined);setError('');if(technicalFile.current)technicalFile.current.value=''
+      }}/>
+      Usa un estratto GeoJSON WGS84 con zona ZVN o NON_ZVN. Consulta il manuale per i metadati.
+    </label>}
+    <label className="block">Carica fonti verificate<input ref={technicalFile} className="block max-w-full" type="file" accept=".json" onChange={async e=>{
       const id=++attempt.current
       const file=e.target.files?.[0]
       setResults(undefined);setError('')
@@ -45,6 +54,16 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
         const raw=await file.text()
         if(id!==attempt.current)return
         const input=parseTechnicalFile(JSON.parse(raw),garden)
+        const map=mapFile.current?.files?.[0]
+        let location
+        if(map&&parcel&&nitrates){
+          if(map.size>4000000)throw Error('Cartografia troppo grande. Ritaglia un estratto locale.')
+          const db=planClient()
+          const plans=await planPages<{graphic_rows:unknown}>(offset=>db.from('notebook_crop_plan_imports')
+            .select('graphic_rows').eq('garden_id',garden).not('graphic_rows','is',null).order('id').range(offset,offset+99))
+          location=identifyZone(JSON.parse(await map.text()),plans.map(p=>p.graphic_rows),parcel,period)
+          if(id!==attempt.current)return
+        }
         let docs:TechnicalDoc[]|undefined
         try{
           const db=planClient()
@@ -52,7 +71,7 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
             .select('id,category,valid_from,valid_until,reference,notebook_document_links(target_table,target_id)')
             .eq('garden_id',garden).in('category',['Etichetta','Scheda di sicurezza (SDS)']).order('id').range(offset,offset+99))
         }catch{if(id===attempt.current)setError('Fascicolo non disponibile. Confronto limitato al file caricato.')}
-        if(id===attempt.current)setResults(technicalReview(entries,input,period,parcel,logs,nitrates,docs))
+        if(id===attempt.current)setResults(technicalReview(entries,input,period,parcel,logs,nitrates,docs,location))
       }catch(err){if(id===attempt.current)setError(err instanceof Error?err.message:'File non leggibile')}
     }}/></label>
     {error&&<p role="alert">{error}</p>}

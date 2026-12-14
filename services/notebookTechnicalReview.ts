@@ -1,3 +1,4 @@
+import type {ZoneEvidence} from './notebookVulnerableZones'
 import {measuredAreas} from './notebookAreaReport'
 import {nutrientMasses} from './notebookNutrients'
 import {z} from 'zod'
@@ -19,7 +20,7 @@ const rule=z.strictObject({...dates,numero:text,coltura:text,avversita:text,unit
   giorni:z.number().int().nonnegative().nullable(),rameGrammiPerUnita:z.number().nonnegative().nullable(),
   etichetta:text,sds:text.nullable(),
 }).refine(r=>dated(r)&&r.minHa<=r.maxHa)
-const plan=z.strictObject({...dates,npk:z.strictObject({N:z.number().nonnegative(),P:z.number().nonnegative(),K:z.number().nonnegative()}).optional(),appezzamento:text,zona:text,pianoNRefluiHa:z.number().nonnegative().nullable(),limiteNRefluiHa:z.number().nonnegative().nullable()}).refine(dated)
+const plan=z.strictObject({...dates,regione:z.string().trim().max(200).optional(),npk:z.strictObject({N:z.number().nonnegative(),P:z.number().nonnegative(),K:z.number().nonnegative()}).optional(),appezzamento:text,zona:text,pianoNRefluiHa:z.number().nonnegative().nullable(),limiteNRefluiHa:z.number().nonnegative().nullable()}).refine(dated)
 const input=z.strictObject({
   orto:text,storicoDal:z.iso.date().nullable(),
   fitosanitari:z.array(rule).max(2000),
@@ -59,7 +60,7 @@ export function applicationDocs(docs:TechnicalDoc[],entry:NotebookEntry,label:st
  })
 }
 export type Review={documents?:ReturnType<typeof applicationDocs>;event:string;date:string;plot:string;title:string;notes:string[]}
-export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,period:CampaignPeriod,parcel='',logs:NotebookData['fertilizer_application_logs']=[],nitrates=true,docs?:TechnicalDoc[]){
+export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,period:CampaignPeriod,parcel='',logs:NotebookData['fertilizer_application_logs']=[],nitrates=true,docs?:TechnicalDoc[],location?:ZoneEvidence){
   const active=new Map<string,NotebookEntry>()
   for(const entry of entries)if(!entry.details.voided_at)active.set(JSON.stringify([entry.sourceTable,entry.sourceId,entry.kind]),entry)
   const treatments=[...active.values()].filter(e=>e.kind==='Trattamento')
@@ -154,7 +155,11 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
     const p=unique(file.piani.filter(r=>r.appezzamento===plot.id&&valid(period.from,r)&&valid(period.to,r)))
     const kg=plot.kgPerHa
     const notes=[kg===null?'Azoto non determinabile':display(kg)+' kg N/ha da reflui']
-    if(!p||p.pianoNRefluiHa===null||p.limiteNRefluiHa===null)notes.push('Piano o zona non verificabili')
+    if(location)notes.push(location.note)
+    else notes.push('Zona dichiarata, senza verifica geografica')
+    if(location&&(!parcel||plot.id!==parcel||!location.zone||location.zone!==p?.zona||location.region!==p?.regione))
+      notes.push('Vincolo territoriale non verificato · confronto sospeso')
+    else if(!p||p.pianoNRefluiHa===null||p.limiteNRefluiHa===null)notes.push('Piano o zona non verificabili')
     else if(kg!==null)notes.push(p.zona+' · '+p.fonte,'Residuo piano '+display(p.pianoNRefluiHa-kg)+' kg N/ha',
       kg>p.limiteNRefluiHa?'Limite della fonte superato':'Entro il limite indicato nella fonte')
     output.push({event:'N/'+plot.id,date:period.to,plot:plot.name,title:'Bilancio reflui',notes})

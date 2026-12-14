@@ -218,3 +218,27 @@ test('Modelli territoriali senza misure o prove della singola particella',()=>{
   assert.throws(()=>reusableTemplate(raw,region,'Vite',2027,'Produzione integrata'))
  }
 })
+
+
+import {identifyZone} from '../../services/notebookVulnerableZones'
+test('ZVN · intersezione reale, confini, fori, annata e bilancio prudente',()=>{
+ const box=(a:number,b:number)=>[[a,a],[b,a],[b,b],[a,b],[a,a]]
+ const row={parcel:'A',start:period.from,end:period.to,geometry:{type:'Polygon',coordinates:[box(2,4)]}}
+ const feature={type:'Feature',properties:{zona:'ZVN'},geometry:{type:'Polygon',coordinates:[box(1,6)]}}
+ const map={type:'FeatureCollection',regione:'Veneto',versione:'test',fonte:'https://example.invalid/test',dal:period.from,al:period.to,features:[feature]}
+ const read=(raw:unknown)=>identifyZone(raw,[[row,row]],'A',period)
+ assert.equal(read(map).zone,'ZVN')
+ assert.equal(read({...map,features:[{...feature,properties:{zona:'NON_ZVN'},geometry:{type:'MultiPolygon',coordinates:[[box(1,6)]]}}]}).zone,'NON_ZVN')
+ for(const coordinates of [[box(5,7)],[box(3,5)],[box(4,6)],[box(1,6),box(1.5,5)],[box(1,6),box(2.2,3)]]){
+   assert.equal(read({...map,features:[{...feature,geometry:{type:'Polygon',coordinates}}]}).zone,undefined)
+ }
+ assert.equal(read({...map,al:'2026-03-01'}).zone,undefined)
+ assert.equal(read({...map,features:[feature,feature]}).zone,undefined)
+ assert.equal(identifyZone(map,[[row]],'B',period).zone,undefined)
+ assert.throws(()=>read({...map,crs:'EPSG:3857'}))
+ const entry:NotebookEntry={kind:'Concimazione',date:'2026-03-01',sourceTable:'fertilizer_application_logs',sourceId:'one',parcelId:'A',parcel:'Campo',crop:'',warnings:[],title:'Concimazione',details:{fertilizer_type:'manure',dosage:100,dosage_unit:'kg',nitrogen_n:5,area_applied:1000}}
+ const review=(regione:string)=>technicalReview([entry],{...rules,piani:[{regione,appezzamento:'A',zona:'ZVN',fonte:'test',dal:period.from,al:period.to,pianoNRefluiHa:60,limiteNRefluiHa:55}]},period,'A',[],true,[],read(map)).at(-1)?.notes.join(' ')??''
+ assert.match(review('Veneto'),/Residuo piano 10/)
+ assert.match(review('Puglia'),/confronto sospeso/)
+ assert.doesNotMatch(review('Puglia'),/Entro il limite/)
+})

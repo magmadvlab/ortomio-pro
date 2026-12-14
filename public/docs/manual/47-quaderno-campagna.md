@@ -311,3 +311,9 @@ In **Magazzini** esporta i prospetti e confronta i movimenti per prodotto e unit
 5. Seleziona un appezzamento e richiama la versione dai **Modelli della mia azienda**. Completa riferimenti documentali e misure per la verifica attuale, quindi scarica il CSV. Questi dati specifici non sono copiati nel modello condiviso. Cambiare profilo, territorio o versione rigenera il testo. Conserva prima eventuali bozze.
 
 La selezione del territorio è manuale. Un collegamento regionale può rimandare a una parte del disciplinare, a un atto o a un elenco di aggiornamenti. Non rappresenta l’approvazione automatica delle tecniche aziendali.
+
+## Incrocio geografico dei vincoli sui nitrati
+
+Con controlli nitrati attivi e una particella selezionata, importa prima il piano grafico della campagna. Nel confronto tecnico scegli la cartografia prima delle fonti aziendali. Usa un estratto ufficiale locale GeoJSON WGS84 di massimo 4 MB, 500 elementi, 1500 vertici per poligono e 12000 complessivi, senza alterare i confini. Nel livello FeatureCollection indica regione come nel selettore, fonte HTTPS, versione e date dal e al in formato AAAA-MM-GG. Ogni Feature Polygon o MultiPolygon deve avere properties.zona pari a ZVN o NON_ZVN esplicitamente documentata. Riporta gli stessi regione e zona nel piano tecnico. Conserva la versione originale della fonte.
+
+Il confronto usa le geometrie del piano importato per la particella e il periodo. Se il terreno tocca un confine, è diviso in più geometrie, ricade in più classificazioni o manca copertura, il calcolo dei kg rimane visibile ma il giudizio territoriale viene sospeso. Senza estratto la zona resta dichiarata. Il sistema non autentica la cartografia né presume che il territorio fuori da un poligono sia esente.

@@ -3201,3 +3201,5 @@ Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configur
 La migrazione 20261214160000 aggiunge piogge per particella, dettaglio magazzino e requisiti delle nuove dichiarazioni di origine. I dati tecnici e meteorologici rimangono distinti dalle attestazioni ufficiali. [Riscontro delle 18 voci](docs/superpowers/reports/2026-12-14-quaderno-18.md).
 
 La migrazione 20261214170000 aggiunge i modelli per azienda, titolare, campagna, territorio, profilo, coltura e versione. La RPC company_notebook_models applica i controlli del fascicolo avanzato e scarta misure e riferimenti specifici. Le fonti territoriali sono in data/notebookRegions.json.
+
+[Piano delle 11 verifiche residue](docs/superpowers/plans/2026-12-14-quaderno-11.md). Il riscontro ZVN confronta la geometria del piano con un estratto territoriale datato fornito dall’operatore. Nessun caricamento del file sul server.

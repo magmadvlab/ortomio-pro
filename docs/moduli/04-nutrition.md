@@ -38,3 +38,5 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 Versione locale su 4342f974. Prospetti, azoto e fonti datate. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
 
 14 dicembre 2026 · base bbbe76db, prova locale superata per bilancio NPK e quadratura. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
+
+14 dicembre 2026 · base 16d2e7cd, test locale notebookTechnicalReview superato per incrocio ZVN, periodo e sospensione del confronto in caso di incertezza.
