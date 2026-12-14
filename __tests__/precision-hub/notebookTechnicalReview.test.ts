@@ -365,3 +365,41 @@ test('AGEA 78/2026 · 20 codici, due superfici, soglie, allegati e PDF',async()=
  result.m.versione='2027'
  assert.throws(report)
 })
+
+import {registerEdition,compareRegisters,blankSheets} from '../../services/notebookRegisterComparison'
+for(const [profile,year] of [['Misura 214',2021],['Misura 10',2022],['BIO',2026]] as const){
+ test(profile+' · confronto campi del registro e fonte pertinente',()=>{
+   const region='Emilia-Romagna'
+   const plot='11111111-1111-4111-8111-111111111111'
+   const spec=registerEdition(profile,region,year)!
+   const {sections,proof,...template}=spec
+   const raw=JSON.stringify({...template,profilo:profile,regione:region,coltura:'B',campagna:year,
+     requisiti:[{voce:proof,categoria:'Altra prova',riferimento:'P'}]})
+   const result=reviewDossier(raw,[{title:'a',category:'Altra prova',id:'valid',reference:'P',targets:['farm_parcels/'+plot],links:1,
+     from:spec.dal,until:spec.al}],year,spec.al,region,'B',plot)
+   const date=year+'-03-01'
+   const e={...event(date),parcelId:plot}
+   const sheets=blankSheets(spec)
+   const name=profile==='BIO'?'Colturale':'Trattamenti'
+   sheets[name][0]={...sheets[name][0],data:date,quantità:'0.3',unità:'kg'}
+   const run=()=>compareRegisters(result,JSON.stringify(sheets),[e,e,{...e,sourceId:'altro',parcelId:'q'}],'g',plot,spec.al)
+   const rows=run()
+   assert.ok(rows.some(r=>r.includes('Valore o unità diversi')&&r.includes('0.2')))
+   assert.equal(rows.filter(r=>r.includes('Trattamento')).length,1)
+   const csv=ledgerCsv(rows)
+   for(const s of Object.keys(sections))assert.ok(csv.includes(s),s)
+   if(profile==='BIO'){
+     for(const field of ['quantitàBio','quantitàConvenzionale','partitaIvaOCF','documentoFiscale','quantitàVenduta','produzioneQ','are'])assert.ok(csv.includes(field))
+     assert.ok(!rows.some(r=>r.includes('Vendite')&&r.includes('Trattamento')))
+   }else assert.equal(registerEdition(profile,'Lazio',year),undefined)
+   assert.equal(registerEdition(profile,region,year+1),undefined)
+   sheets[name].push(sheets[name][0])
+   assert.throws(run)
+   sheets[name].pop()
+   sheets[name][0].data='2010-01-01'
+   assert.throws(run)
+   sheets[name][0].data=date
+   result.checks[0].esito='Periodo non verificato'
+   assert.throws(run)
+ })
+}
