@@ -51,3 +51,5 @@ Versione locale su 4342f974. CSV, QR privato e documenti delle partite. Consulta
 14 dicembre 2026 · base df913560. ID 31 e 35, confronto locale con schede Emilia-Romagna 2021 e 2022 e tre modelli CCPB scelti esplicitamente. 31/31 prove mirate superate. Verifica documentale separata dalla convalida dell’organismo.
 
 14 dicembre 2026 · base 91d79cdc. Per 31 e 35 controllati date della prova ed eventi multipli. Prove sul periodo e sulle ambiguità in notebookTechnicalReview.
+
+14 dicembre 2026 · build locale 1bbfcd16, Chrome e Supabase isolato. Superati il nuovo accesso, la revoca a pagina aperta, l’isolamento fra due utenti e il controllo del contenuto di 13 file. Le RPC del fascicolo e dei modelli usano il database locale. Dati sintetici, meteo simulato. [Verbale](../superpowers/reports/2026-12-14-quaderno-35.md).

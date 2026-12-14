@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 import {randomUUID} from 'node:crypto'
 import {createClient} from '@supabase/supabase-js'
@@ -6,6 +7,7 @@ import {createClient} from '@supabase/supabase-js'
 const api=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
 const app=new URL(process.env.NOTEBOOK_TEST_ORIGIN??'http://127.0.0.1:54830')
 for(const url of [api,app])assert.equal(url.hostname,'127.0.0.1')
+assert.equal(api.origin,'http://127.0.0.1:54541')
 const db=createClient(api.origin,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 const admin=createClient(api.origin,process.env.SUPABASE_SERVICE_ROLE_KEY)
 const owner='00000000-0000-4000-8000-000000000001'
@@ -18,12 +20,19 @@ await ok(admin.from('farm_parcels').insert({id:plot,garden_id:garden,farm_id:own
 const field=randomUUID(),water=randomUUID()
 await ok(admin.from('field_rows').insert({id:field,garden_id:garden,name:'Filare',row_number:1,length_meters:30}))
 await ok(admin.from('watering_logs').insert({id:water,garden_id:garden,field_row_id:field,method:'Manual',date:'2025-03-16',watered_at:'2025-03-16T07:00:00Z',completed:true,duration_minutes:30,liters_applied:90}))
+async function verifyDownload(file,...terms){
+  const pdf=file.suggestedFilename().endsWith('.pdf')
+  const content=await readFile(await file.path(),pdf?'latin1':'utf8')
+  if(pdf)assert.ok(content.startsWith('%PDF-'))
+  for(const term of [garden,plot,...terms])assert.ok(content.includes(term),'Campo assente in '+file.suggestedFilename()+': '+term)
+}
+let actor
 const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
 try{
   const ctx=await browser.newContext({serviceWorkers:'block'})
   await ctx.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
   await ctx.addCookies([{name:'sb-access-token',value:auth.session.access_token,url:app.origin}])
-  await ctx.addInitScript(s=>localStorage.setItem('sb-127-auth-token',JSON.stringify(s)),auth.session)
+  await ctx.addInitScript(s=>{if(!localStorage.getItem('sb-127-auth-token'))localStorage.setItem('sb-127-auth-token',JSON.stringify(s))},auth.session)
   const page=await ctx.newPage()
   page.setDefaultTimeout(10000)
   const open=(tab,detail='')=>page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year:'2025',tab,detail}))
@@ -49,13 +58,31 @@ try{
   }
   await page.getByText('5 mm (2/30)').waitFor()
   console.log('PASS meteo simulato, archivio distinto da previsione e ripetizione')
-  await page.route('**/rest/v1/rpc/notebook_advanced_dossier*',r=>r.fulfill({headers:{'Access-Control-Allow-Origin':app.origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, content-profile, prefer','Access-Control-Allow-Methods':'POST, OPTIONS'},json:[]}))
-  const catalog=[]
-  await page.route('**/rest/v1/rpc/company_notebook_models*',r=>{
-    const model=r.request().postDataJSON()?.p_model
-    if(model)catalog.push({id:randomUUID(),model})
-    return r.fulfill({headers:{'Access-Control-Allow-Origin':app.origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, content-profile, prefer','Access-Control-Allow-Methods':'POST, OPTIONS'},json:catalog})
-  })
+  // Disposable local fixtures only. No payment provider, mail or remote API.
+  const org=randomUUID(),reference=randomUUID()
+  actor=(await ok(admin.auth.admin.createUser({email:org+'@example.invalid',password:randomUUID(),email_confirm:true,user_metadata:{first_name:'Prova',last_name:'Locale'}}))).user.id
+  await ok(admin.from('profiles').update({role:'admin'}).eq('id',actor).select('id').single())
+  await ok(admin.from('organizations').insert({id:org,name:'QA '+org,type:'Farm',owner_id:owner}))
+  await ok(admin.rpc('submit_pro_billing_profile',{p_organization_id:org,p_actor_id:owner,p_legal_name:'QA locale',p_billing_email:'qa@example.invalid'}))
+  const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)
+  const bill=await ok(admin.rpc('issue_pro_invoice',{p_organization_id:org,p_actor_id:actor,p_external_reference:reference,p_amount_cents:24900,p_currency:'EUR',p_issued_on:day(0),p_due_on:day(30),p_period_start:day(-2),p_period_end:day(363)}))
+  const toggle=enabled=>admin.rpc('set_notebook_module',{p_garden:garden,p_org:org,p_actor:actor,p_reference:enabled?reference:null})
+  assert.match((await toggle(true)).error.message,/payment_required/)
+  await ok(admin.rpc('record_pro_payment_and_renewal',{p_invoice_id:bill.id,p_actor_id:actor}))
+  assert.equal(await ok(toggle(true)),true)
+  assert.equal(await ok(toggle(true)),true)
+  for(const campaign of [2021,2022,2026]){
+    const id=randomUUID()
+    await ok(admin.from('notebook_documents').insert({id,garden_id:garden,created_by:owner,category:'Altra prova',title:'Impegno',campaign,path:garden+'/'+id,sha256:String(campaign%10).repeat(64),reference:'P',valid_from:campaign+'-01-01',valid_until:campaign+'-12-31'}))
+    await ok(admin.from('notebook_document_links').insert({garden_id:garden,document_id:id,target_table:'farm_parcels',target_id:plot,event_kind:'',label:'Particella'}))
+  }
+  const scope={p_garden:garden,p_campaign:2025}
+  const models=()=>db.rpc('company_notebook_models',scope)
+  const other=createClient(api.origin,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  await ok(other.auth.signInWithPassword({email:'qdc2@example.invalid',password:'isolated-test-only-2027!'}))
+  assert.equal(await ok(other.rpc('notebook_advanced_dossier',{...scope,p_campaign:2026})),null)
+  assert.deepEqual((await ok(db.rpc('notebook_advanced_dossier',{...scope,p_campaign:2026})))[0].targets,['farm_parcels/'+plot])
+  console.log('PASS pagamento locale, attivazione ripetuta, prove e separazione utenti')
   await page.getByText('PRO Avanzato · verifica del fascicolo aziendale').click()
   await page.getByText('Rileggi e verifica il fascicolo').click()
   await page.locator('select[name="profile"]').selectOption('ECO 2')
@@ -68,6 +95,22 @@ try{
   await template.fill(JSON.stringify({...config,regione:'Basilicata',coltura:'Vite',versione:'Prova',dal:'2025-01-01',al:'2025-12-31',requisiti:[{voce:'A',categoria:'Mappa',riferimento:'TEST'}]}))
   await page.getByText('Salva modello aziendale',{exact:true}).click()
   await page.getByText(/Modello aziendale salvato/).waitFor()
+  const catalog=await ok(models())
+  assert.equal(catalog.length,1)
+  assert.match((await other.rpc('company_notebook_models',scope)).error.message,/invalid_scope/)
+  assert.equal(await ok(toggle(false)),false)
+  assert.match((await models()).error.message,/module_required/)
+  assert.equal(await ok(toggle(true)),true)
+  assert.deepEqual(await ok(models()),catalog)
+  const fresh=createClient(api.origin,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  const login=await ok(fresh.auth.signInWithPassword({email:'qdc1@example.invalid',password:'isolated-test-only-2027!'}))
+  assert.deepEqual(await ok(fresh.rpc('company_notebook_models',scope)),catalog)
+  await ctx.addCookies([{name:'sb-access-token',value:login.session.access_token,url:app.origin}])
+  await page.evaluate(s=>localStorage.setItem('sb-127-auth-token',JSON.stringify(s)),login.session)
+  await page.reload()
+  await page.getByText('PRO Avanzato · verifica del fascicolo aziendale').click()
+  await page.getByText('Rileggi e verifica il fascicolo').click()
+  await page.getByLabel('Verifica alla data').fill('2025-03-01')
   assert.equal(catalog[0].model.requisiti[0].riferimento,'')
   await page.locator('select[name="region"]').selectOption('Puglia')
   await page.locator('select[name="profile"]').selectOption('Produzione integrata')
@@ -80,6 +123,18 @@ try{
   await page.getByText('Confronta e scarica CSV').click()
   assert.equal((await download).suggestedFilename(),'riscontro-documentale.csv')
   await page.getByText(/Prova mancante/).waitFor()
+  await verifyDownload(await download,'Prova mancante','Basilicata')
+  assert.equal(await ok(toggle(false)),false)
+  const unexpected=[]
+  const capture=file=>unexpected.push(file)
+  page.on('download',capture)
+  await page.getByText('Confronta e scarica CSV').click()
+  await page.getByText('Verifica permessi e attivazione.',{exact:true}).waitFor()
+  assert.equal(await template.count(),0)
+  assert.equal(unexpected.length,0)
+  page.off('download',capture)
+  assert.equal(await ok(toggle(true)),true)
+  console.log('PASS nuova sessione, revoca a pagina aperta e blocco download')
   await page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year:'2026',tab:'Controlli',parcel:plot}))
   await page.getByText('PRO Avanzato · verifica del fascicolo aziendale').click()
   await page.getByText('Rileggi e verifica il fascicolo').click()
@@ -95,6 +150,7 @@ try{
     await template.fill(JSON.stringify(m))
     const [csv]=await Promise.all([page.waitForEvent('download'),page.getByText('Confronta e scarica CSV').click()])
     assert.equal(csv.suggestedFilename(),'riscontro-documentale.csv')
+    await verifyDownload(csv,region,expected)
     await page.getByRole('status').filter({hasText:expected}).waitFor()
   }
   await page.locator('select[name="region"]').selectOption('Umbria')
@@ -103,18 +159,19 @@ try{
     const [pdf]=await Promise.all([page.waitForEvent('download'),page.locator('button[value="pdf"]').click()])
     assert.equal(pdf.suggestedFilename(),'riscontro-'+p+'-2026.pdf')
     assert.equal(await pdf.failure(),null)
+    await verifyDownload(pdf,p,'Umbria')
   }
   await page.locator('select[name="profile"]').selectOption('Condizionalità')
   const [agea]=await Promise.all([page.waitForEvent('download'),page.locator('button[value="agea"]').click()])
   assert.equal(agea.suggestedFilename(),'condizionalita-AGEA-2026.pdf')
+  await verifyDownload(agea,'BCAA 9','CGO 11')
   for(const p of ['ECO 2','ECO 3','ECO 4','ECO 5']){
     await page.locator('select[name="profile"]').selectOption(p)
     const [eco]=await Promise.all([page.waitForEvent('download'),page.getByText('Confronta e scarica CSV').click()])
     assert.equal(eco.suggestedFilename(),'riscontro-documentale.csv')
+    await verifyDownload(eco,p,'Prova mancante')
     await page.getByRole('status').filter({hasText:'Prova mancante'}).waitFor()
   }
-  await page.unroute('**/rest/v1/rpc/notebook_advanced_dossier*')
-  await page.route('**/rest/v1/rpc/notebook_advanced_dossier*',r=>r.fulfill({headers:{'Access-Control-Allow-Origin':app.origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, content-profile, prefer','Access-Control-Allow-Methods':'POST, OPTIONS'},json:[{id:'proof',title:'Impegno',category:'Altra prova',reference:'P',targets:['farm_parcels/'+plot],links:1,from:'2021-01-01',until:'2026-12-31'}]}))
   for(const [p,year] of [['BIO','2026'],['Misura 214','2021'],['Misura 10','2022']]){
     if(year!=='2026'){
       await page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year,tab:'Controlli',parcel:plot}))
@@ -135,11 +192,11 @@ try{
     await page.locator('summary').filter({hasText:'Confronta registri'}).click()
     const [file]=await Promise.all([page.waitForEvent('download'),page.locator('button[value="register"]').click()])
     assert.equal(file.suggestedFilename(),'schede-'+p+'-'+year+'.csv')
+    await verifyDownload(file,year,'Documento presente',p==='BIO'?'Vendite':'Trattamenti')
   }
-  console.log('PASS AGEA, 4 ECO, CCPB esplicito, misure 214 e 10, RPC simulate')
-  console.log('PASS due schede regionali melo e due PDF 2026 con RPC simulate')
-  await page.unroute('**/rest/v1/rpc/notebook_advanced_dossier*')
-  console.log('PASS interfaccia avanzata con risposta RPC simulata, prova mancante e CSV')
+  console.log('PASS AGEA, 4 ECO, CCPB esplicito, misure 214 e 10, RPC locali')
+  console.log('PASS due schede regionali melo e due PDF 2026 con RPC locali')
+  console.log('PASS interfaccia avanzata con RPC locale, prova mancante e CSV')
   await open('Elaborazioni','importa-piano')
   await page.getByText('Nuova importazione',{exact:true}).click()
   const geo={type:'FeatureCollection',features:[{type:'Feature',properties:{id_appezzamento:plot,nome_unita:'Prova',coltura:'Vite',inizio:'2025-03-01',fine:'2025-09-10'},
@@ -210,4 +267,7 @@ try{
   await page.getByText(/lotto L1 · rev. 3/).waitFor()
   assert.deepEqual(await ok(db.from('notebook_production_dispatches').select('*').eq('id',dispatch).single()),original)
   console.log('PASS verifica IGP, sospensione e riattivazione con DDT invariato')
-}finally{await browser.close()}
+}finally{
+  await browser.close()
+  if(actor)await ok(admin.from('profiles').update({role:'user'}).eq('id',actor).select('id').single())
+}
