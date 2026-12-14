@@ -319,3 +319,7 @@ Con controlli nitrati attivi e una particella selezionata, importa prima il pian
 Il confronto usa le geometrie del piano importato per la particella e il periodo. Se il terreno tocca un confine, è diviso in più geometrie, ricade in più classificazioni o manca copertura, il calcolo dei kg rimane visibile ma il giudizio territoriale viene sospeso. Senza estratto la zona resta dichiarata. Il sistema non autentica la cartografia né presume che il territorio fuori da un poligono sia esente.
 
 Per associare un marchio a una produzione in uscita, segui la procedura di verifica per lotto nel capitolo [Rintracciabilità](03-traceability.md).
+
+## Riscontro del registro fitosanitario
+
+Nel confronto del fascicolo il campo uso distingue le superfici dagli ambienti chiusi e dalle sementi. Per le superfici leggi doseHa ed ettari. Per i locali leggi dose, base in m² o m³ e riferimento della struttura. Per le sementi sono riportati quantità, base, lotto e dose per unità. Controlla ora, EPPO e BBCH quando pertinenti. La riga riporta l’ultima revisione attiva. Le registrazioni annullate restano consultabili nella copia con storico. Confronta periodi e filtri identici prima di confrontare le quantità.

@@ -1,5 +1,5 @@
 import type {NotebookEntry} from './campaignNotebookService'
-import {totalApplied} from './notebookChecks'
+import {computeSeedAmounts,computeStructureAmounts,computeTreatmentAmounts,missingQdcaFields} from './qdcaCompliance'
 import sources from '../data/notebookSources.json'
 
 export const guides={
@@ -37,19 +37,37 @@ export function ecoScreen(profile:Profile,year:number,values:Record<string,numbe
 }
 export function registerFields(entries:NotebookEntry[],profile:Profile){
  const rows=new Map<string,NotebookEntry>()
- for(const e of entries)if(e.kind==='Trattamento'&&!e.details.voided_at)rows.set(e.sourceTable+'/'+e.sourceId,e)
- return [...rows].sort((a,b)=>a[1].date.localeCompare(b[1].date)||a[0].localeCompare(b[0])).map(([id,e])=>{
+ for(const e of entries){
+   if(e.kind!=='Trattamento')continue
+   const key=e.sourceTable+'/'+e.sourceId
+   const old=rows.get(key)
+   if(!old||Number(e.details.revision_no??0)>Number(old.details.revision_no??0)||
+     (e.details.voided_at&&Number(e.details.revision_no??0)===Number(old.details.revision_no??0)))rows.set(key,e)
+ }
+ return [...rows].filter(([,e])=>!e.details.voided_at).sort((a,b)=>a[1].date.localeCompare(b[1].date)||a[0].localeCompare(b[0])).map(([id,e])=>{
    const d=e.details
-   const mass=totalApplied(d)
-   const area=typeof d.area_treated==='number'&&d.area_treated>0?d.area_treated/10000:null
-   const special=d.use_type==='sementi'||d.use_type==='ambiente_chiuso'
+   const use=d.use_type||'superfici'
+   const special=use!=='superfici'
    const fields:Record<string,unknown>={data:e.date,prodotto:d.product_name,autorizzazione:d.registration_number,
-     coltura:e.crop,appezzamento:e.parcelId||e.productionUnits?.map(u=>u.id).join(','),
-     ettari:special?null:area,doseHa:!special&&area&&mass?mass.value/area:null,unita:mass?.unit}
+     coltura:e.crop,uso:use,identificazione:d.area_identification_method}
+   if(use==='sementi'){
+     const {quantity,per}=computeSeedAmounts(d)
+     Object.assign(fields,{quantitaSementi:d.seed_quantity,base:per,dose:quantity?.value,unita:quantity?.unit,lottoSementi:d.seed_lot_code})
+   }else if(use==='ambiente_chiuso'){
+     const {quantity,basis}=computeStructureAmounts(d)
+     Object.assign(fields,{struttura:d.structure_ref,dimensione:basis==='m3'?d.structure_volume_m3:d.structure_surface_m2,
+       base:basis,dose:quantity?.value,unita:quantity?.unit})
+   }else if(use==='superfici'){
+     const {hectares,quantityPerHa}=computeTreatmentAmounts(d)
+     Object.assign(fields,{appezzamento:e.productionUnits?.map(u=>u.id).join(',')||e.parcelId,
+       superficie:d.surface_type,ettari:hectares,doseHa:quantityPerHa?.value,unita:quantityPerHa?.unit})
+   }
    if(profile==='GLOBALG.A.P.'||profile==='SQNPI'||profile==='Produzione integrata')
      Object.assign(fields,{operatore:d.operator_name,avversita:d.target_pest,attrezzatura:d.equipment_name})
    const missing=Object.entries(fields).filter(([,v])=>!String(v??'').trim()).map(([k])=>k)
-   const conditional=[!d.application_time&&'ora',!d.eppo_code&&'EPPO',!d.bbch_stage&&'BBCH'].filter(Boolean)
+   missing.push(...missingQdcaFields(d))
+   const conditional=[!special&&!d.application_time&&'ora',!d.eppo_code&&'EPPO',!special&&!d.bbch_stage&&'BBCH'].filter(Boolean)
+   Object.assign(fields,{ora:d.application_time,eppo:d.eppo_code,bbch:d.bbch_stage})
    return {id,fields,revision:d.revision_no,missing,conditional,special}
  })
 }

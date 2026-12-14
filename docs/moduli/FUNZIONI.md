@@ -206,3 +206,5 @@ NotebookAdvanced carica i modelli aziendali mediante company_notebook_models e l
 NotebookTechnicalReview legge i piani grafici dell’orto selezionato. identifyZone e zoneRelation verificano il perimetro rispetto all’estratto fornito. Il risultato confluisce nelle note del bilancio reflui e nel CSV.
 
 LotOrigin usa check_notebook_certificate per le verifiche versionate delle attestazioni. verify_certificate_scope impedisce nuove dichiarazioni prive di un riscontro attivo per la partita. Lo storico dei DDT resta separato.
+
+registerFields usa le stesse conversioni di qdcaCompliance dell’export per i tre usi. La prova qdcaExport confronta riga, revisione, quantità e unità con CSV e JSON e controlla i campi stampati nel PDF.

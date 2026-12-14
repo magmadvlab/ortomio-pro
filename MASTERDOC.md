@@ -3205,3 +3205,5 @@ La migrazione 20261214170000 aggiunge i modelli per azienda, titolare, campagna,
 [Piano delle 11 verifiche residue](docs/superpowers/plans/2026-12-14-quaderno-11.md). Il riscontro ZVN confronta la geometria del piano con un estratto territoriale datato fornito dall’operatore. Nessun caricamento del file sul server.
 
 La migrazione 20261214180000 aggiunge lo storico delle verifiche per lotto. Il riferimento del documento è legato alla fonte di raccolta, all’ente, al lotto esterno e alla denominazione. Il controllo del contenuto è manuale e precede la dichiarazione.
+
+Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinaria e quella con annullamenti sono collaudate separatamente. La verifica locale di coerenza non attesta l’accettazione da parte di un portale esterno.

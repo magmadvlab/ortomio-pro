@@ -84,7 +84,7 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
             ...checks.map(r=>[garden,field('plot'),at,year,m.regione,m.coltura,m.profilo,m.fonte,m.versione,r.voce,r.categoria,r.riferimento,r.esito,r.ids]),
             ...notes.map(note=>[garden,parcel,at,year,m.regione,m.coltura,m.profilo,advice.url,advice.title,'Promemoria','','',note,'']),
             ...events.map(e=>[garden,parcel,at,year,m.regione,m.coltura,m.profilo,advice.url,String(e.revision??''),'Trattamento',JSON.stringify(e.fields),e.id,
-              e.special?'Uso speciale da verificare':e.missing.length?'Mancano '+e.missing.join(', '):'Campi di base presenti',e.conditional.length?'Se pertinenti verificare '+e.conditional.join(', '):''])
+              e.missing.length?'Mancano '+e.missing.join(', '):'Campi di base presenti',e.conditional.length?'Se pertinenti verificare '+e.conditional.join(', '):''])
           ])
           setMessage(notes.join(' / ')+' · '+checks.map(r=>r.voce+' · '+r.esito).join(' / '))
         }catch{setMessage('Controlla il modello JSON, il periodo, la regione, la coltura e l’identificativo della particella.')}
