@@ -386,6 +386,13 @@ for(const [profile,year] of [['Misura 214',2021],['Misura 10',2022],['BIO',2026]
    const rows=run()
    assert.ok(rows.some(r=>r.includes('Valore o unità diversi')&&r.includes('0.2')))
    assert.equal(rows.filter(r=>r.includes('Trattamento')).length,1)
+   const ambiguous=compareRegisters(result,JSON.stringify(sheets),[e,{...e,sourceId:'secondo'}],'g',plot,spec.al)
+   assert.ok(ambiguous.some(r=>r.includes('Operazioni o unità multiple, verificare ripartizione')))
+   assert.ok(!ambiguous.some(r=>r.includes('Valore coincidente')))
+   result.checks[0].coverage!.from=year+'-04-01'
+   assert.throws(run)
+   assert.ok(compareRegisters(result,'{}',[e],'g',plot,spec.al).some(r=>r.includes('Operazioni fuori copertura: 1')))
+   result.checks[0].coverage!.from=spec.dal
    const csv=ledgerCsv(rows)
    for(const s of Object.keys(sections))assert.ok(csv.includes(s),s)
    if(profile==='BIO'){

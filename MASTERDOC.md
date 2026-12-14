@@ -3221,3 +3221,9 @@ Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinar
 14 dicembre 2026 · base 585cefe4, ID 28. Riscontro puntuale su estratti datati nazionali ed elenchi UE. 32/32 test mirati locali superati. Resta fuori copertura la verifica generale per date e formulati privi di estratti.
 
 14 dicembre 2026 · base 3c8a0313, ID 28. Verificato il confronto BIO con elenchi datati per i casi descritti nel verbale. 17.763 registrazioni fitosanitarie in transazione locale, 1.778 iscrizioni nei tre aggiornamenti fertilizzanti. Nessuna estensione automatica ad altre date, categorie o formulazioni.
+
+14 dicembre 2026 · base 91d79cdc. Per 31 e 35 controllati date della prova ed eventi multipli. Prove sul periodo e sulle ambiguità in notebookTechnicalReview.
+
+## Quaderno · riscontri locali del 14 dicembre 2026
+
+La [matrice aggiornata](docs/superpowers/reports/2026-12-14-quaderno-35.md) documenta 35/35 prove locali nelle edizioni indicate e sostituisce i conteggi intermedi. Il [verbale analitico](docs/superpowers/reports/2026-12-14-quaderno-18.md) indica fonti, limiti, dati simulati e ripristino. PRO conserva i riscontri tecnici. Avanzato aggiunge il confronto dei fascicoli aziendali. Resta necessaria la verifica di merito del tecnico per i singoli usi, impegni ed eventuali deroghe.

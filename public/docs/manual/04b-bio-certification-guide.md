@@ -45,3 +45,7 @@ Apri Confronto con etichette e piani aziendali. Nel file tecnico, per il concime
 ## Fonti BIO e limiti dei riscontri
 
 Per l’ossicloruro di rame controlla il cumulato sulla stessa superficie e la completezza dei sette anni. Un titolo di rame nullo o pari a zero su un prodotto identificato come rame non dimostra l’assenza di apporto. Se l’app segnala uno storico incompleto verifica i registri precedenti. Il riscontro dell’elenco e il confronto con l’etichetta sono distinti dalla decisione agronomica.
+
+## Validità dell’adesione e righe coincidenti
+
+Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato. L’app esclude dal confronto le operazioni precedenti alla prova di adesione e ne indica il numero. Rifiuta date inserite fuori copertura. Più interventi nella stessa sezione nello stesso giorno o più unità nello stesso intervento richiedono riscontro manuale.

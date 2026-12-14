@@ -20,10 +20,11 @@ export function reviewDossier(raw:string,rows:Evidence[],year:number,at:string,r
    throw Error('Ambito o data non compatibile')
  regionalEdition(m)
  const checks=m.requisiti.map((r,i)=>{
-   if(omitted.has(i))return {...r,riferimento:'',esito:'Prova mancante',ids:''}
+   if(omitted.has(i))return {...r,coverage:undefined,riferimento:'',esito:'Prova mancante',ids:''}
    const matches=rows.filter(d=>d.category===r.categoria&&d.reference===r.riferimento&&d.targets?.includes('farm_parcels/'+plot))
    const valid=matches.filter(d=>d.from&&d.until&&d.from<=at&&d.until>=at)
-   return {...r,esito:!matches.length?'Prova mancante':!valid.length?'Periodo non verificato':valid.length>1?'Più prove da verificare':'Documento presente',ids:matches.map(d=>d.id).join(', ')}
+   const coverage=valid.length===1?{from:valid[0].from!,until:valid[0].until!}:undefined
+   return {...r,coverage,esito:!matches.length?'Prova mancante':!valid.length?'Periodo non verificato':valid.length>1?'Più prove da verificare':'Documento presente',ids:matches.map(d=>d.id).join(', ')}
  })
  return {m,checks}
 }

@@ -26,7 +26,7 @@ export function certificationReview(raw:string,rows:Evidence[],year:number,at:st
  const required=certificationProofs(profile,region,year)
  const {m,checks:documents}=reviewDossier(raw,rows,year,at,region,crop,plot,true)
  for(const r of required){
-   if(!documents.some(d=>d.voce===r.voce&&d.categoria===r.categoria))documents.push({...r,ids:'',esito:'Voce omessa'})
+   if(!documents.some(d=>d.voce===r.voce&&d.categoria===r.categoria))documents.push({...r,coverage:undefined,ids:'',esito:'Voce omessa'})
  }
  const gap=profile==='GLOBALG.A.P.'
  const latest=new Map<string,NotebookEntry>()

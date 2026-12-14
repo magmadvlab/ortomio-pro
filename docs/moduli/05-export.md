@@ -49,3 +49,5 @@ Versione locale su 4342f974. CSV, QR privato e documenti delle partite. Consulta
 14 dicembre 2026 · base a6cf4ced, ID 32. Confronto in PDF dei nove standard BCAA e undici CGO con le istruzioni AGEA 78/2026 e quattro voci di supporto interne. 28/28 test locali del file notebookTechnicalReview superati.
 
 14 dicembre 2026 · base df913560. ID 31 e 35, confronto locale con schede Emilia-Romagna 2021 e 2022 e tre modelli CCPB scelti esplicitamente. 31/31 prove mirate superate. Verifica documentale separata dalla convalida dell’organismo.
+
+14 dicembre 2026 · base 91d79cdc. Per 31 e 35 controllati date della prova ed eventi multipli. Prove sul periodo e sulle ambiguità in notebookTechnicalReview.
