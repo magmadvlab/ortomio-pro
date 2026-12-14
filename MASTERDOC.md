@@ -3207,3 +3207,5 @@ La migrazione 20261214170000 aggiunge i modelli per azienda, titolare, campagna,
 La migrazione 20261214180000 aggiunge lo storico delle verifiche per lotto. Il riferimento del documento è legato alla fonte di raccolta, all’ente, al lotto esterno e alla denominazione. Il controllo del contenuto è manuale e precede la dichiarazione.
 
 Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinaria e quella con annullamenti sono collaudate separatamente. La verifica locale di coerenza non attesta l’accettazione da parte di un portale esterno.
+
+14 dicembre 2026 · base b997c938. ID 16 e 34, confronto locale sui registri IFA Smart FV v6.0 e SQNPI Umbria 2026. Due PDF verificati separatamente in notebookTechnicalReview. Restano esterni il giudizio dell’organismo, le altre edizioni e gli audit completi.

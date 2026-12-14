@@ -258,3 +258,44 @@ test('Piemonte · fascia fluviale ufficiale, confronto indipendente con GEOS su 
  assert.doesNotMatch(check(null),/superato|Entro il limite/)
  assert.match(check(5,1),/confronto sospeso/)
 })
+
+import {certificationReview,edition,certificationPdf,certificationProofs} from '../../services/notebookCertificationReview'
+for(const profile of ['SQNPI','GLOBALG.A.P.'] as const){
+ test(profile+' · edizione, allegati, rettifiche, particella, righe e PDF',async()=>{
+   const plot='11111111-1111-4111-8111-111111111111'
+   const template={...edition(profile,'Umbria',2026),profilo:profile,regione:'Umbria',campagna:2026,coltura:'B',
+     dal:period.from,al:period.to,requisiti:certificationProofs(profile,'Umbria',2026).slice(0,2)}
+   const {sections,proofs,...input}=template
+   assert.ok(proofs?.length)
+   input.requisiti[0].riferimento='r'
+   const t={...event('2026-03-01'),parcelId:plot}
+   const updated={...t,details:{...t.details,revision_no:2,product_name:'NomeNuovo',pre_harvest_interval_days:0}}
+   const water={...t,sourceId:'acqua',kind:'Irrigazione' as const,crop:'',details:{liters_applied:18}}
+   const check=(patch:object={})=>certificationReview(JSON.stringify({...input,...patch}),
+     [{id:'doc',category:'Altra prova',title:'a',from:period.from,until:period.to,links:1,reference:'r',targets:['farm_parcels/'+plot]}],
+     2026,'2026-12-14','Umbria','B',plot,[updated,t,water,water,{...t,sourceId:'no',details:{voided_at:'x'}},
+      {...t,sourceId:'altro',parcelId:'q'},{...t,sourceId:'domani',date:'2026-12-15'},
+      {...t,kind:'Concimazione',details:{fertilizer_name:'ConcimeA'}},{...t,kind:'Trapianto',title:'TrapiantoA'}],profile)
+   assert.throws(()=>check({versione:'altra'}))
+   assert.throws(()=>check({fonte:'altra'}))
+   assert.equal(edition(profile,'Umbria',2027),undefined)
+   if(profile==='SQNPI')assert.equal(edition(profile,'Lazio',2026),undefined)
+   const result=check()
+   assert.deepEqual(result.documents.slice(0,3).map(d=>d.esito),['Documento presente','Prova mancante','Voce omessa'])
+   assert.deepEqual(result.records.map(r=>r.section),[sections![0],sections![2],sections![1],sections![3]??'Contesto'])
+   assert.deepEqual(result.absent,[sections![2]])
+   assert.equal(result.excluded,1)
+   if(profile==='GLOBALG.A.P.'){
+     for(const key of ['data','coltura','unità','prodotto','sostanza','carenzaGiorni','quantità','doseHa','unita','attrezzatura','avversita','operatore'])
+       assert.ok(Object.hasOwn(result.records[0].fields,key),key)
+     assert.match(result.records[0].notes.join(' '),/fine intervento.*autorizzazione tecnica.*32\.02\.02/)
+   }
+   assert.equal(result.records[0].fields.quantità,0.2)
+   assert.equal(result.records[0].fields.carenzaGiorni,0)
+   assert.equal(result.records[1].fields.acqua,18)
+   const pdf=Buffer.from((await certificationPdf(result,'g')).output('arraybuffer')).toString('latin1')
+   for(const label of [profile,'NomeNuovo','ConcimeA','TrapiantoA','Voce omessa',...sections!])assert.ok(pdf.includes(label),label)
+   assert.equal(pdf.match(/acqua = 18/g)?.length,1)
+   assert.ok(!pdf.includes('domani'))
+ })
+}

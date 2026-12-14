@@ -323,3 +323,7 @@ Per associare un marchio a una produzione in uscita, segui la procedura di verif
 ## Riscontro del registro fitosanitario
 
 Nel confronto del fascicolo il campo uso distingue le superfici dagli ambienti chiusi e dalle sementi. Per le superfici leggi doseHa ed ettari. Per i locali leggi dose, base in m² o m³ e riferimento della struttura. Per le sementi sono riportati quantità, base, lotto e dose per unità. Controlla ora, EPPO e BBCH quando pertinenti. La riga riporta l’ultima revisione attiva. Le registrazioni annullate restano consultabili nella copia con storico. Confronta periodi e filtri identici prima di confrontare le quantità.
+
+## Confronto dei registri IFA e SQNPI
+
+Nel Quaderno Avanzato seleziona la campagna 2026 e un appezzamento. Rileggi il fascicolo, scegli territorio e coltura, poi GLOBALG.A.P. per IFA Smart ortofrutta oppure SQNPI per l’Umbria. Imposta la data di verifica nel 2026. Nel modello iniziale compila i riferimenti dei documenti disponibili e premi Confronta e stampa. Il PDF mostra le righe attive fino alla data scelta nel periodo solare del modello, segnala quante operazioni della campagna restano fuori periodo e distingue allegati assenti e voci rimosse. Le righe prive di coltura richiedono attribuzione e le quantità condivise fra più unità vanno ripartite prima di sommarle. Verifica responsabili, intervalli, meteo e contenuto degli allegati con il tecnico. La stampa riguarda il registro e non attesta la certificazione. Per altre edizioni resta disponibile il confronto documentale CSV.

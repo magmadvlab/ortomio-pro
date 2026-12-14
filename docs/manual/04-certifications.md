@@ -37,3 +37,7 @@ Per BIO, GlobalG.A.P., SQNPI e GRASP seleziona il terreno e lo schema, indica ca
 ## Schermi piccoli
 
 Su schermi stretti lo stato può comparire sotto il nome della certificazione.
+
+## Confronto dei registri IFA e SQNPI
+
+Nel Quaderno Avanzato seleziona la campagna 2026 e un appezzamento. Rileggi il fascicolo, scegli territorio e coltura, poi GLOBALG.A.P. per IFA Smart ortofrutta oppure SQNPI per l’Umbria. Imposta la data di verifica nel 2026. Nel modello iniziale compila i riferimenti dei documenti disponibili e premi Confronta e stampa. Il PDF mostra le righe attive fino alla data scelta nel periodo solare del modello, segnala quante operazioni della campagna restano fuori periodo e distingue allegati assenti e voci rimosse. Le righe prive di coltura richiedono attribuzione e le quantità condivise fra più unità vanno ripartite prima di sommarle. Verifica responsabili, intervalli, meteo e contenuto degli allegati con il tecnico. La stampa riguarda il registro e non attesta la certificazione. Per altre edizioni resta disponibile il confronto documentale CSV.

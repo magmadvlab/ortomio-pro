@@ -5,7 +5,8 @@ import {calendarDate} from '@/services/qdcaCompliance'
 
 import regions from '@/data/notebookRegions.json'
 import {profiles,reviewDossier,reusableTemplate,type SavedTemplate,type Evidence} from '@/services/notebookDossierReview'
-import {guide,suggestedProofs,ecoScreen,registerFields,type Profile} from '@/services/notebookProfileChecks'
+import {certificationProofs,certificationReview,certificationPdf,edition} from '@/services/notebookCertificationReview'
+import {guide,ecoScreen,registerFields,type Profile} from '@/services/notebookProfileChecks'
 import type {NotebookEntry} from '@/services/campaignNotebookService'
 import {saveLedger} from '@/services/notebookLedger'
 
@@ -17,6 +18,7 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
   const [choice,setChoice]=useState('')
   const selectedModel=models.find(x=>x.id===choice)?.model
   const regional=regions[region as keyof typeof regions]
+  const standard=edition(profile,region,year)
   const regionalProfile=profile==='Produzione integrata'
   const reference=regionalProfile?{...guide(profile),title:region?region+' · fonti agronomiche 2026':'Seleziona la regione',url:year===2026?regional||'':''}:guide(profile)
   async function loadModels(candidate?:unknown){
@@ -56,7 +58,8 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
           const draft=JSON.parse(field('model'))
           if(draft.coltura==='')draft.coltura=crop.trim()
           const raw=JSON.stringify(draft)
-          if((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='save'){
+          const action=(e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')
+          if(action==='save'){
             const candidate=reusableTemplate(raw,region,crop,year,profile)
             try{
               await loadModels(candidate)
@@ -69,6 +72,14 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
           const {data,error}=await planClient().rpc('notebook_advanced_dossier',{p_garden:garden,p_campaign:year})
           if(error||!Array.isArray(data)){setRows(undefined);setMessage('Verifica permessi e attivazione.');return}
           setRows(data)
+          if(action==='pdf'){
+            if(field('plot')!==parcel)throw Error()
+            const result=certificationReview(raw,data,year,at,region,crop,parcel,entries,profile)
+            const pdf=await certificationPdf(result,garden)
+            pdf.save('riscontro-'+profile+'-'+year+'.pdf')
+            setMessage('Scaricato il confronto di '+result.records.length+' operazioni. Verifica le attribuzioni e le prove indicate nel fascicolo.')
+            return
+          }
           const {m,checks}=reviewDossier(raw,data,year,at,field('region'),field('crop'),field('plot').trim())
           const selected=entries.filter(e=>e.crop.trim().toLowerCase()===m.coltura.trim().toLowerCase())
           if(profile!==m.profilo||(!ecoEnabled&&profile.startsWith('ECO '))){setMessage('Il profilo selezionato non coincide con il modello o è disattivato.');return}
@@ -118,8 +129,12 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
         <label>Coltura <input required value={crop} onChange={e=>setCrop(e.target.value)} name="crop" className="border"/></label>
         <label>ID particella <input readOnly required value={parcel} placeholder="Seleziona appezzamento" name="plot" className="border"/></label>
         <p>Per ECO 2–5 puoi aggiungere l’oggetto misure indicato nel manuale. I controlli numerici sono parziali e riferiti al 2026.</p>
-        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...selectedModel,profilo:profile,fonte:selectedModel?.fonte??reference.url,versione:selectedModel?.versione??'',misure:profile==='ECO 2'?{inerbimento:null}:profile==='ECO 3'?{potaturaBiennale:null}:profile==='ECO 4'?{anniRotazione:null}:profile==='ECO 5'?{livello:null,riposoAziendale:null,arboree:null,coperturaApistica:null}:undefined,regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??'',al:selectedModel?.al??'',requisiti:selectedModel?.requisiti??suggestedProofs(profile)},null,2)}/></label>
+        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...selectedModel,profilo:profile,fonte:selectedModel?.fonte??standard?.fonte??reference.url,versione:selectedModel?.versione??standard?.versione??'',misure:profile==='ECO 2'?{inerbimento:null}:profile==='ECO 3'?{potaturaBiennale:null}:profile==='ECO 4'?{anniRotazione:null}:profile==='ECO 5'?{livello:null,riposoAziendale:null,arboree:null,coperturaApistica:null}:undefined,regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??(standard?'2026-01-01':''),al:selectedModel?.al??(standard?'2026-12-31':''),requisiti:selectedModel?.requisiti??certificationProofs(profile,region,year)},null,2)}/></label>
         <p>Salva una versione per l’azienda senza i riferimenti dei documenti o le misure della particella. Cambiare territorio o modello rigenera il testo.</p>
+        {standard&&<>
+          <p>Per il PDF mantieni fonte, versione e periodo del modello iniziale. Le prove senza riferimento e gli interventi privi di coltura restano da verificare.</p>
+          <button type="submit" value="pdf" disabled={busy} className="rounded border p-2">Confronta e stampa {standard.versione}</button>
+        </>}
         <button type="submit" value="save" disabled={busy} className="rounded border p-2">Salva modello aziendale</button>
         <button disabled={busy||!parcel} className="rounded border p-2">Confronta e scarica CSV</button>
       </form>
