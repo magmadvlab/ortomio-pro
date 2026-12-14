@@ -52,3 +52,5 @@ Versione locale su 4342f974. Confronto documentale facoltativo per profilo. Cons
 14 dicembre 2026 · base df913560. ID 31 e 35, confronto locale con schede Emilia-Romagna 2021 e 2022 e tre modelli CCPB scelti esplicitamente. 31/31 prove mirate superate. Verifica documentale separata dalla convalida dell’organismo.
 
 14 dicembre 2026 · base 585cefe4, ID 28. Riscontro puntuale su estratti datati nazionali ed elenchi UE. 32/32 test mirati locali superati. Resta fuori copertura la verifica generale per date e formulati privi di estratti.
+
+14 dicembre 2026 · base 3c8a0313, ID 28. Verificato il confronto BIO con elenchi datati per i casi descritti nel verbale. 17.763 registrazioni fitosanitarie in transazione locale, 1.778 iscrizioni nei tre aggiornamenti fertilizzanti. Nessuna estensione automatica ad altre date, categorie o formulazioni.

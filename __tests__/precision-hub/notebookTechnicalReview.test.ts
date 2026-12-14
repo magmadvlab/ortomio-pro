@@ -423,6 +423,7 @@ test('BIO · identità, stato italiano, etichetta e limiti degli allegati UE',()
  assert.match(organicTreatment(e,rule,true),/Revocato/)
  const c={fonte:'Test',idProdotto:'i',dal:period.from,al:period.to,registroMasaf:'0047080/26',fabbricanteMasaf:'00005/06',bio:true,borlandaAmmoniacale:false}
  const date='2026-05-27'
+ assert.match(organicFertilizer('BORO UNDICI','2026-02-19',{...c,registroMasaf:'0046555/26'}),/voce S MASAF 0081633.*condizioni/)
  assert.match(organicFertilizer('HUMIC','2026-09-10',{...c,fabbricanteMasaf:'02750/20',registroMasaf:'0048118/26'}),/0455681/)
  assert.match(organicFertilizer('ACTIVA SOIL',date,c),/riscontro positivo/)
  assert.match(organicFertilizer('ACTIVA SOIL',date,{...c,borlandaAmmoniacale:true}),/esclusa/)
@@ -430,4 +431,23 @@ test('BIO · identità, stato italiano, etichetta e limiti degli allegati UE',()
  assert.match(organicFertilizer('ACTIVA SOIL','2026-05-28',c),/alla data/)
  assert.match(organicFertilizer('ACTIVA SOIL',date,{...c,fabbricanteMasaf:'x'}),/discordanti/)
  assert.match(organicFertilizer('NPK 13 13 20 BTC',date,{...c,registroMasaf:'0047081/26',fabbricanteMasaf:'00012/06'}),/non ammesso/)
+})
+
+import fertilizerDecrees from '../../data/notebookFertilizerDecrees.json'
+test('BIO · decreti 2026 completi, stato sincronizzato e rame su sette anni',()=>{
+ const data=Object.values(fertilizerDecrees)
+ assert.equal(data.length,1778)
+ assert.equal(data.filter(r=>r[3]==='S').length,1118)
+ assert.equal(data.filter(r=>r[3]==='N').length,660)
+ const e=event('2026-12-14',2)
+ const product={registration_number:'016184',name:'CUPRABLAU Z 35 WG',active_ingredient:'COPPER OXYCHLORIDE',status:'Autorizzato con procedura zonale',source_date:e.date,authorization_expires:'2029-06-30',revoked_from:null}
+ Object.assign(e.details,{registration_number:'16184',product_name:product.name,active_ingredient:product.active_ingredient})
+ const rule={...rules.fitosanitari[0],numero:'16184',bio:true,rameGrammiPerUnita:500}
+ assert.match(organicTreatment(e,rule,true,product),/ossicloruro/)
+ assert.match(organicTreatment(e,rule,true,{...product,status:'Sospeso'}),/Sospeso/)
+ assert.match(organicTreatment(e,rule,true,{...product,source_date:'2026-12-13'}),/non verificabile/)
+ const history=Array.from({length:29},(_,i)=>({...e,sourceId:String(i)}))
+ assert.match(notes(history,{...rules,fitosanitari:[rule]}),/oltre 28/)
+ assert.doesNotMatch(notes(history.slice(1),{...rules,fitosanitari:[rule]}),/oltre 28/)
+ assert.match(notes(history,{...rules,fitosanitari:[{...rule,rameGrammiPerUnita:0}]}),/Rame non determinabile/)
 })

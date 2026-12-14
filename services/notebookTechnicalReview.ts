@@ -5,7 +5,7 @@ import {nutrientMasses} from './notebookNutrients'
 import {z} from 'zod'
 import type {NotebookEntry} from './campaignNotebookService'
 import {matchesNotebookParcel} from './campaignNotebookService'
-import {catalogNumber} from './ministryCatalog'
+import {catalogNumber,type OfficialProduct} from './ministryCatalog'
 import {totalApplied} from './notebookChecks'
 import {inCampaign,type CampaignPeriod} from './notebookCampaign'
 import {notebookNitrateControl} from './notebookNitrateControl'
@@ -61,7 +61,7 @@ export function applicationDocs(docs:TechnicalDoc[],entry:NotebookEntry,label:st
  })
 }
 export type Review={documents?:ReturnType<typeof applicationDocs>;event:string;date:string;plot:string;title:string;notes:string[]}
-export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,period:CampaignPeriod,parcel='',logs:NotebookData['fertilizer_application_logs']=[],nitrates=true,docs?:TechnicalDoc[],location?:ZoneEvidence){
+export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,period:CampaignPeriod,parcel='',logs:NotebookData['fertilizer_application_logs']=[],nitrates=true,docs?:TechnicalDoc[],location?:ZoneEvidence,catalog?:Map<string,OfficialProduct>){
   const active=new Map<string,NotebookEntry>()
   for(const entry of entries)if(!entry.details.voided_at)active.set(JSON.stringify([entry.sourceTable,entry.sourceId,entry.kind]),entry)
   const treatments=[...active.values()].filter(e=>e.kind==='Trattamento')
@@ -84,7 +84,7 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
       continue
     }
     const r=rules.get(e)
-    notes.push(organicTreatment(e,r,!!(docs&&r&&applicationDocs(docs,e,r.etichetta,r.sds)[0].id)))
+    notes.push(organicTreatment(e,r,!!(docs&&r&&applicationDocs(docs,e,r.etichetta,r.sds)[0].id),catalog?.get(numberOf(e))))
     if(!r){notes.push('Uso non verificabile. Controlla autorizzazione, coltura, avversità, data e sovrapposizioni delle fonti.');continue}
     notes.push(r.fonte+' · Etichetta '+r.etichetta+' · SDS '+(r.sds??'mancante'))
     if(docs){
@@ -120,12 +120,13 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
     const metal=history.filter(v=>v.date>=start).map(v=>{
       const source=rules.get(v)
       if(!source||source.rameGrammiPerUnita===null)return null
-      if(source.rameGrammiPerUnita===0)return 0
+      if(source.rameGrammiPerUnita===0)return /copper|rame/i.test(String(v.details.active_ingredient??''))?null:0
       const amount=applied(v,source.unita)
       return amount===null||!sameArea(v)?null:amount*source.rameGrammiPerUnita/1000
     })
+    const copper=metal.reduce<number>((s,n)=>s+(n??0),0)
     notes.push(!known(start)||metal.some(n=>n===null)?'Rame non determinabile · storico, titolo o superfici incompleti':
-      'Rame dal '+start+' · '+display(metal.reduce<number>((s,n)=>s+(n??0),0))+' kg/ha')
+      'Rame dal '+start+' · '+display(copper)+' kg/ha'+(e.date.startsWith('2026-')&&Number(copper.toPrecision(13))>28?' · oltre 28 kg/ha in sette anni, controllare allegato I BIO':''))
   }
   const movements=new Map(logs.map(({notebook_details,...row})=>[String(row.id),row]))
   const applications=[...active.values()].filter(e=>e.kind==='Concimazione'&&inCampaign(e.date,period))

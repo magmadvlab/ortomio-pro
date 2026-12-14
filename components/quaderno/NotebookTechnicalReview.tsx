@@ -8,7 +8,7 @@ import {parseTechnicalFile,type TechnicalDoc,technicalReview,type Review} from '
 import {saveLedger} from '@/services/notebookLedger'
 import type {NotebookEntry,NotebookData} from '@/services/campaignNotebookService'
 import type {CampaignPeriod} from '@/services/notebookCampaign'
-import {catalogNumber} from '@/services/ministryCatalog'
+import {catalogNumber,type OfficialProduct} from '@/services/ministryCatalog'
 
 export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitrates}:{garden:string;entries:NotebookEntry[];period:CampaignPeriod;parcel:string;logs:NotebookData['fertilizer_application_logs'];nitrates:boolean}){
   const [results,setResults]=useState<Review[]>()
@@ -37,7 +37,7 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
       <p>Verifica la versione valida alla data dell’intervento. I collegamenti storici servono per le campagne precedenti.</p>
       {sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="block underline">{s.title}</a>)}
     </details>
-    <p>Riscontro BIO limitato agli estratti disponibili alla data esatta. Zolfo monocomponente al 14/12/2026 (Ministero della Salute, IODL 2.0) e sei voci MASAF fra 27/05 e 10/09/2026. Per altre date, miscele e prodotti serve una verifica sulle fonti aggiornate.</p>
+    <p>Riscontro BIO limitato agli estratti disponibili alla data esatta. Catalogo sincronizzato per identità e stato, estratto locale dello zolfo monocomponente al 14/12/2026 (Ministero della Salute, IODL 2.0) e 1.778 voci MASAF alle date dei decreti del 19/02, 27/05 e 10/09/2026. Per altre date, miscele e prodotti serve una verifica sulle fonti aggiornate.</p>
     <a className="block underline" target="_blank" rel="noreferrer" href="https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/17462">Decreti e aggiornamenti MASAF</a>
     <button className="underline" onClick={template}>Scarica modello JSON</button>
     {nitrates&&parcel&&<label className="block">Cartografia nitrati facoltativa · prima del file tecnico
@@ -73,7 +73,19 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
             .select('id,category,valid_from,valid_until,reference,notebook_document_links(target_table,target_id)')
             .eq('garden_id',garden).in('category',['Etichetta','Scheda di sicurezza (SDS)']).order('id').range(offset,offset+99))
         }catch{if(id===attempt.current)setError('Fascicolo non disponibile. Confronto limitato al file caricato.')}
-        if(id===attempt.current)setResults(technicalReview(entries,input,period,parcel,logs,nitrates,docs,location))
+        const catalog=new Map<string,OfficialProduct>()
+        const numbers=[...new Set(input.fitosanitari.map(r=>catalogNumber(r.numero)).filter(n=>/^\d{6}$/.test(n)))]
+        try{
+          for(let offset=0;offset<numbers.length;offset+=100){
+            if(id!==attempt.current)return
+            const {data,error}=await planClient().from('phyto_catalog')
+              .select('registration_number,name,active_ingredient,status,authorization_expires,revoked_from,source_date')
+              .in('registration_number',numbers.slice(offset,offset+100))
+            if(error)throw error
+            for(const item of data??[])catalog.set(item.registration_number,item)
+          }
+        }catch{if(id===attempt.current)setError(prev=>[prev,'Catalogo ministeriale non disponibile per tutte le voci.'].filter(Boolean).join(' '))}
+        if(id===attempt.current)setResults(technicalReview(entries,input,period,parcel,logs,nitrates,docs,location,catalog))
       }catch(err){if(id===attempt.current)setError(err instanceof Error?err.message:'File non leggibile')}
     }}/></label>
     {error&&<p role="alert">{error}</p>}

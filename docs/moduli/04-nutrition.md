@@ -44,3 +44,5 @@ Versione locale su 4342f974. Prospetti, azoto e fonti datate. Consultare il [ver
 14 dicembre 2026 · base 11814fab, prova locale ID 13 superata. Estratto Piemonte confrontato con GEOS su tre geometrie sintetiche, inclusa la sospensione al confine.
 
 14 dicembre 2026 · base 585cefe4, ID 28. Riscontro puntuale su estratti datati nazionali ed elenchi UE. 32/32 test mirati locali superati. Resta fuori copertura la verifica generale per date e formulati privi di estratti.
+
+14 dicembre 2026 · base 3c8a0313, ID 28. Verificato il confronto BIO con elenchi datati per i casi descritti nel verbale. 17.763 registrazioni fitosanitarie in transazione locale, 1.778 iscrizioni nei tre aggiornamenti fertilizzanti. Nessuna estensione automatica ad altre date, categorie o formulazioni.
