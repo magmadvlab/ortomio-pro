@@ -22,7 +22,7 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
     const fitosanitari=unique(entries.filter(e=>e.kind==='Trattamento').map(e=>({...dates,
       numero:catalogNumber(String(e.details.registration_number??'')),coltura:e.crop,avversita:e.details.target_pest??'',
       unita:'',ammesso:null,bio:null,minHa:null,maxHa:null,maxAnnoHa:null,passaggiAnno:null,giorni:null,rameGrammiPerUnita:null,etichetta:'',sds:null})))
-    const concimi=unique(entries.flatMap(e=>e.fertilization?.products.map(p=>({...dates,idProdotto:p.inventoryId,bio:null}))??[]))
+    const concimi=unique(entries.flatMap(e=>e.fertilization?.products.map(p=>({...dates,idProdotto:p.inventoryId,bio:null,registroMasaf:'',fabbricanteMasaf:'',borlandaAmmoniacale:null}))??[]))
     const piani=unique(entries.filter(e=>e.kind==='Concimazione'&&e.parcelId).map(e=>({...dates,appezzamento:e.parcelId,regione:'',zona:'',npk:{N:null,P:null,K:null},pianoNRefluiHa:null,limiteNRefluiHa:null})))
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify({orto:garden,storicoDal:null,fitosanitari,concimi,piani},null,2)],{type:'application/json'}))
@@ -37,6 +37,8 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
       <p>Verifica la versione valida alla data dell’intervento. I collegamenti storici servono per le campagne precedenti.</p>
       {sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="block underline">{s.title}</a>)}
     </details>
+    <p>Riscontro BIO limitato agli estratti disponibili alla data esatta. Zolfo monocomponente al 14/12/2026 (Ministero della Salute, IODL 2.0) e sei voci MASAF fra 27/05 e 10/09/2026. Per altre date, miscele e prodotti serve una verifica sulle fonti aggiornate.</p>
+    <a className="block underline" target="_blank" rel="noreferrer" href="https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/17462">Decreti e aggiornamenti MASAF</a>
     <button className="underline" onClick={template}>Scarica modello JSON</button>
     {nitrates&&parcel&&<label className="block">Cartografia nitrati facoltativa · prima del file tecnico
       <input ref={mapFile} className="block max-w-full" type="file" accept=".geojson,.json" onChange={()=>{

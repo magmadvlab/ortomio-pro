@@ -104,6 +104,39 @@ try{
     assert.equal(pdf.suggestedFilename(),'riscontro-'+p+'-2026.pdf')
     assert.equal(await pdf.failure(),null)
   }
+  await page.locator('select[name="profile"]').selectOption('Condizionalità')
+  const [agea]=await Promise.all([page.waitForEvent('download'),page.locator('button[value="agea"]').click()])
+  assert.equal(agea.suggestedFilename(),'condizionalita-AGEA-2026.pdf')
+  for(const p of ['ECO 2','ECO 3','ECO 4','ECO 5']){
+    await page.locator('select[name="profile"]').selectOption(p)
+    const [eco]=await Promise.all([page.waitForEvent('download'),page.getByText('Confronta e scarica CSV').click()])
+    assert.equal(eco.suggestedFilename(),'riscontro-documentale.csv')
+    await page.getByRole('status').filter({hasText:'Prova mancante'}).waitFor()
+  }
+  await page.unroute('**/rest/v1/rpc/notebook_advanced_dossier*')
+  await page.route('**/rest/v1/rpc/notebook_advanced_dossier*',r=>r.fulfill({headers:{'Access-Control-Allow-Origin':app.origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, content-profile, prefer','Access-Control-Allow-Methods':'POST, OPTIONS'},json:[{id:'proof',title:'Impegno',category:'Altra prova',reference:'P',targets:['farm_parcels/'+plot],links:1,from:'2021-01-01',until:'2026-12-31'}]}))
+  for(const [p,year] of [['BIO','2026'],['Misura 214','2021'],['Misura 10','2022']]){
+    if(year!=='2026'){
+      await page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year,tab:'Controlli',parcel:plot}))
+      await page.getByText('PRO Avanzato · verifica del fascicolo aziendale').click()
+      await page.getByText('Rileggi e verifica il fascicolo').click()
+    }
+    await page.getByLabel('Verifica alla data').fill(year+'-12-01')
+    await page.locator('select[name="region"]').selectOption('Emilia-Romagna')
+    await page.locator('select[name="profile"]').selectOption(p)
+    await page.locator('input[name="crop"]').fill('Melo')
+    if(p==='BIO'){
+      assert.equal(await page.locator('button[value="register"]').count(),0)
+      await page.getByLabel(/Usa le tre schede CCPB/).check()
+    }
+    const model=JSON.parse(await template.inputValue())
+    model.requisiti[0].riferimento='P'
+    await template.fill(JSON.stringify(model))
+    await page.locator('summary').filter({hasText:'Confronta registri'}).click()
+    const [file]=await Promise.all([page.waitForEvent('download'),page.locator('button[value="register"]').click()])
+    assert.equal(file.suggestedFilename(),'schede-'+p+'-'+year+'.csv')
+  }
+  console.log('PASS AGEA, 4 ECO, CCPB esplicito, misure 214 e 10, RPC simulate')
   console.log('PASS due schede regionali melo e due PDF 2026 con RPC simulate')
   await page.unroute('**/rest/v1/rpc/notebook_advanced_dossier*')
   console.log('PASS interfaccia avanzata con risposta RPC simulata, prova mancante e CSV')

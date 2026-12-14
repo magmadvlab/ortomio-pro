@@ -403,3 +403,31 @@ for(const [profile,year] of [['Misura 214',2021],['Misura 10',2022],['BIO',2026]
    assert.throws(run)
  })
 }
+
+import {organicFertilizer,organicTreatment} from '../../services/notebookOrganicReview'
+test('BIO · identità, stato italiano, etichetta e limiti degli allegati UE',()=>{
+ const e=event('2026-12-14')
+ Object.assign(e.details,{registration_number:'13',product_name:'THIOPRON',active_ingredient:'SULPHUR (ZOLFO)'})
+ const rule={...rules.fitosanitari[0],numero:'13',bio:true}
+ const file={...rules,fitosanitari:[rule]}
+ assert.match(notes([e],file),/etichetta da riscontrare/)
+ const docs=[{id:'doc',category:'Etichetta',valid_from:period.from,valid_until:period.to,reference:'V1',notebook_document_links:[{target_table:e.sourceTable,target_id:e.sourceId}]}]
+ const check=()=>technicalReview([e],file,period,'p',[],true,docs)[0].notes.join(' ')
+ assert.match(check(),/riscontro positivo.*292A/)
+ docs.push(docs[0])
+ assert.doesNotMatch(check(),/riscontro positivo/)
+ assert.match(organicTreatment({...e,date:'2026-12-13'},rule,true),/alla data/)
+ e.details.active_ingredient='Zolfo + altro'
+ assert.match(organicTreatment(e,rule,true),/discordante/)
+ Object.assign(e.details,{registration_number:'136',product_name:'ZOLFO ZETA 505',active_ingredient:'Zolfo'})
+ assert.match(organicTreatment(e,rule,true),/Revocato/)
+ const c={fonte:'Test',idProdotto:'i',dal:period.from,al:period.to,registroMasaf:'0047080/26',fabbricanteMasaf:'00005/06',bio:true,borlandaAmmoniacale:false}
+ const date='2026-05-27'
+ assert.match(organicFertilizer('HUMIC','2026-09-10',{...c,fabbricanteMasaf:'02750/20',registroMasaf:'0048118/26'}),/0455681/)
+ assert.match(organicFertilizer('ACTIVA SOIL',date,c),/riscontro positivo/)
+ assert.match(organicFertilizer('ACTIVA SOIL',date,{...c,borlandaAmmoniacale:true}),/esclusa/)
+ assert.match(organicFertilizer('ACTIVA SOIL',date,{...c,borlandaAmmoniacale:null}),/verificare/)
+ assert.match(organicFertilizer('ACTIVA SOIL','2026-05-28',c),/alla data/)
+ assert.match(organicFertilizer('ACTIVA SOIL',date,{...c,fabbricanteMasaf:'x'}),/discordanti/)
+ assert.match(organicFertilizer('NPK 13 13 20 BTC',date,{...c,registroMasaf:'0047081/26',fabbricanteMasaf:'00012/06'}),/non ammesso/)
+})

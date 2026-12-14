@@ -1,3 +1,4 @@
+import {organicFertilizer,organicTreatment} from './notebookOrganicReview'
 import type {ZoneEvidence} from './notebookVulnerableZones'
 import {measuredAreas} from './notebookAreaReport'
 import {nutrientMasses} from './notebookNutrients'
@@ -24,7 +25,7 @@ const plan=z.strictObject({...dates,regione:z.string().trim().max(200).optional(
 const input=z.strictObject({
   orto:text,storicoDal:z.iso.date().nullable(),
   fitosanitari:z.array(rule).max(2000),
-  concimi:z.array(z.strictObject({...dates,idProdotto:text,bio:z.boolean()}).refine(dated)).max(2000),
+  concimi:z.array(z.strictObject({...dates,idProdotto:text,bio:z.boolean().nullable(),registroMasaf:z.string().trim().max(40).optional(),fabbricanteMasaf:z.string().trim().max(40).optional(),borlandaAmmoniacale:z.boolean().nullable().optional()}).refine(dated)).max(2000),
   piani:z.array(plan).max(500),
 })
 export type TechnicalFile=z.infer<typeof input>
@@ -78,11 +79,12 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
       if(!e.fertilization?.products.length)notes.push('Identificativo del concime mancante')
       for(const product of e.fertilization?.products??[]){
         const r=unique(file.concimi.filter(c=>c.idProdotto===product.inventoryId&&valid(e.date,c)))
-        notes.push(product.name+' · '+(r?r.fonte+' · BIO '+(r.bio?'ammesso nella fonte':'non ammesso nella fonte'):'BIO non verificabile'))
+        notes.push(product.name+' · '+(r?r.fonte+' · ':'')+organicFertilizer(product.name,e.date,r))
       }
       continue
     }
     const r=rules.get(e)
+    notes.push(organicTreatment(e,r,!!(docs&&r&&applicationDocs(docs,e,r.etichetta,r.sds)[0].id)))
     if(!r){notes.push('Uso non verificabile. Controlla autorizzazione, coltura, avversità, data e sovrapposizioni delle fonti.');continue}
     notes.push(r.fonte+' · Etichetta '+r.etichetta+' · SDS '+(r.sds??'mancante'))
     if(docs){
@@ -91,7 +93,7 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
       for(const doc of matches)notes.push(doc.category+' · '+doc.status)
     }
     if(!r.ammesso)notes.push('Uso non ammesso nella fonte')
-    notes.push(r.bio===null?'BIO non verificabile':r.bio&&r.ammesso?'BIO indicato dalla fonte':'BIO non ammesso nella fonte')
+    if(r.bio===false||!r.ammesso)notes.push('BIO non ammesso nella fonte tecnica')
     const rate=applied(e,r.unita)
     notes.push(rate===null?'Dose non verificabile':display(rate)+' '+r.unita+'/ha'+(rate<r.minHa||rate>r.maxHa?' · fuori intervallo':' · entro intervallo della fonte'))
     if(!e.parcelId){notes.push('Storico non ripartibile tra le unità');continue}
