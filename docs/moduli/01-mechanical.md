@@ -34,3 +34,7 @@ Se manca un lavoro nel Diario, cerca prima il suo ID nel registro del terreno e 
 | 01.6 | 12 dicembre 2026 · altra sessione Chrome · 2c598ecc | Diario e registro allineati prima a 0 €, poi a 38 €. | Verifica visiva e automatica |
 | 01.V | 12 dicembre 2026 · PR #193 | Accesso preview con SSO, controllo Supabase Preview saltato. | In attesa di ambiente isolato verificabile |
 | 01.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Lavorazioni, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. Tariffe e scadenze delle attrezzature. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.

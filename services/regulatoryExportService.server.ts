@@ -102,15 +102,42 @@ export async function loadAuthorizedExportDataset(
       operation: row.task_type, completed: Boolean(row.completed), completedAt: row.actual_completed_date, notes: row.notes,
     }))
   } else if (dataset === 'diary') {
-    sourceTables = ['daily_diary_entries']
-    const response = await applyPeriod(
-      supabase.from('daily_diary_entries').select('id,date,weather_data,agronomic_data,lunar_phase,automated_events,notes').eq('garden_id', garden.id),
-      'date', period.from, period.to,
-    ).order('date', { ascending: true })
-    rows = ensureRows(response.data, response.error, 'daily_diary_entries').map(row => ({
-      id: row.id, date: row.date, weather: asText(row.weather_data), agronomy: asText(row.agronomic_data),
-      lunarPhase: asText(row.lunar_phase), recordedEvents: asText(row.automated_events), notes: row.notes,
-    }))
+    // Updates replace the current event. Previous snapshots belong only to the audit trail.
+    sourceTables = ['diary_events']
+    let cursor: string | undefined
+    let expected: number | undefined
+    for (;;) {
+      const query = applyPeriod(
+        supabase.from('diary_events')
+          .select('id,event_date,event_time,event_type,category,title,description,source,revision,zone_id,field_row_id,plant_id,task_id,payload,metadata',
+            cursor ? {} : { count: 'exact' })
+          .eq('garden_id', garden.id).eq('status', 'active').is('voided_at', null),
+        'event_date', period.from, period.to,
+      ).order('id').limit(500)
+      if (cursor) query.gt('id', cursor)
+      const { data, error, count } = await query
+      const events = ensureRows(data, error, 'diary_events')
+      if (!cursor && count != null) expected = count
+      if (!events.length) break
+      for (const event of events) {
+        if (cursor && event.id <= cursor) throw new Error('diary_export_invalid_cursor')
+        cursor = event.id
+        // Explicit fields only. Private attachments, coordinates and raw payloads stay out of exports.
+        const detail = (key: string) => asText(event.payload?.[key] ?? event.metadata?.[key])
+        rows.push({
+          id: event.id, date: event.event_date, time: event.event_time, type: event.event_type,
+          category: event.category, title: event.title, notes: event.description, source: event.source,
+          revision: event.revision, zoneId: event.zone_id, fieldRowId: event.field_row_id,
+          plantId: event.plant_id, taskId: event.task_id, operation: detail('operationData'),
+          results: detail('results'), weather: detail('weather_data'), agronomy: detail('agronomic_data'),
+          lunarPhase: detail('lunar_phase'), recordedEvents: detail('automated_events'),
+        })
+      }
+      if (rows.length === expected) break
+    }
+    if (expected !== undefined && rows.length !== expected) throw new Error('diary_export_changed')
+    rows.sort((a,b) => String(a.date).localeCompare(String(b.date)) ||
+      String(a.time ?? '').localeCompare(String(b.time ?? '')))
   } else if (dataset === 'treatments') {
     sourceTables = ['treatment_register']
     const legacyColumns = 'id,voided_at,treatment_date,application_time,crop_name,parcel_id,parcel_label,field_row_id,bed_row_id,product_name,active_ingredient,target_pest,dosage,dosage_unit,area_treated,method,reason,operator_name,operator_id,registration_number,product_lot_code,pre_harvest_interval_days,organic_approved,certification_compliance,notes'

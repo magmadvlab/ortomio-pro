@@ -2814,7 +2814,9 @@ Le migrazioni contengono policy e hardening e le prove locali bloccano accessi c
 
 ### 54.1 Diario unico
 
-Il percorso canonico converge `dailyDiaryService`, `operationalDiaryService`, `/app/diary`, `/app/journal`, `diary_events` e `daily_diary_entries` su un contratto persistente. Restano alias UI, ma non writer browser critici. Il contratto comprende:
+Export → Diario legge solo la versione attiva da `diary_events` per terreno autorizzato e intervallo inclusivo. CSV e PDF riportano ID e revisione. Lo storico resta separato. Per la verifica usare `scripts/test-diary-export-local.test.ts` sul database isolato.
+
+Il percorso canonico converge `dailyDiaryService`, `operationalDiaryService`, `/app/diary`, `/app/journal`, `diary_events` e lo storico `diary_event_revisions` su un contratto persistente. Restano alias UI, ma non writer browser critici. Il contratto comprende:
 
 - garden/zone/filare/pianta;
 - autore, data e fonte;
@@ -3191,3 +3193,39 @@ Irrigazione e Prescription Maps adattate agli schermi stretti. Verifica satellit
 ### Account esterni e gateway · PR #193
 
 Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configurazione e nell’introduzione alle mappe. Smart Hub spiega i requisiti per provider. [Collegamento e test virtuale](docs/moduli/FUNZIONI.md#attivazione-account-e-collegamento-iot).
+
+## Quaderno · revisione locale del 14 dicembre 2026
+
+[35 verifiche](docs/superpowers/reports/2026-12-14-quaderno-35.md) e [manuale](docs/manual/47-quaderno-campagna.md). PRO conserva gli strumenti ordinari. PRO Avanzato abilita il confronto documentale mediante fattura pagata e assegnazione amministrativa per orto. Le migrazioni 20261214120000 e 20261214130000 aggiungono assegnazioni, geometrie e supplementi versionati. Nessun aggiornamento retroattivo di giacenze, operazioni o DDT. Riferimenti esterni e conformità richiedono validazione separata.
+
+## Quaderno · seconda verifica del 14 dicembre 2026
+
+La migrazione 20261214160000 aggiunge piogge per particella, dettaglio magazzino e requisiti delle nuove dichiarazioni di origine. I dati tecnici e meteorologici rimangono distinti dalle attestazioni ufficiali. [Riscontro delle 18 voci](docs/superpowers/reports/2026-12-14-quaderno-18.md).
+
+La migrazione 20261214170000 aggiunge i modelli per azienda, titolare, campagna, territorio, profilo, coltura e versione. La RPC company_notebook_models applica i controlli del fascicolo avanzato e scarta misure e riferimenti specifici. Le fonti territoriali sono in data/notebookRegions.json.
+
+[Piano delle 11 verifiche residue](docs/superpowers/plans/2026-12-14-quaderno-11.md). Il riscontro ZVN confronta la geometria del piano con un estratto territoriale datato fornito dall’operatore. Nessun caricamento del file sul server.
+
+La migrazione 20261214180000 aggiunge lo storico delle verifiche per lotto. Il riferimento del documento è legato alla fonte di raccolta, all’ente, al lotto esterno e alla denominazione. Il controllo del contenuto è manuale e precede la dichiarazione.
+
+Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinaria e quella con annullamenti sono collaudate separatamente. La verifica locale di coerenza non attesta l’accettazione da parte di un portale esterno.
+
+14 dicembre 2026 · base b997c938. ID 16 e 34, confronto locale sui registri IFA Smart FV v6.0 e SQNPI Umbria 2026. Due PDF verificati separatamente in notebookTechnicalReview. Restano esterni il giudizio dell’organismo, le altre edizioni e gli audit completi.
+
+14 dicembre 2026 · base 92457544, ID 26. Prova locale superata per selezione del disciplinare, territorio, coltura, periodo, fonte e deroga sul melo 2026 in Piemonte ed Emilia-Romagna. La verifica numerica è circoscritta alla scheda standard azoto.
+
+14 dicembre 2026 · base 898710ec, ID 25. 27/27 prove locali in notebookTechnicalReview. ECO 2–5 con esiti distinti per dichiarazione e prova documentale sulla particella. La presenza dei documenti non ne dimostra il contenuto.
+
+14 dicembre 2026 · base a6cf4ced, ID 32. Confronto in PDF dei nove standard BCAA e undici CGO con le istruzioni AGEA 78/2026 e quattro voci di supporto interne. 28/28 test locali del file notebookTechnicalReview superati.
+
+14 dicembre 2026 · base df913560. ID 31 e 35, confronto locale con schede Emilia-Romagna 2021 e 2022 e tre modelli CCPB scelti esplicitamente. 31/31 prove mirate superate. Verifica documentale separata dalla convalida dell’organismo.
+
+14 dicembre 2026 · base 585cefe4, ID 28. Riscontro puntuale su estratti datati nazionali ed elenchi UE. 32/32 test mirati locali superati. Resta fuori copertura la verifica generale per date e formulati privi di estratti.
+
+14 dicembre 2026 · base 3c8a0313, ID 28. Verificato il confronto BIO con elenchi datati per i casi descritti nel verbale. 17.763 registrazioni fitosanitarie in transazione locale, 1.778 iscrizioni nei tre aggiornamenti fertilizzanti. Nessuna estensione automatica ad altre date, categorie o formulazioni.
+
+14 dicembre 2026 · base 91d79cdc. Per 31 e 35 controllati date della prova ed eventi multipli. Prove sul periodo e sulle ambiguità in notebookTechnicalReview.
+
+## Quaderno · riscontri locali del 14 dicembre 2026
+
+La [matrice aggiornata](docs/superpowers/reports/2026-12-14-quaderno-35.md) documenta 35/35 prove locali nelle edizioni indicate e sostituisce i conteggi intermedi. Il [verbale analitico](docs/superpowers/reports/2026-12-14-quaderno-18.md) indica fonti, limiti, dati simulati e ripristino. PRO conserva i riscontri tecnici. Avanzato aggiunge il confronto dei fascicoli aziendali. Resta necessaria la verifica di merito del tecnico per i singoli usi, impegni ed eventuali deroghe.

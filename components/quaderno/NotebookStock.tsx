@@ -33,6 +33,7 @@ const tabs = {
 
 export function NotebookStock({
   location,
+  period,
   enabled,
   threshold,
   gardenName,
@@ -44,6 +45,7 @@ export function NotebookStock({
   enabled: boolean
   threshold: number
   gardenName: string
+  period: {from:string;to:string}
   location: NotebookLocation
   items: PhytoInventoryItemDB[]
   entries: NotebookEntry[]
@@ -144,7 +146,7 @@ export function NotebookStock({
       ) : section === 'sementi' ? (
         <SeedStock enabled={enabled} threshold={threshold} location={location} entries={entries} today={today} />
       ) : section === 'fertilizzanti' ? (
-        <FertilizerStock enabled={enabled} threshold={threshold} garden={garden} today={today} year={year} />
+        <FertilizerStock period={period} enabled={enabled} threshold={threshold} garden={garden} today={today} year={year} />
       ) : (
         <>
           <h3 className="font-semibold">Magazzino agrofarmaci</h3>
@@ -215,7 +217,7 @@ export function NotebookStock({
               )}
             </>
           )}
-          {section === 'carichi' && <StockLedger garden={garden} year={year} receipts />}
+          {section === 'carichi' && <StockLedger garden={garden} period={period} year={year} receipts />}
           {enabled && section === 'nuovo-scarico' && (
               <WithdrawStock
                 garden={garden}
@@ -226,7 +228,7 @@ export function NotebookStock({
           )}
           {section === 'scarichi' && (
             <>
-              <StockLedger garden={garden} year={year} receipts={false} />
+              <StockLedger garden={garden} period={period} year={year} receipts={false} />
               <Link
                 href={notebookHref({ ...location, tab: 'Trattamenti', detail: '' })}
                 className="underline"

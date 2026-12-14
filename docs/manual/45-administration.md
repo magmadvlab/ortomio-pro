@@ -36,3 +36,9 @@ Dopo una modifica di configurazione o una segnalazione ripetuta di servizio indi
 ## Limiti
 
 Il ruolo amministratore non certifica la correttezza dei dati agronomici. Questo capitolo non autorizza modifiche al database, attivazioni generalizzate o invii di comunicazioni a persone non coinvolte nella richiesta.
+
+## Modulo Quaderno PRO Avanzato
+
+Verifica contratto, importo e periodo coperto prima di attivare il modulo. Inserisci gli ID dell’organizzazione e dell’orto dello stesso titolare, scegli PRO Avanzato e indica il riferimento della fattura pagata. Ripeti per ogni orto incluso nel contratto. Al rinnovo associa la nuova fattura quando il periodo inizia. Scegli PRO per interrompere il modulo. La scadenza blocca la nuova consultazione avanzata, lo storico ordinario resta disponibile. Questa operazione non genera incassi e non cambia lo stato di registrazione.
+
+Gli orti con modulo attivo assegnati alla stessa organizzazione e titolare condividono i modelli della campagna. Organizzazioni diverse hanno cataloghi separati. Alla sospensione il server blocca la lettura e il salvataggio dei modelli. La riattivazione rende nuovamente disponibili le versioni conservate.

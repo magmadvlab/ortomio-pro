@@ -32,3 +32,17 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 | 04.5 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Richiesti 11 kg su 10 disponibili per la seconda riga. Operazione respinta, nessun movimento residuo e saldi invariati. [Test](../../supabase/tests/multiproduct_fertilization.sql). | Prova superata |
 | 04.6 | 12 dicembre 2026 · locale · PR #193 | Rilettura autenticata Supabase locale del trattamento già completato nella PR #185. Lotto QA185-LOT-SCARICO, carico 10 kg, una riga di registro collegata al piano 94986631 per 2 kg, residuo 8 kg. Nessun nuovo scarico. | Prova superata |
 | 04.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Nutrizione, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. Prospetti, azoto e fonti datate. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
+
+14 dicembre 2026 · base bbbe76db, prova locale superata per bilancio NPK e quadratura. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
+
+14 dicembre 2026 · base 16d2e7cd, test locale notebookTechnicalReview superato per incrocio ZVN, periodo e sospensione del confronto in caso di incertezza.
+
+14 dicembre 2026 · base 11814fab, prova locale ID 13 superata. Estratto Piemonte confrontato con GEOS su tre geometrie sintetiche, inclusa la sospensione al confine.
+
+14 dicembre 2026 · base 585cefe4, ID 28. Riscontro puntuale su estratti datati nazionali ed elenchi UE. 32/32 test mirati locali superati. Resta fuori copertura la verifica generale per date e formulati privi di estratti.
+
+14 dicembre 2026 · base 3c8a0313, ID 28. Verificato il confronto BIO con elenchi datati per i casi descritti nel verbale. 17.763 registrazioni fitosanitarie in transazione locale, 1.778 iscrizioni nei tre aggiornamenti fertilizzanti. Nessuna estensione automatica ad altre date, categorie o formulazioni.

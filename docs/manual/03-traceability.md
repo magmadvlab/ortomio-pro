@@ -27,3 +27,15 @@ Quando un collegamento manca, un identificativo è ambiguo o devi preparare un d
 ## Limiti
 
 Il riferimento alla blockchain nel manuale non implica una sezione operativa completa nel menu. Un risultato demo non è un certificato, una verifica indipendente della provenienza o una prova dell’esecuzione fisica. Per il lavoro quotidiano consulta [Diario](./10-activity-registry.md) ed [Export](./23-export-system.md).
+
+## Origine della partita
+
+Nel Quaderno apri Rintracciabilità e seleziona la riga del conferimento. Il QR rimanda alla pagina privata e richiede accesso all’orto. Associa una fotografia di campo autorizzata. Se dichiari DOP, IGP o STG indica denominazione e documento pertinente alla data del DDT. Verifica personalmente la pertinenza al lotto. La dichiarazione conserva le revisioni e lascia intatto il DDT.
+
+Per ogni nuova foto di provenienza conferma il diritto d’uso e indica il riferimento dell’autorizzazione. Per il marchio usa un documento nella categoria Altra prova, con riferimento e periodo che comprenda il DDT. Ricopia il riferimento per il prodotto mostrato e controlla che il certificato copra il lotto. Il sistema verifica i dati dichiarati e conserva le revisioni. Non autentica il documento.
+
+## Verifica delle attestazioni per lotto
+
+Apri la riga del conferimento e scegli **Leggi documenti e revisioni**. Apri l’attestazione, controlla il contenuto e confronta lotto, denominazione e prodotto. Trascrivi ente emittente, codice esterno del lotto, marchio e denominazione. Conferma la copertura soltanto dopo averla verificata, quindi premi **Registra verifica**.
+
+La dichiarazione accetta il documento controllato per la stessa partita e denominazione. Una verifica è riservata a una sola partita. Se hai commesso un errore, sospendila e registra una nuova prova corretta nel fascicolo. La sospensione impedisce nuove dichiarazioni e conserva lo storico. Dopo un nuovo controllo puoi riattivare la stessa attestazione. Il DDT originario rimane invariato. Il controllo del contenuto è responsabilità dell’operatore. Il sistema verifica i dati trascritti e il riferimento all’impronta del documento, senza autenticare la firma dell’ente.

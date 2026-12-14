@@ -69,7 +69,8 @@ export function buildPersistedForecastSnapshots(
       const normalizedDate = normalizeDateString(forecastDate)
       const tempMin = toFiniteNumber(forecast.tempMin[index])
       const tempMax = toFiniteNumber(forecast.tempMax[index])
-      const precipitationMm = toFiniteNumber(forecast.precipitationMm[index]) ?? 0
+      const precipitationMm = forecast.precipitationMm[index]
+      if (typeof precipitationMm !== 'number' || !Number.isFinite(precipitationMm) || precipitationMm < 0) return null
       if (!normalizedDate || tempMin === undefined || tempMax === undefined) {
         return null
       }

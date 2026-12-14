@@ -199,7 +199,7 @@ In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni
 
 ## Elaborare il piano colturale
 
-In **Elaborazioni → Calcolo costi colturali** filtra le operazioni registrate per coltura. Il totale somma le stime disponibili per trattamenti, irrigazioni e lavorazioni. Le righe prive dei dati necessari restano visibili con la dicitura **Costo non stimato**.
+In **Elaborazioni → Calcolo costi colturali** filtra le operazioni registrate per coltura. Il totale usa il consuntivo più recente per intervento e, se assente, la stima disponibile. Le righe prive dei dati necessari restano visibili con la dicitura **Costo non stimato**.
 
 In **Elaborazioni → Importa piano colturale** scarica il modello CSV OrtoMio, seleziona gli identificativi degli appezzamenti esistenti e compila le date in formato AAAA-MM-GG. Verifica l’anteprima e conferma l’importazione. I cicli aggiunti sono visibili in **Unità produttive** come da confermare. Il registro conserva file, data e numero di cicli importati.
 
@@ -277,3 +277,81 @@ Per confrontare una fase scegli un codice BBCH presente nelle registrazioni. La 
 ### Collegare una foto a un intervento
 
 Apri la fonte e premi **Verifica foto delle piante**. Il comando è disponibile per operazioni con quote individuali. Per le piante dell’orto controlla codice, data, tipo e identificativo della foto. Se hai verificato che si riferisce all’episodio, selezionala e premi **Conferma collegamento foto**. Riapri il confronto per rileggere i riferimenti. **Rimuovi solo il collegamento** conserva la fotografia. La vista non espone indirizzi dei file. Le foto specialistiche di alberi e viti rimangono nelle loro schede.
+
+## Controlli e consuntivi del Quaderno
+
+In **Elaborazioni** puoi importare un piano CSV oppure GeoJSON. Per il secondo usa una FeatureCollection di Polygon in longitudine e latitudine WGS84, con le proprietà del modello mostrato. Verifica unità e date in anteprima. I poligoni restano scaricabili nella pratica di importazione. I confini catastali restano invariati.
+
+In **Controlli** verifica la pioggia dell’orto. Le finestre di 30 e 7 giorni dipendono dai dati già disponibili. Una previsione non vale come pioggia osservata. Un giorno senza dato resta sconosciuto. Il valore dell’orto non equivale a una misura per ogni particella.
+
+Per confrontare i trattamenti, completa il modello JSON con il tecnico. Inserisci fonte, intervallo di validità, registrazione, coltura, avversità, riferimenti di etichetta e scheda di sicurezza, unità in kg o litri e titolo in grammi di rame per unità. Indica l’inizio della copertura storica solo se documentato. Per i reflui usa il piano e il limite di azoto in kg/ha della zona e della particella. Conserva il file originale. Il confronto viene eseguito nel browser e non aggiorna il catalogo. Approfondisci ogni lacuna prima di usare i risultati.
+
+**PRO Avanzato** aggiunge il confronto del fascicolo. Rileggi i documenti, scegli la data e inserisci regione, coltura e ID particella. Nel modello JSON indica profilo, fonte, versione, campagna, date AAAA-MM-GG e requisiti con categoria e riferimento esatti. Il CSV indica le prove trovate, assenti, non datate correttamente o multiple. L’operatore verifica il contenuto e l’applicabilità delle regole. Il sistema non approva un disciplinare.
+
+In **Magazzini** esporta i prospetti e confronta i movimenti per prodotto e unità. In **Calcolo costi colturali** apri il consuntivo dell’intervento. Inserisci ore, tariffe, materiali, terzisti, altre spese e riferimento. La revisione più recente sostituisce la stima nel totale. Le revisioni precedenti rimangono consultabili. Verifica le esclusioni e le superfici prima di interpretare i costi per ettaro. Per la media ponderata carica il prospetto in ordine progressivo. Il calcolo mantiene separate le unità e non modifica le giacenze.
+
+## Verifiche per appezzamento
+
+**Piogge.** Seleziona un appezzamento, apri Controlli e indica latitudine e longitudine di un punto rappresentativo. Solo premendo Recupera invii le coordinate a Open-Meteo. Il sistema richiede i 30 giorni precedenti e sette giorni di previsione compreso oggi. L’archivio è modellato e può avere un ritardo. Riprova per i giorni incompleti. Il secondo invio non sostituisce i valori salvati. Lo zero è una quantità, il trattino indica un dato assente. I dati previsionali restano fuori dai totali storici. Senza filtro resta il diario dell’orto.
+
+**Etichette e schede.** Archivia i documenti datati nelle categorie Etichetta e Scheda di sicurezza (SDS). Collegali al trattamento. Riporta il riferimento esatto nei campi etichetta e sds del file tecnico. Il confronto seleziona la versione valida alla data dell’intervento. Con due risultati sovrapposti non viene scelta una versione. Procurati la scheda pertinente dal fornitore. L’ultima etichetta online potrebbe essere successiva al trattamento.
+
+**Piani.** Nel modello, npk contiene N, P e K elementari in kg/ha. Inserisci numeri, anche zero se documentato. Rimuovi l’intero campo npk se hai solo un piano reflui. Per un piano NPK senza vincoli documentati sui reflui lascia a null i due valori specifici. Un residuo negativo indica un superamento del piano inserito. Se mancano dati o la superficie comune è incerta compare un esito indeterminato. Controlla separatamente la zona della particella e la validità della fonte.
+
+**Quadratura.** In Giacenza storica scegli la data, includi i saldi a zero se necessari e scarica la quadratura per lotto. Confronta le entrate con i resi, gli scarichi manuali e i consumi fisici dei trattamenti. Un valore non ricostruibile resta da verificare. Nei prospetti materiali si controllano duplicati, cronologia, quantità e unità prima dell’esportazione.
+
+**Fascicolo avanzato.** Seleziona prima l’appezzamento e poi il profilo. Copia eventuali modifiche prima di cambiare profilo. Indica regione e coltura anche nel modello e registra fonte, versione, date e prove richieste. Il confronto è documentale. Per ECO 2 inserisci la percentuale inerbita, per ECO 3 la percentuale di piante distinte potate nel biennio, per ECO 4 gli anni di rotazione. Per ECO 5 indica il livello e, per il primo, la quota ammissibile sui seminativi aziendali, compresi gli eventuali elementi del paesaggio nuovi ammessi. Per il secondo specifica arboree pari a 1 per le colture arboree o 0 per il seminativo e la percentuale di copertura se applicabile. Usa percentuali da 0 a 100. Le soglie proposte si riferiscono alla domanda 2026. Non sostituiscono la verifica di ammissibilità. L’esportazione include lacune, riferimenti e campi del registro da controllare. I profili storici richiedono il bando applicabile.
+
+## Modelli di più regioni nella stessa azienda
+
+1. Apri **Controlli → PRO Avanzato → Rileggi e verifica il fascicolo**. I modelli disponibili sono quelli dell’organizzazione associata all’orto per la campagna selezionata.
+2. Scegli **Nuovo modello**, il territorio e il profilo. Trento e Bolzano hanno fonti distinte. Per il 2026 consulta il collegamento istituzionale proposto, verifica gli aggiornamenti e indica nel modello la fonte precisa usata. In altre annualità inserisci la fonte regionale pertinente.
+3. Scrivi la coltura, la versione e le date di validità nel formato AAAA-MM-GG. Nel testo JSON mantieni solo i requisiti pertinenti e completa le categorie. Se lasci vuota la coltura nel JSON il sistema usa il campo Coltura.
+4. Premi **Salva modello aziendale**. Per correggere una versione già salvata assegna una versione diversa. Due salvataggi identici non creano copie. Puoi registrare modelli diversi per Puglia e Toscana anche nella stessa campagna e con lo stesso nome di versione.
+5. Seleziona un appezzamento e richiama la versione dai **Modelli della mia azienda**. Completa riferimenti documentali e misure per la verifica attuale, quindi scarica il CSV. Questi dati specifici non sono copiati nel modello condiviso. Cambiare profilo, territorio o versione rigenera il testo. Conserva prima eventuali bozze.
+
+La selezione del territorio è manuale. Un collegamento regionale può rimandare a una parte del disciplinare, a un atto o a un elenco di aggiornamenti. Non rappresenta l’approvazione automatica delle tecniche aziendali.
+
+## Incrocio geografico dei vincoli sui nitrati
+
+Con controlli nitrati attivi e una particella selezionata, importa prima il piano grafico della campagna. Nel confronto tecnico scegli la cartografia prima delle fonti aziendali. Usa un estratto ufficiale locale GeoJSON WGS84 di massimo 4 MB, 500 elementi, 1500 vertici per poligono e 12000 complessivi, senza alterare i confini. Nel livello FeatureCollection indica regione come nel selettore, fonte HTTPS, versione e date dal e al in formato AAAA-MM-GG. Ogni Feature Polygon o MultiPolygon deve avere properties.zona pari a ZVN o NON_ZVN esplicitamente documentata. Riporta gli stessi regione e zona nel piano tecnico. Conserva la versione originale della fonte.
+
+Il confronto usa le geometrie del piano importato per la particella e il periodo. Se il terreno tocca un confine, è diviso in più geometrie, ricade in più classificazioni o manca copertura, il calcolo dei kg rimane visibile ma il giudizio territoriale viene sospeso. Senza estratto la zona resta dichiarata. Il sistema non autentica la cartografia né presume che il territorio fuori da un poligono sia esente.
+
+Per associare un marchio a una produzione in uscita, segui la procedura di verifica per lotto nel capitolo [Rintracciabilità](03-traceability.md).
+
+## Riscontro del registro fitosanitario
+
+Nel confronto del fascicolo il campo uso distingue le superfici dagli ambienti chiusi e dalle sementi. Per le superfici leggi doseHa ed ettari. Per i locali leggi dose, base in m² o m³ e riferimento della struttura. Per le sementi sono riportati quantità, base, lotto e dose per unità. Controlla ora, EPPO e BBCH quando pertinenti. La riga riporta l’ultima revisione attiva. Le registrazioni annullate restano consultabili nella copia con storico. Confronta periodi e filtri identici prima di confrontare le quantità.
+
+## Confronto dei registri IFA e SQNPI
+
+Nel Quaderno Avanzato seleziona la campagna 2026 e un appezzamento. Rileggi il fascicolo, scegli territorio e coltura, poi GLOBALG.A.P. per IFA Smart ortofrutta oppure SQNPI per l’Umbria. Imposta la data di verifica nel 2026. Nel modello iniziale compila i riferimenti dei documenti disponibili e premi Confronta e stampa. Il PDF mostra le righe attive fino alla data scelta nel periodo solare del modello, segnala quante operazioni della campagna restano fuori periodo e distingue allegati assenti e voci rimosse. Le righe prive di coltura richiedono attribuzione e le quantità condivise fra più unità vanno ripartite prima di sommarle. Verifica responsabili, intervalli, meteo e contenuto degli allegati con il tecnico. La stampa riguarda il registro e non attesta la certificazione. Per altre edizioni resta disponibile il confronto documentale CSV.
+
+## Disciplinari regionali del melo
+
+Nel Quaderno Avanzato scegli la campagna 2026 e nel menu dei modelli aziendali seleziona la scheda del melo per Emilia-Romagna o Piemonte. Il programma compila fonte, coltura, territorio, edizione e periodo. Inserisci nel JSON i riferimenti dei documenti, la resa in t/ha e l’azoto del piano in kg/ha. Indica se l’impianto è in produzione e se vi sono deroghe (1 sì, 0 no). Scarica il CSV per confrontare il piano con la dose standard della scheda. Fuori dalla fascia di resa, con deroga o dati mancanti occorre un riscontro tecnico. Il confronto non costituisce una prescrizione. Le altre schede inserite manualmente restano documentali.
+
+## Impegni e prove ECO 2–5
+
+Per il confronto 2026 in Avanzato conserva fonte e versione del modello iniziale e scegli una data dal 30 giugno al 31 dicembre. Per ogni voce indica il riferimento di una prova sulla particella. Nel JSON usa 1 per sì, 0 per no, null per mancante o non pertinente. Il CSV separa dichiarazioni, soglie e documenti. Le percentuali vanno da 0 a 100. ECO 2 richiede la quota inerbita sulla SAU ammissibile e la continuità fino a maggio 2027. Per ECO 3 inserisci densità in piante/ha e quota di piante distinte potate nel biennio. Per ECO 4 indica anni sulla stessa superficie, colture, difesa, gestione dei residui ed eventuali casi particolari. ECO 5 livello 1 richiede la quota ammissibile senza sovrapposizioni. Al livello 2 indica ettari contigui, larghezza e fascia in metri, seme e gestione della fioritura. Verifica le deroghe con i provvedimenti pertinenti. Il riscontro non assegna il premio.
+
+## Condizionalità AGEA 2026
+
+In Avanzato scegli Condizionalità e una data dal 31 agosto al 31 dicembre 2026 per le istruzioni AGEA 78. Usa gli ettari della domanda geospaziale aziendale, indicando separatamente superficie ammissibile e agricola. Per ogni BCAA e CGO inserisci applicabilità dichiarata (1 sì, 0 esclusione da motivare, null da definire) e riferimento del documento sulla particella. Stampa il prospetto per individuare prove mancanti, ambigue, fuori periodo o rimosse. Gli avvisi di esenzione richiedono riscontro. Restano da verificare impegni pertinenti, disciplina di settore, disposizioni regionali e condizioni delle singole unità BIO e SQNPI.
+
+## Confronto delle schede storiche e BIO
+
+In Avanzato scegli la particella e l’edizione. Per l’Emilia-Romagna sono disponibili Misura 214 azione 1 nel 2021 e Misura 10 operazione 10.1.01 nel 2022. Per il biologico 2026 seleziona BIO e attiva esplicitamente le schede CCPB se pertinenti. Inserisci il riferimento della domanda e dell’impegno o del certificato collegato alla particella, valido alla data della verifica. Riscontra il periodo effettivo di adesione sull’originale. Apri Confronta registri e inserisci le righe in JSON, senza caricare file Excel. Usa l’ID della particella e date AAAA-MM-GG. Il CSV elenca i campi delle schede e confronta i valori disponibili per data. Mantieni distinte vendite, acquisti e operazioni. Una data comune non garantisce identità di prodotto o operazione. Controlla eventuali quantità condivise e unità diverse. Le righe di confronto restano temporanee e non alimentano il magazzino.
+
+## Riscontro BIO su estratti datati
+
+Apri Confronto con etichette e piani aziendali. Nel file tecnico, per il concime indica registroMasaf (numero del fertilizzante) e fabbricanteMasaf (numero del fabbricante), mantenendo gli zeri iniziali. Indica borlandaAmmoniacale solo se la composizione è documentata. Per i trattamenti occorrono numero, denominazione e sostanza coerenti, coltura, avversità, fonte valida ed etichetta univoca collegata. Il riscontro usa il catalogo ministeriale sincronizzato quando la sua data coincide con quella dell’intervento. Il programma controlla numero, denominazione e sostanze e segnala le condizioni da approfondire. Sono disponibili verifiche specifiche per zolfo e ossicloruro di rame e un estratto locale dello zolfo al 14/12/2026. Per i fertilizzanti il programma legge 1.778 iscrizioni dei decreti del 19/02, 27/05 e 10/09/2026 alla data del rispettivo aggiornamento. La voce S richiede la verifica delle condizioni UE specifiche. La voce N segnala l’esclusione indicata dalla fonte italiana. Per gli altri casi controlla direttamente il registro e l’etichetta alla data dell’intervento. Il campo bio del tecnico da solo non conferma l’uso.
+
+## Fonti BIO e limiti dei riscontri
+
+Per l’ossicloruro di rame controlla il cumulato sulla stessa superficie e la completezza dei sette anni. Un titolo di rame nullo o pari a zero su un prodotto identificato come rame non dimostra l’assenza di apporto. Se l’app segnala uno storico incompleto verifica i registri precedenti. Il riscontro dell’elenco e il confronto con l’etichetta sono distinti dalla decisione agronomica.
+
+## Validità dell’adesione e righe coincidenti
+
+Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato. L’app esclude dal confronto le operazioni precedenti alla prova di adesione e ne indica il numero. Rifiuta date inserite fuori copertura. Più interventi nella stessa sezione nello stesso giorno o più unità nello stesso intervento richiedono riscontro manuale.

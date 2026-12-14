@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
       supabase.from('release_capability_rollouts').select('feature_flag,enabled').eq('scope_type', 'user').eq('scope_id', user.id),
       supabase.from('gardens').select('id').limit(1),
       supabase.from('garden_plants').select('id').limit(1),
-      supabase.from('daily_diary_entries').select('id').limit(1),
+      supabase.from('diary_events').select('id,garden_id,event_date,status,voided_at,revision').limit(1),
     ])
     const rolloutState = new Map<FeatureFlag, boolean>(getEnabledFeatures().map(flag => [flag, true]))
     for (const row of globalRollouts.data || []) rolloutState.set(row.feature_flag as FeatureFlag, Boolean(row.enabled))
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       schema: {
         gardens: !gardensSchema.error,
         garden_plants: !plantsSchema.error,
-        daily_diary_entries: !diarySchema.error,
+        diary_events: !diarySchema.error,
       },
       enabledFeatures: [...rolloutState.entries()].filter(([, enabled]) => enabled).map(([flag]) => flag),
     })

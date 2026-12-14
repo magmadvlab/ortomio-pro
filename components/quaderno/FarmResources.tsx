@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import {functionalStatus} from '@/services/notebookResource'
 import Link from 'next/link'
 import { notebookHref } from '@/services/workspaceNavigation'
 import { directoryRows, directoryTab } from '@/services/notebookDirectory'
@@ -8,7 +9,7 @@ import { RecordDocuments } from './DocumentLinks'
 import { getSupabaseClient } from '@/config/supabase'
 import { control, primary, secondary, registryError } from './FarmProfileForm'
 
-type Resource = { id: string; name: string; license_number?: string; license_expiry?: string; type?: string; plate_or_serial?: string; last_calibration_date?: string; calibration_months?: number }
+type Resource = { hourly_eur?:number|null; functional_check_due?:string|null; id: string; name: string; license_number?: string; license_expiry?: string; type?: string; plate_or_serial?: string; last_calibration_date?: string; calibration_months?: number }
 type Kind = 'farm_operators' | 'farm_equipment'
 export function FarmResources({ kind, value, onChange, disabled, recordId, createOnly, garden, year, onSaved }: {
   onSaved?:(id:string)=>void; recordId?:string; createOnly?:boolean; garden?:string; year?:number
@@ -43,6 +44,7 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
     {selected&&<div className="space-y-2">
       {operator?<p>Patentino · {selected.license_number||'Da inserire'} · Scadenza {selected.license_expiry||'da inserire'}</p>:
         <p>Matricola · {selected.plate_or_serial||'Da inserire'} · Ultima taratura {selected.last_calibration_date||'da inserire'}</p>}
+      <p>{selected.hourly_eur!=null?selected.hourly_eur+' €/h':'Tariffa non indicata'}{!operator&&' · Verifica funzionale · '+functionalStatus(selected.functional_check_due)}</p>
       {garden&&year&&<RecordDocuments key={selected.id} garden={garden} year={year} readOnly={!!disabled}
         target={{target_table:kind,target_id:selected.id,event_kind:'',label:selected.name}}/>}
       {onChange&&!disabled&&!edit&&<button type="button" className={secondary} onClick={()=>setEdit(selected)}>Modifica scheda</button>}
@@ -51,6 +53,8 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
     {error && <p role="alert" className="text-red-700">{error}</p>}
     {edit && <div className="space-y-2 rounded-lg border bg-white p-3">
       <label className="block">Nome<input className={control} value={edit.name ?? ''} onChange={e => setEdit({...edit,name:e.target.value})}/></label>
+      <label className="block">Tariffa oraria (€)<input className={control} type="number" step="0.01" min="0" value={edit.hourly_eur??''} onChange={e=>setEdit({...edit,hourly_eur:e.target.value===''?null:Number(e.target.value)})}/></label>
+      {!operator&&<label className="block">Scadenza controllo funzionale<input className={control} type="date" value={edit.functional_check_due??''} onChange={e=>setEdit({...edit,functional_check_due:e.target.value||null})}/></label>}
       {operator ? <>
         <label className="block">N. patentino<input className={control} value={edit.license_number ?? ''} onChange={e=>setEdit({...edit,license_number:e.target.value})}/></label>
         <label className="block">Scadenza<input className={control} type="date" value={edit.license_expiry ?? ''} onChange={e=>setEdit({...edit,license_expiry:e.target.value})}/></label>
@@ -66,8 +70,8 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
         try {
           const db = getSupabaseClient()
           if (!db) throw new Error('Connessione non disponibile.')
-          const row: Record<string, string | number | null | undefined> = {name:edit.name?.trim(),...(operator ? {license_number:edit.license_number || null,license_expiry:edit.license_expiry || null}
-            : {type:edit.type,plate_or_serial:edit.plate_or_serial || null,last_calibration_date:edit.last_calibration_date || null,calibration_months:edit.calibration_months ?? 12})}
+          const row: Record<string, string | number | null | undefined> = {hourly_eur:edit.hourly_eur,name:edit.name?.trim(),...(operator ? {license_number:edit.license_number || null,license_expiry:edit.license_expiry || null}
+            : {type:edit.type,functional_check_due:edit.functional_check_due,plate_or_serial:edit.plate_or_serial || null,last_calibration_date:edit.last_calibration_date || null,calibration_months:edit.calibration_months ?? 12})}
           const query = edit.id ? db.from(kind).update(row).eq('id',edit.id) : db.from(kind).insert(row)
           const {data,error} = await query.select().single()
           if(error) throw error

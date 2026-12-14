@@ -23,6 +23,9 @@ import { useAuth } from '@/packages/core/hooks/useAuth'
 import { NotebookGraphicAreaControl } from '@/components/quaderno/NotebookGraphicAreaControl'
 import { NotebookPacControl } from '@/components/quaderno/NotebookPacControl'
 import { NotebookNitrateControl } from '@/components/quaderno/NotebookNitrateControl'
+import {NotebookTechnicalReview} from '@/components/quaderno/NotebookTechnicalReview'
+import {NotebookRain} from '@/components/quaderno/NotebookRain'
+import { NotebookAdvanced } from '@/components/quaderno/NotebookAdvanced'
 import { NotebookRegisterChecks } from '@/components/quaderno/NotebookRegisterChecks'
 import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRecovery'
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
@@ -364,7 +367,7 @@ function Notebook() {
           </> :
           tab==='Elaborazioni'&&detail==='costi' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
-            <NotebookCropCosts key={[garden,year,parcel].join(':')} year={year} parcel={parcel} period={period} entries={[...entries,...registered]} inventory={inventory}/>
+            <NotebookCropCosts garden={garden} readOnly={archived} key={[garden,year,parcel].join(':')} year={year} parcel={parcel} period={period} entries={[...entries,...registered]} inventory={inventory}/>
           </> :
           tab==='Elaborazioni'&&detail==='statistiche' ? <>
             <Link className="text-sm underline" href={notebookHref({...location,detail:''})}>Torna a Elaborazioni</Link>
@@ -385,7 +388,7 @@ function Notebook() {
             return <div key={id} className="border-b py-4"><Link className="font-semibold underline" href={notebookHref({garden,year,tab:directoryTab,detail:'farm_parcels:'+id})}>{name}</Link> · {ops.length} operazioni<p className="text-sm">{[...new Set(ops.map(e=>e.crop).filter(Boolean))].join(', ') || 'Nessuna coltura registrata'}</p></div>
           })}
         </> : tab==='Operatori'||tab==='Macchinari' ? <FarmResources key={tab} garden={garden} year={year} kind={tab==='Operatori'?'farm_operators':'farm_equipment'}/> :
-        tab==='Magazzino' ? <NotebookStock enabled={stockEnabled} threshold={stockThreshold} gardenName={gardens.find(g=>g.id===garden)?.name || garden} key={[garden,detail,year,parcel,revision].join(':')} location={location} items={inventory} entries={campaignView(entries,year,detail==='campo'?parcel:'',period)} today={today}
+        tab==='Magazzino' ? <NotebookStock period={period} enabled={stockEnabled} threshold={stockThreshold} gardenName={gardens.find(g=>g.id===garden)?.name || garden} key={[garden,detail,year,parcel,revision].join(':')} location={location} items={inventory} entries={campaignView(entries,year,detail==='campo'?parcel:'',period)} today={today}
           onSaved={(detail,date)=>{navigate({detail,year:campaignYear(date,start)});refresh()}}/> :
         tab==='Controlli' ? <>
           {!legacy&&<NotebookDossier entries={all} key={garden+year} garden={garden} year={year} parcels={parcels} readOnly={archived}/>}
@@ -395,7 +398,10 @@ function Notebook() {
             <p className="mb-4 text-sm">Controlli PAC disattivati per questo orto.</p>}
           {nitrateControlEnabled ? <NotebookNitrateControl entries={filtered} parcel={parcel} logs={data?.fertilizer_application_logs}/> :
             <p className="mb-4 text-sm">Controllo nitrati disattivato per questo orto.</p>}
-          <NotebookRegisterChecks key={'controlli:'+garden+':'+year} garden={garden} year={year}/>
+          {data&&!delegated.includes(garden)&&<NotebookTechnicalReview key={[garden,period.from,parcel,revision,nitrateControlEnabled].join(':')} garden={garden} entries={entries} period={period} parcel={parcel} logs={data.fertilizer_application_logs} nitrates={nitrateControlEnabled}/>}
+          {!archived&&!delegated.includes(garden)&&<NotebookRain parcel={parcel} key={garden+today+parcel} garden={garden} today={today}/>}
+          {!archived&&<NotebookAdvanced ecoEnabled={pacControls.eco} entries={filtered} parcel={parcel} key={'advanced:'+garden+':'+year+parcel+revision+pacControls.eco} garden={garden} year={year}/>}
+          <NotebookRegisterChecks key={'controlli:'+garden+':'+period.from} garden={garden} year={year} period={period}/>
           {!archived&&<NotebookBrowserRecovery stockEnabled={stockEnabled} garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}
           <details className="mb-4 rounded-xl border p-4 text-sm">

@@ -18,7 +18,7 @@ Apri **Export**. La pagina è intitolata **Export autorizzato**. Serve una sessi
 
 ## Quale contenuto scegliere
 
-**Orto** contiene una configurazione ridotta. **Attività** riguarda task e operazioni. **Diario** riguarda il registro giornaliero. **Trattamenti** riguarda il relativo registro. **Dossier** raccoglie evidenze di certificazione disponibili.
+**Orto** contiene una configurazione ridotta. **Attività** riguarda task e operazioni. **Diario** esporta in CSV e PDF gli eventi attivi del terreno, compresi quelli automatici salvati. Entrambe le date selezionate sono incluse. Ogni riga riporta l’identificativo e la revisione corrente. Due interventi con lo stesso titolo e data possono avere identificativi diversi. Le correzioni precedenti e gli annullamenti restano nello storico. **Trattamenti** riguarda il relativo registro. **Dossier** raccoglie evidenze di certificazione disponibili.
 
 Un CSV può essere aperto con un foglio di calcolo. Controlla separatori, date e unità prima di modificare o aggregare i dati.
 
@@ -77,6 +77,6 @@ Prima di esportare verifica azienda, profilo e date. Nel dettaglio delle fertili
 
 ## Verifica operativa · dicembre 2026
 
-Confronta il periodo e gli identificativi nei file scaricati. Lo ZIP globale può includere anche record annullati, riconoscibili dallo stato. Il JSON della Timeline è distinto dal dataset del Diario Automatico.
+Confronta il periodo e gli identificativi nei file scaricati. Lo ZIP globale può includere anche record annullati, riconoscibili dallo stato. Il JSON della Timeline segue i filtri della vista. Per le lavorazioni mostrate solo nella cronologia consulta il registro di origine.
 
 Per SRA01 indica la **Parcella dichiarativa** nell’unità produttiva e verifica la zona nitrati e i riferimenti catastali. Il codice interno non sostituisce la parcella dichiarativa. Se più cicli sono attivi sulla stessa unità, controlla il periodo prima di usare i dati. Un documento associato a Certificazioni → SQNPI viene individuato anche con titolo generico. Verifica campagna e validità. La Misura 10.1.1 riporta il riferimento alla proroga 2022.

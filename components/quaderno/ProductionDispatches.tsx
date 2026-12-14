@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import {LotOrigin} from './LotOrigin'
+import {lotTarget} from '@/services/notebookOrigin'
 import { DispatchPrint } from './DispatchPrint'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {campaignYear,campaignPeriod,inCampaign,type CampaignStart} from '@/services/notebookCampaign'
@@ -31,7 +33,18 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
   location: NotebookLocation; campaignStart:CampaignStart; today: string; readOnly: boolean; plots: Plot[]
 }) {
   const { garden, year } = location
+  const [target,setTarget]=useState<ReturnType<typeof lotTarget>>(null)
   const [view, setView] = useState<'farm' | 'in' | 'out' | 'new'>('farm')
+  useEffect(()=>{
+    const sync=()=>{
+      const next=lotTarget(window.location.hash)
+      setTarget(next)
+      if(next)setView('out')
+    }
+    sync()
+    window.addEventListener('hashchange',sync)
+    return ()=>window.removeEventListener('hashchange',sync)
+  },[])
   const [data, setData] = useState<{harvests: Harvest[]; dispatches: Dispatch[]; lines: Line[]; sites: string[]}>()
   const [revision, refresh] = useState(0)
   const [farms,setFarms]=useState<FarmNote[]>([])
@@ -87,7 +100,7 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
   const harvestPeriod=filters.year ? campaignPeriod(Number(filters.year),campaignStart) : null
   const farmRows = harvests.filter(row=>(!harvestPeriod||inCampaign(row.harvest_date,harvestPeriod))
     && (!filters.product||row.plant_name===filters.product) && (!filters.plot||sources(row).some(plot=>plot.id===filters.plot)))
-  const outRows = dispatches.filter(row=>(!filters.year||String(row.ddt_year)===filters.year)
+  const outRows = dispatches.filter(row=>target ? row.id===target.dispatch && byDispatch.get(row.id)?.some(l=>l.source_key===target.key) : (!filters.year||String(row.ddt_year)===filters.year)
     && (!filters.ddt||(`${row.ddt_number}/${row.ddt_year}`).includes(filters.ddt))
     && (byDispatch.get(row.id)??[]).some(line=>(!filters.product||line.product===filters.product)
       && (!filters.plot||line.parcel_ids.includes(filters.plot))))
@@ -209,17 +222,19 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
           <p>{[row.variety,...sources(row).map(plot=>plot.name)].filter(Boolean).join(' · ')}</p>
         </li>)}
       </ul> : <ul className="divide-y">
+        {target&&<li><button className={secondary} onClick={()=>{window.history.replaceState(null,'',window.location.pathname+window.location.search);setTarget(null)}}>Mostra tutte le uscite</button>{!outRows.length&&' Lotto non disponibile.'}</li>}
         {outRows.map(row=><li key={row.id} className="py-2">
-          <details>
+          <details open={target?.dispatch===row.id||undefined}>
             <summary>{row.dispatched_on} · DDT {row.ddt_number}/{row.ddt_year} · {row.destination}</summary>
             <DispatchPrint document={row} lines={byDispatch.get(row.id)??[]}/>
             <p className="print:hidden">{[row.qualification,row.other_document,row.notes].filter(Boolean).join(' · ')}</p>
-            <ul>{(byDispatch.get(row.id)??[]).map(line=><li key={line.source_key}>
+            <ul>{(byDispatch.get(row.id)??[]).filter(line=>!target||line.source_key===target.key).map(line=><li key={line.source_key}>
               {line.product} · {line.quantity} {line.unit}{line.packages ? ` · ${line.packages} colli` : ''}
               <p>{[line.intended_use,line.variety,...line.parcel_names].filter(Boolean).join(' · ')}</p>
               <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:campaignYear(line.harvest_on,campaignStart),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
                 Raccolta di origine · {line.harvest_on}
               </Link>
+              <LotOrigin product={line.product} garden={garden} year={row.ddt_year} dispatch={row.id} source={line.source_key} date={row.dispatched_on} readOnly={readOnly}/>
             </li>)}</ul>
           </details>
         </li>)}

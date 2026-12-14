@@ -48,7 +48,7 @@ export default function CampaignNotebook() {
             Un cliente ti chiede da dove arrivano i pomodori consegnati ieri. Dal documento di trasporto (DDT) risali alla raccolta e ritrovi i lavori fatti su quel terreno.
           </p>
           <p className="mt-4 leading-relaxed text-ortomio-green-50">
-            Quando il consulente ti chiede il registro dei trattamenti, puoi scegliere la campagna e condividerlo in PDF, CSV o JSON.
+            Quando il consulente ti chiede il registro dei trattamenti, puoi scegliere la campagna e condividerlo in CSV, PDF o JSON.
           </p>
           <p className="mt-6 border-l-2 border-ortomio-harvest pl-4 text-sm leading-relaxed text-ortomio-green-100">
             Concorda il formato con il tuo CAA. Il download non invia dati al SIAN o ad AGEA.

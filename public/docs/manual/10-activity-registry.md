@@ -51,3 +51,5 @@ Nella Timeline scegli terreno, categoria e periodo. Le finestre di 7, 30 o 90 gi
 ## Schermi piccoli
 
 Su smartphone il selettore del terreno può comparire sotto il titolo. Controlla il terreno prima di inserire una nota.
+
+In **Export → Diario** puoi scaricare CSV e PDF degli eventi attivi salvati per il terreno. Per confrontare le note usa il loro identificativo. Il file esclude le versioni precedenti, le note annullate e le attività mostrate soltanto nella Timeline.

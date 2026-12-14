@@ -61,6 +61,9 @@ if i=1 then
     and (before->>'total_water_hl')::numeric=0.5125 and (after->>'total_water_hl')::numeric=0.4)
     then raise exception 'water correction history missing'; end if;
 end if;
+assert (select count(*)=1 and sum(delta)=-0.05 from public.notebook_stock_detail(g,(now() at time zone 'Europe/Rome')::date) where lot=stock and origin='treatment');
+assert (select sum(delta)=0.95 from public.notebook_stock_detail(g,(now() at time zone 'Europe/Rome')::date) where lot=stock);
+assert (select balance=0.95 and history_complete from public.notebook_stock_as_of(g,(now() at time zone 'Europe/Rome')::date) where id=stock);
 if not exists(select from public.phyto_inventory where id=stock and quantity=0.95) then raise exception 'inventory mismatch'; end if;
 end loop;
 end $$; select 'OK authenticated F2' as status;

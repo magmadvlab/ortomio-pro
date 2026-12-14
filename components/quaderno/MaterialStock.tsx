@@ -1,5 +1,6 @@
 'use client'
 
+import {materialLedger,saveLedger} from '@/services/notebookLedger'
 import { currentStockQuantity } from '@/services/notebookStock'
 
 import { useRef, useState, type FormEvent } from 'react'
@@ -274,6 +275,9 @@ function MaterialRegister({
         <p>Nessun lotto per questa selezione.</p>
       )}
       <h4 className="font-semibold">Movimenti</h4>
+      <button className={secondary} disabled={!lots.length||!!pending.length||!!store.localError} onClick={()=>{
+        try{saveLedger(category+'-'+today,materialLedger(lots))}catch{setError('Verifica i saldi prima di esportare.')}
+      }}>Scarica tutti i movimenti e saldi per lotto (CSV)</button>
       {actions.length ? (
         <ul className="divide-y">
           {actions.map((row) => (

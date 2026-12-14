@@ -1,5 +1,7 @@
 'use client'
 
+import {saveLedger} from '@/services/notebookLedger'
+
 import { currentStockQuantity } from '@/services/notebookStock'
 
 import { useRef, useState, type FormEvent } from 'react'
@@ -7,7 +9,7 @@ import { fertilizerReasons, fertilizerUnits, type FertilizerMovement } from '@/s
 import { control, primary, secondary } from './FarmProfileForm'
 import { useFertilizerStock } from './useFertilizerStock'
 
-export function FertilizerStock({ enabled, threshold, garden, today, year }: { enabled: boolean; threshold: number; garden: string; today: string; year: number }) {
+export function FertilizerStock({ enabled, threshold, garden, today, year, period }: { period:{from:string;to:string}; enabled: boolean; threshold: number; garden: string; today: string; year: number }) {
   const store = useFertilizerStock(garden)
   const [action, setAction] = useState<'Carico' | 'Scarico'>('Carico')
   const [selected, setSelected] = useState('')
@@ -34,7 +36,7 @@ export function FertilizerStock({ enabled, threshold, garden, today, year }: { e
   const create = receipt && selected === 'new'
   const visible = rows.filter((r) => showEmpty || currentStockQuantity(r.quantity,threshold) !== 0)
   const history = movements
-    .filter((m) => Number(m.date.slice(0, 4)) === year)
+    .filter((m) => m.date>=period.from&&m.date<=period.to)
     .sort((a, b) => b.date.localeCompare(a.date))
 
   async function run(work: () => Promise<void>, message: string) {
@@ -267,6 +269,7 @@ export function FertilizerStock({ enabled, threshold, garden, today, year }: { e
         <p>Nessuna giacenza per questa selezione.</p>
       )}
       <h4 className="font-semibold">Movimenti fertilizzanti · {year}</h4>
+      {!!history.length&&<button className="underline" disabled={blocked.size>0||!!pending.length||!!conflicts.length} onClick={()=>saveLedger('fertilizzanti-'+year,[['ID','Inventario','Data','Prodotto','Causale','Quantità','Unità'],...history.map(m=>[m.id,m.inventoryId,m.date,m.product,m.reason,m.quantity,m.unit])])}>Scarica movimenti CSV</button>}
       {history.length ? (
         <ul className="divide-y">
           {history.map((m) => (
