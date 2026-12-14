@@ -242,3 +242,19 @@ test('ZVN · intersezione reale, confini, fori, annata e bilancio prudente',()=>
  assert.match(review('Puglia'),/confronto sospeso/)
  assert.doesNotMatch(review('Puglia'),/Entro il limite/)
 })
+
+
+import piedmont from './fixtures/zvn-piemonte.json'
+test('Piemonte · fascia fluviale ufficiale, confronto indipendente con GEOS su tre particelle',()=>{
+ const zones=piedmont.plots.map(geometry=>identifyZone(piedmont.layer,[[{geometry,start:period.from,end:period.to,parcel:'A'}]],'A',period))
+ assert.equal(zones[0].zone,'ZVN')
+ assert.match(zones[1].note,/contatto/)
+ assert.match(zones[2].note,/Copertura assente/)
+ const entry:NotebookEntry={kind:'Concimazione',date:'2026-03-01',sourceTable:'fertilizer_application_logs',sourceId:'one',parcelId:'A',parcel:'Campo',crop:'',warnings:[],title:'Concimazione',details:{fertilizer_type:'manure',dosage:100,dosage_unit:'kg',nitrogen_n:5,area_applied:1000}}
+ const plan={appezzamento:'A',regione:'Piemonte',zona:'ZVN',fonte:'Limite sintetico',dal:period.from,al:period.to,pianoNRefluiHa:60,limiteNRefluiHa:45}
+ const check=(nitrogen_n:number|null,index=0)=>technicalReview([{...entry,details:{...entry.details,nitrogen_n}}],{...rules,piani:[plan]},period,'A',[],true,[],zones[index]).at(-1)?.notes.join(' ')??''
+ assert.match(check(5),/50 kg N\/ha.*Limite della fonte superato/)
+ assert.match(check(null),/Azoto non determinabile/)
+ assert.doesNotMatch(check(null),/superato|Entro il limite/)
+ assert.match(check(5,1),/confronto sospeso/)
+})

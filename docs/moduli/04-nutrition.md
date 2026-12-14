@@ -40,3 +40,5 @@ Versione locale su 4342f974. Prospetti, azoto e fonti datate. Consultare il [ver
 14 dicembre 2026 · base bbbe76db, prova locale superata per bilancio NPK e quadratura. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
 
 14 dicembre 2026 · base 16d2e7cd, test locale notebookTechnicalReview superato per incrocio ZVN, periodo e sospensione del confronto in caso di incertezza.
+
+14 dicembre 2026 · base 11814fab, prova locale ID 13 superata. Estratto Piemonte confrontato con GEOS su tre geometrie sintetiche, inclusa la sospensione al confine.
