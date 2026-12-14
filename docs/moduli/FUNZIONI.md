@@ -204,3 +204,5 @@ Da bbbe76db. NotebookRain e save_plot_rain per le serie per particella, notebook
 NotebookAdvanced carica i modelli aziendali mediante company_notebook_models e le fonti regionali da notebookRegions.json. reusableTemplate prepara la versione per il salvataggio separando le prove della singola verifica.
 
 NotebookTechnicalReview legge i piani grafici dell’orto selezionato. identifyZone e zoneRelation verificano il perimetro rispetto all’estratto fornito. Il risultato confluisce nelle note del bilancio reflui e nel CSV.
+
+LotOrigin usa check_notebook_certificate per le verifiche versionate delle attestazioni. verify_certificate_scope impedisce nuove dichiarazioni prive di un riscontro attivo per la partita. Lo storico dei DDT resta separato.

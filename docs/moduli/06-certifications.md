@@ -38,3 +38,5 @@ Versione locale su 4342f974. Confronto documentale facoltativo per profilo. Cons
 14 dicembre 2026 · base bbbe76db, prova locale superata per controllo del riferimento e della validità dei documenti. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
 
 14 dicembre 2026 · base bbbe76db, SQL locale. Due organizzazioni attive isolate, catalogo condiviso fra due orti della stessa azienda, blocco alla sospensione e recupero alla riattivazione verificati.
+
+14 dicembre 2026 · base 95cc1cf1, notebookProductionDispatches.sql locale superato su attestazione mancante, sospesa, riattivata, altro lotto, altra denominazione, scadenza, doppio invio e isolamento.

@@ -51,6 +51,26 @@ begin
     raise exception 'altro prodotto';
   exception when others then if sqlerrm<>'missing_lot_certificate' then raise;end if;end;
   info:=info||jsonb_build_object('certifiedProduct','Raccolta di prova');
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info);
+    raise exception 'attestazione non controllata';
+  exception when others then if sqlerrm<>'unchecked_certificate' then raise;end if;end;
+  assert public.check_notebook_certificate(garden,doc,0,source::text,'Raccolta di prova','IGP','Prova','Ente','L1',true)=1;
+  assert public.check_notebook_certificate(garden,doc,0,source::text,'Raccolta di prova','IGP','Prova','Ente','L1',true)=1;
+  begin
+    perform public.check_notebook_certificate(garden,doc,1,gen_random_uuid()::text,'Raccolta di prova','IGP','Prova','Ente','L2',true);
+    raise exception 'lotto diverso';
+  exception when others then if sqlerrm<>'certificate_scope_conflict' then raise;end if;end;
+  assert public.check_notebook_certificate(garden,doc,1,source::text,'Raccolta di prova','IGP','Prova','Ente','L1',false)=2;
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info);
+    raise exception 'attestazione sospesa';
+  exception when others then if sqlerrm<>'unchecked_certificate' then raise;end if;end;
+  assert public.check_notebook_certificate(garden,doc,2,source::text,'Raccolta di prova','IGP','Prova','Ente','L1',true)=3;
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info||'{"name":"Altro"}');
+    raise exception 'denominazione diversa';
+  exception when others then if sqlerrm<>'unchecked_certificate' then raise;end if;end;
   if public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info)<>1
      or public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info)<>1
      or (select to_jsonb(d) from public.notebook_production_dispatches d where d.id=first_dispatch) is distinct from snapshot
@@ -66,6 +86,7 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
   execute 'set local role authenticated';
+  assert not exists(select from public.notebook_certificate_checks where garden_id=garden);
   if exists(select from public.notebook_supplements where garden_id=garden) or exists(select from public.notebook_production_dispatches where garden_id=garden)
     or exists(select from public.notebook_production_dispatch_lines where harvest_id=source)
   then raise exception 'Partita visibile ad altro account'; end if;
