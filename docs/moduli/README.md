@@ -5,7 +5,7 @@
 Perimetro iniziale del 12 dicembre 2026, PR #193. Ogni riga apre una specifica con risultati osservati, criteri di accettazione e riferimenti tecnici. I conteggi misurano attività documentate di peso diverso. Il completamento del modulo richiede anche il collaudo finale.
 
 <!-- progress -->
-Moduli con collaudo finale completato **0/11**
+Casi funzionali documentati come superati **41/51** · Casi funzionali aperti **10** · Moduli con collaudo finale completato **0/11**
 
 | Modulo | Attività concluse | Prima verifica aperta |
 |---|---:|---|
@@ -21,6 +21,12 @@ Moduli con collaudo finale completato **0/11**
 | [10 Prescription Maps](10-prescription-maps.md) | 3/6 | 10.4 Riaprire il file geografico e confrontare coordinate, unità e quantità, ripetere con la scena validata in 09. |
 | [11 Smart Hub](11-smart.md) | 1/6 | 11.2 Associare un dispositivo fisico di prova isolato, confrontare identificativo, orario, valore e unità con il banco. |
 <!-- end -->
+
+## Come riprendere il lavoro · 14 dicembre 2026
+
+Il primo conteggio considera i casi numerati delle undici schede. La tabella comprende anche le due verifiche finali di ogni modulo. V riguarda la preview e R la chiusura nella versione distribuita. Le prove locali già documentate conservano il loro esito quando manca una verifica esterna.
+
+Prima di riaprire un caso consulta il [riepilogo delle evidenze](../COLLAUDO-MODULI.md#consolidamento) e la scheda collegata. Riparti dai casi aperti. Se una modifica interessa un caso già superato, ripeti la prova interessata e aggiungi ambiente, versione ed esito. Lo stato interno dei moduli resta indipendente dalle etichette mostrate nell’app.
 
 ## Ordine di lavoro
 

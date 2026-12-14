@@ -24,14 +24,11 @@ export function CapabilityIconView({ icon, size = 18 }: { icon: CapabilityIcon; 
   return <Icon size={size} className="flex-shrink-0" aria-hidden="true" />
 }
 
-export function CapabilityBadge({ capability, showBeta = true }: { capability: CapabilityDescriptor; showBeta?: boolean }) {
+export function CapabilityBadge({ capability }: { capability: CapabilityDescriptor }) {
   const badge = getCapabilityBadge(capability)
-  if (!badge || (!showBeta && capability.maturity === 'beta')) return null
-  const simulated = capability.maturity === 'simulation'
+  if (!badge) return null
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-      simulated ? 'bg-amber-100 text-amber-800' : 'bg-violet-100 text-violet-800'
-    }`}>
+    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
       {badge}
     </span>
   )
@@ -42,7 +39,7 @@ export function CapabilityPageBadge() {
   const capability = CAPABILITIES
     .filter(item => item.route && (pathname === item.route || pathname.startsWith(`${item.route}/`)))
     .sort((a, b) => (b.route?.length ?? 0) - (a.route?.length ?? 0))[0]
-  if (!capability || capability.maturity === 'stable') return null
+  if (!capability || !getCapabilityBadge(capability)) return null
   return (
     <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
       <div className="mx-auto flex max-w-7xl items-center gap-2">

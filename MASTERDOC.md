@@ -1509,13 +1509,9 @@ Per un contesto professionale:
 
 ## 28. Limiti e verita da non nascondere
 
-La maturita reale di ogni capability non e un giudizio soggettivo di questo documento: e un dato di codice, definito in `config/capabilities.ts` (campo `maturity` su ciascuna delle 31 capability registrate) e mostrato realmente nella UI tramite `getCapabilityBadge()`. Stato verificato il 22/07/2026:
+La classificazione tecnica è in `config/capabilities.ts`. Al 14 dicembre 2026 il registro comprende 14 voci stabili, 11 in validazione interna (`beta`) e 2 simulazioni. [Piano e prove residue](docs/moduli/README.md) e [collaudi consolidati](docs/COLLAUDO-MODULI.md#consolidamento) distinguono i casi funzionali dalla verifica finale. La matrice storica più avanti fotografa le valutazioni precedenti.
 
-- **15 stable** (nessun badge mostrato all'utente);
-- **14 beta** (badge "Beta"): Centro operativo, Planner AI, Consigli AI, Diario operativo, Irrigazione, Nutrizione e trattamenti, Lavorazioni, Certificazioni, Predizioni AI, NDVI satellitare, Prescription Maps, Smart Hub, Export, Configurazione satellite;
-- **2 simulation** (badge "Simulazione"): drone e blockchain/NFT — demo isolate, mai da promuovere senza hardware/provider reale.
-
-Qui "beta" significa specificamente: *funzionalmente completo e testato in locale, ma senza le prove richieste in produzione* (RLS testate su piu aziende reali con dati reali, pilot con cliente vero, contract test sul provider esterno, restore drill). Non significa "codice incompleto" ne "rotto". **Decisione di prodotto confermata il 22/07/2026: nessuna delle 14 capability beta va promossa a stable finche il suo gate specifico (vedi Specifica v1.1, matrice delle 29 capability) non e chiuso con evidenza riproducibile.** Promuovere in blocco senza quella evidenza ripeterebbe l'errore opposto gia corretto in questa stessa data (dichiarare piu pronto di quanto verificato — vedi bug fix 21-22/07 in sezione 0).
+Nell’interfaccia `getCapabilityBadge` restituisce solo **Simulazione** per i percorsi simulati. Menu e pagine condividono la regola. Restano visibili limiti operativi, esempi, dati mancanti e servizi indisponibili. Il cambio di presentazione non promuove automaticamente i moduli, non abilita funzionalità e non cambia i permessi. Per la promozione a stabile occorrono le evidenze previste nella scheda del modulo.
 
 Le aree da verificare sempre prima di dichiararle complete sono:
 
@@ -2912,7 +2908,7 @@ Le sezioni R0-R7 sotto descrivono il contratto che ha guidato l'implementazione.
 - descriptor unico desktop/mobile;
 - eliminazione link e menu storici incoerenti;
 - consolidamento route duplicate;
-- badge Beta/Simulazione;
+- avviso Simulazione separato dalla classificazione interna;
 - capability server-side per ruolo, tier, schema e provider.
 
 **Uscita:** ogni voce visibile apre una funzione autorizzata e realmente disponibile.

@@ -2,9 +2,11 @@
 
 [Piano master](README.md) · [Masterdoc](../../MASTERDOC.md) · [Verbali](../COLLAUDO-MODULI.md)
 
-Cerca il nome della voce o il sintomo. Apri la pagina per verificare la selezione del terreno, poi il componente e il servizio per seguire i dati. I riferimenti descrivono il codice della PR #193. Per sapere quali percorsi sono stati effettivamente provati consulta la scheda collegata. Le attività aperte descrivono requisiti ancora da verificare o implementare.
+Cerca il nome della voce o il sintomo. Apri la pagina per verificare la selezione del terreno, poi il componente e il servizio per seguire i dati. I riferimenti partono dalla PR #193 e includono gli aggiornamenti delle schede successive. Per sapere quali percorsi sono stati effettivamente provati consulta la scheda collegata. Le attività aperte descrivono requisiti ancora da verificare o implementare.
 
-Per problemi di visibilità parti da [config/capabilities.ts](../../config/capabilities.ts). Controlla ruolo, piano, flag, provider e maturità. Per problemi di persistenza confronta azienda, ruolo, ID, data e unità con una nuova sessione indipendente. Registra l’errore senza token o dati personali.
+Per problemi di visibilità parti da [config/capabilities.ts](../../config/capabilities.ts). Controlla ruolo, piano, flag e provider. La maturità è interna. Per menu e pagine la regola comune è getCapabilityBadge. [CapabilityVisuals](../../components/capabilities/CapabilityVisuals.tsx) mostra solo Simulazione e omette anche il contenitore quando manca il badge. [Test di rendering](../../__tests__/manual/capabilityVisuals.test.tsx). Per problemi di persistenza confronta azienda, ruolo, ID, data e unità con una nuova sessione indipendente. Registra l’errore senza token o dati personali.
+
+La suite `npm run test:release` copre le regole del registro, il rendering e i testi pubblici. Per ripetere la verifica in Chrome usare [checkModuleLabels](../../scripts/audit/module-labels.mjs) con una pagina Playwright autenticata in un nuovo contesto PRO locale, servizi esterni bloccati, timeout di almeno 18 secondi e origine su 127.0.0.1. La verifica apre il menu a 1440 e 375 px in tutte le undici sezioni e controlla anche la pagina iniziale, la privacy e le condizioni.
 
 <a id="m01"></a>
 

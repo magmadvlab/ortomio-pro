@@ -38,3 +38,5 @@ Se manca un lavoro nel Diario, cerca prima il suo ID nel registro del terreno e 
 ## Quaderno · 14 dicembre 2026
 
 Versione locale su 4342f974. Tariffe e scadenze delle attrezzature. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).

@@ -4,7 +4,7 @@ Una mappa di prescrizione descrive un piano differenziato per aree. Il file prod
 
 ## Dove andare e cosa preparare
 
-Apri **Prescription Maps** e verifica il terreno. Servono dati spaziali attendibili e una decisione agronomica validata su tipo di lavoro, dose e unità. Il modulo è beta.
+Apri **Prescription Maps** e verifica il terreno. Servono dati spaziali attendibili e una decisione agronomica validata su tipo di lavoro, dose e unità.
 
 ## Creare la mappa
 

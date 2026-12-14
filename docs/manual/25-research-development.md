@@ -1,10 +1,10 @@
 # Sperimentazioni e funzioni in sviluppo
 
-Alcune schermate descrivono funzioni beta, simulazioni o sviluppi previsti. Puoi usarle per capire un percorso, mantenendo separati i dati di prova dalle registrazioni reali.
+Alcune schermate descrivono funzioni in corso di validazione, simulazioni o sviluppi previsti. Puoi usarle per capire un percorso, mantenendo separati i dati di prova dalle registrazioni reali.
 
 ## Riconoscere lo stato
 
-**Beta** indica verifiche ancora necessarie. **Simulazione** identifica un esempio. **In sviluppo** o **Prossimamente** indicano che il percorso non è completo. La semplice presenza di un comando non ne prova il funzionamento.
+**Simulazione** identifica un esempio. **In sviluppo** o **Prossimamente** indicano che il percorso non è completo. La semplice presenza di un comando non ne prova il funzionamento.
 
 ## Preparare una prova
 
@@ -17,7 +17,7 @@ Alcune schermate descrivono funzioni beta, simulazioni o sviluppi previsti. Puoi
 
 ## Quando intervenire
 
-Quando una schermata promette un esito che non puoi verificare, oppure una funzione beta deve entrare nell’uso operativo. Prima di adottarla servono verifiche nel contesto reale.
+Quando una schermata promette un esito che non puoi verificare, oppure una nuova funzione deve entrare nell’uso operativo. Prima di adottarla servono verifiche nel contesto reale.
 
 ## Limiti
 

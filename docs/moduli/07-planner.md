@@ -31,3 +31,5 @@ Se il piano esiste ma manca in calendario verifica il salvataggio nella pagina e
 | 07.2 | 12 dicembre 2026 · locale · PR #193 | Ciclo sintetico ROTATION_PLAN generato in Supabase locale per QA limiti 193, pisello dopo pomodoro. In Chrome corretta la semina dal 15 al 16 dicembre, mantenuto il 18. Seconda sessione con entrambe in elenco e calendario. Non prova la qualità del generatore esterno. | Prova superata |
 | 07.4 | 12 dicembre 2026 · locale · PR #193 | Richiesta suggerimenti interrotta, mostrato Riprova. Errore SQL nella seconda attività, rollback totale. Ritentativo dopo perdita della risposta, due ID invariati e nessun duplicato. Test supabase/tests/planner_batch_retry.sql. | Prova superata |
 | 07.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Planner, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).
