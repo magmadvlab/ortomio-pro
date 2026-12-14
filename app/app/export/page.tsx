@@ -21,7 +21,7 @@ const datasets: Array<{ id: ExportDataset; label: string; description: string; i
   { id: 'phyto_register_eu', label: 'Registro fitosanitario', description: 'Trattamenti, operatori e macchinari', icon: Leaf },
   { id: 'garden', label: 'Orto', description: 'Configurazione minimizzata', icon: Package },
   { id: 'tasks', label: 'Attività', description: 'Task e operazioni', icon: Calendar },
-  { id: 'diary', label: 'Diario', description: 'Registro giornaliero', icon: FileText },
+  { id: 'diary', label: 'Diario', description: 'Eventi attivi del Diario, una riga per evento', icon: FileText },
   { id: 'treatments', label: 'Trattamenti', description: 'Registro fitosanitario', icon: Leaf },
   { id: 'certification_dossier', label: 'Dossier', description: 'Evidenze certificazione reali', icon: ShieldCheck },
 ]

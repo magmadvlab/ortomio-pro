@@ -35,7 +35,7 @@ test('capability response applies server-side rollout state and schema checks', 
   const gate = readFileSync('components/shared/FeatureGate.tsx', 'utf8')
   assert.match(route, /release_capability_rollouts/)
   assert.match(route, /enabledFeatures/)
-  assert.match(route, /daily_diary_entries/)
+  assert.match(route, /diary_events/)
   assert.match(gate, /access\.enabledFeatures/)
   assert.doesNotMatch(gate, /isFeatureEnabled/)
 })

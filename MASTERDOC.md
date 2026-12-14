@@ -2814,7 +2814,9 @@ Le migrazioni contengono policy e hardening e le prove locali bloccano accessi c
 
 ### 54.1 Diario unico
 
-Il percorso canonico converge `dailyDiaryService`, `operationalDiaryService`, `/app/diary`, `/app/journal`, `diary_events` e `daily_diary_entries` su un contratto persistente. Restano alias UI, ma non writer browser critici. Il contratto comprende:
+Export → Diario legge solo la versione attiva da `diary_events` per terreno autorizzato e intervallo inclusivo. CSV e PDF riportano ID e revisione. Lo storico resta separato. Per la verifica usare `scripts/test-diary-export-local.test.ts` sul database isolato.
+
+Il percorso canonico converge `dailyDiaryService`, `operationalDiaryService`, `/app/diary`, `/app/journal`, `diary_events` e lo storico `diary_event_revisions` su un contratto persistente. Restano alias UI, ma non writer browser critici. Il contratto comprende:
 
 - garden/zone/filare/pianta;
 - autore, data e fonte;

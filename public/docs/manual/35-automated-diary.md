@@ -22,3 +22,5 @@ Alla chiusura del turno e prima di preparare un resoconto. Se una sintesi non co
 ## Limiti
 
 Il riepilogo dipende da registrazioni, collegamenti e servizi disponibili. Non è un certificato, non garantisce completezza e non dimostra l’esecuzione fisica di un comando. Una giornata senza eventi può derivare da mancanza di dati o da filtri errati.
+
+In **Export → Diario** trovi gli eventi automatici salvati. Il riepilogo del giorno può mostrare anche previsioni o altri dati calcolati al momento che non hanno una riga nel file.

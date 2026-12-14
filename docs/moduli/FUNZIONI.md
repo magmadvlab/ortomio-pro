@@ -162,7 +162,7 @@ psql -v work="$WORK_ID" -f supabase/tests/mechanical_campaign_locks.sql
 
 ## Diagnosi delle integrazioni · PR #193
 
-- Timeline e JSON — [pagina](../../app/app/diary/page.tsx), [filtri e storico](../../components/diary/UnifiedTimelineDiary.tsx), [lettura](../../services/operationalDiaryService.ts). Confrontare gli ID visibili. Il dataset del Diario Automatico usa invece daily_diary_entries.
+- Timeline e JSON — [pagina](../../app/app/diary/page.tsx), [filtri e storico](../../components/diary/UnifiedTimelineDiary.tsx), [lettura](../../services/operationalDiaryService.ts). Confrontare gli ID visibili. Per CSV e PDF [Export → Diario](../../services/regulatoryExportService.server.ts) filtra diary_events per garden_id, event_date, status attivo e voided_at nullo. La lettura procede per ID e ordina il risultato per data e ora. Verificare che diary_event_revisions resti invariata con il [test isolato](../../scripts/test-diary-export-local.test.ts).
 - Evidenze — [gestore PDF](../../components/certifications/CertificationDocuments.tsx), [API](../../app/api/quaderno/documents/route.ts), notebook_documents e bucket privato notebook-private. Controllare terreno, riferimento certification/, campagna e supersedes. [Scheda BIO](../../services/bioCertificationService.ts) usa bio_certifications.
 - Export — per un errore 503 controllare le migrazioni 20261211123000 e 20261211124000. Per gli storni eseguire il [test multiprodotto](../../supabase/tests/multiproduct_fertilization.sql) sul database isolato.
 - Satellite — [stato](../../components/ndvi/SentinelHubStatus.tsx). Distinguere coordinate mancanti, permesso negato e risposta del provider.

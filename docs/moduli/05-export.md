@@ -53,3 +53,7 @@ Versione locale su 4342f974. CSV, QR privato e documenti delle partite. Consulta
 14 dicembre 2026 · base 91d79cdc. Per 31 e 35 controllati date della prova ed eventi multipli. Prove sul periodo e sulle ambiguità in notebookTechnicalReview.
 
 14 dicembre 2026 · build locale 1bbfcd16, Chrome e Supabase isolato. Superati il nuovo accesso, la revoca a pagina aperta, l’isolamento fra due utenti e il controllo del contenuto di 13 file. Le RPC del fascicolo e dei modelli usano il database locale. Dati sintetici, meteo simulato. [Verbale](../superpowers/reports/2026-12-14-quaderno-35.md).
+
+## 14 dicembre 2026 · PR #197 · Diario v2 su ec0a35c0
+
+- [x] Supabase locale isolato, API CSV e PDF con due utenti. Verificati correzione, doppio invio, annullamento, date limite e storico invariato. CSV su 1.004 eventi. [Verbale](../superpowers/reports/2026-12-14-quaderno-35.md). Collaudo locale.

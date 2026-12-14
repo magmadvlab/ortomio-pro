@@ -37,3 +37,7 @@ Se la vista e il file differiscono, separa le note manuali dagli eventi derivati
 Versione locale su 4342f974. Continuità delle registrazioni e revisioni dei costi. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
 
 14 dicembre 2026 · base bbbe76db, prova locale superata per assenza di doppie registrazioni meteo. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
+
+## 14 dicembre 2026 · PR #197 · Diario v2 su ec0a35c0
+
+- [x] Supabase locale isolato, API CSV e PDF con due utenti. Verificati correzione, doppio invio, annullamento, date limite e storico invariato. CSV su 1.004 eventi. [Verbale](../superpowers/reports/2026-12-14-quaderno-35.md). Collaudo locale.
