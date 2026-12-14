@@ -341,3 +341,27 @@ test('ECO 2–5 · collegamenti per voce, data del testo, soglie ed eccezioni se
  assert.match(ecoScreen('ECO 5',2026,{livello:2,arboree:1,ettariContigui:0.25,larghezzaM:19,coperturaApistica:70}).join(' '),/raggiunta.*sotto soglia.*raggiunta/)
  assert.match(ecoScreen('ECO 5',2026,{livello:2,arboree:0,fasciaNecessaria:1,fasciaM:6}).join(' '),/massimo 5 m/)
 })
+
+import {ageaModel,conditionalityReport,conditionalityPdf} from '../../services/notebookConditionality'
+test('AGEA 78/2026 · 20 codici, due superfici, soglie, allegati e PDF',async()=>{
+ const plot='11111111-1111-4111-8111-111111111111'
+ const at='2026-09-10'
+ const raw=JSON.stringify({...ageaModel,regione:'Lazio',coltura:'Melo',campagna:2026,profilo:'Condizionalità',
+   requisiti:[{...ageaModel.requisiti[0],riferimento:'P'}]})
+ const result=reviewDossier(raw,[{title:'a',category:'Altra prova',id:'valid',reference:'P',targets:['farm_parcels/'+plot],links:1,
+   from:period.from,until:period.to}],2026,at,'Lazio','Melo',plot,true)
+ const report=()=>conditionalityReport(result,at)
+ assert.equal(report().length,24)
+ assert.equal(report()[0][3],'Documento presente')
+ assert.equal(report()[1][3],'Voce omessa')
+ assert.match(report()[0][2],/Superfici/)
+ for(const [a,b,count] of [[10,30,20],[11,30,1],[11,31,0],[31,11,0]]){
+   result.m.misure={ammissibileHa:a,agricolaHa:b}
+   assert.equal(report().filter(r=>r[2].includes('esenzione')).length,count)
+ }
+ const pdf=Buffer.from((await conditionalityPdf(result,at,'g',plot)).output('arraybuffer')).toString('latin1')
+ for(const code of ['CGO 11','BCAA 9','Domanda geospaziale','Documento presente','Voce omessa'])assert.ok(pdf.includes(code),code)
+ assert.throws(()=>conditionalityReport(result,'2026-08-30'))
+ result.m.versione='2027'
+ assert.throws(report)
+})

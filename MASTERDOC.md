@@ -3213,3 +3213,5 @@ Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinar
 14 dicembre 2026 · base 92457544, ID 26. Prova locale superata per selezione del disciplinare, territorio, coltura, periodo, fonte e deroga sul melo 2026 in Piemonte ed Emilia-Romagna. La verifica numerica è circoscritta alla scheda standard azoto.
 
 14 dicembre 2026 · base 898710ec, ID 25. 27/27 prove locali in notebookTechnicalReview. ECO 2–5 con esiti distinti per dichiarazione e prova documentale sulla particella. La presenza dei documenti non ne dimostra il contenuto.
+
+14 dicembre 2026 · base a6cf4ced, ID 32. Confronto in PDF dei nove standard BCAA e undici CGO con le istruzioni AGEA 78/2026 e quattro voci di supporto interne. 28/28 test locali del file notebookTechnicalReview superati.

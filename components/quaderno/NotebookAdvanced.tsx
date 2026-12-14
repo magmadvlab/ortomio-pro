@@ -7,6 +7,7 @@ import regions from '@/data/notebookRegions.json'
 import {profiles,reviewDossier,reusableTemplate,type SavedTemplate,type Evidence} from '@/services/notebookDossierReview'
 import {regionalEditions,regionalScreen} from '@/services/notebookRegionalEditions'
 import {certificationProofs,certificationReview,certificationPdf,edition} from '@/services/notebookCertificationReview'
+import {ageaModel,conditionalityPdf} from '@/services/notebookConditionality'
 import {ecoReview,ecoMeasures,ecoEdition} from '@/services/notebookEcoReview'
 import {guide,suggestedProofs,registerFields,type Profile} from '@/services/notebookProfileChecks'
 import type {NotebookEntry} from '@/services/campaignNotebookService'
@@ -22,6 +23,7 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
   const selectedModel=preset?{...preset,requisiti:suggestedProofs('Produzione integrata')}:models.find(x=>x.id===choice)?.model
   const regional=regions[region as keyof typeof regions]
   const eco=year===2026&&profile.startsWith('ECO ')
+  const conditionality=profile==='Condizionalità'&&year===2026?ageaModel:undefined
   const standard=edition(profile,region,year)
   const regionalProfile=profile==='Produzione integrata'
   const reference=regionalProfile?{...guide(profile),title:region?region+' · fonti agronomiche 2026':'Seleziona la regione',url:year===2026?regional||'':''}:guide(profile)
@@ -84,9 +86,15 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
             setMessage('Scaricato il confronto di '+result.records.length+' operazioni. Verifica le attribuzioni e le prove indicate nel fascicolo.')
             return
           }
-          const {m,checks}=reviewDossier(raw,data,year,at,field('region'),field('crop'),field('plot').trim(),eco)
+          const {m,checks}=reviewDossier(raw,data,year,at,field('region'),field('crop'),field('plot').trim(),eco||!!conditionality)
           const selected=entries.filter(e=>e.crop.trim().toLowerCase()===m.coltura.trim().toLowerCase())
           if(profile!==m.profilo||(!ecoEnabled&&profile.startsWith('ECO '))){setMessage('Il profilo selezionato non coincide con il modello o è disattivato.');return}
+          if(action==='agea'&&conditionality&&field('plot')===parcel){
+            const pdf=await conditionalityPdf({m,checks},at,garden,parcel)
+            pdf.save('condizionalita-AGEA-2026.pdf')
+            setMessage('Scaricato il confronto dei 20 criteri e delle prove di supporto.')
+            return
+          }
           const advice=reference
           const notes=[advice.scope,...regionalScreen(m,at),...ecoReview({m,checks},at)]
           if(regionalProfile&&year!==2026)notes.push('Nessuna fonte preimpostata per questa campagna. Verificare il disciplinare locale.')
@@ -136,8 +144,12 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
         <label>ID particella <input readOnly required value={parcel} placeholder="Seleziona appezzamento" name="plot" className="border"/></label>
         {eco&&<p>Indica 1 per sì, 0 per no, null per dato mancante o non pertinente. Compila le quantità nelle unità del manuale e i riferimenti delle prove applicabili. Il CSV distingue dichiarazioni e documenti.</p>}
         {regionalProfile&&<p>Le schede regionali confrontano l’azoto del piano per il melo. Indica resa in t/ha, azoto in kg/ha, inProduzione e deroga (1 sì, 0 no). Le date delimitano il confronto della versione. Controlla le variazioni successive con il tecnico.</p>}
-        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...(preset?{}:selectedModel),profilo:profile,fonte:selectedModel?.fonte??standard?.fonte??reference.url,versione:selectedModel?.versione??standard?.versione??(eco?ecoEdition:''),misure:regionalProfile?{resaTHa:null,azotoPianoKgHa:null,inProduzione:null,deroga:null}:ecoMeasures(profile),regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??(standard?'2026-01-01':eco?'2026-06-30':''),al:selectedModel?.al??(standard||eco?'2026-12-31':''),requisiti:selectedModel?.requisiti??(eco?Object.keys(ecoMeasures(profile)??{}).map(voce=>({voce,categoria:'Altra prova',riferimento:''})):certificationProofs(profile,region,year))},null,2)}/></label>
+        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...(preset?{}:selectedModel),profilo:profile,fonte:selectedModel?.fonte??standard?.fonte??reference.url,versione:selectedModel?.versione??standard?.versione??conditionality?.versione??(eco?ecoEdition:''),misure:conditionality?.misure??(regionalProfile?{resaTHa:null,azotoPianoKgHa:null,inProduzione:null,deroga:null}:ecoMeasures(profile)),regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??conditionality?.dal??(standard?'2026-01-01':eco?'2026-06-30':''),al:selectedModel?.al??conditionality?.al??(standard||eco?'2026-12-31':''),requisiti:selectedModel?.requisiti??conditionality?.requisiti??(eco?Object.keys(ecoMeasures(profile)??{}).map(voce=>({voce,categoria:'Altra prova',riferimento:''})):certificationProofs(profile,region,year))},null,2)}/></label>
         <p>Salva una versione per l’azienda senza i riferimenti dei documenti o le misure della particella. Cambiare territorio o modello rigenera il testo.</p>
+        {conditionality&&<>
+          <p>Indica entrambe le superfici della domanda aziendale in ettari. Per ogni codice usa 1 se applicabile, 0 se escluso con motivazione, null se da valutare. Indica i documenti collegati alla particella.</p>
+          <button type="submit" value="agea" disabled={busy||!parcel} className="rounded border p-2">Confronta e stampa {conditionality.versione}</button>
+        </>}
         {standard&&<>
           <p>Per il PDF mantieni fonte, versione e periodo del modello iniziale. Le prove senza riferimento e gli interventi privi di coltura restano da verificare.</p>
           <button type="submit" value="pdf" disabled={busy} className="rounded border p-2">Confronta e stampa {standard.versione}</button>
