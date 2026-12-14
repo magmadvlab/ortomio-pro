@@ -3211,3 +3211,5 @@ Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinar
 14 dicembre 2026 · base b997c938. ID 16 e 34, confronto locale sui registri IFA Smart FV v6.0 e SQNPI Umbria 2026. Due PDF verificati separatamente in notebookTechnicalReview. Restano esterni il giudizio dell’organismo, le altre edizioni e gli audit completi.
 
 14 dicembre 2026 · base 92457544, ID 26. Prova locale superata per selezione del disciplinare, territorio, coltura, periodo, fonte e deroga sul melo 2026 in Piemonte ed Emilia-Romagna. La verifica numerica è circoscritta alla scheda standard azoto.
+
+14 dicembre 2026 · base 898710ec, ID 25. 27/27 prove locali in notebookTechnicalReview. ECO 2–5 con esiti distinti per dichiarazione e prova documentale sulla particella. La presenza dei documenti non ne dimostra il contenuto.

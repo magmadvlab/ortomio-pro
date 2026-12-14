@@ -21,20 +21,7 @@ export function guide(profile:Profile){
  const [index,scope]=guides[profile]
  return {...sources[index],scope}
 }
-export function ecoScreen(profile:Profile,year:number,values:Record<string,number|null>){
- if(!profile.startsWith('ECO '))return []
- if(year!==2026)return ['Regole numeriche disponibili solo per la domanda 2026']
- const threshold=(key:string,limit:number)=>{
-  const v=values[key]
-  return key+' · '+(v==null||!Number.isFinite(v)||v<0||v>100?'dato da verificare':v<limit?'sotto soglia':'soglia raggiunta')+' ('+limit+'%)'
- }
- if(profile==='ECO 2')return [threshold('inerbimento',70),'Verificare copertura fino al 15/05/2027 e divieti annuali']
- if(profile==='ECO 3')return [threshold('potaturaBiennale',100),'Verificare piante distinte, piano e residui']
- if(profile==='ECO 4')return [values.anniRotazione==null||!Number.isInteger(values.anniRotazione)?'Durata non verificabile':values.anniRotazione<2?'Durata inferiore al biennio':'Durata almeno biennale','Verificare successione e difesa sulla stessa superficie']
- return values.livello===1?[threshold('riposoAziendale',4)]:values.livello===2?[
-   values.arboree===1?threshold('coperturaApistica',70):'Verificare le condizioni specifiche del seminativo',
-   'Controllare miscuglio, semente e interventi dal 01/03 al 30/09']:['Livello ECO 5 da specificare']
-}
+export {ecoScreen} from './notebookEcoReview'
 export function registerFields(entries:NotebookEntry[],profile:Profile){
  const rows=new Map<string,NotebookEntry>()
  for(const e of entries){

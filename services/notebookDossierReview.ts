@@ -8,13 +8,19 @@ export const model=z.strictObject({
  dal:z.iso.date(),al:z.iso.date(),
  requisiti:z.array(z.strictObject({voce:text,categoria:text,riferimento:text})).min(1).max(250)
 })
-export function reviewDossier(raw:string,rows:Evidence[],year:number,at:string,region:string,crop:string,plot:string){
- const m=model.parse(JSON.parse(raw))
+export function reviewDossier(raw:string,rows:Evidence[],year:number,at:string,region:string,crop:string,plot:string,allowIncomplete=false){
+ const draft=JSON.parse(raw)
+ const omitted=new Set<number>()
+ if(allowIncomplete&&Array.isArray(draft.requisiti))draft.requisiti.forEach((r:{riferimento:string},i:number)=>{
+   if(r.riferimento?.trim()===''){omitted.add(i);r.riferimento='-'}
+ })
+ const m=model.parse(draft)
  if(!z.iso.date().safeParse(at).success||at<m.dal||at>m.al||year!==m.campagna||
     m.regione!==region.trim()||m.coltura!==crop.trim()||!z.uuid().safeParse(plot).success)
    throw Error('Ambito o data non compatibile')
  regionalEdition(m)
- const checks=m.requisiti.map(r=>{
+ const checks=m.requisiti.map((r,i)=>{
+   if(omitted.has(i))return {...r,riferimento:'',esito:'Prova mancante',ids:''}
    const matches=rows.filter(d=>d.category===r.categoria&&d.reference===r.riferimento&&d.targets?.includes('farm_parcels/'+plot))
    const valid=matches.filter(d=>d.from&&d.until&&d.from<=at&&d.until>=at)
    return {...r,esito:!matches.length?'Prova mancante':!valid.length?'Periodo non verificato':valid.length>1?'Più prove da verificare':'Documento presente',ids:matches.map(d=>d.id).join(', ')}

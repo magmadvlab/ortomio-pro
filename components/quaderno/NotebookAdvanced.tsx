@@ -7,7 +7,8 @@ import regions from '@/data/notebookRegions.json'
 import {profiles,reviewDossier,reusableTemplate,type SavedTemplate,type Evidence} from '@/services/notebookDossierReview'
 import {regionalEditions,regionalScreen} from '@/services/notebookRegionalEditions'
 import {certificationProofs,certificationReview,certificationPdf,edition} from '@/services/notebookCertificationReview'
-import {guide,suggestedProofs,ecoScreen,registerFields,type Profile} from '@/services/notebookProfileChecks'
+import {ecoReview,ecoMeasures,ecoEdition} from '@/services/notebookEcoReview'
+import {guide,suggestedProofs,registerFields,type Profile} from '@/services/notebookProfileChecks'
 import type {NotebookEntry} from '@/services/campaignNotebookService'
 import {saveLedger} from '@/services/notebookLedger'
 
@@ -20,6 +21,7 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
   const preset=regionalEditions.find(r=>r.versione===choice)
   const selectedModel=preset?{...preset,requisiti:suggestedProofs('Produzione integrata')}:models.find(x=>x.id===choice)?.model
   const regional=regions[region as keyof typeof regions]
+  const eco=year===2026&&profile.startsWith('ECO ')
   const standard=edition(profile,region,year)
   const regionalProfile=profile==='Produzione integrata'
   const reference=regionalProfile?{...guide(profile),title:region?region+' · fonti agronomiche 2026':'Seleziona la regione',url:year===2026?regional||'':''}:guide(profile)
@@ -82,11 +84,11 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
             setMessage('Scaricato il confronto di '+result.records.length+' operazioni. Verifica le attribuzioni e le prove indicate nel fascicolo.')
             return
           }
-          const {m,checks}=reviewDossier(raw,data,year,at,field('region'),field('crop'),field('plot').trim())
+          const {m,checks}=reviewDossier(raw,data,year,at,field('region'),field('crop'),field('plot').trim(),eco)
           const selected=entries.filter(e=>e.crop.trim().toLowerCase()===m.coltura.trim().toLowerCase())
           if(profile!==m.profilo||(!ecoEnabled&&profile.startsWith('ECO '))){setMessage('Il profilo selezionato non coincide con il modello o è disattivato.');return}
           const advice=reference
-          const notes=[advice.scope,...regionalScreen(m,at),...ecoScreen(m.profilo,year,m.misure??{})]
+          const notes=[advice.scope,...regionalScreen(m,at),...ecoReview({m,checks},at)]
           if(regionalProfile&&year!==2026)notes.push('Nessuna fonte preimpostata per questa campagna. Verificare il disciplinare locale.')
           if(profile==='Misura 214'||profile==='Misura 10')notes.push('Riferimento storico. Verificare il bando e gli anni di impegno, nessuna applicazione automatica.')
           if(!selected.length)notes.push('Nessuna registrazione corrispondente alla coltura')
@@ -132,9 +134,9 @@ export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEna
         <p>{reference.scope}. Verifica che il riferimento sia applicabile alla campagna. Cambiare profilo rigenera il modello. Se il campo coltura del JSON è vuoto verrà usata la coltura indicata sopra il modello.</p>
         <label>Coltura <input required value={crop} onChange={e=>setCrop(e.target.value)} name="crop" className="border"/></label>
         <label>ID particella <input readOnly required value={parcel} placeholder="Seleziona appezzamento" name="plot" className="border"/></label>
-        <p>Per ECO 2–5 puoi aggiungere l’oggetto misure indicato nel manuale. I controlli numerici sono parziali e riferiti al 2026.</p>
+        {eco&&<p>Indica 1 per sì, 0 per no, null per dato mancante o non pertinente. Compila le quantità nelle unità del manuale e i riferimenti delle prove applicabili. Il CSV distingue dichiarazioni e documenti.</p>}
         {regionalProfile&&<p>Le schede regionali confrontano l’azoto del piano per il melo. Indica resa in t/ha, azoto in kg/ha, inProduzione e deroga (1 sì, 0 no). Le date delimitano il confronto della versione. Controlla le variazioni successive con il tecnico.</p>}
-        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...(preset?{}:selectedModel),profilo:profile,fonte:selectedModel?.fonte??standard?.fonte??reference.url,versione:selectedModel?.versione??standard?.versione??'',misure:regionalProfile?{resaTHa:null,azotoPianoKgHa:null,inProduzione:null,deroga:null}:profile==='ECO 2'?{inerbimento:null}:profile==='ECO 3'?{potaturaBiennale:null}:profile==='ECO 4'?{anniRotazione:null}:profile==='ECO 5'?{livello:null,riposoAziendale:null,arboree:null,coperturaApistica:null}:undefined,regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??(standard?'2026-01-01':''),al:selectedModel?.al??(standard?'2026-12-31':''),requisiti:selectedModel?.requisiti??certificationProofs(profile,region,year)},null,2)}/></label>
+        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...(preset?{}:selectedModel),profilo:profile,fonte:selectedModel?.fonte??standard?.fonte??reference.url,versione:selectedModel?.versione??standard?.versione??(eco?ecoEdition:''),misure:regionalProfile?{resaTHa:null,azotoPianoKgHa:null,inProduzione:null,deroga:null}:ecoMeasures(profile),regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??(standard?'2026-01-01':eco?'2026-06-30':''),al:selectedModel?.al??(standard||eco?'2026-12-31':''),requisiti:selectedModel?.requisiti??(eco?Object.keys(ecoMeasures(profile)??{}).map(voce=>({voce,categoria:'Altra prova',riferimento:''})):certificationProofs(profile,region,year))},null,2)}/></label>
         <p>Salva una versione per l’azienda senza i riferimenti dei documenti o le misure della particella. Cambiare territorio o modello rigenera il testo.</p>
         {standard&&<>
           <p>Per il PDF mantieni fonte, versione e periodo del modello iniziale. Le prove senza riferimento e gli interventi privi di coltura restano da verificare.</p>

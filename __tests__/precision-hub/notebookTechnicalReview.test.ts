@@ -318,3 +318,26 @@ test('DPI · melo, piano da 121 kg/ha, edizione e deroga',()=>{
    assert.equal(saved.requisiti[0].riferimento,'')
  }
 })
+
+import {ecoReview,ecoMeasures,ecoEdition} from '../../services/notebookEcoReview'
+test('ECO 2–5 · collegamenti per voce, data del testo, soglie ed eccezioni separate',()=>{
+ const plot='11111111-1111-4111-8111-111111111111'
+ for(const p of ['ECO 2','ECO 3','ECO 4','ECO 5'] as const){
+   const key=Object.keys(ecoMeasures(p)!)[0]
+   const m={profilo:p,campagna:2026,regione:'Lazio',coltura:'X',dal:'2026-06-30',al:period.to,fonte:guide(p).url,versione:ecoEdition,
+     misure:{livello:1,deroga:1,quotaAmmissibile:4},requisiti:[{voce:key,categoria:'Altra prova',riferimento:'P'},{voce:'deroga',categoria:'Altra prova',riferimento:''}]}
+   const dossier=reviewDossier(JSON.stringify(m),[{id:'doc',category:'Altra prova',title:'a',from:period.from,until:period.to,links:1,reference:'P',targets:['farm_parcels/'+plot]}],2026,m.dal,m.regione,'X',plot,true)
+   const lines=ecoReview(dossier,m.dal).join(' ')
+   assert.match(lines,new RegExp('Prova '+key+' · Documento presente'))
+   assert.match(lines,/Prova deroga · Prova mancante/)
+   assert.match(lines,/voce omessa/)
+   assert.match(ecoReview(dossier,'2026-06-29')[0],/fuori edizione/)
+   dossier.m.versione='non verificata'
+   assert.match(ecoReview(dossier,m.dal)[0],/fuori edizione/)
+ }
+ assert.match(ecoScreen('ECO 2',2026,{senzaLavorazioni:0}).join(' '),/criticità dichiarata.*ancora da completare/)
+ assert.match(ecoScreen('ECO 3',2026,{pianteHa:301}).join(' '),/atto territoriale/)
+ assert.match(ecoScreen('ECO 4',2026,{casoAutomatico:1,zootecniaOConservativa:1}).join(' '),/pluriennali.*esenzione/)
+ assert.match(ecoScreen('ECO 5',2026,{livello:2,arboree:1,ettariContigui:0.25,larghezzaM:19,coperturaApistica:70}).join(' '),/raggiunta.*sotto soglia.*raggiunta/)
+ assert.match(ecoScreen('ECO 5',2026,{livello:2,arboree:0,fasciaNecessaria:1,fasciaM:6}).join(' '),/massimo 5 m/)
+})

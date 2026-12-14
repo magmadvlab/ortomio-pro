@@ -24,15 +24,7 @@ export function certificationReview(raw:string,rows:Evidence[],year:number,at:st
  if(!spec||profile!==draft.profilo||draft.versione!==spec.versione||draft.fonte!==spec.fonte||
    draft.dal!=='2026-01-01'||draft.al!=='2026-12-31')throw Error('Edizione non compatibile')
  const required=certificationProofs(profile,region,year)
- // Keep missing references visible without matching a placeholder in the archive.
- const empty=new Set<number>()
- const requisiti=draft.requisiti.map((r:{riferimento:string},i:number)=>{
-   if(r.riferimento.trim())return r
-   empty.add(i)
-   return {...r,riferimento:'-'}
- })
- const {m,checks}=reviewDossier(JSON.stringify({...draft,requisiti}),rows,year,at,region,crop,plot)
- const documents=checks.map((r,i)=>empty.has(i)?{...r,riferimento:'',ids:'',esito:'Prova mancante'}:r)
+ const {m,checks:documents}=reviewDossier(raw,rows,year,at,region,crop,plot,true)
  for(const r of required){
    if(!documents.some(d=>d.voce===r.voce&&d.categoria===r.categoria))documents.push({...r,ids:'',esito:'Voce omessa'})
  }
