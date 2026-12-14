@@ -3195,3 +3195,9 @@ Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configur
 ## Quaderno · revisione locale del 14 dicembre 2026
 
 [35 verifiche](docs/superpowers/reports/2026-12-14-quaderno-35.md) e [manuale](docs/manual/47-quaderno-campagna.md). PRO conserva gli strumenti ordinari. PRO Avanzato abilita il confronto documentale mediante fattura pagata e assegnazione amministrativa per orto. Le migrazioni 20261214120000 e 20261214130000 aggiungono assegnazioni, geometrie e supplementi versionati. Nessun aggiornamento retroattivo di giacenze, operazioni o DDT. Riferimenti esterni e conformità richiedono validazione separata.
+
+## Quaderno · seconda verifica del 14 dicembre 2026
+
+La migrazione 20261214160000 aggiunge piogge per particella, dettaglio magazzino e requisiti delle nuove dichiarazioni di origine. I dati tecnici e meteorologici rimangono distinti dalle attestazioni ufficiali. [Riscontro delle 18 voci](docs/superpowers/reports/2026-12-14-quaderno-18.md).
+
+La migrazione 20261214170000 aggiunge i modelli per azienda, titolare, campagna, territorio, profilo, coltura e versione. La RPC company_notebook_models applica i controlli del fascicolo avanzato e scarta misure e riferimenti specifici. Le fonti territoriali sono in data/notebookRegions.json.

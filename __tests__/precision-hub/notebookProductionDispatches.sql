@@ -20,6 +20,7 @@ begin
       (photo,garden,owner_id,'Fotografia di campo','Territorio',2026,garden||'/'||photo,repeat('2',64));
   insert into public.notebook_documents(id,garden_id,created_by,category,title,campaign,path,sha256,valid_until)
     values(expired,garden,owner_id,'Altra prova','Scaduta',2026,garden||'/'||expired,repeat('3',64),dispatch_date-1);
+  update public.notebook_documents set reference='A1',valid_from=dispatch_date,valid_until=dispatch_date where id=doc;
   perform set_config('request.jwt.claim.sub',owner_id::text,true);
   execute 'set local role authenticated';
   first_input := jsonb_build_object('date',dispatch_date,'destination','Destinatario prova','qualification','Altro',
@@ -40,6 +41,16 @@ begin
   then raise exception 'Saldo o registrazioni incoerenti'; end if;
   select to_jsonb(d) into snapshot from public.notebook_production_dispatches d where d.id=first_dispatch;
   info:=jsonb_build_object('mark','IGP','name','Prova','proof',doc,'photo',photo);
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info);
+    raise exception 'foto senza autorizzazione';
+  exception when others then if sqlerrm<>'missing_photo_permission' then raise;end if;end;
+  info:=info||jsonb_build_object('photoRights','confirmed','photoReference','F1','proofReference','A1','sourceKey',source,'certifiedProduct','Altro');
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info);
+    raise exception 'altro prodotto';
+  exception when others then if sqlerrm<>'missing_lot_certificate' then raise;end if;end;
+  info:=info||jsonb_build_object('certifiedProduct','Raccolta di prova');
   if public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info)<>1
      or public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info)<>1
      or (select to_jsonb(d) from public.notebook_production_dispatches d where d.id=first_dispatch) is distinct from snapshot

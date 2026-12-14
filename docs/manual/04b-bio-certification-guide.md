@@ -31,3 +31,5 @@ Questo capitolo descrive l’uso dell’app, non interpreta la normativa o stabi
 ## Riscontro nel Quaderno
 
 Usa il modello BIO fornito dall’organismo e trascrivi i requisiti documentali nel confronto del fascicolo PRO Avanzato. Controlla versione, particella e periodo. Il riscontro di un documento non certifica l’ammissibilità di un prodotto. Verifica sempre l’elenco vigente con il tecnico.
+
+Il confronto propone il piano vegetale ICEA come esempio. Se la tua azienda usa un altro organismo, sostituisci fonte, versione e requisiti. Confronta i prodotti con le restrizioni pertinenti e richiedi i documenti del fornitore. Le fonti esterne non aggiornano da sole l’elenco aziendale.

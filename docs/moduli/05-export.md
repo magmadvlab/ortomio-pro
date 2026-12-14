@@ -35,3 +35,5 @@ Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano 
 ## Quaderno · 14 dicembre 2026
 
 Versione locale su 4342f974. CSV, QR privato e documenti delle partite. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
+
+14 dicembre 2026 · base bbbe76db, prova locale superata per prospetti CSV dei materiali. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).

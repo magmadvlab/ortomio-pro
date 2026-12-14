@@ -34,3 +34,7 @@ Se la scheda è incompleta, confronta record e vista di riepilogo. Per GlobalG.A
 ## Quaderno · 14 dicembre 2026
 
 Versione locale su 4342f974. Confronto documentale facoltativo per profilo. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
+
+14 dicembre 2026 · base bbbe76db, prova locale superata per controllo del riferimento e della validità dei documenti. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
+
+14 dicembre 2026 · base bbbe76db, SQL locale. Due organizzazioni attive isolate, catalogo condiviso fra due orti della stessa azienda, blocco alla sospensione e recupero alla riattivazione verificati.

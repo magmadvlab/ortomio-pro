@@ -399,8 +399,8 @@ function Notebook() {
           {nitrateControlEnabled ? <NotebookNitrateControl entries={filtered} parcel={parcel} logs={data?.fertilizer_application_logs}/> :
             <p className="mb-4 text-sm">Controllo nitrati disattivato per questo orto.</p>}
           {data&&!delegated.includes(garden)&&<NotebookTechnicalReview key={[garden,period.from,parcel,revision,nitrateControlEnabled].join(':')} garden={garden} entries={entries} period={period} parcel={parcel} logs={data.fertilizer_application_logs} nitrates={nitrateControlEnabled}/>}
-          {!archived&&!delegated.includes(garden)&&<NotebookRain key={garden+today} garden={garden} today={today}/>}
-          {!archived&&<NotebookAdvanced key={'advanced:'+garden+':'+year} garden={garden} year={year}/>}
+          {!archived&&!delegated.includes(garden)&&<NotebookRain parcel={parcel} key={garden+today+parcel} garden={garden} today={today}/>}
+          {!archived&&<NotebookAdvanced ecoEnabled={pacControls.eco} entries={filtered} parcel={parcel} key={'advanced:'+garden+':'+year+parcel+revision+pacControls.eco} garden={garden} year={year}/>}
           <NotebookRegisterChecks key={'controlli:'+garden+':'+period.from} garden={garden} year={year} period={period}/>
           {!archived&&<NotebookBrowserRecovery stockEnabled={stockEnabled} garden={garden}/>}
           {!legacy&&!archived&&<NotebookImport key={garden} garden={garden} today={today} refresh={refresh}/>}

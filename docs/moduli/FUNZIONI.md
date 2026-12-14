@@ -196,3 +196,9 @@ Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwr
 ## Quaderno · verifica locale del 14 dicembre 2026
 
 [Esiti per funzione](../superpowers/reports/2026-12-14-quaderno-35.md). Seguire NotebookTechnicalReview, NotebookRain, StockMovements, NotebookCropCosts e LotOrigin. Per PRO Avanzato seguire NotebookModuleAdmin, PATCH billing e notebook_advanced_dossier. Il diritto è per orto e fattura. La fonte tecnica è fornita dall’operatore.
+
+## Quaderno · seconda verifica del 14 dicembre 2026
+
+Da bbbe76db. NotebookRain e save_plot_rain per le serie per particella, notebook_stock_detail e reconcileStock per la quadratura, check_lot_evidence per le nuove dichiarazioni, notebookTechnicalReview per NPK e allegati, notebookProfileChecks per i profili. Vedere il [verbale delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
+
+NotebookAdvanced carica i modelli aziendali mediante company_notebook_models e le fonti regionali da notebookRegions.json. reusableTemplate prepara la versione per il salvataggio separando le prove della singola verifica.

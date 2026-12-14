@@ -234,7 +234,7 @@ export function ProductionDispatches({ location, today, readOnly, plots, campaig
               <Link className="underline" href={notebookHref({...location,tab:'Raccolte',year:campaignYear(line.harvest_on,campaignStart),parcel:'',detail:line.operation_id?'operation:'+line.operation_id:('harvest_logs:'+line.harvest_id+':Raccolta')})}>
                 Raccolta di origine · {line.harvest_on}
               </Link>
-              <LotOrigin garden={garden} year={row.ddt_year} dispatch={row.id} source={line.source_key} date={row.dispatched_on} readOnly={readOnly}/>
+              <LotOrigin product={line.product} garden={garden} year={row.ddt_year} dispatch={row.id} source={line.source_key} date={row.dispatched_on} readOnly={readOnly}/>
             </li>)}</ul>
           </details>
         </li>)}

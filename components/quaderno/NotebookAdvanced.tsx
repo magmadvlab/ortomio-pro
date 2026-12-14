@@ -3,10 +3,27 @@ import {useState} from 'react'
 import {planClient} from './PlanList'
 import {calendarDate} from '@/services/qdcaCompliance'
 
-import {profiles,reviewDossier,type Evidence} from '@/services/notebookDossierReview'
+import regions from '@/data/notebookRegions.json'
+import {profiles,reviewDossier,reusableTemplate,type SavedTemplate,type Evidence} from '@/services/notebookDossierReview'
+import {guide,suggestedProofs,ecoScreen,registerFields,type Profile} from '@/services/notebookProfileChecks'
+import type {NotebookEntry} from '@/services/campaignNotebookService'
 import {saveLedger} from '@/services/notebookLedger'
 
-export function NotebookAdvanced({garden,year}:{garden:string;year:number}){
+export function NotebookAdvanced({garden,year,parcel,entries,ecoEnabled}:{ecoEnabled:boolean;entries:NotebookEntry[];parcel:string;garden:string;year:number}){
+  const [profile,setProfile]=useState<Profile>('Trattamenti')
+  const [region,setRegion]=useState('')
+  const [crop,setCrop]=useState('')
+  const [models,setModels]=useState<SavedTemplate[]>([])
+  const [choice,setChoice]=useState('')
+  const selectedModel=models.find(x=>x.id===choice)?.model
+  const regional=regions[region as keyof typeof regions]
+  const regionalProfile=profile==='Produzione integrata'
+  const reference=regionalProfile?{...guide(profile),title:region?region+' · fonti agronomiche 2026':'Seleziona la regione',url:year===2026?regional||'':''}:guide(profile)
+  async function loadModels(candidate?:unknown){
+    const {data,error}=await planClient().rpc('company_notebook_models',{p_garden:garden,p_campaign:year,p_model:candidate??null})
+    if(error||!Array.isArray(data))throw Error(error?.message||'models')
+    setModels(data)
+  }
   const [rows,setRows]=useState<Evidence[]>()
   const [message,setMessage]=useState('')
   const [busy,setBusy]=useState(false)
@@ -15,12 +32,15 @@ export function NotebookAdvanced({garden,year}:{garden:string;year:number}){
     <summary className="cursor-pointer font-semibold">PRO Avanzato · verifica del fascicolo aziendale</summary>
     <p className="my-2">Tutti i documenti correnti dell’orto nella campagna {year}, anche senza collegamento. Il controllo segnala lacune documentali, senza attestare certificazioni.</p>
     <button className="rounded border px-3 py-2" disabled={busy} onClick={async()=>{
-      setBusy(true);setRows(undefined);setMessage('')
+      setBusy(true);setRows(undefined);setMessage('');setModels([]);setChoice('');setCrop('');setRegion('')
       try{
         const {data,error}=await planClient().rpc('notebook_advanced_dossier',{p_garden:garden,p_campaign:year})
         if(error)throw error
         if(!Array.isArray(data))setMessage('Modulo non attivo o permesso insufficiente. Il fascicolo ordinario rimane disponibile.')
-        else setRows(data)
+        else {
+          setRows(data)
+          try{await loadModels()}catch{setMessage('Modelli aziendali non disponibili. Puoi usare un modello manuale.')}
+        }
       }catch{setMessage('Verifica non disponibile. Riprova.')}
       finally{setBusy(false)}
     }}>{busy?'Verifica in corso…':'Rileggi e verifica il fascicolo'}</button>
@@ -33,24 +53,75 @@ export function NotebookAdvanced({garden,year}:{garden:string;year:number}){
         const field=(k:string)=>String(values.get(k)??'')
         setBusy(true);setMessage('')
         try{
+          const draft=JSON.parse(field('model'))
+          if(draft.coltura==='')draft.coltura=crop.trim()
+          const raw=JSON.stringify(draft)
+          if((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='save'){
+            const candidate=reusableTemplate(raw,region,crop,year,profile)
+            try{
+              await loadModels(candidate)
+              setMessage('Modello aziendale salvato. Misure e riferimenti delle prove restano esclusi.')
+            }catch(err){
+              setMessage(String(err).includes('version_conflict')?'Questa versione è già utilizzata. Indica una nuova versione.':'Salvataggio non disponibile. Controlla i permessi e il modello.')
+            }
+            return
+          }
           const {data,error}=await planClient().rpc('notebook_advanced_dossier',{p_garden:garden,p_campaign:year})
           if(error||!Array.isArray(data)){setRows(undefined);setMessage('Verifica permessi e attivazione.');return}
           setRows(data)
-          const {m,checks}=reviewDossier(field('model'),data,year,at,field('region'),field('crop'),field('plot').trim())
-          saveLedger('riscontro-documentale.csv',[
+          const {m,checks}=reviewDossier(raw,data,year,at,field('region'),field('crop'),field('plot').trim())
+          const selected=entries.filter(e=>e.crop.trim().toLowerCase()===m.coltura.trim().toLowerCase())
+          if(profile!==m.profilo||(!ecoEnabled&&profile.startsWith('ECO '))){setMessage('Il profilo selezionato non coincide con il modello o è disattivato.');return}
+          const advice=reference
+          const notes=[advice.scope,...ecoScreen(m.profilo,year,m.misure??{})]
+          if(regionalProfile&&year!==2026)notes.push('Nessuna fonte preimpostata per questa campagna. Verificare il disciplinare locale.')
+          if(profile==='Misura 214'||profile==='Misura 10')notes.push('Riferimento storico. Verificare il bando e gli anni di impegno, nessuna applicazione automatica.')
+          if(!selected.length)notes.push('Nessuna registrazione corrispondente alla coltura')
+          const events=registerFields(selected,m.profilo)
+          if(['Trattamenti','GLOBALG.A.P.','SQNPI','Produzione integrata'].includes(m.profilo)&&!events.length)notes.push('Nessun trattamento da confrontare')
+          saveLedger('riscontro-documentale',[
             ['Orto','Particella','Data','Campagna','Regione','Coltura','Profilo','Fonte','Versione','Voce','Categoria','Riferimento','Esito documentale','Documenti'],
-            ...checks.map(r=>[garden,field('plot'),at,year,m.regione,m.coltura,m.profilo,m.fonte,m.versione,r.voce,r.categoria,r.riferimento,r.esito,r.ids])
+            ...checks.map(r=>[garden,field('plot'),at,year,m.regione,m.coltura,m.profilo,m.fonte,m.versione,r.voce,r.categoria,r.riferimento,r.esito,r.ids]),
+            ...notes.map(note=>[garden,parcel,at,year,m.regione,m.coltura,m.profilo,advice.url,advice.title,'Promemoria','','',note,'']),
+            ...events.map(e=>[garden,parcel,at,year,m.regione,m.coltura,m.profilo,advice.url,String(e.revision??''),'Trattamento',JSON.stringify(e.fields),e.id,
+              e.special?'Uso speciale da verificare':e.missing.length?'Mancano '+e.missing.join(', '):'Campi di base presenti',e.conditional.length?'Se pertinenti verificare '+e.conditional.join(', '):''])
           ])
-          setMessage(checks.map(r=>r.voce+' · '+r.esito).join(' / '))
+          setMessage(notes.join(' / ')+' · '+checks.map(r=>r.voce+' · '+r.esito).join(' / '))
         }catch{setMessage('Controlla il modello JSON, il periodo, la regione, la coltura e l’identificativo della particella.')}
         finally{setBusy(false)}
       }}>
-        <p>Confronto documentale facoltativo. Usa un modello datato del tecnico per uno dei profili {profiles.join(', ')}. I valori iniziali sono un esempio da completare.</p>
-        <label>Regione <input required name="region" className="border"/></label>
-        <label>Coltura <input required name="crop" className="border"/></label>
-        <label>ID particella <input required name="plot" className="border"/></label>
-        <label>Modello JSON<textarea required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({profilo:'BIO',fonte:'',versione:'',regione:'',coltura:'',campagna:year,dal:'',al:'',requisiti:[{voce:'',categoria:'',riferimento:''}]},null,2)}/></label>
-        <button disabled={busy} className="rounded border p-2">Confronta e scarica CSV</button>
+        <p>Confronto documentale facoltativo. Usa un modello datato del tecnico per uno dei profili {profiles.join(', ')}. Le voci iniziali sono promemoria. Adattale alle prove applicabili e indica i riferimenti dei documenti collegati alla particella.</p>
+        <label>Modelli della mia azienda · {year}
+          <select className="block w-full border" disabled={busy} value={choice} onChange={e=>{
+            const saved=models.find(x=>x.id===e.target.value)?.model
+            setChoice(e.target.value);setMessage('')
+            if(saved){setRegion(saved.regione);setCrop(saved.coltura);setProfile(saved.profilo)}
+          }}>
+            <option value="">Nuovo modello</option>
+            {models.filter(x=>ecoEnabled||!x.model.profilo.startsWith('ECO ')).map(x=><option key={x.id} value={x.id}>
+              {x.model.regione} · {x.model.coltura} · {x.model.profilo} · {x.model.versione} ({x.model.dal} – {x.model.al})
+            </option>)}
+          </select>
+        </label>
+        <label>Regione o provincia autonoma
+          <select required disabled={busy} name="region" className="block w-full border" value={region} onChange={e=>{setRegion(e.target.value);setChoice('');setMessage('')}}>
+            <option value="">Seleziona territorio</option>
+            {Object.keys(regions).map(r=><option key={r}>{r}</option>)}
+          </select>
+        </label>
+        <label>Profilo <select name="profile" className="border" value={profile} disabled={busy} onChange={e=>{setProfile(e.target.value as Profile);setChoice('');setMessage('')}}>
+          {profiles.filter(p=>ecoEnabled||!p.startsWith('ECO ')).map(p=><option key={p}>{p}</option>)}
+        </select></label>
+        {reference.url?<a target="_blank" rel="noreferrer" className="underline" href={reference.url}>{reference.title}</a>:<p>Seleziona il territorio o inserisci la fonte dell’annata richiesta.</p>}
+        {!regionalProfile&&region&&year===2026&&<a target="_blank" rel="noreferrer" className="underline" href={regional}>Produzione integrata · {region} 2026</a>}
+        <p>{reference.scope}. Verifica che il riferimento sia applicabile alla campagna. Cambiare profilo rigenera il modello. Se il campo coltura del JSON è vuoto verrà usata la coltura indicata sopra il modello.</p>
+        <label>Coltura <input required value={crop} onChange={e=>setCrop(e.target.value)} name="crop" className="border"/></label>
+        <label>ID particella <input readOnly required value={parcel} placeholder="Seleziona appezzamento" name="plot" className="border"/></label>
+        <p>Per ECO 2–5 puoi aggiungere l’oggetto misure indicato nel manuale. I controlli numerici sono parziali e riferiti al 2026.</p>
+        <label>Modello JSON<textarea key={profile+region+choice} required maxLength={250000} name="model" rows={8} className="w-full border" defaultValue={JSON.stringify({...selectedModel,profilo:profile,fonte:selectedModel?.fonte??reference.url,versione:selectedModel?.versione??'',misure:profile==='ECO 2'?{inerbimento:null}:profile==='ECO 3'?{potaturaBiennale:null}:profile==='ECO 4'?{anniRotazione:null}:profile==='ECO 5'?{livello:null,riposoAziendale:null,arboree:null,coperturaApistica:null}:undefined,regione:region,coltura:selectedModel?.coltura??crop,campagna:year,dal:selectedModel?.dal??'',al:selectedModel?.al??'',requisiti:selectedModel?.requisiti??suggestedProofs(profile)},null,2)}/></label>
+        <p>Salva una versione per l’azienda senza i riferimenti dei documenti o le misure della particella. Cambiare territorio o modello rigenera il testo.</p>
+        <button type="submit" value="save" disabled={busy} className="rounded border p-2">Salva modello aziendale</button>
+        <button disabled={busy||!parcel} className="rounded border p-2">Confronta e scarica CSV</button>
       </form>
       <p>{rows.length} documenti · {rows.filter(r=>!r.links).length} senza collegamenti</p>
       <ul>{rows.map(r=><li key={r.id} className="border-t py-2">{r.category} · {r.title} · {r.reference||'Riferimento mancante'} · {r.links} collegamenti · {

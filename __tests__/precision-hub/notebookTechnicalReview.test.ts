@@ -130,3 +130,91 @@ test('Piano datato e azoto sullo stesso appezzamento senza duplicazione',()=>{
  assert.match(result,/Limite della fonte superato/)
  assert.match(notes([entry],{...rules,piani:[{...plan,al:'2026-11-30'}]}),/non verificabili/)
 })
+
+
+import {collectRain,plotWindow} from '../../services/notebookRain'
+import {reconcileStock} from '../../services/notebookLedger'
+import {materialCategories,materialUnits,type MaterialLot} from '../../services/notebookMaterials'
+import {guide,suggestedProofs,ecoScreen,registerFields} from '../../services/notebookProfileChecks'
+test('Confronto NPK con più apporti su un unico ettaro e analisi mancante',()=>{
+ const base:NotebookEntry={kind:'Concimazione',date:'2026-03-01',sourceTable:'fertilizer_application_logs',sourceId:'one',parcelId:'A',parcel:'Campo',crop:'',warnings:[],title:'Concimazione',details:{fertilizer_type:'manure',dosage:100,dosage_unit:'kg',nitrogen_n:5,phosphorus_p:2,potassium_k:4,area_applied:10000,wholeParcel:true}}
+ const file={...rules,piani:[{appezzamento:'A',zona:'Zona',fonte:'Test',dal:period.from,al:period.to,pianoNRefluiHa:null,limiteNRefluiHa:null,npk:{N:15,P:4,K:6}}]}
+ const run=(e:NotebookEntry)=>technicalReview([base,base,e],file,period,'A',[],false).at(-1)?.notes.join(' ')
+ const second={...base,sourceId:'two'}
+ assert.match(run(second)!,/residuo 5 kg.*residuo 0 kg.*residuo -2 kg/)
+ assert.match(run({...second,details:{...second.details,potassium_k:null}})!,/K non determinabile/)
+})
+test('Finestre meteo per terreno, zeri, giorni assenti e previsione obsoleta',async()=>{
+ const today='2026-12-14'
+ const data=await collectRain(today,40,16,async url=>{
+   const archive=String(url).includes('archive-api')
+   return Response.json({daily_units:{precipitation_sum:'mm'},daily:{time:archive?['2026-12-12','2026-12-13']:[today],precipitation_sum:archive?[0,null]:[5]}})
+ })
+ assert.equal(data.length,2)
+ const days=plotWindow(data.map(d=>({...d,issued:today,latitude:40,longitude:16})),today)
+ assert.equal(days.length,37)
+ assert.deepEqual(days.slice(28,31).map(d=>d.mm),[0,null,5])
+ assert.equal(plotWindow([{day:today,issued:'2026-12-13',kind:'forecast',mm:2,latitude:40,longitude:16}],today)[30].mm,null)
+ assert.deepEqual(await collectRain(today,40,16,async()=>Response.error()),[])
+})
+test('Quadratura per lotto inclusi scarichi automatici, unità e duplicati',()=>{
+ const lot={id:'a',product_name:'X',unit:'kg',balance:7,history_complete:true,lot_code:'1'}
+ const input={lot:'a',day:'2026-03-02',origin:'manual',event:'x',reason:'carico',unit:'kg',delta:12}
+ const exit={...input,origin:'treatment',delta:-5}
+ assert.equal(reconcileStock([lot],[input,exit]).at(-1)?.at(-1),'Quadrato')
+ for(const events of [[input],[input,exit,exit],[input,{...exit,unit:'L'}]])
+  assert.equal(reconcileStock([lot],events).at(-1)?.at(-1),'Da verificare')
+})
+for(const category of Object.keys(materialCategories) as MaterialLot['category'][])test('Carico, impiego, reso e smaltimento · '+category,()=>{
+ for(const unit of materialUnits(category)){
+  const lot:MaterialLot={category,unit,id:'1',date:'2026-02-01',product:'A',code:'01',amount:9000,sector:'',supplier:'',document:'',expiry:'',
+    exits:(['Impiego','Reso','Smaltimento'] as const).map((reason,i)=>({reason,id:String(i),date:'2026-02-02',notes:'',amount:1000*(i+1)}))}
+  const result=materialLedger([lot])
+  assert.deepEqual(result.slice(1).map(row=>row[8]),[9,8,6,3])
+  assert.equal(ledgerCsv(result).split('\r\n').length,5)
+  assert.throws(()=>materialLedger([lot,lot]))
+  assert.throws(()=>materialLedger([{...lot,exits:[lot.exits[0],lot.exits[0]]}]))
+ }
+})
+test('Profili con fonti, soglie ECO 2026 e campi del registro',()=>{
+ for(const p of profiles)assert.ok(suggestedProofs(p).length>=3)
+ for(const p of profiles)assert.match(guide(p).url,/^https:/)
+ for(const [p,key,limit] of [['ECO 2','inerbimento',70],['ECO 3','potaturaBiennale',100],['ECO 4','anniRotazione',2],['ECO 5','riposoAziendale',4]] as const){
+  assert.match(ecoScreen(p,2026,{livello:1,[key]:limit-1})[0],/sotto soglia|inferiore/)
+  assert.match(ecoScreen(p,2026,{livello:1,[key]:limit})[0],/raggiunta|almeno/)
+  assert.match(ecoScreen(p,2027,{livello:1,[key]:limit})[0],/solo/)
+ }
+ const e=event('2026-03-01')
+ const rows=registerFields([e,e,{...e,sourceId:'two',details:{voided_at:'oggi'}}],'GLOBALG.A.P.')
+ assert.equal(rows.length,1)
+ assert.equal(rows[0].fields.doseHa,1)
+ assert.ok(rows[0].missing.includes('operatore'))
+})
+
+
+import {applicationDocs} from '../../services/notebookTechnicalReview'
+test('Documenti datati dell’intervento, revisione ambigua e altra operazione',()=>{
+ const e=event('2026-03-01')
+ const label={id:'1',category:'Etichetta',valid_from:e.date,valid_until:e.date,reference:'R1',notebook_document_links:[{target_table:e.sourceTable,target_id:e.sourceId}]}
+ const sds={...label,id:'2',category:'Scheda di sicurezza (SDS)',reference:'S1'}
+ assert.deepEqual(applicationDocs([label,sds],e,'R1','S1').map(r=>r.id),['1','2'])
+ for(const docs of [[label,label],[{...label,valid_until:'2026-02-28'}],[{...label,notebook_document_links:[]}],[{...label,reference:'R2'}]])
+  assert.equal(applicationDocs(docs,e,'R1','S1')[0].id,null)
+})
+
+
+import regions from '../../data/notebookRegions.json'
+import {reusableTemplate} from '../../services/notebookDossierReview'
+test('Modelli territoriali senza misure o prove della singola particella',()=>{
+ assert.equal(Object.keys(regions).length,21)
+ for(const [region,url] of Object.entries(regions)){
+  assert.equal(new URL(url).protocol,'https:')
+  const raw=JSON.stringify({profilo:'Produzione integrata',regione:region,fonte:url,versione:'1',campagna:2026,coltura:'Vite',dal:'2026-01-01',al:'2026-12-31',misure:{copertura:75},requisiti:[{voce:'A',categoria:'Mappa',riferimento:'Documento riservato'}]})
+  const m=reusableTemplate(raw,region,'Vite',2026,'Produzione integrata')
+  assert.equal(m.misure,undefined)
+  assert.equal(m.requisiti[0].riferimento,'')
+  assert.throws(()=>reusableTemplate(raw,'territorio errato','Vite',2026,'Produzione integrata'))
+  assert.throws(()=>reusableTemplate(raw,region,'Olivo',2026,'Produzione integrata'))
+  assert.throws(()=>reusableTemplate(raw,region,'Vite',2027,'Produzione integrata'))
+ }
+})

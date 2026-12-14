@@ -1,3 +1,5 @@
+import {measuredAreas} from './notebookAreaReport'
+import {nutrientMasses} from './notebookNutrients'
 import {z} from 'zod'
 import type {NotebookEntry} from './campaignNotebookService'
 import {matchesNotebookParcel} from './campaignNotebookService'
@@ -17,7 +19,7 @@ const rule=z.strictObject({...dates,numero:text,coltura:text,avversita:text,unit
   giorni:z.number().int().nonnegative().nullable(),rameGrammiPerUnita:z.number().nonnegative().nullable(),
   etichetta:text,sds:text.nullable(),
 }).refine(r=>dated(r)&&r.minHa<=r.maxHa)
-const plan=z.strictObject({...dates,appezzamento:text,zona:text,pianoNRefluiHa:z.number().nonnegative(),limiteNRefluiHa:z.number().nonnegative()}).refine(dated)
+const plan=z.strictObject({...dates,npk:z.strictObject({N:z.number().nonnegative(),P:z.number().nonnegative(),K:z.number().nonnegative()}).optional(),appezzamento:text,zona:text,pianoNRefluiHa:z.number().nonnegative().nullable(),limiteNRefluiHa:z.number().nonnegative().nullable()}).refine(dated)
 const input=z.strictObject({
   orto:text,storicoDal:z.iso.date().nullable(),
   fitosanitari:z.array(rule).max(2000),
@@ -46,8 +48,18 @@ function applied(e:NotebookEntry,unit:string){
   return Number((amount.value*10000/sqm).toPrecision(13))
 }
 
-export type Review={event:string;date:string;plot:string;title:string;notes:string[]}
-export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,period:CampaignPeriod,parcel='',logs:NotebookData['fertilizer_application_logs']=[],nitrates=true){
+export type TechnicalDoc={id:string;category:string;valid_from:string|null;valid_until:string|null;reference:string|null;notebook_document_links:{target_table:string;target_id:string}[]}
+export function applicationDocs(docs:TechnicalDoc[],entry:NotebookEntry,label:string,sds:string|null){
+ const eligible=docs.filter(d=>d.valid_from&&d.valid_until&&d.valid_from<=entry.date&&entry.date<=d.valid_until&&
+    d.notebook_document_links.some(link=>link.target_table===entry.sourceTable&&link.target_id===entry.sourceId))
+ return (['Etichetta','Scheda di sicurezza (SDS)'] as const).map(category=>{
+   const ref=category==='Etichetta'?label:sds
+   const matches=eligible.filter(d=>d.category===category&&ref&&d.reference===ref)
+   return {category,id:matches.length===1?matches[0].id:null,status:matches.length===1?'versione datata collegata':matches.length?'versioni sovrapposte':'versione non verificabile'}
+ })
+}
+export type Review={documents?:ReturnType<typeof applicationDocs>;event:string;date:string;plot:string;title:string;notes:string[]}
+export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,period:CampaignPeriod,parcel='',logs:NotebookData['fertilizer_application_logs']=[],nitrates=true,docs?:TechnicalDoc[]){
   const active=new Map<string,NotebookEntry>()
   for(const entry of entries)if(!entry.details.voided_at)active.set(JSON.stringify([entry.sourceTable,entry.sourceId,entry.kind]),entry)
   const treatments=[...active.values()].filter(e=>e.kind==='Trattamento')
@@ -72,6 +84,11 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
     const r=rules.get(e)
     if(!r){notes.push('Uso non verificabile. Controlla autorizzazione, coltura, avversità, data e sovrapposizioni delle fonti.');continue}
     notes.push(r.fonte+' · Etichetta '+r.etichetta+' · SDS '+(r.sds??'mancante'))
+    if(docs){
+      const matches=applicationDocs(docs,e,r.etichetta,r.sds)
+      output[output.length-1].documents=matches
+      for(const doc of matches)notes.push(doc.category+' · '+doc.status)
+    }
     if(!r.ammesso)notes.push('Uso non ammesso nella fonte')
     notes.push(r.bio===null?'BIO non verificabile':r.bio&&r.ammesso?'BIO indicato dalla fonte':'BIO non ammesso nella fonte')
     const rate=applied(e,r.unita)
@@ -107,11 +124,37 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
     notes.push(!known(start)||metal.some(n=>n===null)?'Rame non determinabile · storico, titolo o superfici incompleti':
       'Rame dal '+start+' · '+display(metal.reduce<number>((s,n)=>s+(n??0),0))+' kg/ha')
   }
+  const movements=new Map(logs.map(({notebook_details,...row})=>[String(row.id),row]))
+  const applications=[...active.values()].filter(e=>e.kind==='Concimazione'&&inCampaign(e.date,period))
+  for(const id of new Set(file.piani.filter(p=>p.npk).map(p=>p.appezzamento))){
+    if(parcel&&id!==parcel)continue
+    const plan=unique(file.piani.filter(p=>p.appezzamento===id&&valid(period.from,p)&&valid(period.to,p)))
+    const rows=applications.filter(e=>matchesNotebookParcel(e,id))
+    const areas=measuredAreas(rows.map(e=>({sourceId:e.sourceId,sourceTable:e.sourceTable,kind:e.kind,parcelId:id,
+      areaSqm:e.details.area_applied,wholeParcel:e.fertilization?.wholeParcel===true||e.details.wholeParcel===true})))
+    const unassigned=applications.some(e=>!e.parcelId&&!e.productionUnits?.length)
+    const area=!unassigned&&rows.every(e=>(e.productionUnits?.length??0)<2)&&areas?.measured===rows.length?areas.unique:null
+    const masses=rows.map(e=>{
+      const products=e.fertilization?.products
+      return nutrientMasses(products?products.map(p=>{
+        const row=movements.get(p.movementId)
+        return row?.notebook_operation_id===e.sourceId?row:undefined
+      }):[e.details],e.details.area_applied,products?.map(p=>p.slurryDryAnalysis))
+    })
+    const notes=[plan?.fonte??'Piano assente o ambiguo']
+    for(const [element,column] of [['N','appliedNitrogenKg'],['P','appliedPhosphorusKg'],['K','appliedPotassiumKg']] as const){
+      const target=plan?.npk?.[element]
+      if(!area||target===undefined||masses.some(m=>m[column]===null)){notes.push(element+' non determinabile');continue}
+      const rate=masses.reduce((s,m)=>s+(m[column]??0),0)*10000/area
+      notes.push(element+' · previsto '+display(target)+' · distribuito '+display(rate)+' · residuo '+display(target-rate)+' kg/ha')
+    }
+    output.push({event:'NPK/'+id,date:period.to,plot:rows[0]?.parcel||id,title:'Bilancio NPK elementare',notes})
+  }
   if(nitrates)for(const plot of notebookNitrateControl([...active.values()].filter(e=>inCampaign(e.date,period)),parcel,logs)){
     const p=unique(file.piani.filter(r=>r.appezzamento===plot.id&&valid(period.from,r)&&valid(period.to,r)))
     const kg=plot.kgPerHa
     const notes=[kg===null?'Azoto non determinabile':display(kg)+' kg N/ha da reflui']
-    if(!p)notes.push('Piano o zona non verificabili')
+    if(!p||p.pianoNRefluiHa===null||p.limiteNRefluiHa===null)notes.push('Piano o zona non verificabili')
     else if(kg!==null)notes.push(p.zona+' · '+p.fonte,'Residuo piano '+display(p.pianoNRefluiHa-kg)+' kg N/ha',
       kg>p.limiteNRefluiHa?'Limite della fonte superato':'Entro il limite indicato nella fonte')
     output.push({event:'N/'+plot.id,date:period.to,plot:plot.name,title:'Bilancio reflui',notes})

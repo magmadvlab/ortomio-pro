@@ -1,6 +1,9 @@
 'use client'
+import sources from '@/data/notebookSources.json'
 import {useRef,useState} from 'react'
-import {parseTechnicalFile,technicalReview,type Review} from '@/services/notebookTechnicalReview'
+import {planPages} from '@/services/cultivationPlan'
+import {planClient} from './PlanList'
+import {parseTechnicalFile,type TechnicalDoc,technicalReview,type Review} from '@/services/notebookTechnicalReview'
 import {saveLedger} from '@/services/notebookLedger'
 import type {NotebookEntry,NotebookData} from '@/services/campaignNotebookService'
 import type {CampaignPeriod} from '@/services/notebookCampaign'
@@ -17,7 +20,7 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
       numero:catalogNumber(String(e.details.registration_number??'')),coltura:e.crop,avversita:e.details.target_pest??'',
       unita:'',ammesso:null,bio:null,minHa:null,maxHa:null,maxAnnoHa:null,passaggiAnno:null,giorni:null,rameGrammiPerUnita:null,etichetta:'',sds:null})))
     const concimi=unique(entries.flatMap(e=>e.fertilization?.products.map(p=>({...dates,idProdotto:p.inventoryId,bio:null}))??[]))
-    const piani=nitrates?unique(entries.filter(e=>e.kind==='Concimazione'&&e.parcelId).map(e=>({...dates,appezzamento:e.parcelId,zona:'',pianoNRefluiHa:null,limiteNRefluiHa:null}))):[]
+    const piani=unique(entries.filter(e=>e.kind==='Concimazione'&&e.parcelId).map(e=>({...dates,appezzamento:e.parcelId,zona:'',npk:{N:null,P:null,K:null},pianoNRefluiHa:null,limiteNRefluiHa:null})))
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify({orto:garden,storicoDal:null,fitosanitari,concimi,piani},null,2)],{type:'application/json'}))
     a.download='fonti-quaderno.json'
@@ -27,6 +30,10 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
   return <details className="mb-4 space-y-3 rounded-xl border p-4 text-sm">
     <summary className="cursor-pointer font-semibold">Confronto con etichette e piani aziendali</summary>
     <p>Il modello contiene i riferimenti di tutto lo storico dell’orto. Completa le fonti per data come indicato nel manuale e rimuovi le righe non documentate. Il file rimane sul dispositivo. I risultati riguardano il filtro corrente.</p>
+    <details><summary>Fonti istituzionali e modelli di riferimento</summary>
+      <p>Verifica la versione valida alla data dell’intervento. I collegamenti storici servono per le campagne precedenti.</p>
+      {sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="block underline">{s.title}</a>)}
+    </details>
     <button className="underline" onClick={template}>Scarica modello JSON</button>
     <label className="block">Carica fonti verificate<input className="block max-w-full" type="file" accept=".json" onChange={async e=>{
       const id=++attempt.current
@@ -37,7 +44,15 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
         if(file.size>2*1024*1024)throw Error('Massimo 2 MB.')
         const raw=await file.text()
         if(id!==attempt.current)return
-        setResults(technicalReview(entries,parseTechnicalFile(JSON.parse(raw),garden),period,parcel,logs,nitrates))
+        const input=parseTechnicalFile(JSON.parse(raw),garden)
+        let docs:TechnicalDoc[]|undefined
+        try{
+          const db=planClient()
+          docs=await planPages<TechnicalDoc>(offset=>db.from('notebook_documents')
+            .select('id,category,valid_from,valid_until,reference,notebook_document_links(target_table,target_id)')
+            .eq('garden_id',garden).in('category',['Etichetta','Scheda di sicurezza (SDS)']).order('id').range(offset,offset+99))
+        }catch{if(id===attempt.current)setError('Fascicolo non disponibile. Confronto limitato al file caricato.')}
+        if(id===attempt.current)setResults(technicalReview(entries,input,period,parcel,logs,nitrates,docs))
       }catch(err){if(id===attempt.current)setError(err instanceof Error?err.message:'File non leggibile')}
     }}/></label>
     {error&&<p role="alert">{error}</p>}
@@ -45,6 +60,7 @@ export function NotebookTechnicalReview({garden,entries,period,parcel,logs,nitra
       <p>Confronto sui dati forniti. Nessuna autorizzazione automatica. I cumulati sono per anno solare, fino al giorno indicato incluso. Verifica le fonti e la completezza dello storico.</p>
       {results.length?<button className="underline" onClick={()=>saveLedger('confronto-'+period.to,[['Evento','Data','Unità','Voce','Osservazioni'],...results.map(r=>[r.event,r.date,r.plot,r.title,r.notes.join(' · ')])])}>Esporta confronto CSV</button>:<p>Nessun intervento pertinente.</p>}
       <ul>{results.map(r=><li className="border-t py-2" key={r.event}><strong>{r.date} · {r.plot} · {r.title}</strong>
+        {r.documents?.map(doc=>doc.id&&<a key={doc.id} className="block underline" target="_blank" rel="noreferrer" href={'/api/quaderno/documents?garden='+encodeURIComponent(garden)+'&id='+encodeURIComponent(doc.id)}>Apri {doc.category}</a>)}
         {r.notes.map((note,i)=><p key={i}>{note}</p>)}</li>)}</ul>
     </>}
   </details>
