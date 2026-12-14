@@ -80,6 +80,31 @@ try{
   await page.getByText('Confronta e scarica CSV').click()
   assert.equal((await download).suggestedFilename(),'riscontro-documentale.csv')
   await page.getByText(/Prova mancante/).waitFor()
+  await page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year:'2026',tab:'Controlli',parcel:plot}))
+  await page.getByText('PRO Avanzato · verifica del fascicolo aziendale').click()
+  await page.getByText('Rileggi e verifica il fascicolo').click()
+  await page.getByLabel('Verifica alla data').fill('2026-12-01')
+  for(const [region,expected] of [['Emilia-Romagna','80 kg N/ha'],['Piemonte','75 kg N/ha']]){
+    const select=page.locator('select').filter({hasText:'Nuovo modello'})
+    await select.selectOption({index:region==='Piemonte'?2:1})
+    const m=JSON.parse(await template.inputValue())
+    assert.equal(m.regione,region)
+    assert.equal(m.coltura,'Melo')
+    m.misure={inProduzione:1,deroga:0,resaTHa:40,azotoPianoKgHa:121}
+    for(const r of m.requisiti)r.riferimento='TEST'
+    await template.fill(JSON.stringify(m))
+    const [csv]=await Promise.all([page.waitForEvent('download'),page.getByText('Confronta e scarica CSV').click()])
+    assert.equal(csv.suggestedFilename(),'riscontro-documentale.csv')
+    await page.getByRole('status').filter({hasText:expected}).waitFor()
+  }
+  await page.locator('select[name="region"]').selectOption('Umbria')
+  for(const p of ['GLOBALG.A.P.','SQNPI']){
+    await page.locator('select[name="profile"]').selectOption(p)
+    const [pdf]=await Promise.all([page.waitForEvent('download'),page.locator('button[value="pdf"]').click()])
+    assert.equal(pdf.suggestedFilename(),'riscontro-'+p+'-2026.pdf')
+    assert.equal(await pdf.failure(),null)
+  }
+  console.log('PASS due schede regionali melo e due PDF 2026 con RPC simulate')
   await page.unroute('**/rest/v1/rpc/notebook_advanced_dossier*')
   console.log('PASS interfaccia avanzata con risposta RPC simulata, prova mancante e CSV')
   await open('Elaborazioni','importa-piano')

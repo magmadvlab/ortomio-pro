@@ -1,3 +1,4 @@
+import {regionalEdition} from './notebookRegionalEditions'
 import {z} from 'zod'
 export type Evidence={id:string;title:string;category:string;from:string|null;until:string|null;links:number;reference:string|null;targets?:string[]|null}
 export const profiles=['BIO','SQNPI','GLOBALG.A.P.','Condizionalità','Misura 214','Misura 10','ECO 2','ECO 3','ECO 4','ECO 5','Produzione integrata','Trattamenti'] as const
@@ -12,6 +13,7 @@ export function reviewDossier(raw:string,rows:Evidence[],year:number,at:string,r
  if(!z.iso.date().safeParse(at).success||at<m.dal||at>m.al||year!==m.campagna||
     m.regione!==region.trim()||m.coltura!==crop.trim()||!z.uuid().safeParse(plot).success)
    throw Error('Ambito o data non compatibile')
+ regionalEdition(m)
  const checks=m.requisiti.map(r=>{
    const matches=rows.filter(d=>d.category===r.categoria&&d.reference===r.riferimento&&d.targets?.includes('farm_parcels/'+plot))
    const valid=matches.filter(d=>d.from&&d.until&&d.from<=at&&d.until>=at)
@@ -27,5 +29,6 @@ export function reusableTemplate(raw:string,region:string,crop:string,year:numbe
  if(!Array.isArray(src?.requisiti))throw Error('Requisiti mancanti')
  const m=model.parse({...src,misure:undefined,requisiti:src.requisiti.map((r:object)=>({...r,riferimento:'da compilare'}))})
  if(m.regione!==region||m.coltura!==crop.trim()||m.campagna!==year||m.profilo!==profile||m.dal>m.al)throw Error('Ambito errato')
+ regionalEdition(m)
  return {...m,requisiti:m.requisiti.map(r=>({...r,riferimento:''}))}
 }

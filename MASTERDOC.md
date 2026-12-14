@@ -3209,3 +3209,5 @@ La migrazione 20261214180000 aggiunge lo storico delle verifiche per lotto. Il r
 Riscontro del registro UE nel fascicolo avanzato per i tre usi. La copia ordinaria e quella con annullamenti sono collaudate separatamente. La verifica locale di coerenza non attesta l’accettazione da parte di un portale esterno.
 
 14 dicembre 2026 · base b997c938. ID 16 e 34, confronto locale sui registri IFA Smart FV v6.0 e SQNPI Umbria 2026. Due PDF verificati separatamente in notebookTechnicalReview. Restano esterni il giudizio dell’organismo, le altre edizioni e gli audit completi.
+
+14 dicembre 2026 · base 92457544, ID 26. Prova locale superata per selezione del disciplinare, territorio, coltura, periodo, fonte e deroga sul melo 2026 in Piemonte ed Emilia-Romagna. La verifica numerica è circoscritta alla scheda standard azoto.

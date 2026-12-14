@@ -299,3 +299,22 @@ for(const profile of ['SQNPI','GLOBALG.A.P.'] as const){
    assert.ok(!pdf.includes('domani'))
  })
 }
+
+import {regionalEditions,regionalScreen} from '../../services/notebookRegionalEditions'
+test('DPI · melo, piano da 121 kg/ha, edizione e deroga',()=>{
+ for(const r of regionalEditions){
+   const m={...r,profilo:'Produzione integrata' as const,requisiti:[{voce:'Piano',categoria:'Altra prova',riferimento:'P'}],
+     misure:{inProduzione:1,deroga:0,resaTHa:32,azotoPianoKgHa:121}}
+   const result=regionalScreen(m,r.dal).join(' ')
+   assert.match(result,r.regione==='Piemonte'?/75 kg.*oltre standard/:/80 kg.*incremento da giustificare/)
+   assert.match(regionalScreen({...m,misure:{...m.misure,deroga:1}},r.al).join(' '),/non dimostrata/)
+   for(const patch of [{coltura:'Vite'},{regione:'Lazio'},{campagna:2027},{fonte:'x'},{versione:'y'},{dal:'2026-01-01'}])
+     assert.throws(()=>regionalScreen({...m,...patch},r.dal))
+   assert.throws(()=>regionalScreen(m,'2026-01-01'))
+   assert.throws(()=>regionalScreen(m,'2027-01-01'))
+   const saved=reusableTemplate(JSON.stringify({profilo:m.profilo,regione:r.regione,versione:r.versione,campagna:2026,dal:r.dal,al:r.al,
+     fonte:r.fonte,coltura:r.coltura,misure:m.misure,requisiti:m.requisiti}),r.regione,r.coltura,2026,m.profilo)
+   assert.equal(saved.misure,undefined)
+   assert.equal(saved.requisiti[0].riferimento,'')
+ }
+})

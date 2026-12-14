@@ -42,3 +42,5 @@ Versione locale su 4342f974. Confronto documentale facoltativo per profilo. Cons
 14 dicembre 2026 · base 95cc1cf1, notebookProductionDispatches.sql locale superato su attestazione mancante, sospesa, riattivata, altro lotto, altra denominazione, scadenza, doppio invio e isolamento.
 
 14 dicembre 2026 · base b997c938. ID 16 e 34, confronto locale sui registri IFA Smart FV v6.0 e SQNPI Umbria 2026. Due PDF verificati separatamente in notebookTechnicalReview. Restano esterni il giudizio dell’organismo, le altre edizioni e gli audit completi.
+
+14 dicembre 2026 · base 92457544, ID 26. Prova locale superata per selezione del disciplinare, territorio, coltura, periodo, fonte e deroga sul melo 2026 in Piemonte ed Emilia-Romagna. La verifica numerica è circoscritta alla scheda standard azoto.
