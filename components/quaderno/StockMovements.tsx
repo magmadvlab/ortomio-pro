@@ -1,5 +1,6 @@
 'use client'
 
+import {saveLedger} from '@/services/notebookLedger'
 import { useRef, useState } from 'react'
 import type { PhytoInventoryItemDB } from '@/types'
 import { directoryRows } from '@/services/notebookDirectory'
@@ -9,7 +10,7 @@ import { control, primary } from './FarmProfileForm'
 
 const reasons = { reso: 'Reso', smaltimento: 'Smaltimento', altro: 'Altro scarico' }
 
-export function StockLedger({ garden, year, receipts }: { garden: string; year: number; receipts: boolean }) {
+export function StockLedger({ garden, year, receipts, period }: { garden: string; year: number; receipts: boolean; period:{from:string;to:string} }) {
   return (
     <PlanList
       title={receipts ? 'Elenco carichi' : 'Elenco scarichi manuali'}
@@ -20,8 +21,8 @@ export function StockLedger({ garden, year, receipts }: { garden: string; year: 
             .from('notebook_stock_movements')
             .select('*')
             .eq('garden_id', garden)
-            .gte('operation_date', year + '-01-01')
-            .lte('operation_date', year + '-12-31')
+            .gte('operation_date', period.from)
+            .lte('operation_date', period.to)
           return (receipts ? q.eq('reason', 'carico') : q.neq('reason', 'carico'))
             .order('operation_date', { ascending: false })
             .order('id')
@@ -30,6 +31,8 @@ export function StockLedger({ garden, year, receipts }: { garden: string; year: 
       }
     >
       {(rows) => (
+        <div><button className="underline" onClick={()=>saveLedger((receipts?'carichi-':'scarichi-manuali-')+year,
+          [['ID','Data','Prodotto','Lotto','Causale','Quantità','Unità','Documento'],...rows.map(r=>[r.id,r.operation_date,r.product_name,r.lot_code,r.reason,r.quantity,r.unit,r.ddt])])}>Scarica movimenti CSV</button>
         <ul className="divide-y">
           {rows.map((row) => (
             <li className="py-2" key={row.id}>
@@ -52,7 +55,7 @@ export function StockLedger({ garden, year, receipts }: { garden: string; year: 
               </p>
             </li>
           ))}
-        </ul>
+        </ul></div>
       )}
     </PlanList>
   )

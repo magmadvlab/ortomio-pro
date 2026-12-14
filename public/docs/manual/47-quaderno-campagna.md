@@ -199,7 +199,7 @@ In **Quaderno → Stampe** trovi i PDF per contoterzisti, tracciatura operazioni
 
 ## Elaborare il piano colturale
 
-In **Elaborazioni → Calcolo costi colturali** filtra le operazioni registrate per coltura. Il totale somma le stime disponibili per trattamenti, irrigazioni e lavorazioni. Le righe prive dei dati necessari restano visibili con la dicitura **Costo non stimato**.
+In **Elaborazioni → Calcolo costi colturali** filtra le operazioni registrate per coltura. Il totale usa il consuntivo più recente per intervento e, se assente, la stima disponibile. Le righe prive dei dati necessari restano visibili con la dicitura **Costo non stimato**.
 
 In **Elaborazioni → Importa piano colturale** scarica il modello CSV OrtoMio, seleziona gli identificativi degli appezzamenti esistenti e compila le date in formato AAAA-MM-GG. Verifica l’anteprima e conferma l’importazione. I cicli aggiunti sono visibili in **Unità produttive** come da confermare. Il registro conserva file, data e numero di cicli importati.
 
@@ -277,3 +277,15 @@ Per confrontare una fase scegli un codice BBCH presente nelle registrazioni. La 
 ### Collegare una foto a un intervento
 
 Apri la fonte e premi **Verifica foto delle piante**. Il comando è disponibile per operazioni con quote individuali. Per le piante dell’orto controlla codice, data, tipo e identificativo della foto. Se hai verificato che si riferisce all’episodio, selezionala e premi **Conferma collegamento foto**. Riapri il confronto per rileggere i riferimenti. **Rimuovi solo il collegamento** conserva la fotografia. La vista non espone indirizzi dei file. Le foto specialistiche di alberi e viti rimangono nelle loro schede.
+
+## Controlli e consuntivi del Quaderno
+
+In **Elaborazioni** puoi importare un piano CSV oppure GeoJSON. Per il secondo usa una FeatureCollection di Polygon in longitudine e latitudine WGS84, con le proprietà del modello mostrato. Verifica unità e date in anteprima. I poligoni restano scaricabili nella pratica di importazione. I confini catastali restano invariati.
+
+In **Controlli** verifica la pioggia dell’orto. Le finestre di 30 e 7 giorni dipendono dai dati già disponibili. Una previsione non vale come pioggia osservata. Un giorno senza dato resta sconosciuto. Il valore dell’orto non equivale a una misura per ogni particella.
+
+Per confrontare i trattamenti, completa il modello JSON con il tecnico. Inserisci fonte, intervallo di validità, registrazione, coltura, avversità, riferimenti di etichetta e scheda di sicurezza, unità in kg o litri e titolo in grammi di rame per unità. Indica l’inizio della copertura storica solo se documentato. Per i reflui usa il piano e il limite di azoto in kg/ha della zona e della particella. Conserva il file originale. Il confronto viene eseguito nel browser e non aggiorna il catalogo. Approfondisci ogni lacuna prima di usare i risultati.
+
+**PRO Avanzato** aggiunge il confronto del fascicolo. Rileggi i documenti, scegli la data e inserisci regione, coltura e ID particella. Nel modello JSON indica profilo, fonte, versione, campagna, date AAAA-MM-GG e requisiti con categoria e riferimento esatti. Il CSV indica le prove trovate, assenti, non datate correttamente o multiple. L’operatore verifica il contenuto e l’applicabilità delle regole. Il sistema non approva un disciplinare.
+
+In **Magazzini** esporta i prospetti e confronta i movimenti per prodotto e unità. In **Calcolo costi colturali** apri il consuntivo dell’intervento. Inserisci ore, tariffe, materiali, terzisti, altre spese e riferimento. La revisione più recente sostituisce la stima nel totale. Le revisioni precedenti rimangono consultabili. Verifica le esclusioni e le superfici prima di interpretare i costi per ettaro. Per la media ponderata carica il prospetto in ordine progressivo. Il calcolo mantiene separate le unità e non modifica le giacenze.

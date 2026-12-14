@@ -192,3 +192,7 @@ Per il menu usa [TopBar](../../components/shared/TopBar.tsx) e [controllo Playwr
 2. Il gateway invia POST HTTPS a /api/iot/devices/telemetry con x-device-token, externalDeviceId e telemetry. In telemetry fornire source sensor_gateway, recordedAt UTC ISO, sessionLiters e units.sessionLiters uguale a L per il volume. [Handler](../../app/api/iot/devices/telemetry/handlers.ts). Non usare /api/iot/telemetry per la ricezione.
 3. Per il verso opposto [ThingsboardService](../../services/thingsboardService.ts) usa THINGSBOARD_URL e THINGSBOARD_ACCESS_TOKEN del servizio per pubblicare attributi. Configurare sul lato ThingsBoard un inoltro verso il dispositivo identificato da targetDeviceId. Il dispositivo o gateway deve restituire commandId e lastConfirmedValveState osservato con orario coerente. Non copiare lo stato richiesto come conferma.
 4. Senza hardware eseguire `NODE_OPTIONS=--conditions=react-server ./node_modules/.bin/tsx --test __tests__/precision-hub/{telemetryRoute,commandRoute}.test.ts`. Archivio in memoria e trasporto simulato. Il test non verifica l’inoltro ThingsBoard, il cablaggio o il flusso fisico.
+
+## Quaderno · verifica locale del 14 dicembre 2026
+
+[Esiti per funzione](../superpowers/reports/2026-12-14-quaderno-35.md). Seguire NotebookTechnicalReview, NotebookRain, StockMovements, NotebookCropCosts e LotOrigin. Per PRO Avanzato seguire NotebookModuleAdmin, PATCH billing e notebook_advanced_dossier. Il diritto è per orto e fattura. La fonte tecnica è fornita dall’operatore.

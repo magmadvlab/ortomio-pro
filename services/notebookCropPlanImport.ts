@@ -19,3 +19,36 @@ export function readCropPlan(csv: string, parcels: Set<string>) {
     return {parcel,name,code,crop,variety,start,end,area}
   })
 }
+
+import {polygonArea} from '../lib/prescription/zoneMetrics'
+type PlanGeometry={type:'Polygon';coordinates:number[][][]}
+type GraphicRow=ReturnType<typeof readCropPlan>[number] & {geometry:PlanGeometry}
+
+export function readGraphicPlan(text:string,parcels:Set<string>):GraphicRow[]{
+  const doc=JSON.parse(text.replace(/^\uFEFF/,''))
+  if(doc?.type!=='FeatureCollection'||doc.crs||!Array.isArray(doc.features)||!doc.features.length||doc.features.length>500)
+    throw Error('Usa una FeatureCollection GeoJSON WGS84 di 1–500 poligoni.')
+  const seen=new Set<string>()
+  let remaining=12000
+  return doc.features.map((feature:unknown,index:number)=>{
+    const f=feature as {type:string;properties:Record<string,unknown>;geometry:PlanGeometry}
+    const g=f?.geometry
+    if(f?.type!=='Feature'||!f.properties||g?.type!=='Polygon'||!Array.isArray(g.coordinates)||
+      !g.coordinates.every(r=>Array.isArray(r)&&r.every(p=>Array.isArray(p)&&p.length===2)))
+      throw Error('Geometria non supportata alla posizione '+(index+1))
+    const count=g.coordinates.reduce((n,r)=>n+r.length,0)
+    remaining-=count
+    if(count>1500||remaining<0)throw Error('Semplifica i poligoni prima di importarli.')
+    const area=Number((polygonArea(g.coordinates)/10000).toFixed(8))
+    const fields=cropPlanColumns.map(key=>{
+      const raw=key==='superficie_ha'?area.toFixed(8):f.properties[key]??''
+      if(typeof raw!=='string'||/[\r\n]/.test(raw))throw Error('Proprietà testuale non valida: '+key)
+      return '"'+raw.replaceAll('"','""')+'"'
+    })
+    const [row]=readCropPlan(cropPlanColumns.join(';')+'\n'+fields.join(';'),parcels)
+    const key=JSON.stringify([row.parcel,row.start,row.end,row.crop.toLowerCase(),row.name.toLowerCase()])
+    if(seen.has(key))throw Error('Ciclo ripetuto nel file: '+row.name)
+    seen.add(key)
+    return {...row,geometry:{type:'Polygon',coordinates:g.coordinates}}
+  })
+}

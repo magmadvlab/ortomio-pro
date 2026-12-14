@@ -3191,3 +3191,7 @@ Irrigazione e Prescription Maps adattate agli schermi stretti. Verifica satellit
 ### Account esterni e gateway · PR #193
 
 Guida Copernicus per amministratore e utente nella ricerca, in NDVI, in configurazione e nell’introduzione alle mappe. Smart Hub spiega i requisiti per provider. [Collegamento e test virtuale](docs/moduli/FUNZIONI.md#attivazione-account-e-collegamento-iot).
+
+## Quaderno · revisione locale del 14 dicembre 2026
+
+[35 verifiche](docs/superpowers/reports/2026-12-14-quaderno-35.md) e [manuale](docs/manual/47-quaderno-campagna.md). PRO conserva gli strumenti ordinari. PRO Avanzato abilita il confronto documentale mediante fattura pagata e assegnazione amministrativa per orto. Le migrazioni 20261214120000 e 20261214130000 aggiungono assegnazioni, geometrie e supplementi versionati. Nessun aggiornamento retroattivo di giacenze, operazioni o DDT. Riferimenti esterni e conformità richiedono validazione separata.

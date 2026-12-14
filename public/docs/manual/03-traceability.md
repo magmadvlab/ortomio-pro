@@ -27,3 +27,7 @@ Quando un collegamento manca, un identificativo è ambiguo o devi preparare un d
 ## Limiti
 
 Il riferimento alla blockchain nel manuale non implica una sezione operativa completa nel menu. Un risultato demo non è un certificato, una verifica indipendente della provenienza o una prova dell’esecuzione fisica. Per il lavoro quotidiano consulta [Diario](./10-activity-registry.md) ed [Export](./23-export-system.md).
+
+## Origine della partita
+
+Nel Quaderno apri Rintracciabilità e seleziona la riga del conferimento. Il QR rimanda alla pagina privata e richiede accesso all’orto. Associa una fotografia di campo autorizzata. Se dichiari DOP, IGP o STG indica denominazione e documento pertinente alla data del DDT. Verifica personalmente la pertinenza al lotto. La dichiarazione conserva le revisioni e lascia intatto il DDT.

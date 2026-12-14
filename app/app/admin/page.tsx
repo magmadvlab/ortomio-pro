@@ -1,5 +1,6 @@
 'use client'
 
+import {NotebookModuleAdmin} from '@/components/quaderno/NotebookModuleAdmin'
 import AccountClosureRequests from '@/components/settings/AccountClosureRequests'
 import { useCallback, useEffect, useState } from 'react'
 import { Activity, AlertTriangle, Database, Mail, RefreshCw, Settings, Shield, Users } from 'lucide-react'
@@ -65,6 +66,7 @@ export default function AdminDashboard() {
       <div className="flex items-center gap-3"><Shield className="h-8 w-8 text-blue-600" /><div><h1 className="text-2xl font-bold">Pannello Amministratore</h1><p className="text-gray-600">Capability e dati risolti esclusivamente dal server</p></div></div>
       <button onClick={() => void load()} className="px-3 py-2 bg-gray-100 rounded-lg flex items-center gap-2"><RefreshCw size={16} />Aggiorna</button>
     </header>
+    <NotebookModuleAdmin/>
     {error && <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg p-4">{error}</div>}
 
     <section className="grid grid-cols-1 md:grid-cols-3 gap-4">

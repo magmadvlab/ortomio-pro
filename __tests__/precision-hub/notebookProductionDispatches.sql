@@ -8,12 +8,18 @@ declare
   dispatch_date date := date '2026-03-05';
   first_input jsonb;
   second_input jsonb;
+  expired uuid:=gen_random_uuid(); doc uuid:=gen_random_uuid(); photo uuid:=gen_random_uuid(); snapshot jsonb; info jsonb;
 begin
   insert into auth.users(id,email,raw_user_meta_data,raw_app_meta_data)
     values(owner_id,owner_id::text||'@example.invalid','{"first_name":"Test","last_name":"DDT"}','{}');
   insert into public.gardens(id,name,user_id) values(garden,'Collaudo DDT',owner_id);
   insert into public.harvest_logs(id,garden_id,plant_name,quantity,unit,harvest_date)
     values(source,garden,'Raccolta di prova',40,'kg',dispatch_date);
+  insert into public.notebook_documents(id,garden_id,created_by,category,title,campaign,path,sha256)
+    values(doc,garden,owner_id,'Altra prova','Attestazione',2026,garden||'/'||doc,repeat('1',64)),
+      (photo,garden,owner_id,'Fotografia di campo','Territorio',2026,garden||'/'||photo,repeat('2',64));
+  insert into public.notebook_documents(id,garden_id,created_by,category,title,campaign,path,sha256,valid_until)
+    values(expired,garden,owner_id,'Altra prova','Scaduta',2026,garden||'/'||expired,repeat('3',64),dispatch_date-1);
   perform set_config('request.jwt.claim.sub',owner_id::text,true);
   execute 'set local role authenticated';
   first_input := jsonb_build_object('date',dispatch_date,'destination','Destinatario prova','qualification','Altro',
@@ -32,10 +38,24 @@ begin
   if (select count(*) from public.notebook_production_dispatches where garden_id=garden) <> 2
     or (select sum(quantity) from public.notebook_production_dispatch_lines where harvest_id=source) <> 20
   then raise exception 'Saldo o registrazioni incoerenti'; end if;
+  select to_jsonb(d) into snapshot from public.notebook_production_dispatches d where d.id=first_dispatch;
+  info:=jsonb_build_object('mark','IGP','name','Prova','proof',doc,'photo',photo);
+  if public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info)<>1
+     or public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,0,info)<>1
+     or (select to_jsonb(d) from public.notebook_production_dispatches d where d.id=first_dispatch) is distinct from snapshot
+     then raise exception 'DDT modificato o doppio invio';end if;
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,1,info-'proof');
+    raise exception 'Marchio senza prova';
+  exception when others then if sqlerrm<>'invalid_mark' then raise;end if;end;
+  begin
+    perform public.save_notebook_supplement(garden,'notebook_production_dispatch_lines',first_dispatch,source::text,1,info||jsonb_build_object('proof',expired));
+    raise exception 'Prova scaduta accettata';
+  exception when others then if sqlerrm<>'invalid_evidence' then raise;end if;end;
   execute 'reset role';
   perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
   execute 'set local role authenticated';
-  if exists(select from public.notebook_production_dispatches where garden_id=garden)
+  if exists(select from public.notebook_supplements where garden_id=garden) or exists(select from public.notebook_production_dispatches where garden_id=garden)
     or exists(select from public.notebook_production_dispatch_lines where harvest_id=source)
   then raise exception 'Partita visibile ad altro account'; end if;
 end $$;

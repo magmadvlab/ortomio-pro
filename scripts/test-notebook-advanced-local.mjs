@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {randomUUID} from 'node:crypto'
+import {createClient} from '@supabase/supabase-js'
+
+const api=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
+const app=new URL(process.env.NOTEBOOK_TEST_ORIGIN??'http://127.0.0.1:54830')
+for(const url of [api,app])assert.equal(url.hostname,'127.0.0.1')
+const db=createClient(api.origin,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+const admin=createClient(api.origin,process.env.SUPABASE_SERVICE_ROLE_KEY)
+const owner='00000000-0000-4000-8000-000000000001'
+const garden=randomUUID(), plot=randomUUID()
+const ok=async query=>{const {data,error}=await query;assert.equal(error,null);return data}
+const auth=await ok(db.auth.signInWithPassword({email:'qdc1@example.invalid',password:'isolated-test-only-2027!'}))
+assert.equal(auth.user.id,owner)
+await ok(admin.from('gardens').insert({id:garden,user_id:owner,name:'Prova supplementi '+garden.slice(0,8)}))
+await ok(admin.from('farm_parcels').insert({id:plot,garden_id:garden,farm_id:owner,name:'Unità di prova',area_ha:0.5,source:'manual'}))
+const field=randomUUID(),water=randomUUID()
+await ok(admin.from('field_rows').insert({id:field,garden_id:garden,name:'Filare',row_number:1,length_meters:30}))
+await ok(admin.from('watering_logs').insert({id:water,garden_id:garden,field_row_id:field,method:'Manual',date:'2025-03-16',watered_at:'2025-03-16T07:00:00Z',completed:true,duration_minutes:30,liters_applied:90}))
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
+try{
+  const ctx=await browser.newContext({serviceWorkers:'block'})
+  await ctx.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
+  await ctx.addCookies([{name:'sb-access-token',value:auth.session.access_token,url:app.origin}])
+  await ctx.addInitScript(s=>localStorage.setItem('sb-127-auth-token',JSON.stringify(s)),auth.session)
+  const page=await ctx.newPage()
+  page.setDefaultTimeout(10000)
+  const open=(tab,detail='')=>page.goto(app.origin+'/app/quaderno?'+new URLSearchParams({garden,year:'2025',tab,detail}))
+  await open('Controlli')
+  await page.getByText('PRO Avanzato · verifica del fascicolo aziendale').click()
+  await page.getByText('Rileggi e verifica il fascicolo').click()
+  await page.getByText(/Modulo non attivo/).waitFor()
+  await page.getByText(/Piogge dell’orto/).click()
+  await page.getByText(/Somma dei giorni disponibili/).waitFor()
+  console.log('PASS PRO, modulo opzionale spento e piogge')
+  await open('Elaborazioni','importa-piano')
+  await page.getByText('Nuova importazione',{exact:true}).click()
+  const geo={type:'FeatureCollection',features:[{type:'Feature',properties:{id_appezzamento:plot,nome_unita:'Prova',coltura:'Vite',inizio:'2025-03-01',fine:'2025-09-10'},
+    geometry:{type:'Polygon',coordinates:[[[11,44],[11.0001,44],[11.0001,44.0001],[11,44]]]}}]}
+  const file={name:'prova.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(geo))}
+  await page.getByLabel('File CSV o GeoJSON').setInputFiles(file)
+  await page.getByText('Conferma importazione').click()
+  await page.getByText('Scarica poligoni').waitFor()
+  console.log('PASS piano grafico')
+  await open('Elaborazioni','costi')
+  await page.getByText('Consuntivo e storico dei costi').click()
+  const form=page.locator('form').filter({hasText:'Coltura contabile'})
+  for(const [key,value] of Object.entries({crop:'Vite',reference:'Collaudo',hours:2,rate:15,machineHours:1,machineRate:12,supplies:20,external:10,other:3})){
+    await form.locator('input[name="'+key+'"]').fill(String(value))
+  }
+  await form.getByText('Salva consuntivo').click()
+  await page.getByText('Consuntivo · Collaudo').waitFor()
+  await page.reload()
+  await page.getByText('Consuntivo · Collaudo').waitFor()
+  await page.setViewportSize({width:390,height:850})
+  await page.getByText('Consuntivo e storico dei costi').click()
+  await page.getByText(/Rev. 1 · Collaudo · Vite · 75/).waitFor()
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  console.log('PASS costo 75 euro, ricarica e mobile')
+  await form.locator('input[name="other"]').fill('4')
+  await form.locator('input[name="reference"]').fill('Rettifica')
+  await form.getByText('Salva consuntivo').click()
+  await page.getByText('Consuntivo · Rettifica').waitFor()
+  await page.reload()
+  await page.getByText('Consuntivo e storico dei costi').click()
+  await page.getByText(/Rev. 1 · Collaudo · Vite · 75/).waitFor()
+  await page.getByText(/Rev. 2 · Rettifica · Vite · 76/).waitFor()
+  console.log('PASS revisione e costo storico')
+  const harvest=randomUUID(),dispatch=randomUUID(),date='2025-03-20'
+  await ok(admin.from('harvest_logs').insert({id:harvest,garden_id:garden,plant_name:'Prova',quantity:12,unit:'kg',harvest_date:date}))
+  await ok(db.rpc('save_notebook_production_dispatch',{p_garden:garden,p_id:dispatch,p_input:{date,destination:'Prova QR',qualification:'Altro',lines:[{harvestId:harvest,quantity:5,packages:1}]}}))
+  await open('Rintracciabilità','partite')
+  await page.getByRole('button',{name:'Produzioni in uscita',exact:true}).click()
+  await page.locator('summary').filter({hasText:'Prova QR'}).click()
+  await page.getByText('QR privato e documenti di origine').click()
+  await page.getByText('Genera QR').click()
+  await page.getByAltText('QR del lotto').waitFor()
+  assert.match(await page.getByAltText('QR del lotto').getAttribute('src'),/^data:image\/png;base64,/)
+  console.log('PASS QR privato del lotto')
+}finally{await browser.close()}

@@ -146,6 +146,20 @@ export async function handleAdminBillingAction(
     const action = text(body?.action)
     const supabase = (dependencies.getSupabaseClientFn ?? getSupabaseClient)()
 
+    if (action === 'set_notebook_module') {
+      const org = text(body.organizationId)
+      const garden = text(body.gardenId)
+      const reference = text(body.externalReference)
+      if (!org || !garden || typeof body.enabled !== 'boolean' || (body.enabled && !reference)) {
+        return NextResponse.json({error:'invalid_module_request'}, {status:400})
+      }
+      const {data,error} = await supabase.rpc('set_notebook_module', {
+        p_garden:garden, p_org:org, p_actor:user.id, p_reference:body.enabled ? reference : null,
+      })
+      if (error || data !== body.enabled) return NextResponse.json({error:'module_change_rejected'}, {status:409})
+      return NextResponse.json({enabled:data}, {headers:{'Cache-Control':'private, no-store'}})
+    }
+
     if (action === 'issue_invoice') {
       const organizationId = text(body?.organizationId)
       const externalReference = text(body?.externalReference)

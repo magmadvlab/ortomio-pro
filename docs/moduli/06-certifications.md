@@ -30,3 +30,7 @@ Se la scheda è incompleta, confronta record e vista di riepilogo. Per GlobalG.A
 | 06.3 | 12 dicembre 2026 · locale · PR #193 | Archivio documentale privato comune ai quattro percorsi. In Chrome titolo, validità e rinnovo, otto PDF riaperti byte per byte dopo nuovo login. Nessuna attestazione ufficiale. | Prova superata |
 | 06.4 | 12 dicembre 2026 · locale · PR #193 | Documento 2025 marcato scaduto, invio senza PDF bloccato. Altro account di collaudo senza accesso alle otto copie da API e Storage. Storage locale separato per la prova. | Prova superata |
 | 06.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Certificazioni, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. Confronto documentale facoltativo per profilo. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.

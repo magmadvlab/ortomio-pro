@@ -27,3 +27,7 @@ Dopo un nuovo controllo, una modifica documentale o una correzione reale. Prima 
 ## Limiti
 
 Questo capitolo descrive l’uso dell’app, non interpreta la normativa o stabilisce la conformità di un prodotto. Il rilascio ufficiale compete ai soggetti autorizzati. Se il salvataggio fallisce, conserva il messaggio e verifica la scheda prima di riprovare.
+
+## Riscontro nel Quaderno
+
+Usa il modello BIO fornito dall’organismo e trascrivi i requisiti documentali nel confronto del fascicolo PRO Avanzato. Controlla versione, particella e periodo. Il riscontro di un documento non certifica l’ammissibilità di un prodotto. Verifica sempre l’elenco vigente con il tecnico.

@@ -13,12 +13,19 @@ begin
   insert into public.farm_operators(name,user_id) values('Altro operatore',other_id) returning id into foreign_op;
   insert into public.notebook_documents(id,garden_id,created_by,category,title,campaign,path,sha256)
     values(document,garden,owner_id,'Analisi del terreno','Analisi',2025,garden||'/'||document,repeat('0',64));
+  insert into public.certified_suppliers(garden_id,name,type,status,is_contractor)
+    values(other_garden,'Servizi','SERVICE','CONDITIONAL',true);
+  insert into public.farm_estates(garden_id,name) values(other_garden,'Podere');
   perform set_config('request.jwt.claim.sub',owner_id::text,true);
   execute 'set local role authenticated';
   insert into public.farm_profiles(cuaa,legal_name) values ('00743110157','Azienda') returning id into farm;
   insert into public.farm_estates(garden_id,name) values(garden,'Podere') returning id into estate;
   insert into public.certified_suppliers(garden_id,name,type,status,is_contractor)
     values(garden,'Servizi','SERVICE','CONDITIONAL',true) returning id into supplier;
+  insert into public.farm_estates(garden_id,name) values(garden,'Seconda sede');
+  if (select count(*) from public.certified_suppliers where name='Servizi')<>1
+    or (select count(*) from public.farm_estates where name in ('Podere','Seconda sede'))<>2
+    then raise exception 'Collisione fra sedi e terzisti';end if;
   insert into public.farm_parcels(garden_id,farm_id,name,area_ha,source,estate_id)
     values(garden,farm,'Nord',1,'manual',estate),(garden,farm,'Sud',2,'manual',estate);
   insert into public.notebook_document_links(garden_id,document_id,target_table,target_id,label)

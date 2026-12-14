@@ -32,3 +32,7 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 | 04.5 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Richiesti 11 kg su 10 disponibili per la seconda riga. Operazione respinta, nessun movimento residuo e saldi invariati. [Test](../../supabase/tests/multiproduct_fertilization.sql). | Prova superata |
 | 04.6 | 12 dicembre 2026 · locale · PR #193 | Rilettura autenticata Supabase locale del trattamento già completato nella PR #185. Lotto QA185-LOT-SCARICO, carico 10 kg, una riga di registro collegata al piano 94986631 per 2 kg, residuo 8 kg. Nessun nuovo scarico. | Prova superata |
 | 04.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Nutrizione, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. Prospetti, azoto e fonti datate. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.

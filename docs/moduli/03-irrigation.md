@@ -30,3 +30,7 @@ Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le mi
 | 03.3 | 12 dicembre 2026 · locale · PR #193 | QA-I193 di 125 m². Piano 12 dicembre alle 08:30 riletto in Chrome dopo nuovo accesso. Database 07:30 UTC, 08:30 Europe/Rome. | Prova superata |
 | 03.4 | 12 dicembre 2026 · locale · PR #193 | Due schede con lo stesso piano hanno confermato 108 L su 120 previsti. Seconda conferma segnalata come duplicata, nel database una sola esecuzione per 108 L. | Prova superata |
 | 03.4 e 03.5 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | Script manual_zone_plans.sql completato con rollback. Due zone e due registrazioni visibili al titolare, zero al secondo utente. Corretto Aggiorna a 320 px. | Locale superato, resta il banco |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. Piogge disponibili e copertura delle serie. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.

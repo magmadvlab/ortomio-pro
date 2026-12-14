@@ -31,3 +31,7 @@ Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano 
 | 05.4 | 12 dicembre 2026 · locale · PR #193 | SHA-256 valido per tutti i formati e per i file interni. Periodo 2019 vuoto con zero righe JSON. Altro terreno non autorizzato, 404 su tutti i quattro formati. | Prova superata |
 | 05.5 | 12 dicembre 2026 · locale · PR #193 | Confronto documentato nel verbale con DD 217 annualità 2022, DD 99 annualità 2026 e DPI 2026. PDF locali riaperti 2022, 2025 e 2026. Prospetti interni, nessuna attestazione di conformità o invio. | Prova superata |
 | 05.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Export, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. CSV, QR privato e documenti delle partite. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
