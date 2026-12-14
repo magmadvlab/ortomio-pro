@@ -44,7 +44,7 @@ Alcune pagine scelgono inizialmente il primo terreno disponibile. Non supporre c
 
 ## Badge e voci mancanti
 
-**Beta** indica una funzione ancora da validare in tutti i percorsi reali. **Simulazione** indica un esempio che non rappresenta misure o operazioni reali. Una voce può essere assente per permessi, disponibilità del servizio o attivazione della funzione.
+**Simulazione** indica un esempio che non rappresenta misure o operazioni reali. Una voce può essere assente per permessi, disponibilità del servizio o attivazione della funzione.
 
 Il manuale descrive anche moduli non disponibili al tuo account. Se una voce manca, chiedi al responsabile: un collegamento diretto non concede autorizzazioni.
 

@@ -1,5 +1,40 @@
 # Collaudo dei moduli OrtoMio
 
+<a id="consolidamento"></a>
+## Consolidamento del 14 dicembre 2026
+
+Il [piano aggiornato](moduli/README.md) calcola gli esiti dalle schede numerate. Le osservazioni iniziali più in basso documentano la situazione alla data della prova. Per le verifiche successive usare le evidenze datate delle schede, comprese le prove parziali.
+
+| Modulo e casi acquisiti | Evidenza recuperata | Verifica funzionale residua |
+|---|---|---|
+| [01 Lavorazioni](moduli/01-mechanical.md) 1–6 | Modifica, cancellazione, blocco annata e costo zero | Solo verifiche finali |
+| [02 Diario](moduli/02-diary.md) 1–5 | Cronologia, correzioni, storno, filtri ed export per ID | Solo verifiche finali |
+| [03 Irrigazione](moduli/03-irrigation.md) 1–4 | 120 L pianificati e una sola conferma da 108 L | 03.5 sensore e valvola sul banco |
+| [04 Nutrizione](moduli/04-nutrition.md) 1–6 | Storno su più prodotti, errore sulla seconda riga e saldo | Solo verifiche finali |
+| [05 Export](moduli/05-export.md) 1–5 | Formati, checksum, separazione utenti e modelli regionali | Solo verifiche finali |
+| [06 Certificazioni](moduli/06-certifications.md) 1–4 | Rinnovo, storico, allegati e accesso negato | Solo verifiche finali |
+| [07 Planner](moduli/07-planner.md) 1–4 | Proposta, conferma ripetuta, servizio assente e salvataggio parziale | Solo verifiche finali |
+| [08 Configurazione satellite](moduli/08-satellite-config.md) 1–2 | Restrizioni lato interfaccia e API | 08.3–4 configurazione amministrativa e riservatezza |
+| [09 NDVI](moduli/09-ndvi.md) 1 | Apertura della dashboard | 09.2–4 scena Sentinel, errori e storico |
+| [10 Mappe](moduli/10-prescription-maps.md) 1–3 | Geometrie, quantità e revisioni | 10.4 confronto del file con la scena validata |
+| [11 Smart Hub](moduli/11-smart.md) 1 | Stato senza dispositivi. Prove parziali sul gateway virtuale | 11.2–4 dispositivo fisico, conferma e riconnessione |
+
+### Prove successive alla PR #193
+
+- PR #197, [verbale locale](superpowers/reports/2026-12-14-quaderno-35.md). Include il collaudo dei file e del Diario. Preview Vercel isolata su ec0a35c0 con Supabase locale, 12 scenari e 13 download. La correzione Diario di 74d21431 è successiva alla prova autenticata in preview.
+- Produzione 93c56e89, 14 dicembre. Accesso autenticato a Diario e Quaderno. Cinque eventi attivi e zero operazioni completate per il terreno esaminato. CSV e PDF generati in memoria con lo stesso codice sui dati letti in sola lettura. Nessun download dall’endpoint di produzione con scrittura di audit. La prova non copre il protocollo V completo.
+- PR #192, 86d1e22d. Il cambiamento copriva i menu e lasciava visibile il banner interno. Il nuovo controllo locale copre anche pagine, sottopagine e testi pubblici. Non modifica gli esiti delle prove sul campo.
+
+### Interfaccia dei moduli · 14 dicembre 2026
+
+Branch locale `codex/etichette-interfaccia`, base 74d21431 con lo stesso albero del merge 93c56e89. Nessuna modifica alla classificazione o alle regole di accesso.
+
+- Prima della correzione tre prove riproducevano il problema. Dopo la correzione 12/12 verifiche mirate e 865/865 test di rilascio, zero salti. TypeScript, lint dei file applicativi modificati, build Next e sincronizzazione dei 47 capitoli superati.
+- Chrome con account PRO sintetico su Supabase locale, Next su 127.0.0.1 e traffico esterno bloccato. Primo tentativo interrotto dal tempo di caricamento del Diario e dalla guida iniziale delle mappe. Ripetuto con attesa di 18 secondi e chiusura della guida. [Controllo ripetibile](../scripts/audit/module-labels.mjs) superato su 11 pagine e relativi menu a 1440 e 375 px, oltre a pagina iniziale, privacy e condizioni.
+- [Test di rendering](../__tests__/manual/capabilityVisuals.test.tsx) superato per le due simulazioni e per una sottopagina simulata di prova. Il test copre la visibilità dell’avviso. Le prove con hardware reale restano nelle schede 03 e 11.
+
+
+
 [Piano master e stato corrente](moduli/README.md) · [Manuale tecnico per funzione](moduli/FUNZIONI.md)
 
 Le tabelle iniziali conservano le osservazioni al momento della prova. Per le verifiche successive fanno fede le schede del piano e le integrazioni datate in fondo al verbale.

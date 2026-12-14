@@ -29,3 +29,5 @@ Se l’immagine è vecchia confronta data di acquisizione, geometria e cache. Ve
 | 09.3 | 12 dicembre 2026 · locale · PR #193 | Controllati parser, zero reale, assenza totale e conteggi incoerenti. Servono scena nuvolosa e scena di controllo con dati Copernicus. | Parziale |
 | 09.3 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | Eseguito lo script v3 su pixel sintetici. NDVI 0,6 e zero valido distinti da nuvole, ombra, acqua, neve, pixel difettosi e divisione per zero. | Parziale, serve scena reale |
 | 09.2 | 12 dicembre 2026 · locale · PR #193 su 3cb1a8ef | Guida Copernicus accessibile dalla ricerca senza configurazione del provider. | Restano acquisizione e confronto |
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).

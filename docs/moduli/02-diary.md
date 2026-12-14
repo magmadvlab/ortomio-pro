@@ -41,3 +41,5 @@ Versione locale su 4342f974. Continuità delle registrazioni e revisioni dei cos
 ## 14 dicembre 2026 · PR #197 · Diario v2 su ec0a35c0
 
 - [x] Supabase locale isolato, API CSV e PDF con due utenti. Verificati correzione, doppio invio, annullamento, date limite e storico invariato. CSV su 1.004 eventi. [Verbale](../superpowers/reports/2026-12-14-quaderno-35.md). Collaudo locale.
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).

@@ -7,8 +7,8 @@ import SectionHeader from '../SectionHeader'
 const MORNING_OUTPUTS = [
   { label: 'Quadro del giorno', text: 'Nell’agenda di Oggi trovi insieme i lavori in programma e i terreni da visitare.' },
   { label: 'Priorità di intervento', text: 'Il Centro operativo mette in evidenza i terreni che meritano un controllo per primi.' },
-  { label: 'Irrigazione · Beta', text: 'Il timer ti ricorda quando tornare al filare. Sei intervenuto prima? Confermi solo i minuti effettivi.' },
-  { label: 'Diario · Beta', text: 'Con una foto ricordi come stava la pianta prima del trattamento e puoi confrontarla al ritorno.' },
+  { label: 'Irrigazione', text: 'Il timer ti ricorda quando tornare al filare. Sei intervenuto prima? Confermi solo i minuti effettivi.' },
+  { label: 'Diario', text: 'Con una foto ricordi come stava la pianta prima del trattamento e puoi confrontarla al ritorno.' },
   { label: 'Storico e tracciabilità', text: 'Il consulente chiede i lavori di maggio? Nel Quaderno trovi quelli del terreno e della campagna che ti interessano.' },
   { label: 'Memoria agronomica', text: 'Quanta acqua hai usato alla fioritura? Confronta due stagioni nella stessa fase di crescita per pianificare i prossimi turni.' },
 ] as const
@@ -55,7 +55,7 @@ export default function DecisionScenario() {
         </motion.ol>
 
           <div className="mx-auto mt-8 max-w-lg rounded-xl border border-white/25 p-5 sm:p-7">
-            <p className="text-sm text-ortomio-harvest">Irrigazione in beta · Esempio</p>
+            <p className="text-sm text-ortomio-harvest">Irrigazione · Esempio</p>
             <h2 className="mt-2 font-display text-2xl font-bold">Pomodori · Filare 3</h2>
             <p className="mt-2 text-sm leading-relaxed">Avevi previsto 30 minuti. Hai chiuso l’acqua prima? Sposta il cursore e scopri quanti litri hai usato a 40 L/h.</p>
             <label className="mt-5 block">

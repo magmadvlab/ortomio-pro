@@ -33,7 +33,7 @@ Dopo ogni operazione reale registra i dati disponibili. A fine giornata confront
 
 ## Errori e limiti
 
-Se una lavorazione non appare, controlla terreno e filtri. Se il salvataggio restituisce errore, verifica la lista prima di ripetere. Il modulo è beta e la scrittura richiede l’archivio disponibile; un’apertura del modulo non equivale a una registrazione.
+Se una lavorazione non appare, controlla terreno e filtri. Se il salvataggio restituisce errore, verifica la lista prima di ripetere. Il salvataggio richiede una connessione all’archivio. Controlla che la voce sia presente dopo la riapertura.
 
 Per i percorsi da vigneto e oliveto controlla che il contesto dell’impianto sia rimasto corretto.
 

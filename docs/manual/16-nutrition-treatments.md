@@ -53,7 +53,7 @@ Controlla la pianificazione prima del lavoro; registra subito dopo; rivaluta lâ€
 
 ## Limiti e problemi
 
-Il modulo Ã¨ beta. Alcune elaborazioni e azioni rapide dipendono da dati e servizi disponibili. In caso di errore del prodotto, inventario o salvataggio, non sostituire il dato mancante con un valore casuale. Verifica il registro prima di ritentare e conserva il messaggio per il supporto.
+Alcune elaborazioni e azioni rapide dipendono da dati e servizi disponibili. In caso di errore del prodotto, inventario o salvataggio, non sostituire il dato mancante con un valore casuale. Verifica il registro prima di ritentare e conserva il messaggio per il supporto.
 
 ## Quale fertilizzante usare sui filari
 

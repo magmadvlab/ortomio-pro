@@ -59,4 +59,4 @@ Per il giorno successivo usa [La routine quotidiana](./44-daily-checklist.md).
 
 ## Limiti da conoscere
 
-Le funzioni avanzate possono essere beta, dipendere da un servizio esterno o essere disattivate. La presenza di un pulsante non garantisce che l’operazione sia stata eseguita: attendi la conferma e verifica il registro. Gli esempi di questa guida illustrano l’uso dell’app e non prescrivono dosi o trattamenti.
+Le funzioni avanzate possono dipendere da un servizio esterno o essere disattivate. La presenza di un pulsante non garantisce che l’operazione sia stata eseguita: attendi la conferma e verifica il registro. Gli esempi di questa guida illustrano l’uso dell’app e non prescrivono dosi o trattamenti.

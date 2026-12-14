@@ -46,9 +46,9 @@ export default function TermsPage() {
             disponibilità delle relative credenziali/API: la loro disponibilità non è garantita al 100%.
           </p>
 
-          <h2 className="text-xl font-semibold text-gray-800 mt-6 mb-3">4. Funzioni in fase beta o non attive</h2>
+          <h2 className="text-xl font-semibold text-gray-800 mt-6 mb-3">4. Funzioni in corso di validazione o non attive</h2>
           <p className="text-gray-700 mb-4">
-            Alcune funzionalità sono etichettate come beta o non ancora distribuite (es.
+            Alcune funzionalità sono in corso di validazione o non ancora distribuite (es.
             geolocalizzazione, alcune predizioni AI): il loro utilizzo è fornito "così com'è", senza
             garanzia di continuità o accuratezza, finché non sono formalmente promosse a stabili.
           </p>
