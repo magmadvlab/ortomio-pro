@@ -18,7 +18,7 @@ import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/
 
 const choices = Object.entries(eppoCrops).sort((a,b)=>a[1][0].localeCompare(b[1][0],'it'))
 export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, product, change, disabled, fieldError }: {
-  bbchEnabled:boolean; stockEnabled:boolean; gardenId:string; form:Partial<NutritionTreatment>; product?:TreatmentProduct
+  bbchEnabled:boolean; stockEnabled:boolean; gardenId:string; form:Partial<NutritionTreatment>; product?:Pick<TreatmentProduct,'name'|'registrationNumber'|'targetPests'|'targetDiseases'|'targetWeeds'>
   change:(patch:Partial<NutritionTreatment>)=>void; disabled:boolean; fieldError?:(key:import('@/services/treatmentCompletenessService').TreatmentRequiredField)=>React.ReactNode
 }) {
   const { storageProvider: storage } = useStorage()

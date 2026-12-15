@@ -24,7 +24,7 @@ export const fertilizerMethods: Record<typeof fertilizerApplicationMethods[numbe
 }
 
 type Named = {id: string; name: string}
-type ProductLine = {inventoryId: string; movementId: string; quantity: string; liquidSlurry?:boolean; dryBasis?:boolean}
+type ProductLine = {inventoryId: string; movementId: string; quantity: string; manualName?:string; unit?:typeof fertilizerUnits[number]; liquidSlurry?:boolean; dryBasis?:boolean}
 
 function ResourceChoices({ title, rows, selected, onChange }: {
   title: string; rows: DirectoryRow[]; selected: string[]; onChange: (ids: string[]) => void
@@ -108,6 +108,11 @@ export function FertilizationForm({ manualArea, bbchEnabled, garden, today, stoc
         operationId: operationId.current, gardenId: garden, date: String(values.get('date') ?? ''),
         productionUnitIds: units.map(u => u.id), operatorIds, equipmentIds,
         products: products.map((line, index) => {
+          if (line.manualName !== undefined) {
+            if (stockEnabled || !line.unit || !line.manualName.trim()) throw Error('Verifica il nome del fertilizzante e la gestione del magazzino.')
+            return {inventoryId: line.inventoryId, movementId: index === 0 ? operationId.current : line.movementId,
+              manualName: line.manualName.trim(), unit: line.unit, quantity: Number(line.quantity)}
+          }
           const row = store.data!.rows.find(r => r.id === line.inventoryId)
           const unit = fertilizerUnits.find(value => value === row?.quantity_unit)
           if (!unit || store.data!.blocked.has(line.inventoryId)) throw Error('Verifica la voce di magazzino selezionata.')
@@ -128,6 +133,10 @@ export function FertilizationForm({ manualArea, bbchEnabled, garden, today, stoc
         waterVolume: readWater(values, 'waterVolume', 'Volume d’acqua impiegato'),
         totalWater: readWater(values, 'totalWater', 'Totale acqua utilizzata'),
         notes: String(values.get('notes') ?? '').trim() || null,
+      }
+      const maximum = selectedAreaSqm(units)
+      if (maximum !== undefined && input.effectiveAreaSqm !== undefined && input.effectiveAreaSqm > maximum) {
+        throw Error('La superficie supera quella selezionata (' + maximum.toLocaleString('it-IT') + ' m²).')
       }
       await verifyCycleCoverage(user?.id,garden,input.productionUnitIds,input.date)
       await store.registerApplication(input, {
@@ -194,6 +203,29 @@ export function FertilizationForm({ manualArea, bbchEnabled, garden, today, stoc
                   </fieldset>}
                 </div>
               })}
+              {!stockEnabled && <>
+                {products.filter(line => line.manualName !== undefined).map(line => {
+                  const update = (patch: Partial<ProductLine>) => setProducts(previous =>
+                    previous.map(p => p.inventoryId === line.inventoryId ? {...p, ...patch} : p))
+                  return <div key={line.inventoryId} className="space-y-2 border-b py-2">
+                    <label className="block">Nome del fertilizzante<input className={control} required maxLength={200}
+                      value={line.manualName} onChange={event => update({manualName: event.target.value})}/></label>
+                    <label className="block">Quantità impiegata<input className={control} required type="number" step="0.01" min="0.01"
+                      value={line.quantity} onChange={event => update({quantity: event.target.value})}/></label>
+                    <label className="block">Unità di misura<select className={control} required value={line.unit ?? ''}
+                      onChange={event => update({unit: fertilizerUnits.find(unit => unit === event.target.value)})}>
+                      <option value="">Seleziona unità</option>
+                      {fertilizerUnits.map(unit => <option key={unit}>{unit}</option>)}
+                    </select></label>
+                    <button className={secondary} type="button" onClick={() => setProducts(rows => rows.filter(p => p !== line))}>Rimuovi fertilizzante</button>
+                  </div>
+                })}
+                <button type="button" className={secondary} onClick={() => {
+                  // The snapshot uses a stable line key even when there is no inventory record.
+                  const line = {inventoryId: crypto.randomUUID(), movementId: crypto.randomUUID(), manualName: '', quantity: ''}
+                  setProducts(rows => [...rows, line])
+                }}>Aggiungi fertilizzante senza magazzino</button>
+              </>}
               <Link className="underline" href={notebookHref({garden, tab: 'Magazzino', detail: 'fertilizzanti'})} target="_blank" rel="noreferrer">Apri magazzino fertilizzanti</Link>
             </>}
         </fieldset>

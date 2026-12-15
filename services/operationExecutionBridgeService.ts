@@ -240,8 +240,9 @@ export async function executeNutritionTreatmentThroughUnifiedService(
   const operationDate=fertilization ? treatment.actualApplicationDate||treatment.scheduledDate
     : requireTreatmentExecutionDate(treatment.actualApplicationDate)
   const targetPest=treatment.targetPest||registerContext.targetPest
+  const registrationNumber=treatment.catalogRegistrationNumber ?? registerContext.registrationNumber
   if(!fertilization){
-    const missing=missingTreatmentFields(plannerTreatmentFields({...treatment,targetPest},registerContext.registrationNumber),true)
+    const missing=missingTreatmentFields(plannerTreatmentFields({...treatment,targetPest},registrationNumber),true)
     if(missing.length)throw Error('Completa i dati obbligatori del trattamento · '+missing.join(', '))
   }
   const unifiedOperationsService = createUnifiedOperationsService(storageProvider)
@@ -269,7 +270,7 @@ export async function executeNutritionTreatmentThroughUnifiedService(
     treatmentKind: treatment.treatmentType,
     cropName: registerContext.cropName,
     eppoCode: treatment.eppoCode ?? undefined,
-    registrationNumber: registerContext.registrationNumber,
+    registrationNumber,
     targetPest,
     operatorName: treatment.operatorName,
     operatorId: treatment.farmOperatorId ?? treatment.operatorId,

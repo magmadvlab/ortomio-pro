@@ -17,6 +17,13 @@ export function canCopyProduct(product: OfficialProduct, day:string) {
     && !product.revoked_from && !!product.active_ingredient
 }
 
+export function productMatches(product:{name:string;activeIngredient?:string;registrationNumber?:string},query:string) {
+  const term=query.trim().replace(/\s+/g,' ').toLocaleLowerCase('it')
+  return [product.name,product.activeIngredient,product.registrationNumber].some(value=>
+    value?.toLocaleLowerCase('it').includes(term)) ||
+    (!!product.registrationNumber && catalogNumber(product.registrationNumber)===catalogNumber(term))
+}
+
 export function catalogNumber(input:string) {
   const number=input.trim()
   return /^[0-9]{1,6}$/.test(number)?number.padStart(6,'0'):number

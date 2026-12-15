@@ -159,7 +159,8 @@ export interface NutritionTreatment {
   
   // Treatment Details
   treatmentType: 'fertilization' | 'pest_control' | 'disease_control' | 'weed_control' | 'growth_regulation'
-  productId: string // references FertilizerProduct or TreatmentProduct
+  productId: string // empty when selecting directly from the ministry catalog
+  catalogRegistrationNumber?: string | null
   productName: string // denormalized for performance
   
   // Application Configuration
@@ -284,6 +285,7 @@ export interface GrowthStageSchedule {
 }
 
 export interface ScheduledTreatment {
+  catalogRegistrationNumber?: string
   productId: string
   productName: string
   treatmentType: string

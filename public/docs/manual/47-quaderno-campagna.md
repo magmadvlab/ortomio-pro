@@ -16,7 +16,7 @@ Su computer le sezioni sono a sinistra. Su telefono usa il selettore **Sezione**
 
 Apri **Quaderno → Piano di coltivazione**, scegli l’orto e imposta la campagna. Lascia **Appezzamento** su **Tutti** per vedere anche i dati dell’intero orto. Seleziona un campo per seguirne i lavori.
 
-1. **Unità produttive**. Controlla superficie e colture registrate. Seleziona il nome del campo per aprire la scheda. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
+1. **Unità produttive**. Controlla superficie e colture registrate. **Filtra per coltura** restringe l’elenco. Per cambiare la coltura, apri il nome dell’unità nella tabella, modifica **Coltura** e premi **Salva unità produttiva**. Se l’elenco è vuoto, scegli **Nuova unità produttiva**. Da **Gestisci appezzamenti e dati catastali** puoi associare il campo a un filare o a una zona.
 2. **Successioni colturali**. Consulta i cicli che attraversano la campagna. Le semine e i trapianti completati compaiono con la data effettiva, se registrata. Il filtro del campo utilizza il filare o la zona associata. Per programmare una semina o un trapianto scegli unità produttiva, operazione, coltura e data, poi premi **Salva nel piano**.
 3. **Catasto**. Apri la particella per verificare comune, foglio, numero e subalterno. Indica separatamente superficie catastale e superficie assegnata a ciascun ciclo. Le particelle salvate sono consultabili dopo un nuovo accesso. Se avevi già salvato particelle in un browser, apri **Controlli → Recupera i registri di questo browser** sul dispositivo di origine. Verifica l’anteprima, trasferisci i dati e controlla l’esito della rilettura.
 4. **Piani di fertilizzazione**. Controlla le programmazioni e gli apporti previsti per data e prodotto. Usa **Apri il planner di fertilizzazione** per gestire un lavoro e torna al Quaderno per confrontarlo con gli interventi eseguiti.
@@ -106,11 +106,15 @@ In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto 
 2. Torna al Quaderno. In **Appezzamenti e colture** controlla che i riferimenti corrispondano al terreno su cui lavori.
 3. In **Operatori → Aggiungi operatore** registra chi esegue il lavoro e, se pertinente, numero e scadenza del patentino. Nel modulo del trattamento puoi anche selezionare **Profilo personale** come operatore.
 4. In **Macchinari → Aggiungi macchinario** inserisci tipo, eventuale targa e ultima taratura. L’intervallo impostato serve per il promemoria interno. Verifica le scadenze applicabili alla macchina.
-5. Prepara la scheda del prodotto in [Nutrizione e trattamenti](./16-nutrition-treatments.md#catalogo-del-ministero-della-salute). Per seguire le giacenze apri **Magazzino → Carica un nuovo lotto**, verifica quantità e unità e premi **Registra lotto**.
+5. Se vuoi salvare dati aggiuntivi, prepara la scheda del prodotto in [Nutrizione e trattamenti](./16-nutrition-treatments.md#catalogo-del-ministero-della-salute). Per seguire le giacenze apri **Magazzino → Carica un nuovo lotto**, verifica quantità e unità e premi **Registra lotto**.
+
+Durante il carico di un lotto puoi richiamare nome, numero e sostanza attiva con **Cerca nel catalogo ministeriale**. Nelle giacenze puoi cercare anche senza zeri iniziali. Se la sostanza manca nella scheda del lotto, la ricerca la recupera dal catalogo tramite il numero di registrazione.
 
 ## Dal piano al trattamento eseguito
 
-Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. Scegli il tipo di trattamento e il prodotto dall’archivio, inserisci la data effettiva, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
+Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. I filtri per coltura e varietà comprendono i cicli del piano, anche se il campo non ha filari associati. Se non ci sono colture, seleziona il campo per nome. La coltura dell’intervento si indica nel campo **Coltura EPPO** dopo **Procedi**. Cerca il prodotto per nome commerciale, principio attivo o numero di registrazione, anche senza gli zeri iniziali. Il menu **Prodotto** mostra le schede aziendali e il catalogo ministeriale già caricato. Seleziona il prodotto verificando il numero in etichetta. Le voci indicate come **Solo consultazione** non sono selezionabili. Scegli il tipo di trattamento, inserisci la data effettiva e gli altri dati richiesti, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
+
+Se la connessione si interrompe durante il salvataggio, riprova dallo stesso modulo lasciando invariati i dati. Se hai chiuso la pagina, verifica prima il piano e il registro. Ogni registrazione fitosanitaria si riferisce a un prodotto.
 
 Nel **Registro fitosanitario**, scegli la modalità di irrorazione in **Volume d’acqua impiegato**. Il volume per ettaro si esprime in hL/ha e il totale dell’acqua in hL. Inserisci il totale effettivo se differisce da quello ricavato dalla superficie trattata. Il **Volume effettivo miscela (L)** si riferisce alla miscela distribuita. Dopo la registrazione ritrovi i valori dichiarati nel dettaglio del trattamento.
 
@@ -227,6 +231,8 @@ Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Ve
 Apri **Quaderno → Operazioni → Fertilizzazioni → Nuova operazione**. Seleziona le unità produttive e inserisci la data effettiva. Scegli uno o più fertilizzanti dal magazzino e indica la quantità di ciascuno nell’unità esposta accanto al prodotto. Per dichiarare l’acqua inserisci separatamente il volume impiegato e il totale utilizzato, ciascuno con la propria unità. Puoi registrare la modalità di applicazione, le attrezzature, gli operatori e una nota.
 
 Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Con la gestione del magazzino attiva, verifica uno scarico per ciascun fertilizzante. Se la disattivi, puoi registrare la concimazione senza movimentare le giacenze.
+
+Con il magazzino disattivato, scegli **Aggiungi fertilizzante senza magazzino** e specifica nome, quantità e unità di misura. Ripeti per ogni prodotto. Lo storno di una nuova operazione registrata in questo modo non genera carichi, anche se nel frattempo hai riattivato il magazzino.
 
 ### Attivare o sospendere il magazzino
 

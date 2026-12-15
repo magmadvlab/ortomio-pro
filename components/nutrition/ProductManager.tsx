@@ -1,5 +1,6 @@
 'use client'
 
+import { productMatches } from '@/services/ministryCatalog'
 import { MinistryCatalog, ProductStatus } from '@/components/quaderno/MinistryCatalog'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
@@ -67,25 +68,29 @@ export default function ProductManager({ garden }: ProductManagerProps) {
   const [activeTab, setActiveTab] = useState<ProductType>('fertilizer')
   const [fertilizers, setFertilizers] = useState<FertilizerProduct[]>([])
   const [treatments, setTreatments] = useState<TreatmentProduct[]>([])
+  const [loadError,setLoadError]=useState('')
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create')
   const [selectedProduct, setSelectedProduct] = useState<FertilizerProduct | TreatmentProduct | null>(null)
+  const loadVersion = React.useRef(0)
   const loadProducts = useCallback(async () => {
+    const version = ++loadVersion.current
     try {
       setLoading(true)
+      setLoadError('')
       if (activeTab === 'fertilizer') {
         const data = await advancedNutritionService.getFertilizerProducts(garden.id, EMPTY_NUTRITION_FILTERS)
-        setFertilizers(data)
+        if (version === loadVersion.current) setFertilizers(data)
       } else {
         const data = await advancedNutritionService.getTreatmentProducts(garden.id, EMPTY_NUTRITION_FILTERS)
-        setTreatments(data)
+        if (version === loadVersion.current) setTreatments(data)
       }
     } catch (error) {
-      console.error('Error loading products:', error)
+      if (version === loadVersion.current) setLoadError(error instanceof Error ? error.message : 'Lettura dei prodotti non riuscita.')
     } finally {
-      setLoading(false)
+      if (version === loadVersion.current) setLoading(false)
     }
   }, [activeTab, garden.id])
 
@@ -127,7 +132,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
   }
 
   const filteredProducts = (activeTab === 'fertilizer' ? fertilizers : treatments).filter(product =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    productMatches(product,searchTerm) ||
     (product.brand && product.brand.toLowerCase().includes(searchTerm.toLowerCase()))
   )
 
@@ -216,7 +221,8 @@ export default function ProductManager({ garden }: ProductManagerProps) {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"
-                placeholder={`Cerca ${activeTab === 'fertilizer' ? 'fertilizzanti' : 'trattamenti'}...`}
+                maxLength={100}
+                placeholder={activeTab === 'fertilizer' ? 'Cerca fertilizzanti...' : 'Nome, marca, principio attivo o numero di registrazione'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
@@ -231,7 +237,8 @@ export default function ProductManager({ garden }: ProductManagerProps) {
 
         {/* Products List */}
         <div className="p-6">
-          {loading ? (
+          {activeTab === 'treatment' && searchTerm.trim() && <MinistryCatalog query={searchTerm}/>}
+          {loadError ? <p role="alert">{loadError} <button type="button" className="underline" onClick={()=>void loadProducts()}>Riprova</button></p> : loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="animate-pulse">
@@ -239,6 +246,10 @@ export default function ProductManager({ garden }: ProductManagerProps) {
                 </div>
               ))}
             </div>
+          ) : activeTab === 'treatment' && filteredProducts.length === 0 ? (
+            <p className="mt-4 text-sm text-gray-600">{searchTerm.trim()
+              ? 'Nessuna scheda aziendale corrispondente.'
+              : 'Cerca nel catalogo ministeriale per nome, principio attivo o numero di registrazione.'}</p>
           ) : filteredProducts.length === 0 ? (
             <div className="text-center py-12">
               <Package className="mx-auto h-12 w-12 text-gray-400 mb-4" />
@@ -431,6 +442,10 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
       if(productType==='treatment' && (!formData.concentration || formData.concentration<=0 ||
         (formData.concentrationUnit==='percentage' && formData.concentration>100))) {
         setSaveError('Inserisci la concentrazione indicata in etichetta. La percentuale deve essere maggiore di zero e al massimo 100.')
+        return
+      }
+      if (productType === 'treatment' && formData.concentration && Number(formData.concentration.toFixed(6)) !== formData.concentration) {
+        setSaveError('Indica la concentrazione con al massimo sei decimali.')
         return
       }
       if (productType === 'treatment' && formData.recommendedDosage &&

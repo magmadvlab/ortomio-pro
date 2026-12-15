@@ -1,7 +1,7 @@
 # OrtoMio — Masterdoc canonico
 
 - **Versione:** 3.2 release candidate P0-P8 + correzioni 21-22/07 + campagna T01/censimento M05 (25-30/07)
-- **Ultimo aggiornamento:** 2026-12-12 · verifica locale campo–pianta in § 0.1. La baseline di luglio resta storica.
+- **Ultimo aggiornamento:** 2026-12-15 · verifiche locali del Quaderno in § 12.2 e § 12.3. La baseline di luglio resta storica.
 - **Repository canonico:** `/Volumes/990P/ortomio-main`
 - **Baseline verificata:** `main`, dopo il merge delle PR #137-#155 (30 luglio 2026) — campagna lint T01 completata (2.642 → 894 warning) e censimento codice morto M05 chiuso su 9 cluster (dettaglio in sezione 0 e nel piano esecutivo)
 - **Documento sorgente confrontato:** `/Users/magma/Desktop/MASTERDOC_16Luglio-2026.md`
@@ -965,6 +965,12 @@ La cancellazione e logica: imposta `is_active = false`, non elimina necessariame
 
 ### 12.2 Prodotti trattamento
 
+I filtri delle unità produttive includono i cicli del piano associati all’appezzamento, anche senza filari o zone. La data effettiva e la coltura EPPO restano da indicare per il singolo trattamento.
+
+Il percorso **Quaderno → Trattamenti fitosanitari → Nuova operazione** ricerca il nome commerciale, la sostanza attiva e il numero di registrazione in `phyto_catalog` e nelle schede aziendali. Il catalogo condiviso è precaricato solo se vuoto. L’importazione periodica continua ad aggiornare le edizioni. La scelta diretta salva `catalog_registration_number` nel piano e risolve i dati del prodotto nel registro prima della verifica del lotto. Le schede aziendali continuano a usare `product_id`. Prove e stato di rilascio nella [scheda 04](docs/moduli/04-nutrition.md).
+
+La ricerca ministeriale è disponibile anche nella pianificazione ordinaria e nelle ricorrenze. I lotti senza sostanza attiva usano il numero di registrazione normalizzato per la ricerca. Il piano mantiene le coppie coltura e varietà e confronta i codici riconosciuti con i cicli alla data effettiva. Dose del trattamento, superficie e concentrazione conservano fino a sei decimali. Il nuovo invio dalla stessa maschera riusa l’identificativo del piano. Le rettifiche dei fitosanitari richiedono la riconciliazione delle scorte.
+
 I prodotti trattamento possono essere filtrati per:
 
 - tipo trattamento;
@@ -973,6 +979,8 @@ I prodotti trattamento possono essere filtrati per:
 - stato attivo.
 
 ### 12.3 Trattamenti nutrizionali
+
+Con magazzino sospeso si possono registrare più fertilizzanti anche senza giacenze. Lo storno distingue gli interventi senza scarico grazie al dato salvato nella nuova registrazione. [Verifica locale su Supabase](supabase/tests/phyto_catalog_workflow.sql).
 
 I trattamenti sono filtrabili per:
 

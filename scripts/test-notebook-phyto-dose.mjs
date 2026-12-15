@@ -75,6 +75,16 @@ try{
   await page.getByRole('button',{name:'Salva',exact:true}).click()
   await catalogueRate.waitFor({state:'hidden'})
   await startTreatment()
+  const search=page.locator('[name=phytoProductSearch]')
+  for(const term of ['Spintor Fly','spinosad','12768']){
+    await search.fill(term)
+    await product.locator('option[value="catalog:012768"]:enabled').waitFor({state:'attached'})
+    await product.selectOption('catalog:012768')
+    await check('','')
+    await product.selectOption('')
+    await search.clear()
+    await product.locator('option[value="catalog:012768"]').waitFor({state:'detached'})
+  }
   await check('','')
   await product.selectOption(products[0])
   await check('1.26','kg_per_ha')
