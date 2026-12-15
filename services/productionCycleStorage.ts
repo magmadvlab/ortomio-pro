@@ -39,7 +39,7 @@ export async function loadDeliverySites(garden: string) {
   return rows.map(row => String(row.name))
 }
 
-export async function verifyCycleCoverage(user: string | undefined, garden: string, parcels: string[], date: string) {
+export async function verifyCycleCoverage(user: string | undefined, garden: string, parcels: string[], date: string, eppoCode?: string|null) {
   if (!user || !parcels.length) return
-  requireCycleCoverage(await loadProductionCycles(garden), parcels, date)
+  requireCycleCoverage(await loadProductionCycles(garden), parcels, date, eppoCode)
 }

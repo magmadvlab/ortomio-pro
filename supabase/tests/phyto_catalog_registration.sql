@@ -30,7 +30,7 @@ begin
 
   insert into public.treatment_register(garden_id,user_id,planner_execution_id,product_name,crop_name,
     treatment_date,application_time,operator_name,area_treated,dosage,dosage_unit,target_pest,eppo_code)
-  values(garden,owner_id,plan::text,'Test','Test',current_date,'11:00','Test',100,1,'l_per_ha','Test','OLEEU')
+  values(garden,owner_id,plan::text,'Test','Test',current_date,'11:00','Test',100,1,'l_per_ha','Test','OLVEU')
   returning * into entry;
   assert entry.registration_number='012768' and entry.active_ingredient='SPINOSAD' and entry.product_name='SPINTOR FLY';
   assert entry.pre_harvest_interval_days is null and entry.inventory_used is null;

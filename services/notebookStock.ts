@@ -1,7 +1,7 @@
 import type { NotebookEntry } from './campaignNotebookService'
 import { totalApplied } from './notebookChecks'
 import type { PhytoInventoryItemDB } from '@/types'
-import type { OfficialProduct } from './ministryCatalog'
+import { catalogNumber, type OfficialProduct } from './ministryCatalog'
 
 /** Current balance in the lot's own unit. Movement quantities and historical balances stay exact. */
 export function currentStockQuantity(quantity: number, threshold: number): number
@@ -10,18 +10,20 @@ export function currentStockQuantity(quantity: number | null, threshold: number)
   return quantity !== null && quantity > 0 && quantity <= threshold ? 0 : quantity
 }
 
-export function visibleLots(items: PhytoInventoryItemDB[], query: string, includeEmpty: boolean) {
+export function visibleLots(items: PhytoInventoryItemDB[], query: string, includeEmpty: boolean,
+  catalog: ReadonlyMap<string,OfficialProduct> = new Map()) {
   const term = query.trim().toLocaleLowerCase('it')
   return items.filter(
     (item) =>
       (includeEmpty || item.quantity > 0) &&
-      [
+      ((!!item.registration_number && catalogNumber(item.registration_number)===catalogNumber(term)) || [
         item.product_name,
+        catalog.get(catalogNumber(item.registration_number || ''))?.active_ingredient,
         item.active_ingredient,
         item.lot_code,
         item.registration_number,
         item.storage_location,
-      ].some((value) => value?.toLocaleLowerCase('it').includes(term)),
+      ].some((value) => value?.toLocaleLowerCase('it').includes(term))),
   )
 }
 

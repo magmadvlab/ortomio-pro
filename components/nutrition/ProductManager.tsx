@@ -68,25 +68,29 @@ export default function ProductManager({ garden }: ProductManagerProps) {
   const [activeTab, setActiveTab] = useState<ProductType>('fertilizer')
   const [fertilizers, setFertilizers] = useState<FertilizerProduct[]>([])
   const [treatments, setTreatments] = useState<TreatmentProduct[]>([])
+  const [loadError,setLoadError]=useState('')
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create')
   const [selectedProduct, setSelectedProduct] = useState<FertilizerProduct | TreatmentProduct | null>(null)
+  const loadVersion = React.useRef(0)
   const loadProducts = useCallback(async () => {
+    const version = ++loadVersion.current
     try {
       setLoading(true)
+      setLoadError('')
       if (activeTab === 'fertilizer') {
         const data = await advancedNutritionService.getFertilizerProducts(garden.id, EMPTY_NUTRITION_FILTERS)
-        setFertilizers(data)
+        if (version === loadVersion.current) setFertilizers(data)
       } else {
         const data = await advancedNutritionService.getTreatmentProducts(garden.id, EMPTY_NUTRITION_FILTERS)
-        setTreatments(data)
+        if (version === loadVersion.current) setTreatments(data)
       }
     } catch (error) {
-      console.error('Error loading products:', error)
+      if (version === loadVersion.current) setLoadError(error instanceof Error ? error.message : 'Lettura dei prodotti non riuscita.')
     } finally {
-      setLoading(false)
+      if (version === loadVersion.current) setLoading(false)
     }
   }, [activeTab, garden.id])
 
@@ -234,7 +238,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
         {/* Products List */}
         <div className="p-6">
           {activeTab === 'treatment' && searchTerm.trim() && <MinistryCatalog query={searchTerm}/>}
-          {loading ? (
+          {loadError ? <p role="alert">{loadError} <button type="button" className="underline" onClick={()=>void loadProducts()}>Riprova</button></p> : loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="animate-pulse">
@@ -438,6 +442,10 @@ function ProductModal({ mode, productType, product, garden, onClose, onSave }: P
       if(productType==='treatment' && (!formData.concentration || formData.concentration<=0 ||
         (formData.concentrationUnit==='percentage' && formData.concentration>100))) {
         setSaveError('Inserisci la concentrazione indicata in etichetta. La percentuale deve essere maggiore di zero e al massimo 100.')
+        return
+      }
+      if (productType === 'treatment' && formData.concentration && Number(formData.concentration.toFixed(6)) !== formData.concentration) {
+        setSaveError('Indica la concentrazione con al massimo sei decimali.')
         return
       }
       if (productType === 'treatment' && formData.recommendedDosage &&

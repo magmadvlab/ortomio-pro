@@ -86,7 +86,13 @@ export interface PhytoUnitOption {
   code: string
   crops: string[]
   varieties: string[]
+  cropVarieties?: {crop:string; variety:string}[]
   hectares: number
+}
+
+export function matchesUnitCrop(unit: PhytoUnitOption, crop: string, variety: string) {
+  if (crop && variety) return !!unit.cropVarieties?.some(pair=>pair.crop===crop && pair.variety===variety)
+  return (!crop || unit.crops.includes(crop)) && (!variety || unit.varieties.includes(variety))
 }
 
 export function phytoUnitOptions(
@@ -99,7 +105,7 @@ export function phytoUnitOptions(
   const options = parcels.map(parcel => ({
     id: parcel.id, name: parcel.name, code: parcel.pcg_reference, hectares: parcel.area_ha,
     municipality: parcel.cadastral_municipality || '',
-    crops: new Set<string>(), varieties: new Set<string>(),
+    crops: new Set<string>(), varieties: new Set<string>(), cropVarieties: [] as {crop:string;variety:string}[],
   }))
   // The execution date is entered later. Include every cycle for these parcels
   // as a search option and leave date validation to verifyCycleCoverage.
@@ -107,7 +113,10 @@ export function phytoUnitOptions(
   for (const { parcel, fields } of cycles) {
     const unit = byParcel.get(parcel)
     if (fields.crop?.trim()) unit?.crops.add(fields.crop.trim())
-    if (fields.variety?.trim()) unit?.varieties.add(fields.variety.trim())
+    if (fields.variety?.trim()) {
+      unit?.varieties.add(fields.variety.trim())
+      if(fields.crop?.trim()) unit?.cropVarieties.push({crop:fields.crop.trim(),variety:fields.variety.trim()})
+    }
   }
   const byRow = new Map<string, typeof options[number]>()
   const byZone = new Map<string, typeof options[number]>()
@@ -128,7 +137,10 @@ export function phytoUnitOptions(
   for (const batch of batches) {
     const unit = byRow.get(batch.fieldRowId)
     if (batch.plantName) unit?.crops.add(batch.plantName)
-    if (batch.variety) unit?.varieties.add(batch.variety)
+    if (batch.variety) {
+      unit?.varieties.add(batch.variety)
+      if(batch.plantName) unit?.cropVarieties.push({crop:batch.plantName,variety:batch.variety})
+    }
   }
   return options.map(unit => ({ ...unit, crops: [...unit.crops].sort(), varieties: [...unit.varieties].sort() }))
 }

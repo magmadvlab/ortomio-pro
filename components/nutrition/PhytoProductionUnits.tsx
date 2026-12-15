@@ -6,7 +6,7 @@ import { useStorage } from '@/packages/core/hooks/useStorage'
 import { loadProductionCycles } from '@/services/productionCycleStorage'
 import { notebookHref } from '@/services/workspaceNavigation'
 import { control, primary, registryError, secondary } from '@/components/quaderno/FarmProfileForm'
-import { phytoUnitOptions, type PhytoUnitOption } from '@/services/cultivationPlan'
+import { matchesUnitCrop, phytoUnitOptions, type PhytoUnitOption } from '@/services/cultivationPlan'
 
 export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
   gardenId: string
@@ -49,9 +49,11 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
 
   const search = query.trim().toLocaleLowerCase('it')
   const crops = [...new Set(options.flatMap(unit => unit.crops))].sort()
-  const varieties = [...new Set(options.flatMap(unit => unit.varieties))].sort()
+  const varieties = [...new Set(options.flatMap(unit => crop
+    ? unit.cropVarieties?.filter(pair=>pair.crop===crop).map(pair=>pair.variety) ?? []
+    : unit.varieties))].sort()
   const visible = options.filter(unit => `${unit.name} ${unit.code || ''}`.toLocaleLowerCase('it').includes(search) &&
-    (!crop || unit.crops.includes(crop)) && (!variety || unit.varieties.includes(variety)))
+    matchesUnitCrop(unit, crop, variety))
   const selectedUnits = options.filter(unit => ids.has(unit.id))
 
   return <section className="space-y-4">
@@ -61,7 +63,7 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
         <Link className="underline" href={notebookHref({garden:gardenId,tab:'Piano di coltivazione',detail:'unita'})}>unità produttive del piano di coltivazione</Link>.</p>}
     <div className="grid gap-3 sm:grid-cols-3">
       <label>Nome o codice PCG<input className={control} value={query} onChange={e => setQuery(e.target.value)} /></label>
-      {crops.length > 0 && <label>Filtra per coltura<select className={control} value={crop} onChange={e => setCrop(e.target.value)}>
+      {crops.length > 0 && <label>Filtra per coltura<select className={control} value={crop} onChange={e => { setCrop(e.target.value); setVariety('') }}>
         <option value="">Tutte</option>{crops.map(value => <option key={value}>{value}</option>)}
       </select></label>}
       {varieties.length > 0 && <label>Filtra per varietà<select className={control} value={variety} onChange={e => setVariety(e.target.value)}>

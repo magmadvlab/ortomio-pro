@@ -32,7 +32,7 @@ import {
   FertilizerProduct,
   TreatmentProduct
 } from '@/types/nutrition'
-import { advancedNutritionService } from '@/services/advancedNutritionService'
+import { advancedNutritionService, validateNutritionDose } from '@/services/advancedNutritionService'
 import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeedbackService'
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
 import type { PhytoUnitOption } from '@/services/cultivationPlan'
@@ -75,6 +75,7 @@ type TreatmentStatus = 'all' | 'planned' | 'in_progress' | 'completed' | 'cancel
 type TreatmentFormData = Partial<NutritionTreatment> & Partial<NutritionSchedule> & {
   primaryTimeSlot?: string
   scheduleProductId?: string
+  scheduleRegistration?: string
   scheduleProductName?: string
   scheduleTreatmentType?: string
   scheduleDosage?: number
@@ -113,6 +114,7 @@ export default function TreatmentPlanner({
   onLaunchHandled
 }: TreatmentPlannerProps) {
   const { storageProvider } = useStorage()
+  const {user}=useAuth()
   const [viewMode, setViewMode] = useState<ViewMode>('treatments')
   const [treatments, setTreatments] = useState<NutritionTreatment[]>([])
   const [links,setLinks] = useState<NotebookRow[] | null>()
@@ -130,16 +132,23 @@ export default function TreatmentPlanner({
     Partial<NutritionTreatment> | Partial<NutritionSchedule> | null
   >(null)
 
+  const [loadError,setLoadError]=useState('')
+  const loadVersion=React.useRef(0)
   const loadData = useCallback(async () => {
+    const version=++loadVersion.current
     try {
       setLoading(true)
+      setLoadError('')
+      setProducts([])
       
       if (viewMode === 'treatments') {
         const treatmentData = await advancedNutritionService.getNutritionTreatments(garden.id)
+        if(version!==loadVersion.current)return
         setLinks(undefined)
         setTreatments(treatmentData)
       } else {
         const scheduleData = await advancedNutritionService.getNutritionSchedules(garden.id)
+        if(version!==loadVersion.current)return
         setSchedules(scheduleData)
       }
       
@@ -148,12 +157,12 @@ export default function TreatmentPlanner({
         advancedNutritionService.getFertilizerProducts(garden.id),
         advancedNutritionService.getTreatmentProducts(garden.id)
       ])
-      setProducts([...fertilizers, ...treatmentProducts])
+      if(version===loadVersion.current)setProducts([...fertilizers, ...treatmentProducts])
       
     } catch (error) {
-      console.error('Error loading treatment planner data:', error)
+      if(version===loadVersion.current)setLoadError(error instanceof Error ? error.message : 'Lettura del piano non riuscita.')
     } finally {
-      setLoading(false)
+      if(version===loadVersion.current)setLoading(false)
     }
   }, [garden.id, viewMode])
 
@@ -240,6 +249,9 @@ export default function TreatmentPlanner({
     try {
       setExecutionError(null)
       setConfirmation('')
+      if(treatment.treatmentType!=='fertilization' && treatment.productionUnitIds?.length) {
+        await verifyCycleCoverage(user?.id,garden.id,treatment.productionUnitIds,date,treatment.eppoCode)
+      }
       const treatmentForExecution: NutritionTreatment = {
         ...treatment,
         actualApplicationDate: treatment.treatmentType === 'fertilization'
@@ -456,7 +468,7 @@ export default function TreatmentPlanner({
         </p>}
         {/* Content */}
         <div className="p-6">
-          {loading ? (
+          {loadError ? <p role="alert">{loadError} <button type="button" className="underline" onClick={()=>void loadData()}>Riprova</button></p> : loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="animate-pulse">
@@ -533,7 +545,7 @@ export default function TreatmentPlanner({
       </div>
 
       {/* Modal */}
-      {showModal && (
+      {showModal && !loadError && !loading && (
         <TreatmentModal
           mode={modalMode}
           newPhyto={modalMode === 'create' && newPhyto}
@@ -836,6 +848,7 @@ function TreatmentModal({
   const [formData, setFormData] = useState<TreatmentFormData>({})
   const [saving, setSaving] = useState(false)
   const savePending = React.useRef(false)
+  const pendingPlan = React.useRef<{id:string;payload:string}|null>(null)
   const [saveError,setSaveError] = useState('')
   const [quickOutcome, setQuickOutcome] = useState<'good' | 'attention' | 'critical' | null>(null)
   const [quickFollowUpRequired, setQuickFollowUpRequired] = useState(false)
@@ -870,7 +883,9 @@ function TreatmentModal({
 
   const treatmentProducts = products.filter((product): product is TreatmentProduct => 'treatmentType' in product)
   const fertilizerProducts = products.filter((product): product is FertilizerProduct => 'fertilizerType' in product)
-  const searchTerm = newPhyto ? productSearch.trim() : ''
+  const scheduleMode=viewMode==='schedules'
+  const showSearch=mode!=='view' && (newPhyto || (scheduleMode ? formData.scheduleTreatmentType!=='fertilization' : !!formData.treatmentType && formData.treatmentType!=='fertilization' && formData.status!=='completed'))
+  const searchTerm = showSearch ? productSearch.trim() : ''
   const catalog = useCatalogProducts(searchTerm)
   const localNumbers = new Set(treatmentProducts.map(product => catalogNumber(product.registrationNumber || '')))
   const officialNumbers = new Set(catalog.items.map(item => item.registration_number))
@@ -879,7 +894,7 @@ function TreatmentModal({
   ) : treatmentProducts
   const officialProducts = catalog.items.filter(item => !localNumbers.has(item.registration_number))
   const selectedProduct = (newPhyto ? treatmentProducts : products).find(product => product.id === formData.productId)
-  const catalogNumberSelected = formData.catalogRegistrationNumber
+  const catalogNumberSelected = scheduleMode ? formData.scheduleRegistration : formData.catalogRegistrationNumber
   const registerProduct = catalogNumberSelected
     ? {name: formData.productName || '', registrationNumber: catalogNumberSelected}
     : selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined
@@ -890,9 +905,33 @@ function TreatmentModal({
   const fieldError=(key:TreatmentRequiredField)=>missingRegister.includes(key)
     ? <span className="block text-sm text-red-700">{key==='dosage'||key==='area_treated'?'Indica un valore maggiore di zero.':key==='treatment_date'?'Indica una data effettiva valida.':key==='application_time'?'Indica un orario valido.':'Campo obbligatorio per il registro.'}</span>:null
 
+  const catalogSearch = showSearch && <label className="mb-3 block text-sm font-medium text-gray-700">
+                    Cerca per nome commerciale, principio attivo o numero di registrazione
+                    <input type="search" name="phytoProductSearch" value={productSearch} maxLength={100}
+                      placeholder="Cerca anche nel catalogo ministeriale"
+                      onChange={event => setProductSearch(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+                  </label>
+  const catalogOptions = officialProducts.length > 0 && <optgroup label="Catalogo del Ministero della Salute">
+                      {officialProducts.map(item => {
+                        const available = canCopyProduct(item, today)
+                        return <option key={item.registration_number} value={'catalog:' + item.registration_number} disabled={!available}>
+                          {[item.name, item.active_ingredient, 'Reg. ' + item.registration_number,
+                            !available && item.status + ' · solo consultazione'].filter(Boolean).join(' · ')}
+                        </option>
+                      })}
+                    </optgroup>
+  const catalogFeedback = searchTerm && <div className="mt-2 space-y-1 text-sm text-gray-700">
+                    <p role="status">{catalog.message || (officialProducts.length === 1 && !matchingProducts.length
+                      ? `${officialProducts[0].name} · ${canCopyProduct(officialProducts[0], today) ? 'Seleziona nel menu Prodotto' : 'Solo consultazione'}`
+                      : `${matchingProducts.length + officialProducts.length} risultati nel menu Prodotto`)}</p>
+                    {catalog.more && <button type="button" className="underline" onClick={catalog.more}>Mostra altri risultati</button>}
+                    <p className="text-xs"><CatalogSource date={catalog.items[0]?.source_date}/> · Verifica l’etichetta e gli impieghi autorizzati.</p>
+                  </div>
   const selectedScheduleProduct = products.find((product) => product.id === formData.scheduleProductId)
 
   useEffect(() => {
+    pendingPlan.current=null
     setSelectedUnits([])
     setChoosingUnits(newPhyto)
     setProductSearch('')
@@ -908,6 +947,7 @@ function TreatmentModal({
           ...schedule,
           primaryTimeSlot: schedule.timeSlots?.[0] || '08:00',
           scheduleProductId: primaryTreatment?.productId || '',
+          scheduleRegistration: primaryTreatment?.catalogRegistrationNumber,
           scheduleProductName: primaryTreatment?.productName || '',
           scheduleTreatmentType: primaryTreatment?.treatmentType || 'fertilization',
           scheduleDosage: primaryTreatment?.dosage || 0,
@@ -988,7 +1028,11 @@ function TreatmentModal({
             executionDate = requireTreatmentExecutionDate(executionDate, today)
             // Direct entries have no preceding plan but the planner requires a scheduled date.
             const parcelIds = newPhyto ? selectedUnits.map(unit=>unit.id) : formData.productionUnitIds??[]
-            await verifyCycleCoverage(user?.id,garden.id,parcelIds,executionDate)
+            if(newPhyto && (!formData.useType || formData.useType==='superfici')) {
+              const maximum=selectedAreaSqm(selectedUnits)
+              if(maximum!=null && Number(formData.actualCoverage)>maximum) throw Error('La superficie trattata supera i '+maximum.toLocaleString('it-IT')+' m² selezionati.')
+            }
+            await verifyCycleCoverage(user?.id,garden.id,parcelIds,executionDate,formData.eppoCode)
             if (newPhyto) scheduledDate = executionDate
           } catch (error) {
             setSaveError((error as Error).message)
@@ -1003,7 +1047,7 @@ function TreatmentModal({
           setSaveError('Inserisci la dose e la relativa unità.')
           return
         }
-        if (newPhyto && !formData.applicationMethod) {
+        if ((newPhyto || catalogNumberSelected) && !formData.applicationMethod) {
           setSaveError('Seleziona il metodo di applicazione.')
           return
         }
@@ -1076,7 +1120,16 @@ function TreatmentModal({
         }
 
         if (mode === 'create') {
-          const created = await advancedNutritionService.createNutritionTreatment(treatmentPayload)
+          const payload=JSON.stringify(treatmentPayload)
+          if (pendingPlan.current && pendingPlan.current.payload!==payload) {
+            const db=getSupabaseClient()
+            if(!db)throw Error('Connessione non disponibile. Riprova.')
+            const {data,error}=await db.from('nutrition_treatments').select('id').eq('id',pendingPlan.current.id).eq('garden_id',garden.id).maybeSingle()
+            if(error || data)throw Error('Verifica il salvataggio precedente nel piano prima di modificare i dati.')
+            pendingPlan.current=null
+          }
+          pendingPlan.current ??= {id:crypto.randomUUID(),payload}
+          const created = await advancedNutritionService.createNutritionTreatment(treatmentPayload,pendingPlan.current.id)
           if (newPhyto) {
             onSave(created)
             return
@@ -1086,10 +1139,17 @@ function TreatmentModal({
           await advancedNutritionService.updateNutritionTreatment(formData.id, treatmentPayload)
         }
       } else {
-        if (selectedScheduleProduct && 'treatmentType' in selectedScheduleProduct &&
+        if ((formData.scheduleRegistration || (selectedScheduleProduct && 'treatmentType' in selectedScheduleProduct)) &&
             (!formData.scheduleDosageUnit || !(Number(formData.scheduleDosage) > 0))) {
           setSaveError('Inserisci la dose e la relativa unità.')
           return
+        }
+        if (formData.scheduleTreatmentType!=='fertilization' && (!formData.scheduleApplicationMethod || (!formData.scheduleRegistration && !selectedScheduleProduct))) {
+          setSaveError('Seleziona un prodotto e il metodo di applicazione.')
+          return
+        }
+        if (formData.scheduleTreatmentType!=='fertilization') {
+          validateNutritionDose(Number(formData.scheduleDosage), formData.scheduleDosageUnit || '')
         }
         const schedulePayload: Omit<NutritionSchedule, 'id' | 'createdAt' | 'updatedAt'> = {
           gardenId: formData.gardenId || garden.id,
@@ -1110,16 +1170,17 @@ function TreatmentModal({
           seasonalPattern: formData.seasonalPattern,
           growthStages: formData.growthStages || [],
           conditions: formData.conditions,
-          treatments: formData.scheduleProductId
+          treatments: formData.scheduleProductId || formData.scheduleRegistration
             ? [{
-                productId: formData.scheduleProductId,
+                productId: formData.scheduleProductId || '',
+                catalogRegistrationNumber: formData.scheduleRegistration,
                 productName: selectedScheduleProduct?.name || formData.scheduleProductName || '',
                 treatmentType: formData.scheduleTreatmentType || 'fertilization',
                 dosage: Number(formData.scheduleDosage) || 0,
                 dosageUnit: formData.scheduleDosageUnit || 'ml_per_liter',
                 applicationMethod: formData.scheduleApplicationMethod || 'soil',
-                priority: 'medium'
-              }]
+                priority: (item as NutritionSchedule | null)?.treatments?.[0]?.priority ?? 'medium'
+              },...((item as NutritionSchedule | null)?.treatments?.slice(1) ?? [])]
             : [],
           lastExecutionDate: formData.lastExecutionDate,
           nextExecutionDate: formData.nextExecutionDate,
@@ -1136,7 +1197,7 @@ function TreatmentModal({
       
       onSave()
     } catch (error) {
-      setSaveError(newPhyto && error instanceof Error ? error.message :
+      setSaveError(error instanceof Error ? error.message :
         'Salvataggio non riuscito. Controlla prodotto, dose, data e campi del registro.')
       console.error('Error saving:', error)
     } finally {
@@ -1328,13 +1389,7 @@ function TreatmentModal({
                   </select>
                 </div>
                 <div>
-                  {newPhyto && <label className="mb-3 block text-sm font-medium text-gray-700">
-                    Cerca per nome commerciale, principio attivo o numero di registrazione
-                    <input type="search" name="phytoProductSearch" value={productSearch} maxLength={100}
-                      placeholder="Cerca anche nel catalogo ministeriale"
-                      onChange={event => setProductSearch(event.target.value)}
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-                  </label>}
+                  {catalogSearch}
                   <label className="block text-sm font-medium text-gray-700 mb-2">Prodotto</label>
                   <select
                     aria-label="Prodotto" value={catalogNumberSelected ? 'catalog:' + catalogNumberSelected : formData.productId || ''}
@@ -1350,7 +1405,7 @@ function TreatmentModal({
                         catalogRegistrationNumber: official?.registration_number ?? null,
                         productName: official?.name ?? product?.name ?? '',
                         ...productDose(product),
-                        applicationMethod: newPhyto ? product?.applicationMethod || '' : prev.applicationMethod || product?.applicationMethod || 'spray',
+                        applicationMethod: showSearch ? product?.applicationMethod || '' : prev.applicationMethod || product?.applicationMethod || 'spray',
                         organicCompliant: product?.organicApproved ?? false
                       }))
                     }}
@@ -1367,7 +1422,7 @@ function TreatmentModal({
                         ))}
                       </optgroup>
                     )}
-                    {newPhyto && selectedProduct && !matchingProducts.some(product => product.id === selectedProduct.id) &&
+                    {showSearch && selectedProduct && !matchingProducts.some(product => product.id === selectedProduct.id) &&
                       <optgroup label="Prodotto selezionato"><option value={selectedProduct.id}>{selectedProduct.name}</option></optgroup>}
                     {catalogNumberSelected && !officialProducts.some(item => item.registration_number === catalogNumberSelected) &&
                       <option value={'catalog:' + catalogNumberSelected}>{formData.productName} · Reg. {catalogNumberSelected}</option>}
@@ -1375,29 +1430,15 @@ function TreatmentModal({
                       <optgroup label={newPhyto ? 'Prodotti aziendali' : 'Trattamenti'}>
                         {matchingProducts.map((product) => (
                           <option key={product.id} value={product.id}>
-                            {newPhyto ? [product.name, product.activeIngredient, product.registrationNumber && `Reg. ${product.registrationNumber}`].filter(Boolean).join(' · ') : product.name}
+                            {showSearch ? [product.name, product.activeIngredient, product.registrationNumber && `Reg. ${product.registrationNumber}`].filter(Boolean).join(' · ') : product.name}
                           </option>
                         ))}
                       </optgroup>
                     )}
-                    {officialProducts.length > 0 && <optgroup label="Catalogo del Ministero della Salute">
-                      {officialProducts.map(item => {
-                        const available = canCopyProduct(item, today)
-                        return <option key={item.registration_number} value={'catalog:' + item.registration_number} disabled={!available}>
-                          {[item.name, item.active_ingredient, 'Reg. ' + item.registration_number,
-                            !available && item.status + ' · solo consultazione'].filter(Boolean).join(' · ')}
-                        </option>
-                      })}
-                    </optgroup>}
+                    {catalogOptions}
                   </select>
                   {missingRegister.includes('registration_number') && <p className="text-sm text-red-700">Seleziona un prodotto con numero di autorizzazione.</p>}
-                  {searchTerm && <div className="mt-2 space-y-1 text-sm text-gray-700">
-                    <p role="status">{catalog.message || (officialProducts.length === 1 && !matchingProducts.length
-                      ? `${officialProducts[0].name} · ${canCopyProduct(officialProducts[0], today) ? 'Seleziona nel menu Prodotto' : 'Solo consultazione'}`
-                      : `${matchingProducts.length + officialProducts.length} risultati nel menu Prodotto`)}</p>
-                    {catalog.more && <button type="button" className="underline" onClick={catalog.more}>Mostra altri risultati</button>}
-                    <p className="text-xs"><CatalogSource date={catalog.items[0]?.source_date}/> · Verifica l’etichetta e gli impieghi autorizzati.</p>
-                  </div>}
+                  {catalogFeedback}
                 </div>
               </div>
 
@@ -1435,12 +1476,12 @@ function TreatmentModal({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Metodo</label>
                   <select
-                    aria-label="Metodo" value={formData.applicationMethod || (newPhyto ? '' : 'spray')}
+                    aria-label="Metodo" value={formData.applicationMethod || (showSearch ? '' : 'spray')}
                     onChange={(e) => setFormData((prev) => ({ ...prev, applicationMethod: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
-                    {newPhyto && <option value="" disabled>Seleziona metodo</option>}
+                    {showSearch && <option value="" disabled>Seleziona metodo</option>}
                     <option value="spray">Irrorazione</option>
                     <option value="seed_treatment">Concia del seme</option>
                     <option value="trunk_injection">Iniezione al tronco</option>
@@ -1616,26 +1657,31 @@ function TreatmentModal({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
+                  {catalogSearch}
                   <label className="block text-sm font-medium text-gray-700 mb-2">Prodotto</label>
-                  <select
-                    value={formData.scheduleProductId || ''}
+                  <select aria-label="Prodotto"
+                    value={catalogNumberSelected ? 'catalog:' + catalogNumberSelected : formData.scheduleProductId || ''}
                     onChange={(e) => {
-                      const product = products.find((item) => item.id === e.target.value)
+                      const value=e.target.value
+                      const official=officialProducts.find(item=>'catalog:'+item.registration_number===value)
+                      if(official && !canCopyProduct(official,today))return
+                      const product = products.find(item=>item.id===value)
                       const suggestion = productDose(product)
                       setFormData((prev) => ({
                         ...prev,
-                        scheduleProductId: e.target.value,
-                        scheduleProductName: product?.name || '',
+                        scheduleProductId: product?.id || '',
+                        scheduleRegistration:official?.registration_number,
+                        scheduleProductName: official?.name ?? product?.name ?? '',
                         scheduleDosage: suggestion.dosage,
                         scheduleDosageUnit: suggestion.dosageUnit,
-                        scheduleApplicationMethod: prev.scheduleApplicationMethod || product?.applicationMethod || 'soil'
+                        scheduleApplicationMethod: product?.applicationMethod || ''
                       }))
                     }}
                     disabled={isReadOnly || dosePreference?.garden !== garden.id}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
                     <option value="">Seleziona prodotto</option>
-                    {fertilizerProducts.length > 0 && (
+                    {formData.scheduleTreatmentType==='fertilization' && fertilizerProducts.length > 0 && (
                       <optgroup label="Fertilizzanti">
                         {fertilizerProducts.map((product) => (
                           <option key={product.id} value={product.id}>
@@ -1644,22 +1690,32 @@ function TreatmentModal({
                         ))}
                       </optgroup>
                     )}
-                    {treatmentProducts.length > 0 && (
+                    {catalogNumberSelected && !officialProducts.some(item=>item.registration_number===catalogNumberSelected) &&
+                      <option value={'catalog:'+catalogNumberSelected}>{formData.scheduleProductName} · Reg. {catalogNumberSelected}</option>}
+                    {selectedScheduleProduct && 'treatmentType' in selectedScheduleProduct && !matchingProducts.includes(selectedScheduleProduct) &&
+                      <option value={selectedScheduleProduct.id}>{selectedScheduleProduct.name}</option>}
+                    {formData.scheduleTreatmentType!=='fertilization' && matchingProducts.length > 0 && (
                       <optgroup label="Trattamenti">
-                        {treatmentProducts.map((product) => (
+                        {matchingProducts.map((product) => (
                           <option key={product.id} value={product.id}>
                             {product.name}
                           </option>
                         ))}
                       </optgroup>
                     )}
+                    {catalogOptions}
                   </select>
+                  {catalogFeedback}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Tipo</label>
                   <select
-                    value={formData.scheduleTreatmentType || 'fertilization'}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, scheduleTreatmentType: e.target.value }))}
+                    aria-label="Tipo trattamento" value={formData.scheduleTreatmentType || 'fertilization'}
+                    onChange={(e) => {
+                      const type=e.target.value
+                      setProductSearch('')
+                      setFormData(prev=>({...prev,scheduleTreatmentType:type,scheduleRegistration:undefined,scheduleProductId:'',scheduleProductName:'',scheduleDosage:undefined,scheduleDosageUnit:'',scheduleApplicationMethod:''}))
+                    }}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
@@ -1679,7 +1735,7 @@ function TreatmentModal({
                     type="number"
                     min="0"
                     step="any"
-                    value={formData.scheduleDosage ?? ''}
+                    aria-label="Dose" value={formData.scheduleDosage ?? ''}
                     onChange={(e) => setFormData((prev) => ({ ...prev, scheduleDosage: e.target.value === '' ? undefined : Number(e.target.value) }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
@@ -1688,7 +1744,7 @@ function TreatmentModal({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Unità dose</label>
                   <select
-                    value={formData.scheduleDosageUnit || ''}
+                    aria-label="Unità dose" value={formData.scheduleDosageUnit || ''}
                     onChange={(e) => setFormData((prev) => ({ ...prev, scheduleDosageUnit: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
@@ -1704,11 +1760,12 @@ function TreatmentModal({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Metodo</label>
                   <select
-                    value={formData.scheduleApplicationMethod || 'soil'}
+                    aria-label="Metodo" value={formData.scheduleApplicationMethod || ''}
                     onChange={(e) => setFormData((prev) => ({ ...prev, scheduleApplicationMethod: e.target.value }))}
                     disabled={isReadOnly}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
                   >
+                    <option value="" disabled>Seleziona metodo</option>
                     <option value="soil">Terreno</option>
                     <option value="foliar">Fogliare</option>
                     <option value="fertigation">Fertirrigazione</option>

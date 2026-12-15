@@ -21,6 +21,8 @@ Identifica il terreno, il prodotto effettivo, il tipo di operazione, l’unità 
 
 In **Prodotti → Trattamenti** cerca per nome commerciale, principio attivo o numero di registrazione. Puoi consultare il catalogo ministeriale anche se l’azienda non ha ancora salvato prodotti. Nel Quaderno, quando registri una nuova operazione, puoi scegliere direttamente il prodotto dal menu **Prodotto**.
 
+Nel piano ordinario e nelle programmazioni ricorrenti scegli prima un tipo di trattamento fitosanitario. Cerca il prodotto e selezionalo nel menu **Prodotto**. Se compare un errore di lettura, premi **Riprova** prima di aggiungere una nuova scheda.
+
 Per creare una scheda aziendale con dati aggiuntivi, apri **Prodotti → Trattamenti → Nuovo Prodotto** e ripeti la ricerca. Il catalogo riporta la data dell’edizione e lo stato amministrativo. Per le voci disponibili scegli **Compila** e verifica nome, numero e sostanza attiva. Inserisci la concentrazione e l’unità riportate in etichetta. Solo **Salva** modifica il tuo catalogo aziendale.
 
 Le voci revocate, scadute, sospese o con dati insufficienti restano consultabili. La presenza in elenco non dimostra l’autorizzazione per una coltura o un impiego. Quando pianifichi, lo stato indicato riguarda l’ultima edizione importata. Verifica le condizioni aggiornate e l’etichetta.
@@ -41,6 +43,10 @@ Per una programmazione ripetuta, il modulo richiede anche nome, frequenza, descr
 ## Registrare l’esecuzione e il risultato
 
 In **Nuova operazione** puoi filtrare le unità produttive per coltura e varietà del piano. Se il filtro manca, seleziona l’unità per nome e premi **Procedi**. Verifica la coltura effettiva nella sezione **Registro fitosanitario**.
+
+Una volta scelta la coltura, la lista delle varietà mostra quelle associate. Alla data effettiva il Quaderno confronta la coltura EPPO con le colture riconosciute dei cicli attivi di ogni campo. Se nel piano hai usato un nome personalizzato, controlla direttamente la corrispondenza.
+
+La dose del trattamento e la concentrazione nella scheda aziendale ammettono fino a sei decimali. Per un trattamento su superfici, la superficie effettiva non può superare il totale dei campi selezionati. Un ettaro corrisponde a 10.000 m².
 
 Per registrare un trattamento fitosanitario, indica coltura EPPO, numero di autorizzazione del prodotto, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. Il Quaderno blocca la registrazione finché mancano dati obbligatori, anche quando si parte da un lavoro pianificato. In **Controlli** restano gli avvisi sulle righe precedenti o importate e sulle raccolte nell’intervallo di carenza.
 

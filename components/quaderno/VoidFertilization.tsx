@@ -13,7 +13,7 @@ export function VoidFertilization({garden, operation, refresh}: {
   const [error, setError] = useState('')
   return <details className="my-3 rounded-lg border p-3">
     <summary className="cursor-pointer">Storna fertilizzazione</summary>
-    <p>Il registro escluderà l’intero intervento. Tutti i prodotti saranno reintegrati alla data originale. Lo storico conserverà i movimenti e il motivo.</p>
+    <p>Il registro escluderà l’intero intervento. Solo i prodotti scaricati saranno reintegrati alla data originale. Lo storico conserverà i movimenti e il motivo.</p>
     <form className="mt-2 flex flex-wrap items-end gap-3" onSubmit={async event => {
       event.preventDefault()
       if (busy) return

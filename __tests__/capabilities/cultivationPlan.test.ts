@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   inUnit,
+  matchesUnitCrop,
   latestRainForecasts,
   planPages,
   planSection,
@@ -135,8 +136,8 @@ test('le unità del trattamento recuperano colture e varietà dal proprio filare
     { fieldRowId: 'estraneo', plantName: 'Carota', variety: 'Nantes' },
   ])
   assert.deepEqual(options, [
-    { id: 'nord', name: 'Campo nord', code: 'PCG1', municipality: 'Faenza', hectares: 2, crops: ['Pomodoro'], varieties: ['Datterino'] },
-    { id: 'sud', name: 'Campo sud', code: 'PCG2', municipality: '', hectares: 4, crops: ['Lattuga'], varieties: ['Romana'] },
+    { id: 'nord', name: 'Campo nord', code: 'PCG1', municipality: 'Faenza', hectares: 2, crops: ['Pomodoro'], varieties: ['Datterino'], cropVarieties:[{crop:'Pomodoro',variety:'Datterino'}] },
+    { id: 'sud', name: 'Campo sud', code: 'PCG2', municipality: '', hectares: 4, crops: ['Lattuga'], varieties: ['Romana'], cropVarieties:[{crop:'Lattuga',variety:'Romana'}] },
   ])
 })
 
@@ -150,4 +151,16 @@ test('il trattamento trova anche coltura e varietà del piano senza filare o zon
   ])
   assert.deepEqual(options[0].crops,['Vite'])
   assert.deepEqual(options[0].varieties,['Merlot'])
+})
+
+test('il filtro non combina coltura e varietà di cicli diversi dello stesso campo',()=>{
+  const [unit] = phytoUnitOptions([
+    {id:'campo',name:'Campo',pcg_reference:'',cadastral_municipality:'',area_ha:1,field_row_id:null,zone_id:null},
+  ],[],[],[],[
+    {parcel:'campo',fields:{crop:'Vite',variety:'Merlot'}},
+    {parcel:'campo',fields:{crop:'Olivo',variety:'Leccino'}},
+  ])
+  assert.equal(matchesUnitCrop(unit,'Vite','Leccino'),false)
+  assert.equal(matchesUnitCrop(unit,'Vite','Merlot'),true)
+  assert.equal(matchesUnitCrop(unit,'','Leccino'),true)
 })

@@ -285,6 +285,7 @@ export interface GrowthStageSchedule {
 }
 
 export interface ScheduledTreatment {
+  catalogRegistrationNumber?: string
   productId: string
   productName: string
   treatmentType: string

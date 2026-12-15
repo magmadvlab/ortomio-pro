@@ -108,9 +108,13 @@ In **Impostazioni** apri la gestione degli orti e scegli **Archivia**. L’orto 
 4. In **Macchinari → Aggiungi macchinario** inserisci tipo, eventuale targa e ultima taratura. L’intervallo impostato serve per il promemoria interno. Verifica le scadenze applicabili alla macchina.
 5. Se vuoi salvare dati aggiuntivi, prepara la scheda del prodotto in [Nutrizione e trattamenti](./16-nutrition-treatments.md#catalogo-del-ministero-della-salute). Per seguire le giacenze apri **Magazzino → Carica un nuovo lotto**, verifica quantità e unità e premi **Registra lotto**.
 
+Durante il carico di un lotto puoi richiamare nome, numero e sostanza attiva con **Cerca nel catalogo ministeriale**. Nelle giacenze puoi cercare anche senza zeri iniziali. Se la sostanza manca nella scheda del lotto, la ricerca la recupera dal catalogo tramite il numero di registrazione.
+
 ## Dal piano al trattamento eseguito
 
 Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. I filtri per coltura e varietà comprendono i cicli del piano, anche se il campo non ha filari associati. Se non ci sono colture, seleziona il campo per nome. La coltura dell’intervento si indica nel campo **Coltura EPPO** dopo **Procedi**. Cerca il prodotto per nome commerciale, principio attivo o numero di registrazione, anche senza gli zeri iniziali. Il menu **Prodotto** mostra le schede aziendali e il catalogo ministeriale già caricato. Seleziona il prodotto verificando il numero in etichetta. Le voci indicate come **Solo consultazione** non sono selezionabili. Scegli il tipo di trattamento, inserisci la data effettiva e gli altri dati richiesti, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
+
+Se la connessione si interrompe durante il salvataggio, riprova dallo stesso modulo lasciando invariati i dati. Se hai chiuso la pagina, verifica prima il piano e il registro. Ogni registrazione fitosanitaria si riferisce a un prodotto.
 
 Nel **Registro fitosanitario**, scegli la modalità di irrorazione in **Volume d’acqua impiegato**. Il volume per ettaro si esprime in hL/ha e il totale dell’acqua in hL. Inserisci il totale effettivo se differisce da quello ricavato dalla superficie trattata. Il **Volume effettivo miscela (L)** si riferisce alla miscela distribuita. Dopo la registrazione ritrovi i valori dichiarati nel dettaglio del trattamento.
 
@@ -227,6 +231,8 @@ Apri il file e controlla riferimenti e numero di righe prima di condividerlo. Ve
 Apri **Quaderno → Operazioni → Fertilizzazioni → Nuova operazione**. Seleziona le unità produttive e inserisci la data effettiva. Scegli uno o più fertilizzanti dal magazzino e indica la quantità di ciascuno nell’unità esposta accanto al prodotto. Per dichiarare l’acqua inserisci separatamente il volume impiegato e il totale utilizzato, ciascuno con la propria unità. Puoi registrare la modalità di applicazione, le attrezzature, gli operatori e una nota.
 
 Al salvataggio ritrovi la scheda nell’elenco della campagna corrispondente alla data scelta. Con la gestione del magazzino attiva, verifica uno scarico per ciascun fertilizzante. Se la disattivi, puoi registrare la concimazione senza movimentare le giacenze.
+
+Con il magazzino disattivato, scegli **Aggiungi fertilizzante senza magazzino** e specifica nome, quantità e unità di misura. Ripeti per ogni prodotto. Lo storno di una nuova operazione registrata in questo modo non genera carichi, anche se nel frattempo hai riattivato il magazzino.
 
 ### Attivare o sospendere il magazzino
 

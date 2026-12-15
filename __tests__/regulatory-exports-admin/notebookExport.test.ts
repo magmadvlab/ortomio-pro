@@ -12,7 +12,7 @@ const garden={id:'g',user_id:'owner',name:'Test'}
 const active={id:'a',parcel_id:'p',parcel_label:'Campo Nord',treatment_date:'2027-01-03',product_name:'Prova',
   field_row_id:'filare-1',bed_row_id:'aiuola-2',application_time:'07:30',target_pest:'Peronospora',
   crop_name:'Pomodoro',eppo_code:'LYPES',bbch_stage:0,registration_number:'123',license_number:'TEST',operator_name:'Operatore',
-  equipment_name:'Macchina',dosage:1,dosage_unit:'kg_per_ha',revision_no:2,notes:'=SUM(A1)'}
+  equipment_name:'Macchina',dosage:0.004,area_treated:10000,product_lot_code:'LOTTO-1',dosage_unit:'kg_per_ha',revision_no:2,notes:'=SUM(A1)'}
 const sources:Record<string,object[]>={
   farm_parcels:[{id:'p',farm_id:'f'}],farm_profiles:[{id:'f',cuaa:'00743110157',legal_name:'Azienda'}],
   treatment_register:[active,{...active,id:'b',voided_at:'2027-01-04T15:00:00Z',void_reason:'Doppio'},{...active,id:'c',treatment_date:'2026-01-01'}],
@@ -41,6 +41,15 @@ test('Quaderno e registro applicano i filtri prima di generare CSV, PDF e JSON',
   const row=notebookSchema.parse(JSON.parse(new TextDecoder().decode(renderExportJson(phyto)))).rows[0]
   assert.deepEqual([row.parcel,row.cuaa,row.bbch,row.eppo,row.license,row.operator,row.equipment,row.registrationNumber],
     ['Campo Nord','00743110157',0,'LYPES','TEST','Operatore','Macchina','123'])
+  assert.deepEqual([row.dose,row.areaSqm,row.lot],[0.004,10000,'LOTTO-1'])
+  for (const data of [all,phyto]) {
+    for (const document of [renderExportCsv(data),renderExportPdf(data)]) {
+      const printed = new TextDecoder().decode(document)
+      assert.match(printed,/0[.,]004/)
+      assert.match(printed,/LOTTO-1/)
+      assert.match(printed,/10000/)
+    }
+  }
   const withVoids=await loadAuthorizedExportDataset(client,garden,'phyto_register_eu',{...period,includeVoided:true})
   assert.equal(withVoids.rows[1].voidReason,'Doppio')
   assert.match(new TextDecoder().decode(renderExportCsv(all)),/'=SUM/)
