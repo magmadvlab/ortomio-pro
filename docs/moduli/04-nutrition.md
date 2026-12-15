@@ -17,6 +17,7 @@
 - [x] 04.4 Stornare un intervento su due prodotti e verificare un reintegro per ciascun lotto senza duplicati.
 - [x] 04.5 Forzare in ambiente isolato un errore sulla seconda riga e verificare che nessuna quantità cambi.
 - [x] 04.6 Completare un trattamento su lotto di agrofarmaci e confrontare scarico, unità e registro dopo nuovo accesso.
+- [x] 04.7 Cercare un agrofarmaco nel catalogo precaricato e registrarlo senza una scheda aziendale.
 - [ ] 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
 - [ ] 04.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
 
@@ -31,6 +32,7 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 | 04.4 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Scarichi di 1 e 2 kg seguiti da due richieste di storno. Verificati due reintegri su prodotti distinti e ripristino esatto dei saldi. | Prova superata |
 | 04.5 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Richiesti 11 kg su 10 disponibili per la seconda riga. Operazione respinta, nessun movimento residuo e saldi invariati. [Test](../../supabase/tests/multiproduct_fertilization.sql). | Prova superata |
 | 04.6 | 12 dicembre 2026 · locale · PR #193 | Rilettura autenticata Supabase locale del trattamento già completato nella PR #185. Lotto QA185-LOT-SCARICO, carico 10 kg, una riga di registro collegata al piano 94986631 per 2 kg, residuo 8 kg. Nessun nuovo scarico. | Prova superata |
+| 04.7 | 15 dicembre 2026 · locale · base 6b627fad | Chrome sul modulo con ricerca PostgreSQL e servizi esterni simulati. Trovato Spintor Fly per nome, spinosad e 12768. Conservata la scelta prima del tipo. Prova separata con ruolo autenticato su Supabase locale, senza scheda aziendale. Registro con 012768 e SPINOSAD, senza nuova giacenza. | [Ricerca](../../supabase/tests/phyto_catalog_search.sql) e [registrazione](../../supabase/tests/phyto_catalog_registration.sql) superate. Da ripetere in preview. |
 | 04.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Nutrizione, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
 
 ## Quaderno · 14 dicembre 2026

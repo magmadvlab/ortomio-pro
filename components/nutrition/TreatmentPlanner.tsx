@@ -37,7 +37,8 @@ import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeed
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
 import type { PhytoUnitOption } from '@/services/cultivationPlan'
 import { PhytoProductionUnits } from './PhytoProductionUnits'
-import { catalogNumber } from '@/services/ministryCatalog'
+import { canCopyProduct, catalogNumber, productMatches } from '@/services/ministryCatalog'
+import { CatalogSource, useCatalogProducts } from '@/components/quaderno/MinistryCatalog'
 import {WholeAreaField} from '@/components/quaderno/WholeAreaField'
 import {selectedAreaSqm} from '@/services/notebookSelectedArea'
 import { TreatmentFields } from '@/components/quaderno/TreatmentFields'
@@ -869,16 +870,22 @@ function TreatmentModal({
 
   const treatmentProducts = products.filter((product): product is TreatmentProduct => 'treatmentType' in product)
   const fertilizerProducts = products.filter((product): product is FertilizerProduct => 'fertilizerType' in product)
-  const searchTerm = productSearch.trim().toLocaleLowerCase('it')
-  const matchingProducts = newPhyto && searchTerm ? treatmentProducts.filter(product =>
-    [product.name, product.activeIngredient, product.registrationNumber].some(value =>
-      value?.toLocaleLowerCase('it').includes(searchTerm)) ||
-    (!!product.registrationNumber && catalogNumber(product.registrationNumber) === catalogNumber(searchTerm))
+  const searchTerm = newPhyto ? productSearch.trim() : ''
+  const catalog = useCatalogProducts(searchTerm)
+  const localNumbers = new Set(treatmentProducts.map(product => catalogNumber(product.registrationNumber || '')))
+  const officialNumbers = new Set(catalog.items.map(item => item.registration_number))
+  const matchingProducts = searchTerm ? treatmentProducts.filter(product =>
+    productMatches(product, searchTerm) || officialNumbers.has(catalogNumber(product.registrationNumber || ''))
   ) : treatmentProducts
-  const selectedProduct = (newPhyto ? treatmentProducts : products).find((product) => product.id === formData.productId)
+  const officialProducts = catalog.items.filter(item => !localNumbers.has(item.registration_number))
+  const selectedProduct = (newPhyto ? treatmentProducts : products).find(product => product.id === formData.productId)
+  const catalogNumberSelected = formData.catalogRegistrationNumber
+  const registerProduct = catalogNumberSelected
+    ? {name: formData.productName || '', registrationNumber: catalogNumberSelected}
+    : selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined
   const requiresCompleteRegister=viewMode==='treatments' && formData.treatmentType!=='fertilization' &&
     (newPhyto||formData.status==='completed'||formData.status==='in_progress')
-  const registerFields=plannerTreatmentFields(formData,selectedProduct&&'registrationNumber' in selectedProduct?selectedProduct.registrationNumber:undefined)
+  const registerFields=plannerTreatmentFields(formData,registerProduct?.registrationNumber)
   const missingRegister=requiresCompleteRegister?missingTreatmentKeys(registerFields,true):[]
   const fieldError=(key:TreatmentRequiredField)=>missingRegister.includes(key)
     ? <span className="block text-sm text-red-700">{key==='dosage'||key==='area_treated'?'Indica un valore maggiore di zero.':key==='treatment_date'?'Indica una data effettiva valida.':key==='application_time'?'Indica un orario valido.':'Campo obbligatorio per il registro.'}</span>:null
@@ -988,7 +995,7 @@ function TreatmentModal({
             return
           }
         }
-        if (newPhyto && !treatmentProducts.some(product => product.id === formData.productId)) {
+        if (newPhyto && !catalogNumberSelected && !treatmentProducts.some(product => product.id === formData.productId)) {
           setSaveError('Seleziona un prodotto dall’archivio dei trattamenti fitosanitari.')
           return
         }
@@ -1030,6 +1037,7 @@ function TreatmentModal({
           plantIds: formData.plantIds || [],
           treatmentType: formData.treatmentType || 'fertilization',
           productId: formData.productId || '',
+          catalogRegistrationNumber: catalogNumberSelected,
           productName: selectedProduct?.name || formData.productName || '',
           dosage: Number(formData.dosage) || 0,
           dosageUnit: formData.dosageUnit || 'ml_per_liter',
@@ -1294,11 +1302,15 @@ function TreatmentModal({
                     aria-label="Tipo trattamento" required={newPhyto}
                     value={formData.treatmentType || (newPhyto ? '' : 'fertilization')}
                     onChange={(e) => {
-                      setProductSearch('')
                       const treatmentType = e.target.value as NutritionTreatment['treatmentType']
+                      if (newPhyto && !formData.treatmentType) {
+                        setFormData(prev => ({ ...prev, treatmentType }))
+                        return
+                      }
+                      setProductSearch('')
                       setFormData((prev) => ({
                         ...prev,
-                        productId: '', productName: '', inventoryId: null, targetPest: null,
+                        productId: '', productName: '', catalogRegistrationNumber: null, inventoryId: null, targetPest: null,
                         dosage: undefined, dosageUnit: '',
                         ...(newPhyto ? { applicationMethod: '' } : {}),
                         treatmentType
@@ -1318,23 +1330,28 @@ function TreatmentModal({
                 <div>
                   {newPhyto && <label className="mb-3 block text-sm font-medium text-gray-700">
                     Cerca per nome commerciale, principio attivo o numero di registrazione
-                    <input type="search" name="phytoProductSearch" value={productSearch}
+                    <input type="search" name="phytoProductSearch" value={productSearch} maxLength={100}
+                      placeholder="Cerca anche nel catalogo ministeriale"
                       onChange={event => setProductSearch(event.target.value)}
                       className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
                   </label>}
                   <label className="block text-sm font-medium text-gray-700 mb-2">Prodotto</label>
                   <select
-                    aria-label="Prodotto" value={formData.productId || ''}
+                    aria-label="Prodotto" value={catalogNumberSelected ? 'catalog:' + catalogNumberSelected : formData.productId || ''}
                     onChange={(e) => {
-                      const product = (newPhyto ? treatmentProducts : products).find((item) => item.id === e.target.value)
+                      const value = e.target.value
+                      const official = officialProducts.find(item => 'catalog:' + item.registration_number === value)
+                      if (official && !canCopyProduct(official, today)) return
+                      const product = (newPhyto ? treatmentProducts : products).find(item => item.id === value)
                       setFormData((prev) => ({
                         ...prev,
                         inventoryId: null, targetPest: null,
-                        productId: e.target.value,
-                        productName: product?.name || '',
+                        productId: product?.id || '',
+                        catalogRegistrationNumber: official?.registration_number ?? null,
+                        productName: official?.name ?? product?.name ?? '',
                         ...productDose(product),
                         applicationMethod: newPhyto ? product?.applicationMethod || '' : prev.applicationMethod || product?.applicationMethod || 'spray',
-                        organicCompliant: product ? ('organicApproved' in product ? product.organicApproved : prev.organicCompliant) : prev.organicCompliant
+                        organicCompliant: product?.organicApproved ?? false
                       }))
                     }}
                     disabled={isReadOnly || dosePreference?.garden !== garden.id}
@@ -1352,8 +1369,10 @@ function TreatmentModal({
                     )}
                     {newPhyto && selectedProduct && !matchingProducts.some(product => product.id === selectedProduct.id) &&
                       <optgroup label="Prodotto selezionato"><option value={selectedProduct.id}>{selectedProduct.name}</option></optgroup>}
+                    {catalogNumberSelected && !officialProducts.some(item => item.registration_number === catalogNumberSelected) &&
+                      <option value={'catalog:' + catalogNumberSelected}>{formData.productName} · Reg. {catalogNumberSelected}</option>}
                     {formData.treatmentType !== 'fertilization' && matchingProducts.length > 0 && (
-                      <optgroup label="Trattamenti">
+                      <optgroup label={newPhyto ? 'Prodotti aziendali' : 'Trattamenti'}>
                         {matchingProducts.map((product) => (
                           <option key={product.id} value={product.id}>
                             {newPhyto ? [product.name, product.activeIngredient, product.registrationNumber && `Reg. ${product.registrationNumber}`].filter(Boolean).join(' · ') : product.name}
@@ -1361,10 +1380,24 @@ function TreatmentModal({
                         ))}
                       </optgroup>
                     )}
+                    {officialProducts.length > 0 && <optgroup label="Catalogo del Ministero della Salute">
+                      {officialProducts.map(item => {
+                        const available = canCopyProduct(item, today)
+                        return <option key={item.registration_number} value={'catalog:' + item.registration_number} disabled={!available}>
+                          {[item.name, item.active_ingredient, 'Reg. ' + item.registration_number,
+                            !available && item.status + ' · solo consultazione'].filter(Boolean).join(' · ')}
+                        </option>
+                      })}
+                    </optgroup>}
                   </select>
                   {missingRegister.includes('registration_number') && <p className="text-sm text-red-700">Seleziona un prodotto con numero di autorizzazione.</p>}
-                  {newPhyto && searchTerm && matchingProducts.length === 0 &&
-                    <p role="status" className="mt-1 text-sm text-gray-600">Nessun agrofarmaco corrisponde alla ricerca.</p>}
+                  {searchTerm && <div className="mt-2 space-y-1 text-sm text-gray-700">
+                    <p role="status">{catalog.message || (officialProducts.length === 1 && !matchingProducts.length
+                      ? `${officialProducts[0].name} · ${canCopyProduct(officialProducts[0], today) ? 'Seleziona nel menu Prodotto' : 'Solo consultazione'}`
+                      : `${matchingProducts.length + officialProducts.length} risultati nel menu Prodotto`)}</p>
+                    {catalog.more && <button type="button" className="underline" onClick={catalog.more}>Mostra altri risultati</button>}
+                    <p className="text-xs"><CatalogSource date={catalog.items[0]?.source_date}/> · Verifica l’etichetta e gli impieghi autorizzati.</p>
+                  </div>}
                 </div>
               </div>
 
@@ -1476,7 +1509,7 @@ function TreatmentModal({
               {formData.treatmentType && formData.treatmentType !== 'fertilization' && (
                 <TreatmentFields bbchEnabled={bbchEnabled} stockEnabled={dosePreference?.stockEnabled??true} gardenId={garden.id} form={formData} disabled={isReadOnly}
                   fieldError={fieldError}
-                  product={selectedProduct && 'treatmentType' in selectedProduct ? selectedProduct : undefined}
+                  product={registerProduct}
                   change={patch=>setFormData(prev=>({...prev,...patch}))} />
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

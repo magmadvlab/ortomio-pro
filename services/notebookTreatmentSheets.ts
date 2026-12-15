@@ -49,7 +49,7 @@ export function recordedTreatmentSheets(entry:NotebookEntry) {
 
 export function plannedTreatmentSheets(plan:NutritionTreatment) {
   return sheets(plan.id,'Piano del trattamento · Data prevista '+plan.scheduledDate,{
-    product_name:plan.productName,eppo_code:plan.eppoCode,bbch_stage:plan.bbchStage,operator_name:plan.operatorName,dosage:plan.dosage,dosage_unit:plan.dosageUnit,target_pest:plan.targetPest,
+    registration_number:plan.catalogRegistrationNumber,product_name:plan.productName,eppo_code:plan.eppoCode,bbch_stage:plan.bbchStage,operator_name:plan.operatorName,dosage:plan.dosage,dosage_unit:plan.dosageUnit,target_pest:plan.targetPest,
     method:plan.applicationMethod,water_application_mode:plan.waterApplicationMode,water_volume_hl_per_ha:plan.waterVolumeHlPerHa,
     total_water_hl:plan.totalWaterHl,mixture_liters:plan.mixtureLiters,area_treated:plan.actualCoverage,
     use_type:plan.useType,structure_volume_m3:plan.structureVolumeM3,structure_surface_m2:plan.structureSurfaceM2,

@@ -217,3 +217,20 @@ test('piano su due piante, prodotti distinti, miscela separata dall’acqua e re
     ['A',0.5,'kg'],['A',0.5,'kg'],['B',0.42,'L'],['B',0.42,'L']
   ])
 })
+
+test('il prodotto ministeriale arriva al registro senza una scheda aziendale', async () => {
+  const saved: {registration_number:string; product_name:string}[] = []
+  const storage = {
+    createTreatment: async (record: typeof saved[number]) => {
+      saved.push(record)
+      return {id:'test', ...record}
+    },
+  } as unknown as IStorageProvider
+  await executeNutritionTreatmentThroughUnifiedService(storage, {
+    ...plannerTreatment, actualApplicationDate:'2020-03-11',
+    productId:'', productName:'SPINTOR FLY', catalogRegistrationNumber:'012768',
+  })
+  assert.equal(saved.length,1)
+  assert.equal(saved[0].registration_number,'012768')
+  assert.equal(saved[0].product_name,'SPINTOR FLY')
+})

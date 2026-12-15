@@ -19,7 +19,9 @@ Identifica il terreno, il prodotto effettivo, il tipo di operazione, l’unità 
 
 ## Catalogo del Ministero della Salute
 
-Apri **Prodotti → Trattamenti → Nuovo Prodotto** e cerca per nome o numero di registrazione. Il catalogo riporta la data dell’edizione e lo stato amministrativo. Per le voci disponibili scegli **Compila** e verifica nome, numero e sostanza attiva. Inserisci la concentrazione e l’unità riportate in etichetta. Solo **Salva** modifica il tuo catalogo aziendale.
+In **Prodotti → Trattamenti** cerca per nome commerciale, principio attivo o numero di registrazione. Puoi consultare il catalogo ministeriale anche se l’azienda non ha ancora salvato prodotti. Nel Quaderno, quando registri una nuova operazione, puoi scegliere direttamente il prodotto dal menu **Prodotto**.
+
+Per creare una scheda aziendale con dati aggiuntivi, apri **Prodotti → Trattamenti → Nuovo Prodotto** e ripeti la ricerca. Il catalogo riporta la data dell’edizione e lo stato amministrativo. Per le voci disponibili scegli **Compila** e verifica nome, numero e sostanza attiva. Inserisci la concentrazione e l’unità riportate in etichetta. Solo **Salva** modifica il tuo catalogo aziendale.
 
 Le voci revocate, scadute, sospese o con dati insufficienti restano consultabili. La presenza in elenco non dimostra l’autorizzazione per una coltura o un impiego. Quando pianifichi, lo stato indicato riguarda l’ultima edizione importata. Verifica le condizioni aggiornate e l’etichetta.
 

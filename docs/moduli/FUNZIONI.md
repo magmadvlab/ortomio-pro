@@ -50,6 +50,7 @@ Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le mi
 
 **Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
 
+- [TreatmentPlanner](../../components/nutrition/TreatmentPlanner.tsx) consulta le schede aziendali e [il catalogo ministeriale](../../components/quaderno/MinistryCatalog.tsx). Controllare edizione e numero di registrazione in `phyto_catalog`, poi la ricerca `search_phyto_catalog_page` e il riferimento `catalog_registration_number` sul piano. La selezione diretta non crea una scheda aziendale. [Prova di registrazione](../../supabase/tests/phyto_catalog_registration.sql).
 - [components/nutrition/InventoryManager.tsx](../../components/nutrition/InventoryManager.tsx)
 - [services/notebookFertilizationService.ts](../../services/notebookFertilizationService.ts) · `registerNotebookFertilization`, `recordedFertilizationArea`
 - Dati da seguire — fertilizer_application_logs, notebook_fertilizer_movements, fertilizer_inventory e phyto_inventory.

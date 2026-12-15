@@ -1,5 +1,6 @@
 'use client'
 
+import { productMatches } from '@/services/ministryCatalog'
 import { MinistryCatalog, ProductStatus } from '@/components/quaderno/MinistryCatalog'
 import React, { useState, useEffect, useCallback } from 'react'
 import { 
@@ -127,7 +128,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
   }
 
   const filteredProducts = (activeTab === 'fertilizer' ? fertilizers : treatments).filter(product =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    productMatches(product,searchTerm) ||
     (product.brand && product.brand.toLowerCase().includes(searchTerm.toLowerCase()))
   )
 
@@ -216,7 +217,8 @@ export default function ProductManager({ garden }: ProductManagerProps) {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"
-                placeholder={`Cerca ${activeTab === 'fertilizer' ? 'fertilizzanti' : 'trattamenti'}...`}
+                maxLength={100}
+                placeholder={activeTab === 'fertilizer' ? 'Cerca fertilizzanti...' : 'Nome, marca, principio attivo o numero di registrazione'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
@@ -231,6 +233,7 @@ export default function ProductManager({ garden }: ProductManagerProps) {
 
         {/* Products List */}
         <div className="p-6">
+          {activeTab === 'treatment' && searchTerm.trim() && <MinistryCatalog query={searchTerm}/>}
           {loading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
@@ -239,6 +242,10 @@ export default function ProductManager({ garden }: ProductManagerProps) {
                 </div>
               ))}
             </div>
+          ) : activeTab === 'treatment' && filteredProducts.length === 0 ? (
+            <p className="mt-4 text-sm text-gray-600">{searchTerm.trim()
+              ? 'Nessuna scheda aziendale corrispondente.'
+              : 'Cerca nel catalogo ministeriale per nome, principio attivo o numero di registrazione.'}</p>
           ) : filteredProducts.length === 0 ? (
             <div className="text-center py-12">
               <Package className="mx-auto h-12 w-12 text-gray-400 mb-4" />

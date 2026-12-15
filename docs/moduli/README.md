@@ -5,14 +5,14 @@
 Perimetro iniziale del 12 dicembre 2026, PR #193. Ogni riga apre una specifica con risultati osservati, criteri di accettazione e riferimenti tecnici. I conteggi misurano attività documentate di peso diverso. Il completamento del modulo richiede anche il collaudo finale.
 
 <!-- progress -->
-Casi funzionali documentati come superati **41/51** · Casi funzionali aperti **10** · Moduli con collaudo finale completato **0/11**
+Casi funzionali documentati come superati **42/52** · Casi funzionali aperti **10** · Moduli con collaudo finale completato **0/11**
 
 | Modulo | Attività concluse | Prima verifica aperta |
 |---|---:|---|
 | [01 Lavorazioni](01-mechanical.md) | 6/8 | 01.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [02 Diario operativo](02-diary.md) | 5/7 | 02.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [03 Irrigazione](03-irrigation.md) | 4/7 | 03.5 Sul banco della scheda 11 scollegare il sensore e simulare un errore valvola, verificare che il sistema non dichiari una misura o un successo inesistenti. |
-| [04 Nutrizione e trattamenti](04-nutrition.md) | 6/8 | 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
+| [04 Nutrizione e trattamenti](04-nutrition.md) | 7/9 | 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [05 Export](05-export.md) | 5/7 | 05.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [06 Certificazioni](06-certifications.md) | 4/6 | 06.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [07 Planner AI](07-planner.md) | 4/6 | 07.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
