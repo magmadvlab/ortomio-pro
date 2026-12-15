@@ -113,11 +113,13 @@ export function NotebookCadastre({location,data,readOnly}:PlanContext&{readOnly:
           {([
             ['municipality','Comune',rows.map(row=>({id:row.municipality,name:row.municipality}))],
             ['sheet','Foglio',rows.map(row=>({id:row.sheet,name:row.sheet}))],
-            ['crop','Coltura',cycles.map(row=>({id:row.fields.crop,name:row.fields.crop}))],
+            ['crop','Filtra per coltura',cycles.map(row=>({id:row.fields.crop,name:row.fields.crop}))],
             ['unit','Unità produttiva',cycles.map(row=>({id:row.id,name:row.fields.name}))],
             ['year','Anno',[...new Set([location.year,...cycles.flatMap(row=>[Number(row.fields.start.slice(0,4)),Number(row.fields.end.slice(0,4))])])].sort().map(year=>({id:String(year),name:String(year)}))],
-          ] as const).map(([name,label,options])=><label key={name}>{label}<select name={name} className={control}>
-            <option value="">Qualsiasi</option>
+          ] as const).map(([name,label,options])=>name==='crop' && !options.length ?
+            <Link key={name} className="underline" href={notebookHref({...location,detail:'unita'})}>Nessuna coltura in elenco. Apri le unità produttive</Link> :
+            <label key={name}>{label}<select name={name} className={control}>
+            <option value="">{name==='crop'?'Tutte le colture':'Qualsiasi'}</option>
             {[...new Map(options.map(option=>[option.id,option])).values()].map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
           </select></label>)}
           <button className={secondary}>Filtra tabella</button>

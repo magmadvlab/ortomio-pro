@@ -965,6 +965,8 @@ La cancellazione e logica: imposta `is_active = false`, non elimina necessariame
 
 ### 12.2 Prodotti trattamento
 
+I filtri delle unità produttive includono i cicli del piano associati all’appezzamento, anche senza filari o zone. La data effettiva e la coltura EPPO restano da indicare per il singolo trattamento.
+
 Il percorso **Quaderno → Trattamenti fitosanitari → Nuova operazione** ricerca il nome commerciale, la sostanza attiva e il numero di registrazione in `phyto_catalog` e nelle schede aziendali. Il catalogo condiviso è precaricato solo se vuoto. L’importazione periodica continua ad aggiornare le edizioni. La scelta diretta salva `catalog_registration_number` nel piano e risolve i dati del prodotto nel registro prima della verifica del lotto. Le schede aziendali continuano a usare `product_id`. Prove e stato di rilascio nella [scheda 04](docs/moduli/04-nutrition.md).
 
 I prodotti trattamento possono essere filtrati per:

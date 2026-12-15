@@ -1,3 +1,4 @@
+import type { ProductionCycle } from './productionCycleRegister'
 import type { FarmParcel } from '@/types/farmRegistry'
 import type { FieldRow, GardenZone, PlantingBatch } from '@/types/fieldRow'
 import type { NotebookData, NotebookRow } from './campaignNotebookService'
@@ -93,12 +94,21 @@ export function phytoUnitOptions(
   rows: Pick<FieldRow, 'id' | 'zoneId' | 'cultivar'>[],
   zones: Pick<GardenZone, 'id' | 'primaryCultivar'>[],
   batches: Pick<PlantingBatch, 'fieldRowId' | 'plantName' | 'variety'>[],
+  cycles: Pick<ProductionCycle, 'parcel' | 'fields'>[] = [],
 ): PhytoUnitOption[] {
   const options = parcels.map(parcel => ({
     id: parcel.id, name: parcel.name, code: parcel.pcg_reference, hectares: parcel.area_ha,
     municipality: parcel.cadastral_municipality || '',
     crops: new Set<string>(), varieties: new Set<string>(),
   }))
+  // The execution date is entered later. Include every cycle for these parcels
+  // as a search option and leave date validation to verifyCycleCoverage.
+  const byParcel = new Map(options.map(unit => [unit.id, unit]))
+  for (const { parcel, fields } of cycles) {
+    const unit = byParcel.get(parcel)
+    if (fields.crop?.trim()) unit?.crops.add(fields.crop.trim())
+    if (fields.variety?.trim()) unit?.varieties.add(fields.variety.trim())
+  }
   const byRow = new Map<string, typeof options[number]>()
   const byZone = new Map<string, typeof options[number]>()
   for (const [i, parcel] of parcels.entries()) {

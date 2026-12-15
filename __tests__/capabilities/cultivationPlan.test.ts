@@ -139,3 +139,15 @@ test('le unità del trattamento recuperano colture e varietà dal proprio filare
     { id: 'sud', name: 'Campo sud', code: 'PCG2', municipality: '', hectares: 4, crops: ['Lattuga'], varieties: ['Romana'] },
   ])
 })
+
+test('il trattamento trova anche coltura e varietà del piano senza filare o zona', () => {
+  const options = phytoUnitOptions([
+    { id: 'campo', name: 'Campo', pcg_reference: '', cadastral_municipality: '', area_ha: 1, field_row_id: null, zone_id: null },
+  ], [], [], [], [
+    {parcel:'campo', fields:{crop:'Vite',variety:'Merlot'}},
+    {parcel:'campo', fields:{crop:'Vite',variety:'Merlot'}},
+    {parcel:'altro', fields:{crop:'Olivo',variety:'Leccino'}},
+  ])
+  assert.deepEqual(options[0].crops,['Vite'])
+  assert.deepEqual(options[0].varieties,['Merlot'])
+})

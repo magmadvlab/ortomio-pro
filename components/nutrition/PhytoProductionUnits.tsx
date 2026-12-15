@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useStorage } from '@/packages/core/hooks/useStorage'
+import { loadProductionCycles } from '@/services/productionCycleStorage'
 import { notebookHref } from '@/services/workspaceNavigation'
 import { control, primary, registryError, secondary } from '@/components/quaderno/FarmProfileForm'
 import { phytoUnitOptions, type PhytoUnitOption } from '@/services/cultivationPlan'
@@ -15,6 +16,7 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
   const { storageProvider } = useStorage()
   const [options, setOptions] = useState<PhytoUnitOption[]>()
   const [error, setError] = useState('')
+  const [cycleError, setCycleError] = useState(false)
   const [revision, setRevision] = useState(0)
   const [ids, setIds] = useState(() => new Set(selected.map(unit => unit.id)))
   const [query, setQuery] = useState('')
@@ -25,10 +27,14 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
     let current = true
     setError('')
     setOptions(undefined)
+    setCycleError(false)
     Promise.all([storageProvider.getFarmParcels(gardenId), storageProvider.getFieldRows(gardenId),
-      storageProvider.getGardenZones(gardenId), storageProvider.getPlantingBatches(gardenId)])
-      .then(([parcels, rows, zones, batches]) => {
-        if (current) setOptions(phytoUnitOptions(parcels, rows, zones, batches))
+      storageProvider.getGardenZones(gardenId), storageProvider.getPlantingBatches(gardenId),
+      storageProvider.persistenceKind === 'cloud' ? loadProductionCycles(gardenId).catch(() => null) : Promise.resolve([])])
+      .then(([parcels, rows, zones, batches, cycles]) => {
+        if (!current) return
+        setCycleError(cycles === null)
+        setOptions(phytoUnitOptions(parcels, rows, zones, batches, cycles ?? []))
       })
       .catch(cause => { if (current) setError(registryError(cause)) })
     return () => { current = false }
@@ -42,22 +48,25 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
   </div>
 
   const search = query.trim().toLocaleLowerCase('it')
+  const crops = [...new Set(options.flatMap(unit => unit.crops))].sort()
+  const varieties = [...new Set(options.flatMap(unit => unit.varieties))].sort()
   const visible = options.filter(unit => `${unit.name} ${unit.code || ''}`.toLocaleLowerCase('it').includes(search) &&
     (!crop || unit.crops.includes(crop)) && (!variety || unit.varieties.includes(variety)))
   const selectedUnits = options.filter(unit => ids.has(unit.id))
-  const crops = [...new Set(options.flatMap(unit => unit.crops))].sort()
-  const varieties = [...new Set(options.flatMap(unit => unit.varieties))].sort()
 
   return <section className="space-y-4">
     <h3 className="font-semibold">Seleziona le unità produttive</h3>
+    {cycleError ? <p role="alert">Non è stato possibile leggere le colture del piano. <button type="button" className="underline" onClick={()=>setRevision(n=>n+1)}>Riprova</button></p>
+      : !crops.length && <p>Puoi selezionare il campo anche senza una coltura indicata. Per aggiungerla, apri le{' '}
+        <Link className="underline" href={notebookHref({garden:gardenId,tab:'Piano di coltivazione',detail:'unita'})}>unità produttive del piano di coltivazione</Link>.</p>}
     <div className="grid gap-3 sm:grid-cols-3">
       <label>Nome o codice PCG<input className={control} value={query} onChange={e => setQuery(e.target.value)} /></label>
-      <label>Coltura<select className={control} value={crop} onChange={e => setCrop(e.target.value)}>
+      {crops.length > 0 && <label>Filtra per coltura<select className={control} value={crop} onChange={e => setCrop(e.target.value)}>
         <option value="">Tutte</option>{crops.map(value => <option key={value}>{value}</option>)}
-      </select></label>
-      <label>Varietà<select className={control} value={variety} onChange={e => setVariety(e.target.value)}>
+      </select></label>}
+      {varieties.length > 0 && <label>Filtra per varietà<select className={control} value={variety} onChange={e => setVariety(e.target.value)}>
         <option value="">Tutte</option>{varieties.map(value => <option key={value}>{value}</option>)}
-      </select></label>
+      </select></label>}
     </div>
     {!visible.length && <p>Nessuna unità produttiva corrisponde ai filtri.</p>}
     <ul className="divide-y">{visible.map(unit => <li key={unit.id}>

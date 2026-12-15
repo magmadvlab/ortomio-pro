@@ -40,6 +40,8 @@ Per una programmazione ripetuta, il modulo richiede anche nome, frequenza, descr
 
 ## Registrare l’esecuzione e il risultato
 
+In **Nuova operazione** puoi filtrare le unità produttive per coltura e varietà del piano. Se il filtro manca, seleziona l’unità per nome e premi **Procedi**. Verifica la coltura effettiva nella sezione **Registro fitosanitario**.
+
 Per registrare un trattamento fitosanitario, indica coltura EPPO, numero di autorizzazione del prodotto, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. Il Quaderno blocca la registrazione finché mancano dati obbligatori, anche quando si parte da un lavoro pianificato. In **Controlli** restano gli avvisi sulle righe precedenti o importate e sulle raccolte nell’intervallo di carenza.
 
 1. In **Trattamenti** scegli **Avvia trattamento** all’inizio del lavoro. Al termine apri **Modifica**.
