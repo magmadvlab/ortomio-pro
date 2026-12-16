@@ -45,15 +45,28 @@ export function parseCatalog(raw:unknown): Omit<OfficialProduct,'source_date'>[]
 
 export async function syncCatalog(db:Pick<SupabaseClient,'rpc'>,download:typeof fetch=fetch) {
   async function get(url:string){
-    const res=await download(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(45000)})
-    if(!res.ok) throw Error('catalog_download_failed')
-    return res
+    // Retry transport errors on reads only. Never replay a publication
+    // whose outcome is unknown. The following daily run can reconcile it.
+    for(let attempt=0;attempt<2;attempt++){
+      try {
+        const res=await download(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(35000)})
+        if(res.ok) return await res.text()
+        if(res.status!==429 && res.status<500) break
+      } catch {
+        if(attempt) break
+      }
+      if(!attempt) await new Promise(resolve=>setTimeout(resolve,750))
+    }
+    throw Error('catalog_download_failed')
   }
-  const source=catalogSource(await (await get(ministryUrl)).text())
-  const rows=parseCatalog(await (await get(source.url)).json())
+  const source=catalogSource(await get(ministryUrl))
+  const rows=parseCatalog(JSON.parse(await get(source.url)))
   // The November 2026 full release contains 17,754 records including revoked ones.
   if(rows.length<15000) throw Error('catalog_incomplete')
   const {data,error}=await db.rpc('publish_phyto_catalog',{p_source_date:source.date,p_rows:rows})
-  if(error || typeof data!=='number') throw Error('catalog_publication_failed')
+  if(error || data!==rows.length) {
+    const code=error?.code && /^[A-Z0-9]{5}$/.test(error.code) ? error.code : 'unconfirmed'
+    throw Error('catalog_publication_failed_'+code)
+  }
   return {sourceDate:source.date,rows:data}
 }

@@ -21,6 +21,8 @@ Identifica il terreno, il prodotto effettivo, il tipo di operazione, l’unità 
 
 In **Prodotti → Trattamenti** cerca per nome commerciale, principio attivo o numero di registrazione. Puoi consultare il catalogo ministeriale anche se l’azienda non ha ancora salvato prodotti. Nel Quaderno, quando registri una nuova operazione, puoi scegliere direttamente il prodotto dal menu **Prodotto**.
 
+Il sistema cerca ogni giorno un aggiornamento del catalogo. Se un prodotto manca, controlla il numero di registrazione e la data della fonte. Se il problema persiste, segnala il nome e il numero all’assistenza.
+
 Nel piano ordinario e nelle programmazioni ricorrenti scegli prima un tipo di trattamento fitosanitario. Cerca il prodotto e selezionalo nel menu **Prodotto**. Se compare un errore di lettura, premi **Riprova** prima di aggiungere una nuova scheda.
 
 Per creare una scheda aziendale con dati aggiuntivi, apri **Prodotti → Trattamenti → Nuovo Prodotto** e ripeti la ricerca. Il catalogo riporta la data dell’edizione e lo stato amministrativo. Per le voci disponibili scegli **Compila** e verifica nome, numero e sostanza attiva. Inserisci la concentrazione e l’unità riportate in etichetta. Solo **Salva** modifica il tuo catalogo aziendale.

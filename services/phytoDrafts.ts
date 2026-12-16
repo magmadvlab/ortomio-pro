@@ -15,14 +15,16 @@ export type PhytoDraft = {
   payload?:Omit<NutritionTreatment,'id'|'createdAt'|'updatedAt'>
 }
 
-function storageError(error:DOMException|null){
-  if(error?.name==='QuotaExceededError') return new Error('Spazio sul dispositivo esaurito. Libera spazio senza cancellare i dati del browser.')
+function storageError(error:unknown){
+  if(error instanceof DOMException && error.name==='QuotaExceededError') return new Error('Spazio sul dispositivo esaurito. Libera spazio senza cancellare i dati del browser.')
   return new Error('Archivio locale non disponibile. Controlla lo spazio libero e le impostazioni del browser.')
 }
 
-function transact<T>(write:boolean, run:(store:IDBObjectStore,done:(value:T)=>void,fail:(reason:string)=>void)=>void) {
+function transact<T>(write:boolean, run:(store:IDBObjectStore,done:(value:T)=>void,fail:(reason:string|Error)=>void)=>void) {
   return new Promise<T>((resolve,reject)=>{
-    const connection=indexedDB.open('ortomio-phyto',1)
+    let connection:IDBOpenDBRequest
+    try { connection=indexedDB.open('ortomio-phyto',1) }
+    catch(error) { reject(storageError(error)); return }
     connection.onupgradeneeded=()=>{
       connection.result.createObjectStore('v1',{keyPath:['scope','id']}).createIndex('scope','scope')
     }
@@ -35,10 +37,10 @@ function transact<T>(write:boolean, run:(store:IDBObjectStore,done:(value:T)=>vo
         tx.oncomplete=()=>resolve(value)
         tx.onabort=()=>reject(storageError(tx.error))
         run(tx.objectStore('v1'),v=>{ value=v },reason=>{
-          reject(new Error(reason))
+          reject(typeof reason==='string'?new Error(reason):reason)
           tx.abort()
         })
-      } catch(error) {reject(error)}
+      } catch(error) {reject(storageError(error))}
       finally {db.close()}
     }
   })
@@ -63,9 +65,13 @@ function change(draft:PhytoDraft,remove:boolean) {
         return
       }
       const updated={...draft,revision:draft.revision+1,updated:Date.now()}
-      if(remove) store.delete(key)
-      else store.put(updated)
-      done(updated)
+      try {
+        if(remove) store.delete(key)
+        else store.put(updated)
+        done(updated)
+      } catch(error) {
+        fail(storageError(error))
+      }
     }
   })
 }
