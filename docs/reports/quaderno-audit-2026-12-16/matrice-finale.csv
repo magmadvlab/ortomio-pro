@@ -1,0 +1,343 @@
+ID;Gruppo;Profilo;Scenario o controllo;Atteso;Osservato;Esito locale;Problema iniziale;Priorità iniziale;Riscontro Chrome dopo la correzione;Fonti di contesto;Prova
+A01;Prova mirata;ORT;Raccolta nel periodo di carenza;1;1;Superata;;;;N1 N3;notebook-risks.mjs
+A02;Prova mirata;ORT;Raccolta al limite documentato;0;0;Superata;;;;N1 N3;notebook-risks.mjs
+A03;Prova mirata;ORT;Raccolta antecedente;0;0;Superata;;;;N1 N3;notebook-risks.mjs
+A04;Prova mirata;ORT;Carenza sconosciuta sulla stessa area;1;1;Superata;;;;N1 N3;notebook-risks.mjs
+A05;Prova mirata;ORT;Carenza espressamente nulla;0;0;Superata;;;;N1 N3;notebook-risks.mjs
+A06;Prova mirata;ORT;Raccolta senza area, segnalare la verifica sospesa;1;1;Superata;R1;P0;Da confrontare · verifica il campo e la fila della raccolta e del trattamento.  Melo · 05/04/2026 · 1 giorno dal trattamento con Prova del 04/04/2026. Intervallo registrato di 7 giorni. La posizione comune non è accertata.  Apri raccolta · Apri trattamento | Possibile sovrapposizione.  Melo · 05/04/2026 · 1 giorno dal trattamento con Prova del 04/04/2026. Intervallo registrato di 7 giorni. Verifica coltura, ciclo e vincoli di successione.  Apri raccolta · Apri trattamento | Nessuna sovrapposizione rilevata nei dati confrontabili. | Istantanea simulata · fila discordante visibile in entrambi i campi con i due collegamenti.;N1 N3;notebook-risks.mjs
+A07;Prova mirata;ORT;Raccolta di altro campo noto;0;0;Superata;;;;N1 N3;notebook-risks.mjs
+A08;Prova mirata;ORT;Annullamento del trattamento;0;0;Superata;;;;N1 N3;notebook-risks.mjs
+A09;Prova mirata;ORT;Raccolta su campo comune tra più unità;1;1;Superata;;;;N1 N3;notebook-risks.mjs
+A10;Prova mirata;ORT;Scheda valida per la precompilazione;Sì;Sì;Superata;;;;N1 N2;notebook-risks.mjs
+A11;Prova mirata;ORT;Scheda revocata alla data selezionata;No;No;Superata;;;;N1 N2;notebook-risks.mjs
+A12;Prova mirata;ORT;Formulato con autorizzazione scaduta;No;No;Superata;;;;N1 N2;notebook-risks.mjs
+A13;Prova mirata;ORT;Stato sospeso;No;No;Superata;;;;N1 N2;notebook-risks.mjs
+A14;Prova mirata;ORT;Identità senza principio attivo;No;No;Superata;;;;N1 N2;notebook-risks.mjs
+A15;Prova mirata;ORT;Manca il termine di autorizzazione;No;No;Superata;;;;N1 N2;notebook-risks.mjs
+A16;Prova mirata;ORT;Lotto scaduto con scheda valida;Sì;Sì;Superata;;;;N1 N2;notebook-risks.mjs
+A17;Prova mirata;ORT;Ricerca da sostanza attiva del catalogo su lotto aziendale;1;1;Superata;;;;N1 N2;notebook-risks.mjs
+A18;Prova mirata;VIT;Coltura estranea al modello;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A19;Prova mirata;VIT;Avversità non prevista;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A20;Prova mirata;VIT;Etichetta fuori periodo;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A21;Prova mirata;VIT;Due versioni concorrenti della fonte;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A22;Prova mirata;VIT;Uso escluso dalla fonte tecnica;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A23;Prova mirata;VIT;Dose oltre la soglia della fonte di prova;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A24;Prova mirata;VIT;Unità di misura non confrontabili;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A25;Prova mirata;VIT;Tre passaggi contro un limite sintetico di due;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A26;Prova mirata;VIT;Cumulo del prodotto oltre il limite annuo;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A27;Prova mirata;VIT;Due impieghi troppo ravvicinati;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A28;Prova mirata;VIT;Codice comune su due porzioni dello stesso passaggio;1;1;Superata;R2;P1;Passaggi registrati nell’anno 1 | Porzioni dello stesso passaggio · verifica eventuali sovrapposizioni | Nessun precedente nel periodo | Dose annua non determinabile;N1;notebook-risks.mjs
+A29;Prova mirata;VIT;Porzioni disgiunte, nessun intervallo automatico tra le due righe;No;No;Superata;R2;P1;Passaggi registrati nell’anno 1 | Porzioni dello stesso passaggio · verifica eventuali sovrapposizioni | Nessun precedente nel periodo | Dose annua non determinabile;N1;notebook-risks.mjs
+A30;Prova mirata;VIT;Due lavori distinti lo stesso giorno;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A31;Prova mirata;REG;Due quote complete, riconoscere la ripartizione nel confronto;No;No;Superata;R3;P0;Emilia-Romagna [e732a05a-4121-48cf-8473-5f5ec2688d4a] · 4000 m² · quantità per campo non documentata | Passaggi registrati nell’anno 1 | Nessun precedente nel periodo | Dose annua non determinabile | Lombardia [fa4c63ec-6219-49b1-8ebc-4b2c5f1d14f6] · 6000 m² · quantità per campo non documentata | Passaggi registrati nell’anno 1 | Nessun precedente nel periodo | Dose annua non determinabile;N1;notebook-risks.mjs
+A32;Prova mirata;REG;Nessuna quota, segnalazione specifica;Sì;Sì;Superata;;;;N1;notebook-risks.mjs
+A33;Prova mirata;REG;Quote complete nel controllo dei campi obbligatori;No;No;Superata;;;;N1;notebook-risks.mjs
+A34;Prova mirata;BIO;Fonte con esclusione del biologico;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A35;Prova mirata;BIO;Estratto mancante, nessuna conferma biologica;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A36;Prova mirata;BIO;Titolo di rame assente;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A37;Prova mirata;BIO;Titolo zero incompatibile con principio attivo;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A38;Prova mirata;BIO;Storico breve sul rame;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A39;Prova mirata;BIO;Controllo cumulativo di prova dal 2020;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A40;Prova mirata;ZOO;Includere o chiedere classificazione per «letame»;1;1;Superata;;;;N6 N7;notebook-risks.mjs
+A41;Prova mirata;ZOO;Includere o chiedere classificazione per «liquame»;1;1;Superata;;;;N6 N7;notebook-risks.mjs
+A42;Prova mirata;ZOO;Includere o chiedere classificazione per «Letame bovino»;1;1;Superata;R4;P0;Azoto da reflui per ettaro · n.d. | Azoto documentato (parziale) · 2 kg N | Confronto sospeso · Prova liquame [f6a9751b-31fb-4a07-9336-1d694e54aa48] · Classificazione da confermare (liquame) · Prova liquame bovino [c60c8ebe-625a-4abb-ba5d-f732c300bdac] · Classificazione da confermare (liquame bovino) | Interventi (2) | Dopo conferma · 4 kg N/ha;N6 N7;notebook-risks.mjs
+A43;Prova mirata;ZOO;Includere o chiedere classificazione per «liquame bovino»;1;1;Superata;R4;P0;Azoto da reflui per ettaro · n.d. | Azoto documentato (parziale) · 2 kg N | Confronto sospeso · Prova liquame [f6a9751b-31fb-4a07-9336-1d694e54aa48] · Classificazione da confermare (liquame) · Prova liquame bovino [c60c8ebe-625a-4abb-ba5d-f732c300bdac] · Classificazione da confermare (liquame bovino) | Interventi (2) | Dopo conferma · 4 kg N/ha;N6 N7;notebook-risks.mjs
+A44;Prova mirata;ZOO;Includere o chiedere classificazione per «pollina»;1;1;Superata;R4;P0;Azoto da reflui per ettaro · n.d. | Azoto documentato (parziale) · 2 kg N | Confronto sospeso · Prova liquame [f6a9751b-31fb-4a07-9336-1d694e54aa48] · Classificazione da confermare (liquame) · Prova liquame bovino [c60c8ebe-625a-4abb-ba5d-f732c300bdac] · Classificazione da confermare (liquame bovino) | Interventi (2) | Dopo conferma · 4 kg N/ha;N6 N7;notebook-risks.mjs
+A45;Prova mirata;ZOO;Includere o chiedere classificazione per «digestato da classificare»;1;1;Superata;R4;P0;Azoto da reflui per ettaro · n.d. | Azoto documentato (parziale) · 2 kg N | Confronto sospeso · Prova liquame [f6a9751b-31fb-4a07-9336-1d694e54aa48] · Classificazione da confermare (liquame) · Prova liquame bovino [c60c8ebe-625a-4abb-ba5d-f732c300bdac] · Classificazione da confermare (liquame bovino) | Interventi (2) | Dopo conferma · 4 kg N/ha;N6 N7;notebook-risks.mjs
+A46;Prova mirata;ZOO;Voce minerale esclusa dal prospetto dei reflui;0;0;Superata;;;;N6 N7;notebook-risks.mjs
+A47;Prova mirata;ZOO;Titolo di azoto ignoto;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A48;Prova mirata;ZOO;Titolo di azoto zero;0;0;Superata;;;;N6 N7;notebook-risks.mjs
+A49;Prova mirata;ZOO;Doppione della stessa riga;2;2;Superata;;;;N6 N7;notebook-risks.mjs
+A50;Prova mirata;ZOO;Riepilogo misto, evitare un totale parziale senza avviso;Sì;Sì;Superata;R4;P0;Azoto da reflui per ettaro · n.d. | Azoto documentato (parziale) · 2 kg N | Confronto sospeso · Prova liquame [f6a9751b-31fb-4a07-9336-1d694e54aa48] · Classificazione da confermare (liquame) · Prova liquame bovino [c60c8ebe-625a-4abb-ba5d-f732c300bdac] · Classificazione da confermare (liquame bovino) | Interventi (2) | Dopo conferma · 4 kg N/ha;N6 N7;notebook-risks.mjs
+A51;Prova mirata;ZOO;Annullamento di una riga di reflui;0;0;Superata;;;;N6 N7;notebook-risks.mjs
+A52;Prova mirata;COO;Patentino scaduto alla data del trattamento;Sì;Sì;Superata;;;;N5;notebook-risks.mjs
+A53;Prova mirata;COO;Controllo funzionale scaduto;Sì;Sì;Superata;;;;N5;notebook-risks.mjs
+A54;Prova mirata;COO;Evidenza CAA;Sì;Sì;Superata;;;;N3;notebook-risks.mjs
+A55;Prova mirata;COO;Evidenza dei soci della cooperativa;Sì;Sì;Superata;;;;N3;notebook-risks.mjs
+A56;Prova mirata;COO;Terzista senza ricevuta di copia;Sì;Sì;Superata;;;;N3;notebook-risks.mjs
+A57;Prova mirata;COO;Conversione 2026 oltre il termine;Sì;Sì;Superata;;;;N3 N4;notebook-risks.mjs
+A58;Prova mirata;COO;Prima annotazione oltre 30 giorni;Sì;Sì;Superata;;;;N3 N4;notebook-risks.mjs
+A59;Prova mirata;COO;Richiesta anticipata prima di una conversione imminente;2026-12-31;2026-12-31;Superata;;;;N3 N4;notebook-risks.mjs
+A60;Prova mirata;COO;Calendario dei giorni lavorativi non confermato;Indeterminato;Indeterminato;Superata;;;;N3 N4;notebook-risks.mjs
+A61;Prova mirata;COO;Soglia di conservazione ancora attiva;No;No;Superata;;;;N3 N4;notebook-risks.mjs
+A62;Prova mirata;COO;Dopo il minimo richiedere riesame;Sì;Sì;Superata;;;;N3 N4;notebook-risks.mjs
+A63;Prova mirata;VIT;Rilievo futuro non collegabile;No;No;Superata;;;;N5;notebook-risks.mjs
+A64;Prova mirata;VIT;Rilievo di altro campo;No;No;Superata;;;;N5;notebook-risks.mjs
+A65;Prova mirata;VIT;Rilievo di altra coltura;No;No;Superata;;;;N5;notebook-risks.mjs
+A66;Prova mirata;VIT;Rilievo coerente;Sì;Sì;Superata;;;;N5;notebook-risks.mjs
+A67;Prova mirata;VIT;Etichetta valida e collegata;a;a;Superata;;;;N1 N2;notebook-risks.mjs
+A68;Prova mirata;VIT;Etichetta senza inizio validità;Indeterminato;Indeterminato;Superata;;;;N1 N2;notebook-risks.mjs
+A69;Prova mirata;VIT;Documento collegato a un intervento diverso;Indeterminato;Indeterminato;Superata;;;;N1 N2;notebook-risks.mjs
+A70;Prova mirata;VIT;Versioni della stessa etichetta sovrapposte;Indeterminato;Indeterminato;Superata;;;;N1 N2;notebook-risks.mjs
+A71;Prova mirata;VIT;Scheda di sicurezza con riferimento distinto;s;s;Superata;;;;N1 N2;notebook-risks.mjs
+A72;Prova mirata;BIO;Identità ministeriale discordante;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A73;Prova mirata;BIO;Composizione diversa a numero costante;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A74;Prova mirata;BIO;Prodotto sospeso nel riscontro biologico;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A75;Prova mirata;BIO;Etichetta assente sullo zolfo;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A76;Prova mirata;BIO;Estratto di un altro giorno;Sì;Sì;Superata;;;;N9;notebook-risks.mjs
+A77;Prova mirata;REG;Cartografia ed edizione dello stesso territorio;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A78;Prova mirata;REG;Regione diversa a parità di zona;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A79;Prova mirata;REG;Zona ordinaria e vulnerabile in conflitto;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A80;Prova mirata;REG;Piano in vigore solo per una parte della campagna;No;No;Superata;;;;N6 N7;notebook-risks.mjs
+A81;Prova mirata;REG;Due piani sullo stesso periodo senza scelta univoca;No;No;Superata;;;;N6 N7;notebook-risks.mjs
+A82;Prova mirata;REG;Cartografia non fornita, avviso esplicito;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A83;Prova mirata;REG;Superamento del limite della fonte di prova;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A84;Prova mirata;REG;Zona non identificata in cartografia;Sì;Sì;Superata;;;;N6 N7;notebook-risks.mjs
+A85;Prova mirata;ZOO;Massa di azoto da grammi;1;1;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A86;Prova mirata;ZOO;Calcolo con titolo oltre il cento per cento;Indeterminato;Indeterminato;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A87;Prova mirata;ZOO;Manca la base del fosforo dichiarato;Indeterminato;Indeterminato;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A88;Prova mirata;ZOO;P elementare esplicito;10;10;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A89;Prova mirata;ZOO;P da anidride fosforica senza doppia conversione;4.36;4.36;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A90;Prova mirata;ZOO;Potassio documentato a zero;0;0;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A91;Prova mirata;ZOO;Litri privi di massa dichiarata;Indeterminato;Indeterminato;Superata;;;;N6 N7 N10;notebook-risks.mjs
+A92;Prova mirata;COO;Referto collegato a ispezione nel periodo;1;1;Superata;;;;N8;notebook-risks.mjs
+A93;Prova mirata;COO;Referto di ispezione fuori campagna;0;0;Superata;;;;N8;notebook-risks.mjs
+A94;Prova mirata;COO;Evento con ID corretto ma tipo errato;0;0;Superata;;;;N8;notebook-risks.mjs
+A95;Prova mirata;COO;Percorso di archivio escluso dal fascicolo;No;No;Superata;;;;N8;notebook-risks.mjs
+A96;Prova mirata;COO;Referto su ispezione e trattamento, documento unico;1;1;Superata;;;;N8;notebook-risks.mjs
+A97;Prova mirata;COO;Impronta del referto non valida respinta;Sì;Sì;Superata;;;;N8;notebook-risks.mjs
+A98;Prova mirata;COO;Scadenza anticipata con un festivo aggiuntivo;2026-06-16;2026-06-16;Superata;;;;N3 N4;notebook-risks.mjs
+A99;Prova mirata;COO;Supporto cartaceo senza prima annotazione;Sì;Sì;Superata;;;;N3 N4;notebook-risks.mjs
+A100;Prova mirata;COO;Sottoscrizione del titolare da riesaminare;Sì;Sì;Superata;;;;N3 N4;notebook-risks.mjs
+ORT-01;Campagna;ORT;Carico iniziale con lotto e unità;1 · L · TEST-ORT;1 · L · TEST-ORT;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-02;Campagna;ORT;Concimazione inviata due volte, saldo e righe;9 · 1;9 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-03;Campagna;ORT;Rifiuto doppione e saldo dopo un solo prelievo;23505 · 1 · 0.9;23505 · 1 · 0.9;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-04;Campagna;ORT;Identità aziendale sulla riga del registro;97307717922 · Test Orticola;97307717922 · Test Orticola;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-05;Campagna;ORT;Campi mantenuti nel registro;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-06;Campagna;ORT;Numero raccolte del ciclo;2;2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-07;Campagna;ORT;DDT ripetuto e vendita oltre disponibilità;Sì · 2 · 2;Sì · 2 · 2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-08;Campagna;ORT;Risalita dal raccolto ai destinatari;Cliente A ORT · Cliente B ORT;Cliente A ORT · Cliente B ORT;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-09;Campagna;ORT;Residuo di partita dopo due consegne;20;20;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-10;Campagna;ORT;Ispezione con account esterno respinta;404;404;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-11;Campagna;ORT;Trattamento, raccolte e concimazione nel JSON;1 · 2 · 1;1 · 2 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-12;Campagna;ORT;Identità della riga esportata;Sì;Sì;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-13;Campagna;ORT;CSV con lotto e PDF leggibile come formato;Sì · %PDF-;Sì · %PDF-;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-14;Campagna;ORT;Ricerca del lotto in Chrome;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ORT-15;Campagna;ORT;Nessun risultato spurio e recupero per principio attivo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-01;Campagna;BIO;Carico iniziale con lotto e unità;1 · L · TEST-BIO;1 · L · TEST-BIO;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-02;Campagna;BIO;Concimazione inviata due volte, saldo e righe;9 · 1;9 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-03;Campagna;BIO;Rifiuto doppione e saldo dopo un solo prelievo;23505 · 1 · 0.9;23505 · 1 · 0.9;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-04;Campagna;BIO;Identità aziendale sulla riga del registro;92545636802 · Test Biologica;92545636802 · Test Biologica;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-05;Campagna;BIO;Campi mantenuti nel registro;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-06;Campagna;BIO;Numero raccolte del ciclo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-07;Campagna;BIO;DDT ripetuto e vendita oltre disponibilità;Sì · 2 · 2;Sì · 2 · 2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-08;Campagna;BIO;Risalita dal raccolto ai destinatari;Cliente A BIO · Cliente B BIO;Cliente A BIO · Cliente B BIO;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-09;Campagna;BIO;Residuo di partita dopo due consegne;5;5;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-10;Campagna;BIO;Ispezione con account esterno respinta;404;404;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-11;Campagna;BIO;Trattamento, raccolte e concimazione nel JSON;1 · 1 · 1;1 · 1 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-12;Campagna;BIO;Identità della riga esportata;Sì;Sì;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-13;Campagna;BIO;CSV con lotto e PDF leggibile come formato;Sì · %PDF-;Sì · %PDF-;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-14;Campagna;BIO;Ricerca del lotto in Chrome;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+BIO-15;Campagna;BIO;Nessun risultato spurio e recupero per principio attivo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-01;Campagna;VIT;Carico iniziale con lotto e unità;1 · L · TEST-VIT;1 · L · TEST-VIT;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-02;Campagna;VIT;Concimazione inviata due volte, saldo e righe;9 · 1;9 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-03;Campagna;VIT;Rifiuto doppione e saldo dopo un solo prelievo;23505 · 1 · 0.9;23505 · 1 · 0.9;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-04;Campagna;VIT;Identità aziendale sulla riga del registro;99778425977 · Test Viticola;99778425977 · Test Viticola;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-05;Campagna;VIT;Campi mantenuti nel registro;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-06;Campagna;VIT;Numero raccolte del ciclo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-07;Campagna;VIT;DDT ripetuto e vendita oltre disponibilità;Sì · 2 · 2;Sì · 2 · 2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-08;Campagna;VIT;Risalita dal raccolto ai destinatari;Cliente A VIT · Cliente B VIT;Cliente A VIT · Cliente B VIT;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-09;Campagna;VIT;Residuo di partita dopo due consegne;65;65;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-10;Campagna;VIT;Ispezione con account esterno respinta;404;404;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-11;Campagna;VIT;Trattamento, raccolte e concimazione nel JSON;1 · 1 · 1;1 · 1 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-12;Campagna;VIT;Identità della riga esportata;Sì;Sì;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-13;Campagna;VIT;CSV con lotto e PDF leggibile come formato;Sì · %PDF-;Sì · %PDF-;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-14;Campagna;VIT;Ricerca del lotto in Chrome;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+VIT-15;Campagna;VIT;Nessun risultato spurio e recupero per principio attivo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-01;Campagna;ZOO;Carico iniziale con lotto e unità;1 · L · TEST-ZOO;1 · L · TEST-ZOO;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-02;Campagna;ZOO;Concimazione inviata due volte, saldo e righe;9 · 1;9 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-03;Campagna;ZOO;Rifiuto doppione e saldo dopo un solo prelievo;23505 · 1 · 0.9;23505 · 1 · 0.9;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-04;Campagna;ZOO;Identità aziendale sulla riga del registro;97442214694 · Test Zootecnica;97442214694 · Test Zootecnica;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-05;Campagna;ZOO;Campi mantenuti nel registro;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-06;Campagna;ZOO;Numero raccolte del ciclo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-07;Campagna;ZOO;DDT ripetuto e vendita oltre disponibilità;Sì · 2 · 2;Sì · 2 · 2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-08;Campagna;ZOO;Risalita dal raccolto ai destinatari;Cliente A ZOO · Cliente B ZOO;Cliente A ZOO · Cliente B ZOO;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-09;Campagna;ZOO;Residuo di partita dopo due consegne;95;95;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-10;Campagna;ZOO;Ispezione con account esterno respinta;404;404;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-11;Campagna;ZOO;Trattamento, raccolte e concimazione nel JSON;1 · 1 · 1;1 · 1 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-12;Campagna;ZOO;Identità della riga esportata;Sì;Sì;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-13;Campagna;ZOO;CSV con lotto e PDF leggibile come formato;Sì · %PDF-;Sì · %PDF-;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-14;Campagna;ZOO;Ricerca del lotto in Chrome;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+ZOO-15;Campagna;ZOO;Nessun risultato spurio e recupero per principio attivo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-01;Campagna;REG;Carico iniziale con lotto e unità;1 · L · TEST-REG;1 · L · TEST-REG;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-02;Campagna;REG;Concimazione inviata due volte, saldo e righe;9 · 1;9 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-03;Campagna;REG;Rifiuto doppione e saldo dopo un solo prelievo;23505 · 1 · 0.9;23505 · 1 · 0.9;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-04;Campagna;REG;Identità aziendale sulla riga del registro;90586479942 · Test Due regioni;90586479942 · Test Due regioni;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-05;Campagna;REG;Campi mantenuti nel registro;2;2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-06;Campagna;REG;Numero raccolte del ciclo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-07;Campagna;REG;DDT ripetuto e vendita oltre disponibilità;Sì · 2 · 2;Sì · 2 · 2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-08;Campagna;REG;Risalita dal raccolto ai destinatari;Cliente A REG · Cliente B REG;Cliente A REG · Cliente B REG;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-09;Campagna;REG;Residuo di partita dopo due consegne;55;55;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-10;Campagna;REG;Ispezione con account esterno respinta;404;404;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-11;Campagna;REG;Trattamento, raccolte e concimazione nel JSON;1 · 1 · 1;1 · 1 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-12;Campagna;REG;Identità della riga esportata;Sì;Sì;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-13;Campagna;REG;CSV con lotto e PDF leggibile come formato;Sì · %PDF-;Sì · %PDF-;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-14;Campagna;REG;Ricerca del lotto in Chrome;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+REG-15;Campagna;REG;Nessun risultato spurio e recupero per principio attivo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-01;Campagna;COO;Carico iniziale con lotto e unità;1 · L · TEST-COO;1 · L · TEST-COO;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-02;Campagna;COO;Concimazione inviata due volte, saldo e righe;9 · 1;9 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-03;Campagna;COO;Rifiuto doppione e saldo dopo un solo prelievo;23505 · 1 · 0.9;23505 · 1 · 0.9;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-04;Campagna;COO;Identità aziendale sulla riga del registro;92558154586 · Test Cooperativa;92558154586 · Test Cooperativa;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-05;Campagna;COO;Campi mantenuti nel registro;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-06;Campagna;COO;Numero raccolte del ciclo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-07;Campagna;COO;DDT ripetuto e vendita oltre disponibilità;Sì · 2 · 2;Sì · 2 · 2;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-08;Campagna;COO;Risalita dal raccolto ai destinatari;Cliente A COO · Cliente B COO;Cliente A COO · Cliente B COO;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-09;Campagna;COO;Residuo di partita dopo due consegne;35;35;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-10;Campagna;COO;Ispezione con account esterno respinta;404;404;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-11;Campagna;COO;Trattamento, raccolte e concimazione nel JSON;1 · 1 · 1;1 · 1 · 1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-12;Campagna;COO;Identità della riga esportata;Sì;Sì;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-13;Campagna;COO;CSV con lotto e PDF leggibile come formato;Sì · %PDF-;Sì · %PDF-;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-14;Campagna;COO;Ricerca del lotto in Chrome;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+COO-15;Campagna;COO;Nessun risultato spurio e recupero per principio attivo;1;1;Superata;;;;N3 N4 N8;notebook-farms.mjs
+E001;Regressione;Trasversale;T08 · situazione e orario documentati, senza valori inventati;Asserzioni superate;ok 1;Superata;;;;Vedi protocollo;node:test / TAP
+E002;Regressione;Trasversale;T02 · la dichiarazione storica richiede una data compatibile e la sostanza;Asserzioni superate;ok 2;Superata;;;;Vedi protocollo;node:test / TAP
+E003;Regressione;Trasversale;completed events by campaign, parcel and date;Asserzioni superate;ok 3;Superata;;;;Vedi protocollo;node:test / TAP
+E004;Regressione;Trasversale;PHI considers previous year, excludes deadline and other rows;Asserzioni superate;ok 4;Superata;;;;Vedi protocollo;node:test / TAP
+E005;Regressione;Trasversale;historical treatment never takes the current parcel of an unrelated row;Asserzioni superate;ok 5;Superata;;;;Vedi protocollo;node:test / TAP
+E006;Regressione;Trasversale;un trattamento su più unità resta unico e conserva nomi, filtri e carenza su ogni unità;Asserzioni superate;ok 6;Superata;;;;Vedi protocollo;node:test / TAP
+E007;Regressione;Trasversale;Campagna 2024 con inizio 01-01;Asserzioni superate;ok 7;Superata;;;;Vedi protocollo;node:test / TAP
+E008;Regressione;Trasversale;Campagna 2024 con inizio 11-01;Asserzioni superate;ok 8;Superata;;;;Vedi protocollo;node:test / TAP
+E009;Regressione;Trasversale;Campagna 2024 con inizio 11-11;Asserzioni superate;ok 9;Superata;;;;Vedi protocollo;node:test / TAP
+E010;Regressione;Trasversale;Campagna 2024 con inizio 05-15;Asserzioni superate;ok 10;Superata;;;;Vedi protocollo;node:test / TAP
+E011;Regressione;Trasversale;la vista del Quaderno legge le registrazioni sullo schema precedente della preview;Asserzioni superate;ok 11;Superata;;;;Vedi protocollo;node:test / TAP
+E012;Regressione;Trasversale;su schema intermedio mantiene i campi di identificazione già presenti;Asserzioni superate;ok 12;Superata;;;;Vedi protocollo;node:test / TAP
+E013;Regressione;Trasversale;distingue schema completo, RPC assente e guasto o accesso negato;Asserzioni superate;ok 13;Superata;;;;Vedi protocollo;node:test / TAP
+E014;Regressione;Trasversale;i permessi di tabella restano vincolanti e gli export non riducono le colonne;Asserzioni superate;ok 14;Superata;;;;Vedi protocollo;node:test / TAP
+E015;Regressione;Trasversale;Oggi può leggere le ultime attività anche senza le colonne successive;Asserzioni superate;ok 15;Superata;;;;Vedi protocollo;node:test / TAP
+E016;Regressione;Trasversale;il catasto conserva i campi disponibili anche quando manca la vista snapshot;Asserzioni superate;ok 16;Superata;;;;Vedi protocollo;node:test / TAP
+E017;Regressione;Trasversale;lo schema precedente alle unità multiple conserva le registrazioni anche per export;Asserzioni superate;ok 17;Superata;;;;Vedi protocollo;node:test / TAP
+E018;Regressione;Trasversale;una colonna acqua assente nello schema storico non nasconde le misure disponibili;Asserzioni superate;ok 18;Superata;;;;Vedi protocollo;node:test / TAP
+E019;Regressione;Trasversale;un intervento conserva nove gruppi di dati e l’identità per entrambi i filtri anche con movimenti fuori ordine;Asserzioni superate;ok 19;Superata;;;;Vedi protocollo;node:test / TAP
+E020;Regressione;Trasversale;anche gli export del Quaderno conservano una sola riga con prodotti, quantità, date, acqua e anagrafiche;Asserzioni superate;ok 20;Superata;;;;Vedi protocollo;node:test / TAP
+E021;Regressione;Trasversale;il fallback elimina solo le colonne della nuova migrazione e conserva quantità e nota dello storico;Asserzioni superate;ok 21;Superata;;;;Vedi protocollo;node:test / TAP
+E022;Regressione;Trasversale;Oggi continua oltre i movimenti iniziali per recuperare tre operazioni distinte;Asserzioni superate;ok 22;Superata;;;;Vedi protocollo;node:test / TAP
+E023;Regressione;Trasversale;normalizza le selezioni e conserva separatamente i nove dati e le unità dichiarate;Asserzioni superate;ok 23;Superata;;;;Vedi protocollo;node:test / TAP
+E024;Regressione;Trasversale;blocca date impossibili o future, righe duplicate, quantità e unità non valide;Asserzioni superate;ok 24;Superata;;;;Vedi protocollo;node:test / TAP
+E025;Regressione;Trasversale;una RPC contiene tutta l’operazione e richiede la ricevuta per ogni prodotto;Asserzioni superate;ok 25;Superata;;;;Vedi protocollo;node:test / TAP
+E026;Regressione;Trasversale;uno snapshot letto dal registro mantiene identità e nomi di ogni selezione;Asserzioni superate;ok 26;Superata;;;;Vedi protocollo;node:test / TAP
+E027;Regressione;Trasversale;la data effettiva segue la mezzanotte italiana in inverno e in estate;Asserzioni superate;ok 27;Superata;;;;Vedi protocollo;node:test / TAP
+E028;Regressione;Trasversale;il trasferimento conserva i nomi storici solo per risorse selezionate e quantità confermate;Asserzioni superate;ok 28;Superata;;;;Vedi protocollo;node:test / TAP
+E029;Regressione;Trasversale;le modalità registrabili corrispondono al vincolo SQL vigente del registro fertilizzazioni;Asserzioni superate;ok 29;Superata;;;;Vedi protocollo;node:test / TAP
+E030;Regressione;Trasversale;T14b distingue le raccolte successive e l’annotazione dalla previsione;Asserzioni superate;ok 30;Superata;;;;Vedi protocollo;node:test / TAP
+E031;Regressione;Trasversale;T14d la scadenza apre il riesame senza eliminare dati;Asserzioni superate;ok 31;Superata;;;;Vedi protocollo;node:test / TAP
+E032;Regressione;Trasversale;misura in m² un contorno concavo anche se chiuso o invertito;Asserzioni superate;ok 32;Superata;;;;Vedi protocollo;node:test / TAP
+E033;Regressione;Trasversale;dato mancante, contorno degenere e poligono intrecciato sono non verificabili;Asserzioni superate;ok 33;Superata;;;;Vedi protocollo;node:test / TAP
+E034;Regressione;Trasversale;confronta il valore assoluto prima di arrotondare, includendo il limite nei due versi;Asserzioni superate;ok 34;Superata;;;;Vedi protocollo;node:test / TAP
+E035;Regressione;Trasversale;T01 · piano e registro ritrovano entrambe le sostanze e il numero con o senza zero;Asserzioni superate;ok 35;Superata;;;;Vedi protocollo;node:test / TAP
+E036;Regressione;Trasversale;T13 · tutte le pagine, anche se il servizio limita la dimensione, oppure errore esplicito;Asserzioni superate;ok 36;Superata;;;;Vedi protocollo;node:test / TAP
+E037;Regressione;Trasversale;T03 · due prodotti collegati contano una volta, stessa ora senza codice resta distinta;Asserzioni superate;ok 37;Superata;;;;Vedi protocollo;node:test / TAP
+E038;Regressione;Trasversale;T06 · il nome del campo e la coltura storici sono conservati;Asserzioni superate;ok 38;Superata;;;;Vedi protocollo;node:test / TAP
+E039;Regressione;Trasversale;T07 e T08 · dose per litro, BBCH zero e basi di misura differenti;Asserzioni superate;ok 39;Superata;;;;Vedi protocollo;node:test / TAP
+E040;Regressione;Trasversale;T09 · intervallo mancante non equivale a zero giorni;Asserzioni superate;ok 40;Superata;;;;Vedi protocollo;node:test / TAP
+E041;Regressione;Trasversale;T14 · conversione e prima annotazione sono indipendenti;Asserzioni superate;ok 41;Superata;;;;Vedi protocollo;node:test / TAP
+E042;Regressione;Trasversale;T12 e T15 · ZIP solo con orti autorizzati, identificativi e impronte verificati;Asserzioni superate;ok 42;Superata;;;;Vedi protocollo;node:test / TAP
+E043;Regressione;Trasversale;T09 · a cavallo di due campagne segnala insieme il vincolo e i dati mancanti;Asserzioni superate;ok 43;Superata;;;;Vedi protocollo;node:test / TAP
+E044;Regressione;Trasversale;Azoto storico e passaggi parziali con sovrapposizione ignota;Asserzioni superate;ok 44;Superata;;;;Vedi protocollo;node:test / TAP
+E045;Regressione;Trasversale;Il titolo N misurato a zero è distinguibile da quello assente;Asserzioni superate;ok 45;Superata;;;;Vedi protocollo;node:test / TAP
+E046;Regressione;Trasversale;Concimazione su più campi con ripartizione mancante;Asserzioni superate;ok 46;Superata;;;;Vedi protocollo;node:test / TAP
+E047;Regressione;Trasversale;Masse storiche, grammi e dosi per ettaro;Asserzioni superate;ok 47;Superata;;;;Vedi protocollo;node:test / TAP
+E048;Regressione;Trasversale;Prodotto mancante, volume e titolo sconosciuto;Asserzioni superate;ok 48;Superata;;;;Vedi protocollo;node:test / TAP
+E049;Regressione;Trasversale;Superficie unica su doppio riferimento, passaggi ripetuti e appezzamenti distinti;Asserzioni superate;ok 49;Superata;;;;Vedi protocollo;node:test / TAP
+E050;Regressione;Trasversale;Titolo da anidride fosforica e massa documentata per un liquido;Asserzioni superate;ok 50;Superata;;;;Vedi protocollo;node:test / TAP
+E051;Regressione;Trasversale;Refluo pesato e miscela con fertilizzante ordinario sulla stessa area;Asserzioni superate;ok 51;Superata;;;;Vedi protocollo;node:test / TAP
+E052;Regressione;Trasversale;Refluo volumetrico, densità assente, titolo mancante e sostanza secca nulla o zero;Asserzioni superate;ok 52;Superata;;;;Vedi protocollo;node:test / TAP
+E053;Regressione;Trasversale;PAC collega azione, campo, date della campagna e prove correnti;Asserzioni superate;ok 53;Superata;;;;Vedi protocollo;node:test / TAP
+E054;Regressione;Trasversale;Adesione assente, negativa esplicita, contraddittoria e annualità errata;Asserzioni superate;ok 54;Superata;;;;Vedi protocollo;node:test / TAP
+E055;Regressione;Trasversale;Lacune specifiche e codici SRA aggiuntivi;Asserzioni superate;ok 55;Superata;;;;Vedi protocollo;node:test / TAP
+E056;Regressione;Trasversale;Gli interruttori PAC isolano anche dichiarazioni negative, contraddizioni e codici aggiuntivi;Asserzioni superate;ok 56;Superata;;;;Vedi protocollo;node:test / TAP
+E057;Regressione;Trasversale;il piano distingue gli errori di lettura e recupera un inserimento già confermato dal server;Asserzioni superate;ok 57;Superata;;;;Vedi protocollo;node:test / TAP
+E058;Regressione;Trasversale;Il gateway applicativo blocca tutte le operazioni prima di qualsiasi chiamata di rete;Asserzioni superate;ok 58;Superata;;;;Vedi protocollo;node:test / TAP
+E059;Regressione;Trasversale;Le particelle simulate sono separate per CUAA e restano copie locali;Asserzioni superate;ok 59;Superata;;;;Vedi protocollo;node:test / TAP
+E060;Regressione;Trasversale;La ricevuta di test è marcata come simulazione e isolata per istanza;Asserzioni superate;ok 60;Superata;;;;Vedi protocollo;node:test / TAP
+E061;Regressione;Trasversale;Le dieci sezioni preparatorie escludono gli annullati e distinguono le informazioni assenti;Asserzioni superate;ok 61;Superata;;;;Vedi protocollo;node:test / TAP
+E062;Regressione;Trasversale;Fonti datate per orto, coltura, avversità e versione, nessun parere per dati ambigui;Asserzioni superate;ok 62;Superata;;;;Vedi protocollo;node:test / TAP
+E063;Regressione;Trasversale;Dose, passaggi annui, intervallo al limite, anno precedente, annullamenti e doppioni;Asserzioni superate;ok 63;Superata;;;;Vedi protocollo;node:test / TAP
+E064;Regressione;Trasversale;Rame su sette anni solari, altra particella, incompletezza e unità non convertibili;Asserzioni superate;ok 64;Superata;;;;Vedi protocollo;node:test / TAP
+E065;Regressione;Trasversale;Piogge senza stime sintetiche, dati estranei, doppioni o falsi zeri;Asserzioni superate;ok 65;Superata;;;;Vedi protocollo;node:test / TAP
+E066;Regressione;Trasversale;Registro delle trappole, saldo reale e celle CSV non eseguibili;Asserzioni superate;ok 66;Superata;;;;Vedi protocollo;node:test / TAP
+E067;Regressione;Trasversale;Consuntivi, terzisti e superficie unica anche con un doppione o un importo mancante;Asserzioni superate;ok 67;Superata;;;;Vedi protocollo;node:test / TAP
+E068;Regressione;Trasversale;Media ponderata con acquisti, reso, consumo e rettifiche, unità separate;Asserzioni superate;ok 68;Superata;;;;Vedi protocollo;node:test / TAP
+E069;Regressione;Trasversale;Il QR contiene solo la pagina privata con ID di uscita e fonte, anche da operazione;Asserzioni superate;ok 69;Superata;;;;Vedi protocollo;node:test / TAP
+E070;Regressione;Trasversale;Prima della coltura il lavoro resta unico e riconoscibile anche dopo associazione del filare;Asserzioni superate;ok 70;Superata;;;;Vedi protocollo;node:test / TAP
+E071;Regressione;Trasversale;Fascicoli separati per profilo, territorio, data e particella;Asserzioni superate;ok 71;Superata;;;;Vedi protocollo;node:test / TAP
+E072;Regressione;Trasversale;Piano datato e azoto sullo stesso appezzamento senza duplicazione;Asserzioni superate;ok 72;Superata;;;;Vedi protocollo;node:test / TAP
+E073;Regressione;Trasversale;Confronto NPK con più apporti su un unico ettaro e analisi mancante;Asserzioni superate;ok 73;Superata;;;;Vedi protocollo;node:test / TAP
+E074;Regressione;Trasversale;Finestre meteo per terreno, zeri, giorni assenti e previsione obsoleta;Asserzioni superate;ok 74;Superata;;;;Vedi protocollo;node:test / TAP
+E075;Regressione;Trasversale;Quadratura per lotto inclusi scarichi automatici, unità e duplicati;Asserzioni superate;ok 75;Superata;;;;Vedi protocollo;node:test / TAP
+E076;Regressione;Trasversale;Carico, impiego, reso e smaltimento · corroboranti;Asserzioni superate;ok 76;Superata;;;;Vedi protocollo;node:test / TAP
+E077;Regressione;Trasversale;Carico, impiego, reso e smaltimento · sostanze-di-base;Asserzioni superate;ok 77;Superata;;;;Vedi protocollo;node:test / TAP
+E078;Regressione;Trasversale;Carico, impiego, reso e smaltimento · trappole;Asserzioni superate;ok 78;Superata;;;;Vedi protocollo;node:test / TAP
+E079;Regressione;Trasversale;Carico, impiego, reso e smaltimento · ausiliari;Asserzioni superate;ok 79;Superata;;;;Vedi protocollo;node:test / TAP
+E080;Regressione;Trasversale;Profili con fonti, soglie ECO 2026 e campi del registro;Asserzioni superate;ok 80;Superata;;;;Vedi protocollo;node:test / TAP
+E081;Regressione;Trasversale;Documenti datati dell’intervento, revisione ambigua e altra operazione;Asserzioni superate;ok 81;Superata;;;;Vedi protocollo;node:test / TAP
+E082;Regressione;Trasversale;Modelli territoriali senza misure o prove della singola particella;Asserzioni superate;ok 82;Superata;;;;Vedi protocollo;node:test / TAP
+E083;Regressione;Trasversale;ZVN · intersezione reale, confini, fori, annata e bilancio prudente;Asserzioni superate;ok 83;Superata;;;;Vedi protocollo;node:test / TAP
+E084;Regressione;Trasversale;Piemonte · fascia fluviale ufficiale, confronto indipendente con GEOS su tre particelle;Asserzioni superate;ok 84;Superata;;;;Vedi protocollo;node:test / TAP
+E085;Regressione;Trasversale;SQNPI · edizione, allegati, rettifiche, particella, righe e PDF;Asserzioni superate;ok 85;Superata;;;;Vedi protocollo;node:test / TAP
+E086;Regressione;Trasversale;GLOBALG.A.P. · edizione, allegati, rettifiche, particella, righe e PDF;Asserzioni superate;ok 86;Superata;;;;Vedi protocollo;node:test / TAP
+E087;Regressione;Trasversale;DPI · melo, piano da 121 kg/ha, edizione e deroga;Asserzioni superate;ok 87;Superata;;;;Vedi protocollo;node:test / TAP
+E088;Regressione;Trasversale;ECO 2–5 · collegamenti per voce, data del testo, soglie ed eccezioni separate;Asserzioni superate;ok 88;Superata;;;;Vedi protocollo;node:test / TAP
+E089;Regressione;Trasversale;AGEA 78/2026 · 20 codici, due superfici, soglie, allegati e PDF;Asserzioni superate;ok 89;Superata;;;;Vedi protocollo;node:test / TAP
+E090;Regressione;Trasversale;Misura 214 · confronto campi del registro e fonte pertinente;Asserzioni superate;ok 90;Superata;;;;Vedi protocollo;node:test / TAP
+E091;Regressione;Trasversale;Misura 10 · confronto campi del registro e fonte pertinente;Asserzioni superate;ok 91;Superata;;;;Vedi protocollo;node:test / TAP
+E092;Regressione;Trasversale;BIO · confronto campi del registro e fonte pertinente;Asserzioni superate;ok 92;Superata;;;;Vedi protocollo;node:test / TAP
+E093;Regressione;Trasversale;BIO · identità, stato italiano, etichetta e limiti degli allegati UE;Asserzioni superate;ok 93;Superata;;;;Vedi protocollo;node:test / TAP
+E094;Regressione;Trasversale;BIO · decreti 2026 completi, stato sincronizzato e rame su sette anni;Asserzioni superate;ok 94;Superata;;;;Vedi protocollo;node:test / TAP
+E095;Regressione;Trasversale;EPPO resolves only a unique crop;Asserzioni superate;ok 95;Superata;;;;Vedi protocollo;node:test / TAP
+E096;Regressione;Trasversale;BBCH prefers recent matching observations, including zero, excluding future dates;Asserzioni superate;ok 96;Superata;;;;Vedi protocollo;node:test / TAP
+E097;Regressione;Trasversale;one warning for each missing field, BBCH optional;Asserzioni superate;ok 97;Superata;;;;Vedi protocollo;node:test / TAP
+E098;Regressione;Trasversale;Le quantità dipendono dalla miscela registrata e conservano gli zeri;Asserzioni superate;ok 98;Superata;;;;Vedi protocollo;node:test / TAP
+E099;Regressione;Trasversale;Il volume di acqua non sostituisce una miscela ignota;Asserzioni superate;ok 99;Superata;;;;Vedi protocollo;node:test / TAP
+E100;Regressione;Trasversale;quantità per ettaro convertita da ogni unità supportata;Asserzioni superate;ok 100;Superata;;;;Vedi protocollo;node:test / TAP
+E101;Regressione;Trasversale;nessun numero inventato quando il dato manca o non è valido;Asserzioni superate;ok 101;Superata;;;;Vedi protocollo;node:test / TAP
+E102;Regressione;Trasversale;campi dell'allegato mancanti;Asserzioni superate;ok 102;Superata;;;;Vedi protocollo;node:test / TAP
+E103;Regressione;Trasversale;ritardo di registrazione: 30 giorni, avviso a 7 giorni dalla scadenza;Asserzioni superate;ok 103;Superata;;;;Vedi protocollo;node:test / TAP
+E104;Regressione;Trasversale;migrazioni: enum SQL allineati ai valori del codice e trigger copia i campi dal piano;Asserzioni superate;ok 104;Superata;;;;Vedi protocollo;node:test / TAP
+E105;Regressione;Trasversale;ambienti chiusi: quantità per m³ o m², mai inventata;Asserzioni superate;ok 105;Superata;;;;Vedi protocollo;node:test / TAP
+E106;Regressione;Trasversale;sementi: quantità per kg, tonnellata o numero di sementi;Asserzioni superate;ok 106;Superata;;;;Vedi protocollo;node:test / TAP
+E107;Regressione;Trasversale;migrazione tipi di utilizzo: enum, colonne su entrambe le tabelle, trigger e rettifica;Asserzioni superate;ok 107;Superata;;;;Vedi protocollo;node:test / TAP
+E108;Regressione;Trasversale;quantità minuscole non diventano 0;Asserzioni superate;ok 108;Superata;;;;Vedi protocollo;node:test / TAP
+E109;Regressione;Trasversale;superficie piccola, dosi minime e date italiane non vengono troncate;Asserzioni superate;ok 109;Superata;;;;Vedi protocollo;node:test / TAP
+E110;Regressione;Trasversale;avvio e completamento conservano i campi del planner, null li cancella esplicitamente;Asserzioni superate;ok 110;Superata;;;;Vedi protocollo;node:test / TAP
+E111;Regressione;Trasversale;i controlli del Quaderno riportano le verifiche di dose e data sulle stesse righe;Asserzioni superate;ok 111;Superata;;;;Vedi protocollo;node:test / TAP
+E112;Regressione;Trasversale;il provider cloud rilegge i dati QDCA dopo il salvataggio;Asserzioni superate;ok 112;Superata;;;;Vedi protocollo;node:test / TAP
+E113;Regressione;Trasversale;in cloud la rimozione non esegue mai DELETE se l’archiviazione fallisce;Asserzioni superate;ok 113;Superata;;;;Vedi protocollo;node:test / TAP
+E114;Regressione;Trasversale;Quattro calendari, un solo periodo per il giorno di passaggio;Asserzioni superate;ok 114;Superata;;;;Vedi protocollo;node:test / TAP
+E115;Regressione;Trasversale;Madri uniche, raccolta in altra annata civile, filari, bozze e futuro esclusi;Asserzioni superate;ok 115;Superata;;;;Vedi protocollo;node:test / TAP
+E116;Regressione;Trasversale;Cicli sovrapposti, parcelle condivise e m³;Asserzioni superate;ok 116;Superata;;;;Vedi protocollo;node:test / TAP
+E117;Regressione;Trasversale;Apporti distinti e titolo ignoto, nessun saldo inventato;Asserzioni superate;ok 117;Superata;;;;Vedi protocollo;node:test / TAP
+E118;Regressione;Trasversale;Pioggia efficace, riserva precedente e dato impossibile;Asserzioni superate;ok 118;Superata;;;;Vedi protocollo;node:test / TAP
+E119;Regressione;Trasversale;Intervallo oltre campagna, al limite, altra fila, annullamento;Asserzioni superate;ok 119;Superata;;;;Vedi protocollo;node:test / TAP
+E120;Regressione;Trasversale;La disponibilità richiede un coefficiente esplicito, non riporta il totale lordo;Asserzioni superate;ok 120;Superata;;;;Vedi protocollo;node:test / TAP
+E121;Regressione;Trasversale;Raccolta multiparcella del Quaderno, controllo limitato alla particella coincidente;Asserzioni superate;ok 121;Superata;;;;Vedi protocollo;node:test / TAP
+E122;Regressione;Trasversale;a stale planner tab cannot reopen or redate a registered phytosanitary treatment;Asserzioni superate;ok 122;Superata;;;;Vedi protocollo;node:test / TAP
+E123;Regressione;Trasversale;treatment accepts dose unit ml_per_liter;Asserzioni superate;ok 123;Superata;;;;Vedi protocollo;node:test / TAP
+E124;Regressione;Trasversale;treatment accepts dose unit g_per_liter;Asserzioni superate;ok 124;Superata;;;;Vedi protocollo;node:test / TAP
+E125;Regressione;Trasversale;treatment accepts dose unit g_per_sqm;Asserzioni superate;ok 125;Superata;;;;Vedi protocollo;node:test / TAP
+E126;Regressione;Trasversale;treatment accepts dose unit kg_per_ha;Asserzioni superate;ok 126;Superata;;;;Vedi protocollo;node:test / TAP
+E127;Regressione;Trasversale;treatment accepts dose unit l_per_ha;Asserzioni superate;ok 127;Superata;;;;Vedi protocollo;node:test / TAP
+E128;Regressione;Trasversale;treatment accepts dose unit ml/L;Asserzioni superate;ok 128;Superata;;;;Vedi protocollo;node:test / TAP
+E129;Regressione;Trasversale;treatment accepts dose unit g/L;Asserzioni superate;ok 129;Superata;;;;Vedi protocollo;node:test / TAP
+E130;Regressione;Trasversale;treatment accepts dose unit g/m²;Asserzioni superate;ok 130;Superata;;;;Vedi protocollo;node:test / TAP
+E131;Regressione;Trasversale;treatment accepts dose unit kg/ha;Asserzioni superate;ok 131;Superata;;;;Vedi protocollo;node:test / TAP
+E132;Regressione;Trasversale;treatment accepts dose unit L/ha;Asserzioni superate;ok 132;Superata;;;;Vedi protocollo;node:test / TAP
+E133;Regressione;Trasversale;treatment accepts dose unit ml;Asserzioni superate;ok 133;Superata;;;;Vedi protocollo;node:test / TAP
+E134;Regressione;Trasversale;treatment accepts dose unit g;Asserzioni superate;ok 134;Superata;;;;Vedi protocollo;node:test / TAP
+E135;Regressione;Trasversale;treatment accepts dose unit kg;Asserzioni superate;ok 135;Superata;;;;Vedi protocollo;node:test / TAP
+E136;Regressione;Trasversale;treatment accepts dose unit L;Asserzioni superate;ok 136;Superata;;;;Vedi protocollo;node:test / TAP
+E137;Regressione;Trasversale;treatment rejects unknown unit;Asserzioni superate;ok 137;Superata;;;;Vedi protocollo;node:test / TAP
+E138;Regressione;Trasversale;treatment keeps rate unit canonical;Asserzioni superate;ok 138;Superata;;;;Vedi protocollo;node:test / TAP
+E139;Regressione;Trasversale;crop from field row cultivar;Asserzioni superate;ok 139;Superata;;;;Vedi protocollo;node:test / TAP
+E140;Regressione;Trasversale;"explicit crop wins; unknown falls back to generic";Asserzioni superate;ok 140;Superata;;;;Vedi protocollo;node:test / TAP
+E141;Regressione;Trasversale;reason derived, overridable;Asserzioni superate;ok 141;Superata;;;;Vedi protocollo;node:test / TAP
+E142;Regressione;Trasversale;time, operator, authorization number, pest are persisted as fields;Asserzioni superate;ok 142;Superata;;;;Vedi protocollo;node:test / TAP
+E143;Regressione;Trasversale;il planner registra il giorno effettivo scelto anche se la data prevista è diversa;Asserzioni superate;ok 143;Superata;;;;Vedi protocollo;node:test / TAP
+E144;Regressione;Trasversale;una registrazione già esistente con data diversa impedisce di confermare la nuova data;Asserzioni superate;ok 144;Superata;;;;Vedi protocollo;node:test / TAP
+E145;Regressione;Trasversale;il link Nuova operazione apre solo il modulo fitosanitario dell’orto selezionato, senza precompilare giorno o categoria;Asserzioni superate;ok 145;Superata;;;;Vedi protocollo;node:test / TAP
+E146;Regressione;Trasversale;il registro conserva il metodo del planner per suolo, concia e applicazioni specialistiche;Asserzioni superate;ok 146;Superata;;;;Vedi protocollo;node:test / TAP
+E147;Regressione;Trasversale;le unità del Piano vengono trasmesse a un solo registro ed è rilevato un retry su unità diverse;Asserzioni superate;ok 147;Superata;;;;Vedi protocollo;node:test / TAP
+E148;Regressione;Trasversale;il registro verifica modalità, volume per ha e totale acqua su ogni conferma;Asserzioni superate;ok 148;Superata;;;;Vedi protocollo;node:test / TAP
+E149;Regressione;Trasversale;valida i dati acqua prima di scrivere e consente misure parziali;Asserzioni superate;ok 149;Superata;;;;Vedi protocollo;node:test / TAP
+E150;Regressione;Trasversale;un trattamento incompleto viene rifiutato prima della scrittura;Asserzioni superate;ok 150;Superata;;;;Vedi protocollo;node:test / TAP
+E151;Regressione;Trasversale;piano su due piante, prodotti distinti, miscela separata dall’acqua e replay;Asserzioni superate;ok 151;Superata;;;;Vedi protocollo;node:test / TAP
+E152;Regressione;Trasversale;il prodotto ministeriale arriva al registro senza una scheda aziendale;Asserzioni superate;ok 152;Superata;;;;Vedi protocollo;node:test / TAP

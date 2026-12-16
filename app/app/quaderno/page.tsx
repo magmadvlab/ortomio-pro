@@ -444,8 +444,9 @@ function Notebook() {
           <h2 className="font-semibold">Intervalli di carenza da verificare</h2>
           <p className="my-2 text-sm text-gray-600">Verifica coltura e intervallo in etichetta. Sono incluse anche le voci senza campo da confrontare.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
-          {warnings.map(({harvest,treatment,days,interval,unlocated})=><div className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceTable+harvest.sourceId+treatment.sourceId}>
-            <strong>{unlocated?'Da confrontare · identifica il campo della raccolta o del trattamento.':'Possibile sovrapposizione.'}</strong>
+          {warnings.map(({harvest,treatment,days,interval,unlocated,conflicting})=><div className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceTable+harvest.sourceId+treatment.sourceId}>
+            <strong>{conflicting?'Da confrontare · la stessa fila risulta in campi diversi. Verifica entrambe le registrazioni.'
+              :unlocated?'Da confrontare · verifica il campo e la fila della raccolta e del trattamento.':'Possibile sovrapposizione.'}</strong>
             <p>{harvest.crop} · {dateIt(harvest.date)} · {days} {days===1?'giorno':'giorni'} dal trattamento con {treatment.title} del {dateIt(treatment.date)}.
               {interval===null?' Intervallo da verificare in etichetta.':' Intervallo registrato di '+interval+(interval===1?' giorno.':' giorni.')}
               {unlocated?' La posizione comune non è accertata.':' Verifica coltura, ciclo e vincoli di successione.'}</p>

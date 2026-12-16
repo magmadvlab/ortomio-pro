@@ -387,7 +387,9 @@ Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato.
 
 ## Verificare un intervento su più campi
 
-In **Controlli**, apri **Intervalli di carenza da verificare**. Se manca un riferimento comune, **Da confrontare** invita a controllare la posizione. Con **Apri raccolta** puoi risalire alla voce. Per una raccolta del diario priva di campo, fila e zona, apri **Dati integrativi e storico**, scegli **Campo della raccolta** e indica la motivazione. Il collegamento resta nello storico. Se i campi coincidono e l’intervallo richiede un controllo compare **Possibile sovrapposizione**. I campi distinti escono da questo avviso.
+In **Controlli**, apri **Intervalli di carenza da verificare**. Se manca un riferimento comune, **Da confrontare** invita a controllare la posizione. Con **Apri raccolta** puoi risalire alla voce. Per una raccolta del diario priva di campo, fila e zona, apri **Dati integrativi e storico**, scegli **Campo della raccolta** e indica la motivazione. Il collegamento resta nello storico. Quando i riferimenti concordano e l’intervallo richiede un controllo compare **Possibile sovrapposizione**.
+
+Se la stessa fila compare in campi diversi, trovi **Da confrontare** sia nel riepilogo sia filtrando per ciascuno dei due campi. Se nello stesso campo risultano file diverse, verifica quale parte del campo è stata trattata. Usa **Apri raccolta** e **Apri trattamento** per confrontare le voci. L’avviso indica che la posizione comune è incerta.
 
 Per un trattamento su più campi inserisci le quote in metri quadrati nella stessa revisione. Nel confronto tecnico ogni campo mostra la propria superficie e lo storico del prodotto. La dose media riguarda il lavoro complessivo. Quando manca la quantità per campo, il confronto lascia i cumuli indeterminati. Dopo una rettifica ricontrolla le quote.
 

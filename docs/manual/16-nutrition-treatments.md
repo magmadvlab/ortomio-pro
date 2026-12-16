@@ -106,3 +106,5 @@ Se compare **Bozza non salvata**, mantieni aperta la pagina. Verifica lo spazio 
 ## Riconoscere un passaggio nel Quaderno
 
 Se più righe descrivono lo stesso lavoro, indica lo stesso **Codice intervento** nei dati integrativi e identifica le porzioni. Per due lavori distinti usa codici diversi, anche nello stesso giorno. Il confronto tecnico per campo e prodotto conta un solo passaggio per il lavoro comune. Le quantità dei lotti restano separate. Verifica le porzioni mancanti, ripetute o potenzialmente sovrapposte prima di interpretare i cumuli.
+
+Se nei controlli del Quaderno la stessa fila risulta in due campi diversi, apri la raccolta e il trattamento. Verifica dove è avvenuto ciascun lavoro prima di interpretare l’avviso sull’intervallo di carenza.

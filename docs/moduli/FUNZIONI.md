@@ -50,6 +50,8 @@ Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le mi
 
 **Carenza, passaggi e reflui** · Ripetere i casi R1–R4 del [collaudo](../reports/quaderno-audit-2026-12-16/RICOLLAUDO.md). Controllare harvestWarnings, treatmentWorkKey, technicalReview e notebookNitrateControl. In notebook_history verificare la revisione per movimento e l’appartenenza del campo della raccolta allo stesso orto.
 
+[Intervalli e filtri](../../services/campaignNotebookService.ts) confronta prima tutti i campi registrati. Una fila comune con campi discordanti richiede riscontro in entrambe le viste. [Prove sui filtri](../../__tests__/precision-hub/campaignSafeguards.test.ts).
+
 **Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
 
 - [Ricerca in piano e registro](../../services/notebookTreatmentSearch.ts) usa anche le sostanze e il lotto salvati. [Lettura per pagine](../../services/nutritionPages.ts) verifica conteggio e ID. [Controlli](../../services/notebookReview.ts) distingue i codici di lavoro, le conversioni e le attività da collegare.

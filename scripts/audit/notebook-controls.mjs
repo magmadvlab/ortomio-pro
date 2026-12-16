@@ -156,6 +156,33 @@ try{
      log.R1.push(await message())
      assert.match(log.R1.at(-1),field===p?/Possibile sovrapposizione/:/Nessuna sovrapposizione/)
    }
+   // Reproduce incompatible historical references in the read snapshot only.
+   const row=uid()
+   await page.route('**/rpc/notebook_snapshot',async route=>{
+     if(route.request().method()!=='POST')return route.continue()
+     const response=await route.fetch()
+     const json=await response.json()
+     const h=json.harvest_logs.find(entry=>entry.id===harvest[0].id)
+     Object.assign(h,{field_row_id:row,book_context:{origin:'recorded',parcel_id:other}})
+     Object.assign(json.treatment_register[0],{field_row_id:row,parcel_id:p,production_unit_ids:[],production_unit_labels:[]})
+     await route.fulfill({response,json})
+   })
+   await page.goto(controls)
+   const warning=page.getByText(/la stessa fila risulta in campi diversi/)
+   await warning.waitFor()
+   for(const field of [p,other]){
+     const filter=page.locator('[data-notebook-filters] label').filter({hasText:/^Appezzamento/}).locator('select')
+     await filter.selectOption(field)
+     await page.waitForURL(url=>url.searchParams.get('parcel')===field)
+     assert.equal(await filter.inputValue(),field)
+     await warning.waitFor()
+     const panel=warning.locator('..')
+     for(const name of ['Apri raccolta','Apri trattamento']){
+       assert.ok(await panel.getByRole('link',{name}).getAttribute('href'))
+     }
+   }
+   log.R1.push('Istantanea simulata · fila discordante visibile in entrambi i campi con i due collegamenti.')
+
   }
   assert.ok(log[risk]?.length && log[risk].every(Boolean))
   console.log(risk,log[risk])

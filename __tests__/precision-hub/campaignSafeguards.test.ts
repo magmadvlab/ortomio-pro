@@ -75,3 +75,40 @@ test('R4 · classificazione distinta per movimento e confronto sospeso in assenz
   logs[1].notebook_operation_id='unrelated'
   assert.equal(run().kgPerHa,null)
 })
+
+function historicalPair(parcel:string,row:string,patch:NotebookRow={}){
+  return buildEntries({
+    harvest_logs:[{id:'h',garden_id:'g',harvest_date:'2026-04-04',field_row_id:'f',
+      book_context:{origin:'recorded',parcel_id:'p'} as unknown as string}],
+    treatment_register:[{id:'t',garden_id:'g',treatment_date:'2026-04-02',pre_harvest_interval_days:6,
+      field_row_id:row,parcel_id:parcel,...patch}]
+  },true)
+}
+test('R1 · stessa fila e campi discordanti, avviso incerto in entrambi i filtri',()=>{
+  const pair=historicalPair('q','f')
+  for(const field of ['','p','q']){
+    const warnings=harvestWarnings(pair,2026,field)
+    assert.equal(warnings.length,1)
+    assert.equal(warnings[0].conflicting,true)
+    assert.equal(warnings[0].unlocated,true)
+    assert.equal(warnings[0].harvest.sourceId,'h')
+    assert.equal(warnings[0].treatment.sourceId,'t')
+  }
+  assert.deepEqual(harvestWarnings(pair,2026,'r'),[])
+})
+test('R1 · stessa particella con file diverse, nessuna attribuzione certa',()=>{
+  const [check]=harvestWarnings(historicalPair('p','other'),2026,'p')
+  assert.equal(check.unlocated,true)
+  assert.equal(check.conflicting,false)
+  assert.deepEqual(harvestWarnings(historicalPair('q','other'),2026),[])
+  assert.equal(harvestWarnings(historicalPair('p','f'),2026)[0].unlocated,false)
+})
+test('R1 · il filtro non crea conflitti multiparcella e rispetta rettifiche, orto e intervallo',()=>{
+  const pair=historicalPair('q','f',{production_unit_ids:['p','q']})
+  assert.equal(harvestWarnings(pair,2026,'p')[0].conflicting,false)
+  assert.deepEqual(harvestWarnings(pair,2026,'q'),[])
+  for(const patch of [{voided_at:period.to},{garden_id:'other'},{pre_harvest_interval_days:2},
+    {treatment_date:'2026-04-05'},{use_type:'sementi'}]){
+    assert.deepEqual(harvestWarnings(historicalPair('q','f',patch),2026),[])
+  }
+})

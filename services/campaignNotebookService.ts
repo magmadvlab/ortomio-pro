@@ -316,23 +316,32 @@ export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',pe
     (!r.details.use_type || r.details.use_type==='superfici') && preHarvestDays(r.details.pre_harvest_interval_days)!==0)
   const located=(e:NotebookEntry)=>!!(e.parcelId || e.productionUnits?.length)
   const relevant=(e:NotebookEntry)=>!parcelId || !located(e) || matchesNotebookParcel(e,parcelId)
-  return rows.filter(r=>r.kind==='Raccolta' && !r.details.voided_at && inCampaign(r.date,period) && relevant(r))
+  return rows.filter(r=>r.kind==='Raccolta' && !r.details.voided_at && inCampaign(r.date,period))
     .flatMap(harvest=>treatments.flatMap(treatment=>{
-      if(!relevant(treatment))return []
       const days=(Date.parse(harvest.date)-Date.parse(treatment.date))/86400000
       const interval=preHarvestDays(treatment.details.pre_harvest_interval_days)
       if(!Number.isFinite(days) || days<0 || (interval!==null && days>=interval))return []
       // A missing reference is not proof of either exposure or a different location.
       const h=harvest.details, t=treatment.details
       if(h.garden_id && t.garden_id && h.garden_id!==t.garden_id)return []
-      const common=!harvest.productionUnits?.length && !treatment.productionUnits?.length && h.field_row_id && t.field_row_id
-        ? h.field_row_id===t.field_row_id
-        : located(harvest) && located(treatment)
+      const sameRow=h.field_row_id && t.field_row_id ? h.field_row_id===t.field_row_id : null
+      // Compare all recorded parcels before applying the view filter. An
+      // intersection elsewhere must not turn into a conflict in this view.
+      const shared=located(harvest) && located(treatment)
         ? (harvest.productionUnits?.length ? harvest.productionUnits : [{id:harvest.parcelId}])
-            .some(unit=>(!parcelId || parcelId===unit.id) && matchesNotebookParcel(treatment,unit.id))
-        : h.field_row_id && t.field_row_id ? h.field_row_id===t.field_row_id
-        : h.zone_id && t.zone_id ? h.zone_id===t.zone_id : null
-      if(common===false)return []
-      return [{harvest,treatment,days,interval,unlocated:common===null}]
+            .some(unit=>matchesNotebookParcel(treatment,unit.id))
+        : null
+      const conflicting=shared===false && sameRow===true
+      if(conflicting){
+        if(parcelId && !relevant(harvest) && !relevant(treatment))return []
+      }else{
+        if(!relevant(harvest) || !relevant(treatment))return []
+        if(shared===false)return []
+        if(shared===null && (sameRow===false ||
+          (sameRow===null && h.zone_id && t.zone_id && h.zone_id!==t.zone_id)))return []
+      }
+      const unlocated=conflicting || sameRow===false ||
+        (shared===null && sameRow===null && !(h.zone_id && t.zone_id))
+      return [{harvest,treatment,days,interval,unlocated,conflicting}]
     }))
 }

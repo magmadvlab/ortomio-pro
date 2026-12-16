@@ -34,6 +34,7 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 04.9 · 04.R | 16 dicembre 2026 · Chrome e Supabase locali · base 16087a6b | R1. Stessa fila con campi diversi visibile in entrambi i filtri. 342/342 e 7 prove specifiche superate. | [Verifica finale](../reports/quaderno-audit-2026-12-16/VERIFICA-FINALE.md) · Istantanea discordante simulata in Chrome. |
 | 04.9 · 04.R | 16 dicembre 2026 · R1–R4 su 2603bbf3 · Chrome e Supabase locali | Carenza, passaggi, quote e reflui verificati. 342 prove superate. Resta la validazione fuori dal laboratorio. | [Ricollaudo](../reports/quaderno-audit-2026-12-16/RICOLLAUDO.md) |
 | 04.9 · 04.R | 16 dicembre 2026 · 2603bbf3 · Chrome e Supabase locali | R1–R4 riprodotti nei controlli. Campagne e simulazioni su dati sintetici. Restano aperti carenza, quote, passaggi e reflui. | [Audit di sei aziende](../reports/quaderno-audit-2026-12-16/README.md) |
 | 04.6–04.12 | 16 dicembre 2026 · Chrome e Supabase locali · revisione su 07dd3dd9 | T11a parziale. Quota esaurita, versione precedente conservata, ripresa e una sola registrazione su due profili isolati. | [Prove residue](../reports/QUADERNO_RESIDUI_2026-12-16.md) · Mancano due dispositivi fisici. |
