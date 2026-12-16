@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { detailOf, totalApplied } from '@/services/notebookChecks'
-import type { NotebookEntry } from '@/services/campaignNotebookService'
+import type { NotebookEntry, NotebookData } from '@/services/campaignNotebookService'
 import type { ElaborationEntry } from '@/services/notebookOperationEntries'
 import { isSpecialOperation } from '@/services/notebookReview'
 import { control, primary } from './FarmProfileForm'
@@ -14,9 +14,20 @@ type Field=[string,string,('number'|'date'|string[])?]
 const actors:Field[]=[['executor','Esecutore'],['compiler','Compilatore'],['client','Committente'],['signing','Riferimento alla scheda o firma']]
 const totals:Field[]=[['declaredTotal','Totale dichiarato','number'],['totalUnit','Unità del totale',['kg','L']]]
 function fieldsFor(e:NotebookEntry):Field[]{
-  if(e.kind==='Concimazione') return [
+  if(e.kind==='Concimazione'){
+    const reviews:Field[]=[]
+    for(const {movementId:id,name} of e.fertilization?.products??[{movementId:e.sourceId,name:e.title}]){
+      const label=name+' · '+id.slice(0,8)
+      reviews.push(['nClass_'+id,'Controllo reflui · '+label,['Refluo','Escluso','Da classificare']],
+        ['nOrigin_'+id,'Origine del materiale · '+label],['nSource_'+id,'Fonte della verifica · '+label],
+        ['nDate_'+id,'Data della verifica · '+label,'date'])
+    }
+    return [
     ['fertilizerKind','Tipo di concime'],['phosphorus','Titolo di fosforo (%)','number'],['basis','Base dichiarata',['P','P2O5']],
-    ['nitrogen','Azoto (%)','number'],['potassium','Potassio (%)','number'],...totals,...actors]
+    ['nitrogen','Azoto (%)','number'],['potassium','Potassio (%)','number'],...reviews,...totals,...actors]
+  }
+  if(e.kind==='Raccolta' && e.sourceTable==='harvest_logs' && !e.details.field_row_id && !e.details.zone_id &&
+    (!e.parcelId || detailOf(e.details).harvestParcel))return [['harvestParcel','Campo della raccolta'],...actors]
   if(e.kind==='Irrigazione') return [
     ['waterArea','Superficie irrigata (m²)','number'],['waterSource','Fonte idrica'],['permit','Concessione ed ente'],
     ['permitExpiry','Scadenza concessione','date'],['fertilizerId','ID concimazione collegata'],...actors]
@@ -42,7 +53,7 @@ function fieldsFor(e:NotebookEntry):Field[]{
 }
 
 type Version={seq:number;recorded_at:string;reason:string|null;operation:string;payload:Record<string,unknown>}
-export function NotebookEvidence({entry:e,operations,readOnly,refresh}:{entry:NotebookEntry;operations:ElaborationEntry[];readOnly:boolean;refresh:()=>void}) {
+export function NotebookEvidence({farmParcels,entry:e,operations,readOnly,refresh}:{farmParcels?:NotebookData['farm_parcels'];entry:NotebookEntry;operations:ElaborationEntry[];readOnly:boolean;refresh:()=>void}) {
   const [role,setRole]=useState(detailOf(e.details).recordRole??'')
   const [versions,setVersions]=useState<Version[]>([])
   const [message,setMessage]=useState('')
@@ -74,6 +85,7 @@ export function NotebookEvidence({entry:e,operations,readOnly,refresh}:{entry:No
       <p className="my-2 break-all text-xs">ID operazione · {e.sourceId}</p>
       {e.kind==='Trattamento' && <p className="mb-3 text-gray-700">Usa lo stesso codice solo per i prodotti di un unico intervento nello stesso giorno e orto. Sono ammessi lettere senza accenti, numeri, punti, trattini, barra e tratto basso, fino a 60 caratteri. Per un terzista allega il modulo o la controfirma per ogni intervento. Verifica le deleghe e la firma di fine anno ove richieste. Il riferimento non sostituisce il documento.</p>}
       {fields.some(([name])=>name.startsWith('sqm_')) && <p className="mb-3">Per attribuire il codice intervento indica le quote di tutti i campi. La somma deve essere di {String(e.details.area_treated)} m².</p>}
+      {e.kind==='Concimazione' && <p className="mb-3">Per ogni movimento indica se rientra tra i reflui. Per registrare la verifica compila anche origine, fonte e data. Se la quota di una miscela è incerta, scegli «Da classificare». Il nome del prodotto da solo non conferma la categoria.</p>}
       {roleReminders({...details,recordRole:role}).map(text=><p key={text} className="mb-2 text-amber-900">{text}</p>)}
       <form onSubmit={async event=>{
         event.preventDefault()
@@ -90,13 +102,17 @@ export function NotebookEvidence({entry:e,operations,readOnly,refresh}:{entry:No
           if(!db)throw new Error()
           const {error}=await db.rpc('save_notebook_detail',{p_garden:garden,p_table:e.sourceTable,p_id:e.sourceId,
             p_expected:e.details.book_version??0,p_request:attempt.current.id,p_reason:reason,p_detail:detail})
-          if(error){setMessage(error.message.includes('work_area_')?'Verifica le quote di tutti i campi, la somma e le superfici già attribuite allo stesso prodotto e intervento.':error.message.includes('revision_conflict')?'La registrazione è cambiata. Ricarica prima di modificare.':'Controlla date, valori e collegamenti. Per la consegna specifica committente, data, versione e ricevuta. Salvataggio non confermato.');return}
+          if(error){setMessage(error.message.includes('invalid_nitrate_review')?'Verifica categoria, origine, fonte e data per ogni movimento. La verifica deve essere compresa tra la concimazione e oggi.':error.message.includes('work_area_')?'Verifica le quote di tutti i campi, la somma e le superfici già attribuite allo stesso prodotto e intervento.':error.message.includes('revision_conflict')?'La registrazione è cambiata. Ricarica prima di modificare.':'Controlla date, valori e collegamenti. Per la consegna specifica committente, data, versione e ricevuta. Salvataggio non confermato.');return}
           refresh()
         }catch{setMessage('Connessione assente. Riprova con gli stessi dati.')}finally{setBusy(false)}
       }}>
         <fieldset disabled={readOnly||busy} className="grid gap-3 sm:grid-cols-2">
           {fields.map(([name,label,type])=><label key={name}>{label}
-            {name==='operationRef'?<select className={control} name={name} defaultValue={details[name]??''}>
+            {name==='harvestParcel'?<select className={control} name={name} defaultValue={details[name]??''}>
+              <option value="">Campo da identificare</option>
+              {farmParcels?.map(p=><option key={String(p.id)} value={String(p.id)}>{String(p.name)} · {String(p.id).slice(0,8)}</option>)}
+              {details[name]&&!farmParcels?.some(p=>p.id===details[name])&&<option value={details[name]}>{details[name]}</option>}
+            </select>:name==='operationRef'?<select className={control} name={name} defaultValue={details[name]??''}>
               <option value="">{candidates.length?'Nessun collegamento':'Nessuna operazione compatibile'}</option>
               {details[name]&&!candidates.some(op=>op.sourceId===details[name])&&
                 <option value={details[name]}>Da verificare · {details[name]}</option>}

@@ -90,3 +90,9 @@ Per SRA01 indica la **Parcella dichiarativa** nell’unità produttiva e verific
 ## Esportazioni del Quaderno per delega
 
 Nel Quaderno verifica orti autorizzati, periodo e validità della delega. Per una richiesta cumulativa occorre accesso a ciascun orto. In caso di revoca aggiorna la selezione. L’archivio contiene dati strutturati e riferimenti alle prove disponibili. I documenti originali rimangono riservati al titolare. Conserva la ricevuta dell’eventuale consegna separatamente.
+
+## Interpretare i controlli del Quaderno
+
+Nel Quaderno di campagna completo, JSON, CSV e PDF riportano i motivi di sospensione del confronto sui reflui per i movimenti incerti. Le revisioni riportano la classificazione, la fonte, l’origine e la data. Il totale dei nutrienti di tutti i prodotti e il bilancio dei soli reflui hanno perimetri diversi.
+
+Un intervento che riguarda più campi rimane una sola voce. Verifica le quote nei dettagli delle superfici della versione 2 e attivane la stampa. Nel CSV del confronto tecnico le osservazioni distinguono lo storico dei singoli campi.

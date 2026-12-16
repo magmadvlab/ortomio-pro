@@ -13,6 +13,7 @@ import { computeSeedAmounts, computeStructureAmounts, computeTreatmentAmounts, r
 import { exportUnitLabel, loadOperationRecords, operationEntries } from './notebookOperationEntries'
 export { exportUnitLabel } from './notebookOperationEntries'
 import { notebookNutrientReport, nutrientMasses } from './notebookNutrients'
+import { fertilizerMovements, slurryNitrogen } from './notebookNitrateControl'
 import { notebookAreaReport } from './notebookAreaReport'
 import { registerSections } from './notebookRegisterReport'
 import { treatmentWaterModes } from './treatmentWater'
@@ -29,7 +30,7 @@ const rowSchema = z.strictObject({
   activeIngredient:nullableText, lot:nullableText, targetPest:nullableText, dose:amount, doseUnit:nullableText,
   waterApplicationMode:z.enum(Object.keys(treatmentWaterModes) as (keyof typeof treatmentWaterModes)[]).nullable().optional(),
   appliedNitrogenKg:amount.optional(),appliedPhosphorusKg:amount.optional(),appliedPotassiumKg:amount.optional(),
-  slurryNote:nullableText.optional(),fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
+  nitrateReview:z.string().optional(),slurryNote:nullableText.optional(),fertilizerProducts:nullableText.optional(), declaredWaterVolume:nullableText.optional(), declaredTotalWater:nullableText.optional(),
   waterVolumeHlPerHa:amount.optional(), totalWaterHl:amount.optional(),
   partialAreaDetails:z.string().optional(), wholeParcel:z.boolean().optional(), areaSqm:amount, mixtureLiters:amount, method:nullableText, intervalDays:amount, operator:nullableText,
   license:nullableText, licenseExpiry:nullableText, equipment:nullableText, serial:nullableText,
@@ -146,7 +147,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     if(result.error) throw new Error('export_source_unavailable:farm_profiles')
     for(const f of result.data??[]) farms.set(f.id,f)
   }
-  const movements=new Map((data.fertilizer_application_logs??[]).map(({notebook_details,...row})=>[String(row.id),row]))
+  const movements=fertilizerMovements(data.fertilizer_application_logs)
   const entries=[...buildEntries(data,period.includeVoided),...(!phyto&&!period.sharedIds?operationEntries(data):[])]
   const rows=entries.sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId)).filter(e=>
     (!period.from || e.date>=period.from) && (!period.to || e.date<=period.to)
@@ -181,6 +182,9 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       equipment:fertilization.equipment.map(p => p.name).join(', ') || null,
       declaredWaterVolume:fertilization.waterVolume, declaredTotalWater:fertilization.totalWater,
     } : undefined
+    const nitrate=kind==='Concimazione' && !period.sharedIds && !d.voided_at
+      ? slurryNitrogen({sourceId,title,details:d,fertilization},movements) : null
+    const reviewNotes=nitrate?.issues.length ? ['Reflui · confronto sospeso',...nitrate.issues] : []
     const partial=partialAreaText(sourceTable==='notebook_operation_records'?d:detail)
     const base=rowSchema.parse({
       ...(!period.sharedIds && partial ? {partialAreaDetails:partial} : {}),
@@ -193,12 +197,13 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
       operator:d.operator_name??null,license:d.license_number??null,licenseExpiry:d.license_expiry??null,
       equipment:d.equipment_name??d.equipment_type??null,serial:d.equipment_serial??null,quantity:d.quantity??d.liters_applied??null,
       unit:d.unit??(d.liters_applied!=null?'L':null),durationMinutes:d.duration_minutes??null,variety:d.variety??null,plants:d.plants_count??null,
-      reason:d.reason??null,notes:d.notes??null,warnings:warnings.join(' · '),revision:d.revision_no??null,
+      reason:d.reason??null,notes:d.notes??null,warnings:[...warnings,...reviewNotes].join(' · '),revision:d.revision_no??null,
       voidedAt:d.voided_at??null,voidReason:d.void_reason??null,
       ...(sourceTable==='notebook_operation_records'?{operationDetails:d.operationDetails,operationWaterDetails:d.operationWaterDetails}:{}),
       ...(d.wholeParcel===true || fertilization?.wholeParcel===true || (sourceTable==='treatment_register' && typeof d.registered_parcel_sqm==='number' && d.registered_parcel_sqm===d.area_treated) ? {wholeParcel:true}:{}),
       ...qdcaColumns(sourceTable,date,d),
       ...fertilizerExport,
+      ...(nitrate?.reviews.length ? {nitrateReview:nitrate.reviews.join(' · ')} : {}),
       ...(kind==='Concimazione' ? nutrientMasses(fertilization ? fertilization.products.map(p=>{
         const row=movements.get(p.movementId)
         return row?.notebook_operation_id===sourceId ? row : undefined
@@ -231,7 +236,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
 }
 
 const columns:Record<string,string>={
-  partialAreaDetails:'Dettaglio superfici',operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
+  nitrateReview:'Verifica reflui',partialAreaDetails:'Dettaglio superfici',operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
   situation:'Situazione',timeApplicability:'Pertinenza ora',stageApplicability:'Pertinenza BBCH',contextReason:'Fonte per ora e stadio',
   revisedAt:'Ultima revisione',workCode:'Codice intervento',operationRef:'Operazione collegata',recordRole:'Compilazione',stockReview:'Controllo giacenza',cycleIds:'Cicli',
   historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',

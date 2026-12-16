@@ -6,28 +6,65 @@ import {nutrientMasses} from './notebookNutrients'
 type Pass = {
   sourceTable:string; sourceId:string; date:string; kind:string
   parcelId:string; areaSqm:number|null; wholeParcel:boolean
-  kg:number; hasKnown:boolean; incomplete:boolean; issues:string[]
+  kg:number; hasKnown:boolean; incomplete:boolean; issues:string[]; reviews:string[]
 }
 type Plot = {name:string; passes:Pass[]}
 
+export function fertilizerMovements(logs:NotebookData['fertilizer_application_logs']=[]){
+  const movements=new Map<string,NotebookRow>()
+  for(const log of logs){
+    const {notebook_details:snapshot,...row}=log
+    // The operation snapshot describes all products. Each row has its own mass and grade.
+    if(snapshot && !row.notebook_operation_id)continue
+    movements.set(String(row.id),row)
+  }
+  return movements
+}
+
 const manureTypes=new Set(['manure','letame','liquame','refluo liquido','refluo zootecnico'])
-function slurryNitrogen(entry:NotebookEntry,movements:Map<string,NotebookRow>) {
+const possibleManure=/letam|liquam|reflu|effluent|pollin|digestat|deiezion|stallatic|zootecnic|manure|slurry|miscela/i
+
+export function slurryNitrogen(entry:Pick<NotebookEntry,'sourceId'|'title'|'details'|'fertilization'>,movements:Map<string,NotebookRow>) {
   let kg=0, hasKnown=false, counted=false
-  const issues:string[]=[]
+  const issues:string[]=[], reviews:string[]=[]
   const products=entry.fertilization?.products
-  for (const product of products??[undefined]) {
+  const detail=detailOf(entry.details)
+  for(const product of products??[undefined]){
+    const id=product?.movementId??entry.sourceId
+    const name=product?.name??entry.title
     const analysis=product?.slurryDryAnalysis
-    const raw=product ? movements.get(product.movementId) : entry.details
-    if(!analysis){
-      const recorded=products && products.length===1 ? entry.details : raw
-      if(!recorded || (!product?.liquidSlurry && !manureTypes.has(detailOf(recorded).fertilizerKind?.trim().toLowerCase()??'')))continue
-      counted=true
+    const raw=movements.get(id)
+    const recorded=!products || products.length===1 ? entry.details :
+      raw?.notebook_operation_id===entry.sourceId ? raw : undefined
+    if(recorded?.voided_at)continue
+    const label=name+' ['+id+']'
+    const status=detail['nClass_'+id]
+    const origin=detail['nOrigin_'+id], source=detail['nSource_'+id], date=detail['nDate_'+id]
+    const reviewed=status && origin && source && date && !entry.details.book_recheck
+    if(reviewed)reviews.push([label,status,origin,source,date].join(' · '))
+    if(reviewed && status==='Escluso')continue
+    const kind=recorded ? detailOf(recorded).fertilizerKind?.trim().toLowerCase() : ''
+    const explicit=!!(product?.liquidSlurry || analysis || recorded?.fertilizer_type==='manure')
+    const legacy=manureTypes.has(kind??'')
+    const candidate=legacy || (products && (!kind || kind==='organic')) || possibleManure.test(name+' '+kind) ||
+      (kind && !['organic','mineral','minerale','chemical','synthetic','inorganic'].includes(kind))
+    if(!status && !explicit && !candidate && recorded)continue
+    counted=true
+    // Exact historic categories remain usable. A longer label or product
+    // name never promotes an unknown category into a confirmed one.
+    const pending=status ? !reviewed || status!=='Refluo' : !explicit && (!legacy || !!products)
+    if(pending){
+      issues.push(label+' · Classificazione da confermare'+(kind?' ('+kind+')':''))
+      // An exact historic label supports a provisional mass only.
+      if(!legacy || status)continue
+    }
+    if(!status && legacy && !explicit)reviews.push(label+' · Categoria storica · '+kind)
+    if(!analysis || !product){
       const mass=nutrientMasses([recorded],entry.details.area_applied).appliedNitrogenKg
-      if(mass===null)issues.push((product?.name??entry.title)+' · Massa o titolo N mancante')
+      if(mass===null)issues.push(label+' · Massa o titolo N mancante')
       else {kg+=mass;hasKnown=true}
       continue
     }
-    counted=true
     const n=nutrientMasses([{dosage:product.quantity,dosage_unit:product.unit}],entry.details.area_applied,[analysis]).appliedNitrogenKg
     if(n!==null){kg+=n;hasKnown=true;continue}
     const missing=[
@@ -35,20 +72,20 @@ function slurryNitrogen(entry:NotebookEntry,movements:Map<string,NotebookRow>) {
       analysis.dryPercent==null?'sostanza secca':'',
       (product.unit==='L'||product.unit==='ml') && analysis.densityKgL==null?'densità':'',
     ].filter(Boolean)
-    issues.push(product.name+' · Dati mancanti: '+missing.join(', '))
+    issues.push(label+' · Dati mancanti: '+missing.join(', '))
   }
-  return counted?{kg,hasKnown,issues}:null
+  return {counted,kg,hasKnown,issues,reviews}
 }
 
 export function notebookNitrateControl(entries:NotebookEntry[], selectedParcel='', logs:NotebookData['fertilizer_application_logs']=[]) {
-  const movements=new Map(logs.map(({notebook_details,...row})=>[String(row.id),row]))
+  const movements=fertilizerMovements(logs)
   const plots=new Map<string,Plot>()
   const seen=new Set<string>()
   for(const entry of entries){
     if(entry.kind!=='Concimazione'||entry.details.voided_at||seen.has(entry.sourceId))continue
     seen.add(entry.sourceId)
     const result=slurryNitrogen(entry,movements)
-    if(!result)continue
+    if(!result.counted)continue
     const units=entry.productionUnits?.length ? entry.productionUnits : [{id:entry.parcelId,name:entry.parcel||'Appezzamento da identificare'}]
     const allocated=units.length===1 && !!units[0].id
     for(const unit of units){
@@ -61,7 +98,7 @@ export function notebookNitrateControl(entries:NotebookEntry[], selectedParcel='
       group.passes.push({sourceTable:entry.sourceTable,sourceId:entry.sourceId,date:entry.date,kind:entry.kind,parcelId:unit.id,
         areaSqm:allocated && typeof area==='number' && area>0 ? area : null,
         wholeParcel:entry.fertilization?.wholeParcel===true || entry.details.wholeParcel===true,
-        kg:allocated?result.kg:0,hasKnown:allocated && result.hasKnown,incomplete:!allocated||result.issues.length>0,issues})
+        kg:allocated?result.kg:0,hasKnown:allocated && result.hasKnown,incomplete:issues.length>0,issues,reviews:result.reviews})
       plots.set(unit.id,group)
     }
   }

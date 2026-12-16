@@ -48,6 +48,8 @@ Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le mi
 
 ## [04 Nutrizione e trattamenti](04-nutrition.md)
 
+**Carenza, passaggi e reflui** · Ripetere i casi R1–R4 del [collaudo](../reports/quaderno-audit-2026-12-16/RICOLLAUDO.md). Controllare harvestWarnings, treatmentWorkKey, technicalReview e notebookNitrateControl. In notebook_history verificare la revisione per movimento e l’appartenenza del campo della raccolta allo stesso orto.
+
 **Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
 
 - [Ricerca in piano e registro](../../services/notebookTreatmentSearch.ts) usa anche le sostanze e il lotto salvati. [Lettura per pagine](../../services/nutritionPages.ts) verifica conteggio e ID. [Controlli](../../services/notebookReview.ts) distingue i codici di lavoro, le conversioni e le attività da collegare.
@@ -68,6 +70,8 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 <a id="m05"></a>
 
 ## [05 Export](05-export.md)
+
+**Riscontro del Quaderno** · In notebookExport.server.ts confrontare warnings e nitrateReview nei tre formati. Verificare partialAreaDetails sulla singola riga del trattamento e il riferimento a ogni campo nel confronto tecnico.
 
 **File e registri regionali** · [Pagina /app/export](../../app/app/export/page.tsx)
 

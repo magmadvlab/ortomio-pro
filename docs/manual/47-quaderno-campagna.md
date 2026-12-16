@@ -382,3 +382,15 @@ Per l’ossicloruro di rame controlla il cumulato sulla stessa superficie e la c
 ## Validità dell’adesione e righe coincidenti
 
 Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato. L’app esclude dal confronto le operazioni precedenti alla prova di adesione e ne indica il numero. Rifiuta date inserite fuori copertura. Più interventi nella stessa sezione nello stesso giorno o più unità nello stesso intervento richiedono riscontro manuale.
+
+## Verificare un intervento su più campi
+
+In **Controlli**, apri **Intervalli di carenza da verificare**. Se manca un riferimento comune, **Da confrontare** invita a controllare la posizione. Con **Apri raccolta** puoi risalire alla voce. Per una raccolta del diario priva di campo, fila e zona, apri **Dati integrativi e storico**, scegli **Campo della raccolta** e indica la motivazione. Il collegamento resta nello storico. Se i campi coincidono e l’intervallo richiede un controllo compare **Possibile sovrapposizione**. I campi distinti escono da questo avviso.
+
+Per un trattamento su più campi inserisci le quote in metri quadrati nella stessa revisione. Nel confronto tecnico ogni campo mostra la propria superficie e lo storico del prodotto. La dose media riguarda il lavoro complessivo. Quando manca la quantità per campo, il confronto lascia i cumuli indeterminati. Dopo una rettifica ricontrolla le quote.
+
+## Confermare i movimenti nel controllo nitrati
+
+Apri la concimazione in **Operazioni** e scegli **Dati integrativi e storico**. Accanto a ciascun movimento scegli **Refluo**, **Escluso** oppure **Da classificare**. Indica origine, fonte, data della verifica e motivo della modifica. Registra la conferma solo se supportata dai documenti. Se un materiale misto è ancora da classificare, mantieni aperta la verifica.
+
+Il prospetto distingue i movimenti da confermare e i dati mancanti. Una dicitura storica esatta può contribuire al subtotale provvisorio. Per i movimenti che richiedono conferma il confronto per ettaro resta sospeso. Il dato per appezzamento non attesta il rispetto di un limite medio aziendale.

@@ -27,6 +27,8 @@ Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 05.3 · 05.R | 16 dicembre 2026 · R1–R4 su 2603bbf3 · Chrome e Supabase locali | Quote presenti una volta nel PDF con dettaglio attivo, CSV e JSON. Verificati avvisi sui reflui e schemi v1 e v2. | [Ricollaudo](../reports/quaderno-audit-2026-12-16/RICOLLAUDO.md) |
+| 05.3 · 05.R | 16 dicembre 2026 · 2603bbf3 · Chrome e Supabase locali | Sei confronti JSON, CSV, PDF e diniego a un secondo account. Le quote esportate non sono riconosciute dal confronto tecnico R3. | [Audit di sei aziende](../reports/quaderno-audit-2026-12-16/README.md) |
 | 05.3–05.4 | 16 dicembre 2026 · Chrome e Supabase locali · revisione su 07dd3dd9 | T12b e T14d parziali. Due link successivi, revoca, ZIP e originali integri, riesame obbligatorio per chiusura account. | [Prove residue](../reports/QUADERNO_RESIDUI_2026-12-16.md) · Conferma esterna e politica di conservazione da verificare. |
 | 05.3–05.4 | 16 dicembre 2026 · Chrome e Supabase locali · v3 su de804b24 | Verifica su due orti, delega revocata, identità aziendale, indice delle analisi e ripristino. | [Esiti e limiti](../reports/QUADERNO_V3_2026-12-16.md) |
 | 05.3 | 16 dicembre 2026 · due build locali · 5e9d3c94 | JSON v2 prima e dopo ripristino con 8 righe nel Quaderno e 2 nel registro dell’orto di prova, 4 nel registro scorte separato. PDF e CSV riaperti, verificati 0,006 L, operatori e riferimenti ai campi. | Aperto il controllo della concimazione senza azienda e CUAA. La dicitura Firma presenta un riferimento dichiarato. |
