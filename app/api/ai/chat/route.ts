@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyTier, getSupabaseClient } from '@/lib/auth.server'
+import { isChatProvider } from '@/lib/ai/personalProviders'
+import { ProviderError, chatCompletion } from '@/services/chatCompletion.server'
+import { accountProvider } from '@/services/apiConfiguration.server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { getCreditCost } from '@/lib/credits'
 import { buildAIAssistantGroundingContext } from '@/services/aiGroundingService'
 import { consumeAICredits, isInsufficientAICreditsError } from '@/lib/ai-credits.server'
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 
 type GlobalAIChatContextType =
   | 'garden-context'
@@ -146,7 +148,7 @@ export async function POST(request: NextRequest) {
     }
     
     const { user, profile } = result
-    const { message, context } = await request.json()
+    const { message, context, provider = 'ai_gemini' } = await request.json()
     
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
@@ -175,11 +177,22 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    // Call Gemini API
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' })
-    const response = await model.generateContent(buildGlobalChatPrompt(message, boundedContext))
-    const reply = response.response.text()
-    
+    if (!isChatProvider(provider)) {
+      return NextResponse.json({error: 'invalid_provider'}, {status: 400})
+    }
+    const personal = await accountProvider(getSupabaseClient(), user.id, provider)
+    if (!personal) {
+      return NextResponse.json({
+        error: 'personal_key_required',
+        message: 'Configura la chiave del provider scelto in Impostazioni → AI e chiavi API.',
+      }, { status: 422 })
+    }
+    const prompt = buildGlobalChatPrompt(message, boundedContext)
+    const reply = provider !== 'ai_gemini'
+      ? await chatCompletion(provider, personal.key, personal.model, [{role: 'user', parts: [{text: prompt}]}])
+      : (await new GoogleGenerativeAI(personal.key).getGenerativeModel({model: personal.model})
+        .generateContent(prompt)).response.text()
+
     const supabase = getSupabaseClient()
     const remaining = await consumeAICredits(supabase, {
       userId: user.id,
@@ -196,7 +209,7 @@ export async function POST(request: NextRequest) {
       grounding,
     })
   } catch (error: unknown) {
-    console.error('Chat error:', error)
+    if (error instanceof ProviderError) return NextResponse.json({error: 'provider_error', message: error.message}, {status: 502})
     if (isInsufficientAICreditsError(error)) {
       return NextResponse.json(
         { error: 'insufficient_credits', message: 'Credits insufficienti' },

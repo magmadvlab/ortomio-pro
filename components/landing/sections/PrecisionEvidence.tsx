@@ -1,16 +1,17 @@
 'use client'
 
 import { motion, Reveal, staggerParent, staggerItem } from '../motion'
+import { landingContent } from '../content'
 import SectionHeader from '../SectionHeader'
 
 const PREDICTION_PROOFS = [
   [
-    'Scienza riproducibile e verificabile',
-    'Nessuna sensazione: ogni stima si basa su regole agronomiche precise e modelli aggiornati. Puoi sempre risalire ai criteri che l’hanno generata e verificarne la scadenza.',
+    'Modello e validità',
+    'Anche con modelli aggiornati, controlla la scadenza della stima e la disponibilità di misure recenti.',
   ],
   [
     'Origine del dato sempre dichiarata',
-    'Che si tratti di un valore misurato sul campo, stimato o misto, la qualità della fonte viaggia sempre insieme al risultato. Sai esattamente quanta certezza c’è dietro ogni numero.',
+    'Verifica se il dato è misurato sul campo, stimato o misto.',
   ],
   [
     'Dati mancanti subito in evidenza',
@@ -25,13 +26,12 @@ export default function PrecisionEvidence() {
         <SectionHeader index="04" label="predictions" />
         <Reveal className="max-w-3xl">
           <h2 className="font-display text-4xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
-            Previsioni trasparenti e tracciabili. Zero stime al buio.
+            Quanto puoi fidarti di una previsione?
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-gray-700">
-            Ogni previsione di OrtoMio ha un’origine chiara: sai sempre quale modello è stato
-            usato, quali dati lo supportano e fino a quando è valida. Se le informazioni non
-            bastano, il sistema non tira a indovinare: ti mostra subito cosa manca.
+            Una lettura di stamattina e una stima di ieri hanno un peso diverso. OrtoMio ti aiuta a distinguerle prima che tu cambi programma.
           </p>
+          <p className="mt-4 text-sm text-gray-700">Le previsioni sono sperimentali. {landingContent.sources}</p>
         </Reveal>
 
         <motion.div

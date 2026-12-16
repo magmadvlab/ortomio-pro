@@ -11,6 +11,8 @@ const map = read('FUNZIONI.md')
 const master = read('README.md')
 const lines = ['| Modulo | Attività concluse | Prima verifica aperta |', '|---|---:|---|']
 let closed = 0
+let cases = 0
+let passed = 0
 for (const [index, file] of plans.entries()) {
   const spec = read(file)
   const number = String(index + 1).padStart(2, '0')
@@ -24,6 +26,10 @@ for (const [index, file] of plans.entries()) {
   const tasks = [...spec.matchAll(/^- \[([ x])\] (\d\d\.\w+) (.+)$/gm)]
   assert.ok(tasks.length >= 3 && tasks.at(-2)[2] === number+'.V' && tasks.at(-1)[2] === number+'.R', file)
   assert.equal(new Set(tasks.map(task => task[2])).size, tasks.length, file)
+  // The final preview and release checks are separate from numbered functional cases.
+  const functional = tasks.filter(task => /^\d{2}\.\d+$/.test(task[2]))
+  cases += functional.length
+  passed += functional.filter(task => task[1] === 'x').length
   const remaining = tasks.filter(task => task[1] === ' ')
   for (const [,status,key,text] of tasks) {
     assert.ok(key.startsWith(number + '.'), file)
@@ -43,7 +49,7 @@ for (const file of [...plans, 'FUNZIONI.md', 'README.md']) {
 }
 const block = /<!-- progress -->[\s\S]*?<!-- end -->/
 assert.ok(block.test(master))
-const summary = 'Moduli con collaudo finale completato **'+closed+'/'+plans.length+'**'
+const summary = `Casi funzionali documentati come superati **${passed}/${cases}** · Casi funzionali aperti **${cases - passed}** · Moduli con collaudo finale completato **${closed}/${plans.length}**`
 const next = master.replace(block, ['<!-- progress -->',summary,'',...lines,'<!-- end -->'].join('\n'))
 if (process.argv.includes('--check')) assert.ok(next === master,'Riepilogo da aggiornare con npm run modules:sync')
 else writeFileSync(resolve(root,'README.md'), next)

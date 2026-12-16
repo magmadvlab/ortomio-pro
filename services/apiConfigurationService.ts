@@ -1,5 +1,5 @@
 import { getSupabaseClient } from '@/config/supabase'
-export type AIServiceType = 'ai_gemini' | 'ai_openai' | 'ai_anthropic' | 'ai_ollama' | 'ai_local';
+export type AIServiceType = 'ai_mistral' | 'ai_openrouter' | 'ai_groq' | 'ai_nvidia' | 'ai_gemini' | 'ai_openai' | 'ai_anthropic' | 'ai_ollama' | 'ai_local';
 export type WeatherServiceType = 'weather_openmeteo' | 'weather_weatherapi' | 'weather_openweathermap' | 'weather_custom';
 export type ServiceType = AIServiceType | WeatherServiceType;
 
@@ -33,7 +33,7 @@ async function request(path: string, method = 'GET', body?: unknown) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
   const result = await response.json()
-  if (!response.ok) throw new Error(result.message || 'Configurazione API non disponibile')
+  if (!response.ok) throw Object.assign(new Error(result.message || 'Configurazione API non disponibile'), {status: response.status})
   return result
 }
 export async function saveAPIConfiguration(config: Omit<APIConfiguration, 'id'>): Promise<APIConfiguration> {

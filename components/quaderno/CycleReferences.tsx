@@ -95,8 +95,9 @@ export function CycleReferences({location,date,parcels,cadastralParcels,readOnly
           setPreview(null);setFilters(fields)
         }}>
           <label>Unità produttiva / codice<input className={control} name="query"/></label>
-          <label>Coltura<select className={control} name="crop"><option value="">Qualsiasi</option>
-            {[...new Set(candidates.map(row=>row.fields.crop))].sort().map(crop=><option key={crop}>{crop}</option>)}</select></label>
+          {candidates.length ? <label>Filtra per coltura<select className={control} name="crop"><option value="">Tutte le colture</option>
+            {[...new Set(candidates.map(row=>row.fields.crop))].sort().map(crop=><option key={crop}>{crop}</option>)}</select></label> :
+            <Link className="underline" href={notebookHref({...location,tab:'Piano di coltivazione',detail:'unita'})}>Nessuna coltura in elenco. Apri le unità produttive</Link>}
           <label>Anno<input className={control} type="number" name="year" min={1900} max={2200} defaultValue={location.year} required/></label>
           <label>Da confermare<select className={control} name="confirmed"><option value="">Qualsiasi</option><option value="yes">Sì</option><option value="no">No</option></select></label>
           <label>Attive dal<input className={control} type="date" name="from"/></label>

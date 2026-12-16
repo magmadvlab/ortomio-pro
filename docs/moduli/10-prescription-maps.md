@@ -30,3 +30,5 @@ Se le aree non coincidono confronta revisione, coordinate e unità nel file riap
 | 10.3 | 12 dicembre 2026 · locale · PR #193 | Test di anelli aperti, incroci e sovrapposizioni. Revisione 2 generata dal browser, nuovo accesso su entrambe le versioni con due zone, 3 ha e 210 kg ciascuna. Verificato riferimento alla revisione 1. | Prova superata |
 | 10.4 | 12 dicembre 2026 · locale · PR #193 | GeoJSON riaperto in test, geometria e unità invariate, 4000 m² per 95 L/ha restituiscono 38 L. Resta il confronto con scena reale 09. | Parziale |
 | 10.3 e 10.4 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | Due mappe visibili al titolare e zero al secondo utente. Corretti comandi su mobile e giudizio di efficacia in assenza di misure. GeoJSON sintetico riletto, 38 L su 0,4 ha. | Parziale, serve scena reale |
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).

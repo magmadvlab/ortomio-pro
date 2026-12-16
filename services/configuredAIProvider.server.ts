@@ -1,4 +1,5 @@
 import 'server-only'
+import { chatCompletion } from './chatCompletion.server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import type { APIConfiguration } from './apiConfigurationService'
 import type { AIProvider, GenerateContentOptions } from './aiProviderAdapter'
@@ -170,6 +171,14 @@ function createAnthropicProvider(apiKey: string, config?: ProviderConfig): AIPro
 
 export function configuredAIProvider(configuration: APIConfiguration): AIProvider {
   switch (configuration.service_type) {
+    case 'ai_openrouter': case 'ai_groq': case 'ai_mistral': case 'ai_nvidia': {
+      const provider = configuration.service_type
+      return {
+      async generateContent(prompt) {
+        return {text: await chatCompletion(provider, configuration.api_key, configuration.config?.model, [{role: 'user', parts: [{text: prompt}]}])}
+      },
+      }
+    }
     case 'ai_gemini': return createGeminiProvider(configuration.api_key, configuration.config)
     case 'ai_openai':
       if (configuration.config?.base_url && configuration.config.base_url !== 'https://api.openai.com/v1') throw new Error('provider_origin_not_allowed')

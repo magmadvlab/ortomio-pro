@@ -71,11 +71,13 @@ const average = (values: number[]): number =>
 
 export const validateNutritionDose = (dosage: number, unit: string) => {
   if (!Number.isFinite(dosage) || dosage <= 0) throw new Error('nutrition_dosage_must_be_positive')
+  if (Number(dosage.toFixed(6)) !== dosage) throw Error('Indica la dose con al massimo sei decimali.')
   if (!unit?.trim() || unit.length > 40) throw new Error('invalid_nutrition_dosage_unit')
 }
 
 export const validateProductConcentration = (concentration: number, unit: string) => {
   if (!Number.isFinite(concentration) || concentration <= 0) throw new Error('product_concentration_must_be_positive')
+  if (Number(concentration.toFixed(6)) !== concentration) throw Error('Indica la concentrazione con al massimo sei decimali.')
   if (!['percentage', 'g_per_liter', 'mg_per_liter'].includes(unit)) throw new Error('invalid_product_concentration_unit')
   if (unit === 'percentage' && concentration > 100) throw new Error('product_percentage_out_of_range')
 }
@@ -114,8 +116,7 @@ class AdvancedNutritionService {
 
       return data?.map(this.mapFertilizerFromDatabase) || []
     } catch (error) {
-      console.error('Error fetching fertilizer products:', error)
-      return []
+      throw new Error('Impossibile caricare i fertilizzanti.', {cause:error})
     }
   }
 
@@ -199,8 +200,7 @@ class AdvancedNutritionService {
 
       return data?.map(this.mapTreatmentProductFromDatabase) || []
     } catch (error) {
-      console.error('Error fetching treatment products:', error)
-      return []
+      throw new Error('Impossibile caricare gli agrofarmaci aziendali.', {cause:error})
     }
   }
 
@@ -304,12 +304,11 @@ class AdvancedNutritionService {
 
       return data?.map(this.mapTreatmentFromDatabase) || []
     } catch (error) {
-      console.error('Error fetching nutrition treatments:', error)
-      return []
+      throw new Error('Impossibile caricare i trattamenti.', {cause:error})
     }
   }
 
-  async createNutritionTreatment(treatment: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'>): Promise<NutritionTreatment> {
+  async createNutritionTreatment(treatment: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'>, requestId?:string): Promise<NutritionTreatment> {
     try {
       validateNutritionDose(treatment.dosage, treatment.dosageUnit)
       validateTreatmentWater(treatment.waterVolumeHlPerHa, treatment.totalWaterHl, treatment.waterApplicationMode)
@@ -323,21 +322,32 @@ class AdvancedNutritionService {
       
       const shouldComplete = treatment.status === 'completed'
       const treatmentData = {
+        ...(requestId ? {id:requestId} : {}),
         ...this.mapTreatmentToDatabase(treatment),
         status: shouldComplete ? 'planned' : treatment.status,
         operator_id: user?.id
       }
 
-      const { data, error } = await supabase
+      const result = await supabase
         .from('nutrition_treatments')
         .insert([treatmentData])
         .select()
         .single()
 
+      // A response lost after commit must not create another plan on retry.
+      const {data,error} = requestId && result.error?.code==='23505'
+        ? await supabase.from('nutrition_treatments').select('*').eq('garden_id',treatment.gardenId).eq('id',requestId).single()
+        : result
       if (error) {
         checkTreatmentWaterSchema(error)
         checkTreatmentUnitSchema(error)
         throw error
+      }
+      if (requestId && (data.id!==requestId || data.product_name!==treatment.productName ||
+          data.dosage!==treatment.dosage || data.dosage_unit!==treatment.dosageUnit ||
+          (data.actual_coverage??null)!==(treatment.actualCoverage??null) ||
+          (data.catalog_registration_number??null)!==(treatment.catalogRegistrationNumber??null))) {
+        throw Error('Dati salvati diversi da quelli inseriti. Ricarica il piano prima di riprovare.')
       }
       if (!sameWaterValue(treatment.waterApplicationMode, data.water_application_mode) || !sameWaterValue(treatment.waterVolumeHlPerHa, data.water_volume_hl_per_ha) || !sameWaterValue(treatment.totalWaterHl, data.total_water_hl)) {
         throw new Error('Impossibile verificare i dati sull’acqua del trattamento salvato.')
@@ -535,8 +545,7 @@ class AdvancedNutritionService {
 
       return data?.map(this.mapScheduleFromDatabase) || []
     } catch (error) {
-      console.error('Error fetching nutrition schedules:', error)
-      return []
+      throw new Error('Impossibile caricare le programmazioni.', {cause:error})
     }
   }
 
@@ -1531,7 +1540,8 @@ class AdvancedNutritionService {
       seedQuantityUnit: data.seed_quantity_unit,
       seedLotCode: data.seed_lot_code,
       treatmentType: data.treatment_type,
-      productId: data.product_id,
+      productId: data.product_id ?? '',
+      catalogRegistrationNumber: data.catalog_registration_number,
       productName: data.product_name,
       dosage: data.dosage,
       dosageUnit: data.dosage_unit,
@@ -1597,7 +1607,8 @@ class AdvancedNutritionService {
       seed_quantity_unit: treatment.seedQuantityUnit,
       seed_lot_code: treatment.seedLotCode,
       treatment_type: treatment.treatmentType,
-      product_id: treatment.productId,
+      product_id: treatment.catalogRegistrationNumber ? null : treatment.productId,
+      catalog_registration_number: treatment.catalogRegistrationNumber,
       product_name: treatment.productName,
       product_type: treatment.treatmentType === undefined ? undefined
         : treatment.treatmentType === 'fertilization' ? 'fertilizer' : 'treatment',

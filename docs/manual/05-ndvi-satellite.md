@@ -33,7 +33,7 @@ Quando un’area differisce dal suo andamento abituale, prima verifica immagine,
 
 ## Limiti
 
-Il modulo è beta e dipende dal servizio esterno. Le etichette sintetiche come “ottimale” sono interpretazioni del sistema, non una verifica universale della salute delle colture. Per la configurazione consulta [Integrazioni](./26-integration-api.md).
+L’analisi dipende dalla disponibilità del servizio satellitare. Le etichette sintetiche come “ottimale” sono interpretazioni del sistema, non una verifica universale della salute delle colture. Per la configurazione consulta [Integrazioni](./26-integration-api.md).
 
 ## Configurazione satellite · verifica dei dati
 

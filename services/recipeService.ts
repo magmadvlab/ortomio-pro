@@ -1,5 +1,5 @@
 // Le ricette passano dalla route server-side /api/ai/generate (tier + crediti),
-// che tiene GEMINI_API_KEY solo lato server. Nessuna chiave esposta al client.
+// che usa la chiave personale Gemini solo sul server.
 const generateRecipeContent = async (request: {
   model: string;
   contents: any;

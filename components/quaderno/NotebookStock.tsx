@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { materialCategories, isMaterialCategory } from '@/services/notebookMaterials'
 import { SeedlingStock } from './SeedlingStock'
 import { SeedStock } from './SeedStock'
@@ -20,6 +20,19 @@ import { StockHistory } from './StockHistory'
 import { StockReceipt } from './StockReceipt'
 import { PlanList, planClient } from './PlanList'
 
+async function readStockCatalog(numbers:string[]) {
+  const catalog = new Map<string, OfficialProduct>()
+  for (let offset = 0; offset < numbers.length; offset += 80) {
+    const { data, error } = await planClient()
+      .from('phyto_catalog')
+      .select('*')
+      .in('registration_number', numbers.slice(offset, offset + 80))
+    if (error) throw error
+    for (const row of data ?? []) catalog.set(row.registration_number, row)
+  }
+  return catalog
+}
+
 const tabs = {
   carichi: 'Elenco carichi',
   'nuovo-carico': 'Nuovo carico in magazzino',
@@ -33,6 +46,7 @@ const tabs = {
 
 export function NotebookStock({
   location,
+  period,
   enabled,
   threshold,
   gardenName,
@@ -44,6 +58,7 @@ export function NotebookStock({
   enabled: boolean
   threshold: number
   gardenName: string
+  period: {from:string;to:string}
   location: NotebookLocation
   items: PhytoInventoryItemDB[]
   entries: NotebookEntry[]
@@ -64,7 +79,19 @@ export function NotebookStock({
         ? detail
         : 'agrofarmaci'
   const currentLots = items.map(lot => ({...lot,quantity:currentStockQuantity(lot.quantity,threshold)}))
-  const inventory = visibleLots(currentLots, query, includeEmpty)
+  const numbers = section==='agrofarmaci' && query.trim()
+    ? [...new Set(items.filter(lot=>!lot.active_ingredient?.trim()).map(lot=>catalogNumber(lot.registration_number || '')).filter(n=>/^\d{6}$/.test(n)))].sort().join(',')
+    : ''
+  const [lookup,setLookup]=useState<{key:string;catalog:Map<string,OfficialProduct>;error?:boolean}>()
+  useEffect(()=>{
+    if(!numbers) return
+    let current=true
+    readStockCatalog(numbers.split(',')).then(
+      catalog=>{if(current)setLookup({key:numbers,catalog})},
+      ()=>{if(current)setLookup({key:numbers,catalog:new Map(),error:true})})
+    return ()=>{current=false}
+  },[numbers])
+  const inventory = visibleLots(currentLots, query, includeEmpty,lookup?.key===numbers?lookup.catalog:undefined)
   const usage = productUsage(entries, section === 'campo', location.parcel)
   const cropQuery = new URLSearchParams({ garden })
   return (
@@ -144,7 +171,7 @@ export function NotebookStock({
       ) : section === 'sementi' ? (
         <SeedStock enabled={enabled} threshold={threshold} location={location} entries={entries} today={today} />
       ) : section === 'fertilizzanti' ? (
-        <FertilizerStock enabled={enabled} threshold={threshold} garden={garden} today={today} year={year} />
+        <FertilizerStock period={period} enabled={enabled} threshold={threshold} garden={garden} today={today} year={year} />
       ) : (
         <>
           <h3 className="font-semibold">Magazzino agrofarmaci</h3>
@@ -176,7 +203,7 @@ export function NotebookStock({
               <StockHistory garden={garden} today={today}/>
               <h4 className="font-semibold">Giacenze attuali</h4>
               <label data-notebook-filters className="block">
-                Cerca prodotto, lotto, sostanza attiva o settore
+                Cerca prodotto, autorizzazione, lotto, sostanza attiva o settore
                 <input
                   className={control}
                   type="search"
@@ -192,6 +219,8 @@ export function NotebookStock({
                 />
                 Includi giacenze a zero
               </label>
+              {numbers && lookup?.key!==numbers && <p role="status">Verifica delle sostanze attive…</p>}
+              {numbers && lookup?.key===numbers && lookup.error && <p role="alert">Catalogo non disponibile. La ricerca usa solo i dati dei lotti.</p>}
               {inventory.length ? (
                 <ul className="divide-y">
                   {inventory.map((i) => (
@@ -200,7 +229,8 @@ export function NotebookStock({
                       {i.quantity_unit || i.unit}
                       <p>
                         {[
-                          i.active_ingredient,
+                          i.registration_number && 'Reg. ' + i.registration_number,
+                          i.active_ingredient?.trim() || (lookup?.key===numbers && lookup.catalog.get(catalogNumber(i.registration_number || ''))?.active_ingredient),
                           i.storage_location,
                           i.expiry_date && 'Scadenza ' + i.expiry_date,
                         ]
@@ -211,11 +241,11 @@ export function NotebookStock({
                   ))}
                 </ul>
               ) : (
-                <p>Nessun lotto corrisponde alla selezione.</p>
+                (!numbers || lookup?.key===numbers) && <p>Nessun lotto corrisponde alla selezione.</p>
               )}
             </>
           )}
-          {section === 'carichi' && <StockLedger garden={garden} year={year} receipts />}
+          {section === 'carichi' && <StockLedger garden={garden} period={period} year={year} receipts />}
           {enabled && section === 'nuovo-scarico' && (
               <WithdrawStock
                 garden={garden}
@@ -226,7 +256,7 @@ export function NotebookStock({
           )}
           {section === 'scarichi' && (
             <>
-              <StockLedger garden={garden} year={year} receipts={false} />
+              <StockLedger garden={garden} period={period} year={year} receipts={false} />
               <Link
                 href={notebookHref({ ...location, tab: 'Trattamenti', detail: '' })}
                 className="underline"
@@ -248,15 +278,7 @@ export function NotebookStock({
                       .filter((n) => /^\d{6}$/.test(n)),
                   ),
                 ]
-                const catalog = new Map<string, OfficialProduct>()
-                for (let offset = 0; offset < numbers.length; offset += 80) {
-                  const { data, error } = await planClient()
-                    .from('phyto_catalog')
-                    .select('*')
-                    .in('registration_number', numbers.slice(offset, offset + 80))
-                  if (error) throw error
-                  for (const row of data ?? []) catalog.set(row.registration_number, row)
-                }
+                const catalog = await readStockCatalog(numbers)
                 return stock.flatMap((lot) => {
                   const product = catalog.get(catalogNumber(lot.registration_number || ''))
                   const alerts = stockAlerts(lot, product, today)

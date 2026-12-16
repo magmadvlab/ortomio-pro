@@ -1955,7 +1955,7 @@ export default function IntegratedSmartHub({
             </div>
 
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">
-              Modulo in beta: i piani sono mantenuti nello scaffold interno e l'esecuzione produce risultati simulati. Non invia comandi a droni reali, non registra telemetria fisica e non sostituisce autorizzazioni o procedure di volo.
+              Simulazione. I piani restano nel simulatore e producono risultati simulati. Non invia comandi a droni reali, non registra telemetria fisica e non sostituisce autorizzazioni o procedure di volo.
             </div>
 
             {droneError && (

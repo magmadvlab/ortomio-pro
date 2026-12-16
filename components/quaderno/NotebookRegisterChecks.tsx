@@ -1,20 +1,21 @@
 'use client'
 
+import type {CampaignPeriod} from '@/services/notebookCampaign'
 import {useEffect,useState} from 'react'
 import {readRegisterReport} from '@/services/notebookRegisterReport'
 import {planClient} from './PlanList'
 
-export function NotebookRegisterChecks({garden,year}:{garden:string;year:number}){
+export function NotebookRegisterChecks({garden,year,period}:{garden:string;year:number;period:CampaignPeriod}){
   const [sections,setSections]=useState<Awaited<ReturnType<typeof readRegisterReport>>>()
   const [error,setError]=useState(false)
   const [version,setVersion]=useState(0)
   useEffect(()=>{
     let current=true
-    readRegisterReport(planClient(),garden,year+'-01-01',year+'-12-31').then(result=>{
+    readRegisterReport(planClient(),garden,period.from,period.to).then(result=>{
       if(current){setSections(result);setError(false)}
     },()=>{if(current)setError(true)})
     return ()=>{current=false}
-  },[garden,year,version])
+  },[garden,period.from,period.to,version])
   return <details className="mb-4 rounded-xl border p-4 text-sm">
     <summary className="cursor-pointer font-semibold">Verifica catasto, rotazioni e fertilizzazione · {year}</summary>
     {error?<p role="alert">Lettura non riuscita. <button onClick={()=>setVersion(n=>n+1)}>Riprova</button></p>:

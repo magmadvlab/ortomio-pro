@@ -2,11 +2,11 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { planPages } from '@/services/cultivationPlan'
-import { cropPlanColumns, readCropPlan } from '@/services/notebookCropPlanImport'
+import { cropPlanColumns, readGraphicPlan, readCropPlan } from '@/services/notebookCropPlanImport'
 import { control, primary, secondary } from './FarmProfileForm'
 import { planClient, PlanList } from './PlanList'
 
-type Preview = { id: string; file: string; rows: (ReturnType<typeof readCropPlan>[number] & {id:string})[] }
+type Preview = { graphic:boolean; id: string; file: string; rows: (ReturnType<typeof readCropPlan>[number] & {id:string})[] }
 
 export function NotebookCropPlanImport({garden, plots, readOnly}: {
   garden: string; plots: {id:string; name:string}[]; readOnly: boolean
@@ -29,9 +29,10 @@ export function NotebookCropPlanImport({garden, plots, readOnly}: {
     if (!file) return
     try {
       if (file.size > 2 * 1024 * 1024) throw Error('Il file supera 2 MB.')
-      const rows = readCropPlan(await file.text(),new Set(plots.map(plot => plot.id)))
+      const graphic=/\.(geojson|json)$/i.test(file.name)
+      const rows = (graphic?readGraphicPlan:readCropPlan)(await file.text(),new Set(plots.map(plot => plot.id)))
       if (attempt === readAttempt.current) setPreview({
-        id:crypto.randomUUID(), file:file.name, rows:rows.map(row => ({...row,id:crypto.randomUUID()})),
+        graphic,id:crypto.randomUUID(), file:file.name, rows:rows.map(row => ({...row,id:crypto.randomUUID()})),
       })
     } catch (cause) {
       if (attempt === readAttempt.current) setError(cause instanceof Error ? cause.message : 'Lettura non riuscita.')
@@ -44,7 +45,7 @@ export function NotebookCropPlanImport({garden, plots, readOnly}: {
     setSaving(true)
     setError('')
     try {
-      const result = await planClient().rpc('import_notebook_crop_plan',{
+      const result = await planClient().rpc(preview.graphic?'import_notebook_graphic_plan':'import_notebook_crop_plan',{
         p_garden:garden,p_id:preview.id,p_file:preview.file,p_rows:preview.rows,
       })
       if (result.error) throw Error(result.error.message)
@@ -80,8 +81,9 @@ export function NotebookCropPlanImport({garden, plots, readOnly}: {
         <summary>Identificativi degli appezzamenti da usare nel file</summary>
         <ul>{plots.map(plot => <li key={plot.id}>{plot.name} · <code>{plot.id}</code></li>)}</ul>
       </details>
-      <label className="block">File CSV<input className={control} disabled={saving} type="file" accept=".csv,text/csv"
+      <label className="block">File CSV o GeoJSON<input className={control} disabled={saving} type="file" accept=".csv,text/csv,.geojson,.json"
         onChange={event=>void read(event.target.files?.[0])}/></label>
+      <p className="text-sm">GeoJSON in WGS84 con un Polygon per ciclo. Usa le colonne del modello come proprietà testuali. La superficie viene calcolata dalla geometria. Il catasto resta invariato.</p>
       {preview && <section className="space-y-2" aria-label="Anteprima importazione">
         <p>{preview.rows.length} cicli da importare</p>
         <ul className="divide-y">{preview.rows.map(row => <li className="py-2" key={row.id}>
@@ -92,6 +94,17 @@ export function NotebookCropPlanImport({garden, plots, readOnly}: {
     </> : <PlanList title="Importazioni generate" load={load}>{rows=><ul className="divide-y">
       {rows.map(row => <li key={row.id} className="py-2">
         {row.file_name} · {new Date(row.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'})} · {row.cycle_ids.length} cicli
+        {/\.(geojson|json)$/i.test(row.file_name)&&<button className={secondary} onClick={async()=>{
+          const {data,error}=await planClient().from('notebook_crop_plan_imports').select('graphic_rows').eq('garden_id',garden).eq('id',row.id).single()
+          if(error||!Array.isArray(data?.graphic_rows)){setError('Geometrie non disponibili.');return}
+          const features=data.graphic_rows.map((r:ReturnType<typeof readGraphicPlan>[number])=>({
+            type:'Feature',geometry:r.geometry,properties:{id_appezzamento:r.parcel,nome_unita:r.name,codice:r.code,coltura:r.crop,varieta:r.variety,inizio:r.start,fine:r.end,superficie_ha:r.area}}))
+          const link=document.createElement('a')
+          link.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features})],{type:'application/geo+json'}))
+          link.download='piano-'+row.id+'.geojson'
+          link.click()
+          setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+        }}>Scarica poligoni</button>}
       </li>)}
     </ul>}</PlanList>}
   </section>

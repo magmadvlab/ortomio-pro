@@ -86,3 +86,17 @@ export function quantity(zones:Pick<PrescriptionZone,'areaSqm'|'prescription'>[]
     !Number.isFinite(z.prescription.applicationRate)||z.prescription.applicationRate<0||!(z.areaSqm>0)))return null
   return {value:zones.reduce((s,z)=>s+z.areaSqm*z.prescription.applicationRate,0)/(unit.endsWith('/ha')?10000:1),unit:unit.split('/')[0]}
 }
+
+
+/** Conservative relation for validated WGS84 polygons, including holes. */
+export function zoneRelation(plot:Ring[],zone:Ring[]){
+  const contains=(shape:Ring[],p:number[])=>inside(shape[0],p)&&!shape.slice(1).some(r=>inside(r,p))
+  const a=plot.flatMap(edges),b=zone.flatMap(edges)
+  const near=([x,y]:Ring,p:number[])=>Math.abs(cross(x,y,p))<=1e-10*Math.hypot(y[0]-x[0],y[1]-x[1])&&
+    p.every((v,i)=>v>=Math.min(x[i],y[i])-1e-10&&v<=Math.max(x[i],y[i])+1e-10)
+  for(const s of a)for(const t of b){
+    if(intersects(s,t)||near(s,t[0])||near(t,s[0]))return 'boundary'
+  }
+  if(zone.some(r=>contains(plot,r[0])))return 'boundary'
+  return contains(zone,plot[0][0])?'inside':'outside'
+}

@@ -11,6 +11,7 @@ const slurryDryAnalysis=z.strictObject({
 })
 export type SlurryDryAnalysis=z.infer<typeof slurryDryAnalysis>
 const product = z.object({
+  manualName: z.string().trim().min(1).max(200).optional(),
   inventoryId: z.uuid(), movementId: z.uuid(), quantity: z.number().positive().max(99999999.99).multipleOf(0.01),
   unit: z.enum(fertilizerUnits), liquidSlurry:z.literal(true).optional(), slurryDryAnalysis:slurryDryAnalysis.optional(),
 })
@@ -56,6 +57,7 @@ export function validateNotebookFertilization(input: NotebookFertilizationInput,
 }
 
 const errors: Record<string, string> = {
+  manual_fertilizer_unavailable: 'Verifica il nome del fertilizzante e che il magazzino sia disattivato.',
   garden_unavailable: 'Orto non disponibile.',
   fertilization_conflict: 'Questa fertilizzazione è già registrata con dati diversi.',
   movement_conflict: 'Il movimento di magazzino è già registrato con dati diversi.',

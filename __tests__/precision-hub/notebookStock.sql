@@ -26,7 +26,10 @@ begin
   assert (select count(*)=2 from public.notebook_stock_movements where inventory_id=lot);
   assert exists(select from public.notebook_stock_movements where inventory_id=lot and quantity=5 and ddt='DDT-10');
   assert exists(select from public.notebook_stock_movements where id=request_id and operator_name='Operatore di prova' and equipment_name='Mezzo di prova');
+  assert (select sum(delta)=5 from public.notebook_stock_detail(garden,'2020-03-01'));
+  assert (select sum(delta)=3 and count(*)=2 from public.notebook_stock_detail(garden,'2020-03-02'));
   perform set_config('request.jwt.claim.sub',other_id::text,true);
+  assert not exists(select from public.notebook_stock_detail(garden,'2020-03-02'));
   assert not exists(select from public.notebook_stock_movements where inventory_id=lot);
   begin
     perform public.withdraw_notebook_stock(gen_random_uuid(),garden,lot,1,'2020-03-02','reso',null);

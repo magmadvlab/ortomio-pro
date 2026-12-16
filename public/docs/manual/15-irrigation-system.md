@@ -6,7 +6,7 @@ Usa questa sezione per descrivere l’impianto e registrare l’acqua erogata. U
 
 Apri **Irrigazione** e controlla **Seleziona Giardino**. Le schede principali sono **Dashboard**, **Zone** e **Sistemi**. Prepara nomi delle zone, area servita e caratteristiche reali dell’impianto.
 
-Il modulo è beta. Per scritture e dati condivisi serve una connessione all’archivio; per comandare dispositivi servono anche integrazione e conferme reali.
+Per scritture e dati condivisi serve una connessione all’archivio; per comandare dispositivi servono anche integrazione e conferme reali.
 
 ## Configurare zone e sistemi
 

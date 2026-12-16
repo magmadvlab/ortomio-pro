@@ -99,11 +99,11 @@ export default function InventoryManager({garden}: {garden: Garden}) {
     {enabled && tab==='Scarico manuale' && <WithdrawStock garden={garden.id} items={data.lots} today={today} onSaved={saved}/>}
     {(tab==='Movimenti'||tab==='Fertilizzanti') && <label>Anno <input className={control} type="number" min={1900} max={2100} value={year||''} onChange={e=>setYear(Number(e.target.value))}/></label>}
     {tab==='Movimenti' && year>=1900 && year<=2100 && <div key={year} className="space-y-4">
-      <h3>Carichi</h3><StockLedger garden={garden.id} year={year} receipts/>
-      <h3>Scarichi manuali</h3><StockLedger garden={garden.id} year={year} receipts={false}/>
+      <h3>Carichi</h3><StockLedger garden={garden.id} period={{from:year+"-01-01",to:year+"-12-31"}} year={year} receipts/>
+      <h3>Scarichi manuali</h3><StockLedger garden={garden.id} period={{from:year+"-01-01",to:year+"-12-31"}} year={year} receipts={false}/>
     </div>}
     {tab==='Giacenza storica' && <StockHistory garden={garden.id} today={today}/>}
-    {tab==='Fertilizzanti' && <FertilizerStock enabled={enabled} threshold={threshold} garden={garden.id} today={today} year={year}/>}
+    {tab==='Fertilizzanti' && <FertilizerStock enabled={enabled} threshold={threshold} garden={garden.id} today={today} period={{from:year+"-01-01",to:year+"-12-31"}} year={year}/>}
     <div className="flex flex-wrap gap-4 text-green-800 underline">
       <Link href={notebookHref({garden:garden.id,tab:'Magazzino',detail:'stampa'})}>Stampa giacenze</Link>
       <Link href={notebookHref({garden:garden.id,tab:'Magazzino',detail:'scadenze'})}>Revoche e scadenze</Link>

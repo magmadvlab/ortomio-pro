@@ -5,14 +5,14 @@
 Perimetro iniziale del 12 dicembre 2026, PR #193. Ogni riga apre una specifica con risultati osservati, criteri di accettazione e riferimenti tecnici. I conteggi misurano attività documentate di peso diverso. Il completamento del modulo richiede anche il collaudo finale.
 
 <!-- progress -->
-Moduli con collaudo finale completato **0/11**
+Casi funzionali documentati come superati **47/57** · Casi funzionali aperti **10** · Moduli con collaudo finale completato **0/11**
 
 | Modulo | Attività concluse | Prima verifica aperta |
 |---|---:|---|
 | [01 Lavorazioni](01-mechanical.md) | 6/8 | 01.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [02 Diario operativo](02-diary.md) | 5/7 | 02.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [03 Irrigazione](03-irrigation.md) | 4/7 | 03.5 Sul banco della scheda 11 scollegare il sensore e simulare un errore valvola, verificare che il sistema non dichiari una misura o un successo inesistenti. |
-| [04 Nutrizione e trattamenti](04-nutrition.md) | 6/8 | 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
+| [04 Nutrizione e trattamenti](04-nutrition.md) | 12/14 | 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [05 Export](05-export.md) | 5/7 | 05.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [06 Certificazioni](06-certifications.md) | 4/6 | 06.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
 | [07 Planner AI](07-planner.md) | 4/6 | 07.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione. |
@@ -21,6 +21,12 @@ Moduli con collaudo finale completato **0/11**
 | [10 Prescription Maps](10-prescription-maps.md) | 3/6 | 10.4 Riaprire il file geografico e confrontare coordinate, unità e quantità, ripetere con la scena validata in 09. |
 | [11 Smart Hub](11-smart.md) | 1/6 | 11.2 Associare un dispositivo fisico di prova isolato, confrontare identificativo, orario, valore e unità con il banco. |
 <!-- end -->
+
+## Come riprendere il lavoro · 14 dicembre 2026
+
+Il primo conteggio considera i casi numerati delle undici schede. La tabella comprende anche le due verifiche finali di ogni modulo. V riguarda la preview e R la chiusura nella versione distribuita. Le prove locali già documentate conservano il loro esito quando manca una verifica esterna.
+
+Prima di riaprire un caso consulta il [riepilogo delle evidenze](../COLLAUDO-MODULI.md#consolidamento) e la scheda collegata. Riparti dai casi aperti. Se una modifica interessa un caso già superato, ripeti la prova interessata e aggiungi ambiente, versione ed esito. Lo stato interno dei moduli resta indipendente dalle etichette mostrate nell’app.
 
 ## Ordine di lavoro
 

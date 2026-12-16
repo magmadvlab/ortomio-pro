@@ -20,3 +20,20 @@ test('le sedi salvate restano riutilizzabili e i nomi equivalenti non si duplica
   assert.deepEqual(deliverySites([cycle],['cooperativa alfa','Sede Beta']),['Cooperativa Alfa','Sede Beta'])
   assert.deepEqual(deliverySites([],['Sede Beta']),['Sede Beta'])
 })
+
+test('coltura EPPO coerente con il ciclo di ogni campo alla data di esecuzione',()=>{
+  const crops={orzo:'HORVX',girasole:'HELAN',riso:'ORYSA',colza:'BRSNN',avena:'AVESA','erba medica':'MEDSA',
+    'grano duro':'TRZDU','grano tenero':'TRZAX'}
+  for (const [crop,code] of Object.entries(crops)) {
+    const rows=[{...cycle,fields:{...cycle.fields,crop}}]
+    assert.doesNotThrow(()=>requireCycleCoverage(rows,['campo'],'2026-03-01',code))
+    assert.throws(()=>requireCycleCoverage(rows,['campo'],'2026-03-01','OLVEU'),/coltura EPPO/)
+  }
+  assert.doesNotThrow(()=>requireCycleCoverage([cycle],['campo'],'2026-03-01','OLVEU'))
+  const vine={...cycle,fields:{...cycle.fields,crop:'Vite'}}
+  const olive={...cycle,fields:{crop:'Olivo',start:'2025-01-01',end:'2025-12-31'}}
+  const rows=[olive,vine,{...olive,parcel:'altro',fields:{...cycle.fields,crop:'Olivo'}}]
+  assert.throws(()=>requireCycleCoverage(rows,['campo'],'2026-05-01','OLVEU'),/Vite/)
+  assert.doesNotThrow(()=>requireCycleCoverage(rows,['campo'],'2025-05-01','OLVEU'))
+  assert.throws(()=>requireCycleCoverage(rows,['campo','altro'],'2026-05-01','VITVI'),/Olivo/)
+})

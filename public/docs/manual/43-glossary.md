@@ -55,6 +55,6 @@ Usa questo glossario quando una schermata contiene un termine poco familiare. Le
 
 ## Stati da non confondere
 
-**Nessun dato** significa che manca una misura o registrazione, non che il valore sia zero. **Beta** significa che restano verifiche operative. **Simulazione** indica un esempio separato dai dati reali. **Non disponibile** richiede di controllare servizio, autorizzazione o configurazione.
+**Nessun dato** significa che manca una misura o registrazione, non che il valore sia zero. **Simulazione** indica un esempio separato dai dati reali. **Non disponibile** richiede di controllare servizio, autorizzazione o configurazione.
 
 **Previsto**, **inviato**, **confermato** ed **eseguito** sono fasi diverse. Un’attività pianificata non prova il lavoro svolto; un comando inviato non prova che una valvola abbia mosso acqua.

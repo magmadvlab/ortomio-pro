@@ -140,9 +140,8 @@ export function getVisibleCapabilities(
 }
 
 export function getCapabilityBadge(capability: CapabilityDescriptor) {
-  if (capability.maturity === 'simulation') return 'Simulazione'
-  if (capability.maturity === 'beta') return 'Beta'
-  return null
+  // Internal validation status is independent of warnings shown to users.
+  return capability.maturity === 'simulation' ? 'Simulazione' : null
 }
 
 export function getSearchResultRoute(type: string) {

@@ -7,15 +7,15 @@ export default function PlanningMemory() {
           <SectionHeader index="08" label="planning" />
           <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">Pianificazione dinamica: le regole dell’agronomo, la potenza dell’AI.</h2>
+            <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">Alla stessa fioritura, quanta acqua avevi usato?</h2>
           </div>
-          <p className="self-end text-lg leading-relaxed text-gray-700">Il piano colturale non è un foglio di carta che si chiude a inizio stagione. OrtoMio combina le buone pratiche agronomiche con la simulazione di scenari previsionali, aiutandoti a pianificare ogni mossa, valutare i margini e correggere la rotta in tempo reale.</p>
+          <p className="self-end text-lg leading-relaxed text-gray-700">La fioritura può arrivare prima o dopo rispetto all’anno scorso. Se hai registrato le fasi di crescita, OrtoMio confronta due cicli conclusi della stessa coltura nella stessa fase.</p>
         </div>
         <div className="mt-12 grid border-y border-ortomio-earth/30 md:grid-cols-2 md:divide-x md:divide-ortomio-earth/30">
-          <article className="py-8 md:pr-10"><span className="font-mono text-xs text-ortomio-green-700">01 · BASE AGRONOMICA CERTIFICATA</span><h3 className="mt-4 font-display text-2xl font-bold text-ortomio-green-900">Pianificazione agronomica</h3><p className="mt-3 leading-relaxed text-gray-700">Imposta subito rotazioni corrette, compatibilità tra famiglie botaniche, epoche di semina e distanze di trapianto. Ogni suggerimento è accompagnato dalla motivazione agronomica che lo giustifica.</p></article>
-          <article className="py-8 md:pl-10"><span className="font-mono text-xs text-ortomio-green-700">02 · SIMULAZIONE DI SCENARI CON AI</span><h3 className="mt-4 font-display text-2xl font-bold text-ortomio-green-900">Pianificazione assistita dall’AI</h3><p className="mt-3 leading-relaxed text-gray-700">Metti a confronto diverse finestre di trapianto, strategie di scaglionamento, costi di produzione e stime di ricavo. L’AI calcola l’impatto dei rischi climatici e delle malattie prima ancora di mettere la prima pianta a dimora.</p></article>
+          <article className="py-8 md:pr-10"><span className="font-mono text-xs text-ortomio-green-700">01 · Esempio su un ettaro di pomodori</span><h3 className="mt-4 font-display text-2xl font-bold">30 m³ nella prima campagna</h3><p className="mt-3 leading-relaxed">Il totale considera i turni confermati per la coltura. L’acqua usata prima del trapianto resta nello storico del terreno.</p></article>
+          <article className="py-8 md:pl-10"><span className="font-mono text-xs text-ortomio-green-700">02 · Stesso terreno, stessa fase</span><h3 className="mt-4 font-display text-2xl font-bold">20 m³ nella seconda campagna</h3><p className="mt-3 leading-relaxed">Ci sono 10 m³ di differenza. Puoi tornare alle note e ai raccolti delle due stagioni per capire cosa è cambiato prima di pianificare la prossima.</p></article>
         </div>
-        <p className="mt-8 max-w-3xl text-lg leading-relaxed text-gray-700"><strong className="text-ortomio-green-900">03 · Riconciliazione e apprendimento continuo.</strong> Man mano che la stagione avanza, il sistema confronta le rese e i costi reali con quelli preventivati. Impari cosa ha reso di più per pianificare la stagione successiva con margini sempre migliori.</p>
+
       </div>
     </section>
   )

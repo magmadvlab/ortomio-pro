@@ -72,7 +72,7 @@ export default function SettingsPage() {
     { id: 'gardens', label: 'I Miei Orti', icon: MapPin },
     { id: 'farm', label: 'Aziende e appezzamenti', icon: MapPin },
     { id: 'satellite', label: 'Dati Satellitari', icon: Settings },
-    { id: 'apikeys', label: 'API Keys', icon: Settings },
+    { id: 'apikeys', label: 'AI e chiavi API', icon: Settings },
     { id: 'organization', label: 'Organizzazione', icon: Settings },
     { id: 'notifications', label: 'Notifiche', icon: Bell },
     { id: 'security', label: 'Sicurezza', icon: Shield },

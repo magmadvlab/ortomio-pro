@@ -17,8 +17,7 @@ const CALC_ROWS: Array<[string, string]> = [
 const TAB_CONTENT: Record<Tab, React.ReactNode> = {
   'Cosa propone': (
     <p className="text-sm text-gray-700">
-      L’azione consigliata per il tuo campo, chiara e tempestiva, prima che un ritardo possa
-      incidere sulla produzione o sui costi.
+      Controlla l’umidità vicino alle radici prima del prossimo turno. Se il terreno è ancora umido, puoi rivalutare la durata dell’irrigazione.
     </p>
   ),
   'Su cosa si basa': (
@@ -32,22 +31,9 @@ const TAB_CONTENT: Record<Tab, React.ReactNode> = {
   'Perché viene prima': null, // rendered by the illustrative calculation below
   Alternative: (
     <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
-      <li>
-        <strong>Intervenire — Proposta da valutare.</strong> Le possibili conseguenze del ritardo
-        rendono opportuno verificare l&apos;intervento.
-      </li>
-      <li>
-        <strong>Programmare — Scartata per ora.</strong> Nel confronto illustrato, rimandare pesa
-        più del beneficio di attendere.
-      </li>
-      <li>
-        <strong>Continuare a osservare — Scartata.</strong> Le informazioni disponibili indicano
-        già dove controllare; attendere da solo non chiarirebbe di più.
-      </li>
-      <li>
-        <strong>Richiedere un controllo sul campo — Incluso nella proposta.</strong> Il responsabile
-        verifica direttamente la zona prima di confermare l&apos;intervento.
-      </li>
+      <li><strong>Irrigare subito.</strong> Rischi di usare acqua che le radici hanno ancora a disposizione.</li>
+      <li><strong>Aspettare domani.</strong> Se la pioggia tarda, il terreno potrebbe asciugarsi troppo.</li>
+      <li><strong>Controllare oggi.</strong> Una verifica sul filare ti aiuta a scegliere se avviare il turno e per quanto tempo.</li>
     </ul>
   ),
 }
@@ -75,12 +61,10 @@ export default function PillarTransparency() {
       <div className="mx-auto max-w-6xl">
         <SectionHeader index="03" label="proposal" />
         <h2 className="mb-4 font-display text-2xl font-extrabold text-ortomio-green-900 sm:text-3xl">
-          Ogni consiglio mostra i suoi conti, prima ancora che tu lo chieda.
+          Irrigare oggi o aspettare domani?
         </h2>
         <p className="mb-6 max-w-2xl text-gray-700">
-          Prima di decidere, vedi esattamente cosa ha considerato il sistema, perché ha assegnato
-          quella priorità e quali alternative ha valutato. L’ultima parola resta la tua, ma con
-          la certezza di dati chiari e trasparenti.
+          In questo esempio il terreno si sta asciugando. Guarda perché OrtoMio suggerisce di controllare il filare oggi e quali alternative ha considerato.
         </p>
 
         <div
@@ -124,7 +108,7 @@ export default function PillarTransparency() {
             {tab === 'Perché viene prima' ? (
               <>
                 <p className="mb-3 text-sm text-gray-600">
-                  Esempio illustrativo: valori dimostrativi, meccanismo reale del pannello.
+                  Esempio di calcolo della priorità.
                 </p>
                 {CALC_ROWS.map(([label, value]) => (
                   <div key={label} className="flex justify-between border-b border-dashed border-ortomio-earth-200 py-1.5 font-mono text-sm">

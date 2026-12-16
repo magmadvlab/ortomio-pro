@@ -30,3 +30,5 @@ Controlla ruolo e risposta del servizio di stato prima di provare la connessione
 | 08.3 e 08.4 | 12 dicembre 2026 · locale · PR #193 | Test con risposte simulate di autenticazione riuscita, negata e servizio indisponibile. Manca verifica amministrativa con client di prova reale e revocabile. | Parziale |
 | 08.3 e 08.4 | 12 dicembre 2026 · locale · PR #193, modifiche su 067388c3 | In Chrome con risposte simulate, verifica positiva, aggiornamento senza vecchia conferma e rifiuto senza dettaglio privato. Test server di revoca e invalidazione cache. Profilo ordinario respinto con 403. | Parziale, serve account di prova |
 | 08.3 | 12 dicembre 2026 · locale · PR #193 su 3cb1a8ef | Ricerca NDVI con richiesta pronta per l’utente e guida OAuth con ruolo amministrativo simulato. API protette ancora a 403 per il profilo ordinario. | Serve client reale |
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).

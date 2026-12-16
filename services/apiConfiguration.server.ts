@@ -1,4 +1,5 @@
 import 'server-only'
+import type { ChatProvider } from '@/lib/ai/personalProviders'
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -6,7 +7,7 @@ import type { APIConfiguration } from './apiConfigurationService'
 
 export const configurationSchema = z.object({
   id: z.string().uuid().optional(), user_id: z.string().optional(),
-  service_type: z.enum(['ai_gemini', 'ai_openai', 'ai_anthropic', 'ai_ollama', 'ai_local', 'weather_openmeteo', 'weather_weatherapi', 'weather_openweathermap', 'weather_custom']),
+  service_type: z.enum(['ai_mistral', 'ai_groq', 'ai_openrouter', 'ai_nvidia', 'ai_gemini', 'ai_openai', 'ai_anthropic', 'ai_ollama', 'ai_local', 'weather_openmeteo', 'weather_weatherapi', 'weather_openweathermap', 'weather_custom']),
   provider_name: z.string().trim().min(1).max(200), api_key: z.string().max(4096).optional(),
   config: z.object({ model: z.string().max(200).optional(), base_url: z.string().url().max(2048).optional(), temperature: z.number().min(0).max(2).optional(), max_tokens: z.number().int().min(1).max(32768).optional() }).strict().optional(),
   is_active: z.boolean().optional(), is_default: z.boolean().optional(),
@@ -45,4 +46,23 @@ export async function ownedConfiguration(db: SupabaseClient, userId: string, id:
   if (!data) return null
   if (!data.api_key_encrypted) throw new Error('credential_migration_required')
   return { ...publicConfiguration(data), api_key: decryptAPISecret(data.api_key_encrypted, userId) }
+}
+
+/** Only the authenticated account's active provider configuration is eligible. */
+export async function accountGemini(db: SupabaseClient, userId: string) {
+  return accountProvider(db, userId, 'ai_gemini')
+}
+
+export async function accountProvider(db: SupabaseClient, userId: string, provider: ChatProvider) {
+  const { data, error } = await db.from('api_configurations')
+    .select('api_key_encrypted, config')
+    .eq('user_id', userId).eq('service_name', provider).eq('is_active', true)
+    .order('is_default', { ascending: false }).order('updated_at', { ascending: false })
+    .limit(1).maybeSingle()
+  if (error) throw new Error('configuration_read_failed')
+  if (!data?.api_key_encrypted) return null
+  const key = decryptAPISecret(data.api_key_encrypted, userId).trim()
+  if (!key) return null
+  const model = data.config?.model
+  return { key, model: typeof model === 'string' && model.trim() ? model.trim() : provider === 'ai_gemini' ? 'gemini-2.5-flash' : '' }
 }

@@ -115,3 +115,12 @@ test('la soglia opera per lotto prima del filtro e conserva saldi ignoti e movim
   assert.equal(currentStockQuantity(-0.02,threshold),-0.02)
   assert.equal(currentStockQuantity(0.09,0),0.09)
 })
+
+test('il lotto senza sostanza attiva usa il numero ministeriale anche senza zeri iniziali', () => {
+  const product = {...lot, product_name:'Spintor Fly',registration_number:'12768',active_ingredient:''}
+  const index = new Map([['012768',{...catalog,active_ingredient:'SPINOSAD'}]])
+  for (const term of ['Spintor Fly','spinosad','012768','12768']) {
+    assert.deepEqual(visibleLots([product,lot],term,false,index),[product])
+  }
+  assert.deepEqual(visibleLots([product],'spinosad',false),[])
+})

@@ -47,9 +47,12 @@ test('il Quaderno disponibile agli utenti non mostra il badge Beta', () => {
   assert.equal(getCapabilityBadge(notebook), null)
 })
 
-test('beta and simulation capabilities always have a maturity badge', () => {
-  for (const capability of CAPABILITIES.filter(item => item.maturity !== 'stable')) {
-    assert.ok(getCapabilityBadge(capability), `${capability.id} has no badge`)
+test('solo le simulazioni mostrano un badge pubblico, indipendentemente dal menu', () => {
+  for (const capability of CAPABILITIES) {
+    assert.equal(getCapabilityBadge(capability), capability.maturity === 'simulation' ? 'Simulazione' : null, capability.id)
+  }
+  for (const id of ['drone-reference', 'traceability-reference']) {
+    assert.equal(CAPABILITIES.find(item => item.id === id)?.maturity, 'simulation')
   }
 })
 

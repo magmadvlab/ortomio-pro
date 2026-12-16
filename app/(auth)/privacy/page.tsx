@@ -45,7 +45,7 @@ export default function PrivacyPage() {
             <li><strong>Email e credenziali di accesso</strong> — creazione account, per erogare il servizio (esecuzione di un contratto).</li>
             <li><strong>Dati aziendali e agronomici</strong> (colture, appezzamenti, interventi, foto, dati di raccolto, tracciabilità) — uso quotidiano della piattaforma, per fornire registro decisionale e memoria operativa (esecuzione di un contratto).</li>
             <li><strong>Dati inviati alle funzioni di intelligenza artificiale</strong> (richieste di analisi, priorità, diagnosi) — per generare i suggerimenti richiesti (esecuzione di un contratto).</li>
-            <li><strong>Dati geografici/immagini satellitari delle particelle</strong> (funzione NDVI, beta) — solo se l'utente attiva il monitoraggio satellitare, per calcolare gli indici di vigoria/stress idrico (esecuzione di un contratto).</li>
+            <li><strong>Dati geografici/immagini satellitari delle particelle</strong> (funzione NDVI) — solo se l'utente attiva il monitoraggio satellitare, per calcolare gli indici di vigoria/stress idrico (esecuzione di un contratto).</li>
             <li><strong>Dati tecnici di navigazione</strong> (log server, indirizzo IP, cookie strettamente necessari) — sicurezza e funzionamento tecnico (legittimo interesse).</li>
           </ul>
           <p className="text-gray-500 text-sm mb-4 italic">
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
             <li><strong>Supabase</strong> — hosting del database applicativo, tutti i dati di account e piattaforma. Regione del progetto: <em>[da confermare]</em>.</li>
             <li><strong>Vercel</strong> (o hosting equivalente) — hosting dell'applicazione web, log tecnici e dati in transito. <em>[da confermare]</em>.</li>
             <li><strong>Google (Gemini API)</strong> — elaborazione delle funzioni AI, contenuto delle richieste inviate. Google dichiara proprie garanzie per i trasferimenti extra-SEE (clausole contrattuali tipo): <em>il testo esatto va verificato sui termini attuali di Google Cloud/Gemini API</em>.</li>
-            <li><strong>Sentinel Hub</strong> (o fornitore satellitare beta) — calcolo indici NDVI/NDMI, coordinate geografiche delle particelle se il modulo satellitare è attivo. Basato su dati Copernicus (UE): <em>fornitore contrattuale esatto e sede da confermare</em>.</li>
+            <li><strong>Sentinel Hub</strong> (o fornitore satellitare) — calcolo indici NDVI/NDMI, coordinate geografiche delle particelle se il modulo satellitare è attivo. Basato su dati Copernicus (UE): <em>fornitore contrattuale esatto e sede da confermare</em>.</li>
           </ul>
           <p className="text-gray-700 mb-4">Non vendiamo né comunichiamo i dati a terzi per finalità commerciali di terzi.</p>
 

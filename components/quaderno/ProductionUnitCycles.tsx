@@ -227,11 +227,14 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
       </fieldset>
       <button className={primary} disabled={busy}>Salva unità produttiva</button>
     </form>:<>
+      {writable && <p className="text-sm">{cycles.length
+        ? 'Per modificare la coltura, apri il nome dell’unità produttiva nella tabella.'
+        : 'Per indicare la prima coltura, scegli «Nuova unità produttiva» e compila il campo «Coltura».'}</p>}
       <form data-notebook-filters className="flex flex-wrap items-end gap-3" onSubmit={event=>{
         event.preventDefault();setFilters(Object.fromEntries(Array.from(new FormData(event.currentTarget),([name,value])=>[name,String(value).trim()])))
       }}>
         <label>Unità produttiva / codice<input name="query" className={control}/></label>
-        <label>Coltura<select name="crop" className={control}><option value="">Qualsiasi</option>{[...new Set(cycles.map(c=>c.fields.crop))].sort().map(crop=><option key={crop}>{crop}</option>)}</select></label>
+        {cycles.length > 0 && <label>Filtra per coltura<select name="crop" className={control}><option value="">Tutte le colture</option>{[...new Set(cycles.map(c=>c.fields.crop))].sort().map(crop=><option key={crop}>{crop}</option>)}</select></label>}
         <label>Varietà<input name="variety" className={control}/></label>
         <label>Anno<select name="year" className={control} defaultValue={location.year}><option value="">Qualsiasi</option>{[...new Set([location.year,...cycles.map(c=>c.year)])].sort().map(year=><option key={year}>{year}</option>)}</select></label>
         <label><input type="checkbox" name="harvest"/> Solo con data di raccolta</label>
@@ -261,7 +264,7 @@ export function ProductionUnitCycles({location,data,readOnly,farmHref,entries}: 
           </ul></details> : '—'}</td>
         </tr>})}</tbody>
       </table></div>
-      {!visible.length&&<p>Nessuna unità produttiva corrisponde ai filtri.</p>}
+      {!visible.length && registry?.key===key && !loadError && <p>{cycles.length ? 'Nessuna unità produttiva corrisponde ai filtri.' : 'Nessuna unità produttiva registrata.'}</p>}
       {writable&&mode==='bulk'&&<form onSubmit={event=>{
         event.preventDefault()
         const confirmed=String(new FormData(event.currentTarget).get('confirmed'))

@@ -5,6 +5,7 @@ import { getSupabaseClient } from '@/config/supabase'
 import { control, primary, registryError } from './FarmProfileForm'
 import { directoryRows } from '@/services/notebookDirectory'
 import { planClient } from './PlanList'
+import { MinistryCatalog } from './MinistryCatalog'
 import { useRegistrationDay } from './useRegistrationDay'
 
 export function StockReceipt({ gardenId, onSaved }: { gardenId: string; onSaved: (date: string) => void }) {
@@ -31,12 +32,14 @@ export function StockReceipt({ gardenId, onSaved }: { gardenId: string; onSaved:
       current = false
     }
   }, [gardenId, opened])
+  const [identity,setIdentity]=useState({product:'',registration:'',ingredient:''})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   return (
     <section className="space-y-4">
       <details onToggle={(e) => setOpened(e.currentTarget.open)} className="rounded-xl border bg-white p-4">
         <summary className="cursor-pointer font-semibold">Carica un nuovo lotto</summary>
+        <MinistryCatalog onCopy={item=>setIdentity({product:item.name,registration:item.registration_number,ingredient:item.active_ingredient??''})}/>
         <form
           className="mt-4 grid gap-3 text-sm sm:grid-cols-2"
           onSubmit={async (e) => {
@@ -122,7 +125,7 @@ export function StockReceipt({ gardenId, onSaved }: { gardenId: string; onSaved:
           </label>
           <label>
             Sostanza attiva
-            <input className={control} name="ingredient" />
+            <input className={control} name="ingredient" value={identity.ingredient} onChange={e=>setIdentity({...identity,ingredient:e.target.value})} />
           </label>
           <label>
             Settore di stoccaggio
@@ -134,11 +137,11 @@ export function StockReceipt({ gardenId, onSaved }: { gardenId: string; onSaved:
           </label>
           <label>
             Prodotto
-            <input className={control} name="product" required />
+            <input className={control} name="product" value={identity.product} onChange={e=>setIdentity({...identity,product:e.target.value})} required />
           </label>
           <label>
             Autorizzazione ministeriale
-            <input className={control} name="registration" />
+            <input className={control} name="registration" value={identity.registration} onChange={e=>setIdentity({...identity,registration:e.target.value})} />
           </label>
           <label>
             Lotto

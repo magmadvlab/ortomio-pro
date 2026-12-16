@@ -1,7 +1,7 @@
 # OrtoMio — Masterdoc canonico
 
 - **Versione:** 3.2 release candidate P0-P8 + correzioni 21-22/07 + campagna T01/censimento M05 (25-30/07)
-- **Ultimo aggiornamento:** 2026-12-12 · verifica locale campo–pianta in § 0.1. La baseline di luglio resta storica.
+- **Ultimo aggiornamento:** 2026-12-15 · verifiche locali del Quaderno in § 12.2 e § 12.3. La baseline di luglio resta storica.
 - **Repository canonico:** `/Volumes/990P/ortomio-main`
 - **Baseline verificata:** `main`, dopo il merge delle PR #137-#155 (30 luglio 2026) — campagna lint T01 completata (2.642 → 894 warning) e censimento codice morto M05 chiuso su 9 cluster (dettaglio in sezione 0 e nel piano esecutivo)
 - **Documento sorgente confrontato:** `/Users/magma/Desktop/MASTERDOC_16Luglio-2026.md`
@@ -965,6 +965,12 @@ La cancellazione e logica: imposta `is_active = false`, non elimina necessariame
 
 ### 12.2 Prodotti trattamento
 
+I filtri delle unità produttive includono i cicli del piano associati all’appezzamento, anche senza filari o zone. La data effettiva e la coltura EPPO restano da indicare per il singolo trattamento.
+
+Il percorso **Quaderno → Trattamenti fitosanitari → Nuova operazione** ricerca il nome commerciale, la sostanza attiva e il numero di registrazione in `phyto_catalog` e nelle schede aziendali. Il catalogo condiviso è precaricato solo se vuoto. L’importazione periodica continua ad aggiornare le edizioni. La scelta diretta salva `catalog_registration_number` nel piano e risolve i dati del prodotto nel registro prima della verifica del lotto. Le schede aziendali continuano a usare `product_id`. Prove e stato di rilascio nella [scheda 04](docs/moduli/04-nutrition.md).
+
+La ricerca ministeriale è disponibile anche nella pianificazione ordinaria e nelle ricorrenze. I lotti senza sostanza attiva usano il numero di registrazione normalizzato per la ricerca. Il piano mantiene le coppie coltura e varietà e confronta i codici riconosciuti con i cicli alla data effettiva. Dose del trattamento, superficie e concentrazione conservano fino a sei decimali. Il nuovo invio dalla stessa maschera riusa l’identificativo del piano. Le rettifiche dei fitosanitari richiedono la riconciliazione delle scorte.
+
 I prodotti trattamento possono essere filtrati per:
 
 - tipo trattamento;
@@ -973,6 +979,8 @@ I prodotti trattamento possono essere filtrati per:
 - stato attivo.
 
 ### 12.3 Trattamenti nutrizionali
+
+Con magazzino sospeso si possono registrare più fertilizzanti anche senza giacenze. Lo storno distingue gli interventi senza scarico grazie al dato salvato nella nuova registrazione. [Verifica locale su Supabase](supabase/tests/phyto_catalog_workflow.sql).
 
 I trattamenti sono filtrabili per:
 
@@ -1509,13 +1517,9 @@ Per un contesto professionale:
 
 ## 28. Limiti e verita da non nascondere
 
-La maturita reale di ogni capability non e un giudizio soggettivo di questo documento: e un dato di codice, definito in `config/capabilities.ts` (campo `maturity` su ciascuna delle 31 capability registrate) e mostrato realmente nella UI tramite `getCapabilityBadge()`. Stato verificato il 22/07/2026:
+La classificazione tecnica è in `config/capabilities.ts`. Al 14 dicembre 2026 il registro comprende 14 voci stabili, 11 in validazione interna (`beta`) e 2 simulazioni. [Piano e prove residue](docs/moduli/README.md) e [collaudi consolidati](docs/COLLAUDO-MODULI.md#consolidamento) distinguono i casi funzionali dalla verifica finale. La matrice storica più avanti fotografa le valutazioni precedenti.
 
-- **15 stable** (nessun badge mostrato all'utente);
-- **14 beta** (badge "Beta"): Centro operativo, Planner AI, Consigli AI, Diario operativo, Irrigazione, Nutrizione e trattamenti, Lavorazioni, Certificazioni, Predizioni AI, NDVI satellitare, Prescription Maps, Smart Hub, Export, Configurazione satellite;
-- **2 simulation** (badge "Simulazione"): drone e blockchain/NFT — demo isolate, mai da promuovere senza hardware/provider reale.
-
-Qui "beta" significa specificamente: *funzionalmente completo e testato in locale, ma senza le prove richieste in produzione* (RLS testate su piu aziende reali con dati reali, pilot con cliente vero, contract test sul provider esterno, restore drill). Non significa "codice incompleto" ne "rotto". **Decisione di prodotto confermata il 22/07/2026: nessuna delle 14 capability beta va promossa a stable finche il suo gate specifico (vedi Specifica v1.1, matrice delle 29 capability) non e chiuso con evidenza riproducibile.** Promuovere in blocco senza quella evidenza ripeterebbe l'errore opposto gia corretto in questa stessa data (dichiarare piu pronto di quanto verificato — vedi bug fix 21-22/07 in sezione 0).
+Nell’interfaccia `getCapabilityBadge` restituisce solo **Simulazione** per i percorsi simulati. Menu e pagine condividono la regola. Restano visibili limiti operativi, esempi, dati mancanti e servizi indisponibili. Il cambio di presentazione non promuove automaticamente i moduli, non abilita funzionalità e non cambia i permessi. Per la promozione a stabile occorrono le evidenze previste nella scheda del modulo.
 
 Le aree da verificare sempre prima di dichiararle complete sono:
 
@@ -2814,7 +2818,9 @@ Le migrazioni contengono policy e hardening e le prove locali bloccano accessi c
 
 ### 54.1 Diario unico
 
-Il percorso canonico converge `dailyDiaryService`, `operationalDiaryService`, `/app/diary`, `/app/journal`, `diary_events` e `daily_diary_entries` su un contratto persistente. Restano alias UI, ma non writer browser critici. Il contratto comprende:
+Export → Diario legge solo la versione attiva da `diary_events` per terreno autorizzato e intervallo inclusivo. CSV e PDF riportano ID e revisione. Lo storico resta separato. Per la verifica usare `scripts/test-diary-export-local.test.ts` sul database isolato.
+
+Il percorso canonico converge `dailyDiaryService`, `operationalDiaryService`, `/app/diary`, `/app/journal`, `diary_events` e lo storico `diary_event_revisions` su un contratto persistente. Restano alias UI, ma non writer browser critici. Il contratto comprende:
 
 - garden/zone/filare/pianta;
 - autore, data e fonte;
@@ -2910,7 +2916,7 @@ Le sezioni R0-R7 sotto descrivono il contratto che ha guidato l'implementazione.
 - descriptor unico desktop/mobile;
 - eliminazione link e menu storici incoerenti;
 - consolidamento route duplicate;
-- badge Beta/Simulazione;
+- avviso Simulazione separato dalla classificazione interna;
 - capability server-side per ruolo, tier, schema e provider.
 
 **Uscita:** ogni voce visibile apre una funzione autorizzata e realmente disponibile.

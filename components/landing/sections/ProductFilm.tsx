@@ -6,16 +6,24 @@ export default function ProductFilm() {
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-20 lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)] lg:gap-16 lg:px-10 lg:py-28">
         <div>
           <h2 id="product-film-title" className="max-w-xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-            Dal segnale alla decisione, senza perdere il perché.
+            Quanto ti costa accorgertene tardi?
           </h2>
           <p className="mt-6 max-w-xl text-base leading-7 text-ortomio-green-100 sm:text-lg">
-            Guarda come OrtoMio riunisce priorità, contesto agronomico e memoria operativa per aiutarti a decidere cosa fare oggi e ricostruire ogni scelta domani.
+            Domani farà molto caldo. In serra hai appena trapiantato e il terreno si sta asciugando. L’orchestratore di OrtoMio mette insieme questi indizi e ti segnala già oggi quale filare controllare per primo.
+          </p>
+          <p className="mt-4 max-w-xl text-base leading-7 text-ortomio-green-100 sm:text-lg">
+            Puoi organizzare il turno d’acqua prima del picco di calore, evitare un secondo viaggio e ridurre il rischio di perdere le piantine.
+          </p>
+          <p className="mt-5 max-w-xl border-l-2 border-ortomio-harvest pl-4 text-base leading-7 text-ortomio-green-100">
+            <strong className="block text-white">Hai un dubbio? Chiedi all’assistente AI di OrtoMio.</strong>
+            «Come capisco se le piantine hanno bisogno d’acqua?» Puoi fare la domanda in chat e descrivere ciò che vedi.
+            <a href="#foto-ai" className="mt-2 block font-semibold text-white underline underline-offset-4">Guarda la chat con la foto della serra ↓</a>
           </p>
           <Link
             href="#prova-guidata"
             className="mt-8 inline-flex min-h-12 items-center justify-center bg-ortomio-harvest px-6 py-3 font-bold text-ortomio-green-900 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            Prenota la tua prova guidata
+            Prova OrtoMio sul tuo campo
           </Link>
         </div>
 

@@ -97,3 +97,22 @@ test('invoice issuer identity is derived from the authenticated administrator', 
   assert.equal(rpcArguments?.p_actor_id, 'authenticated-admin-id')
   assert.notEqual(rpcArguments?.p_actor_id, 'attacker-controlled-id')
 })
+
+test('Il modulo opzionale usa l’amministratore della sessione e richiede il riferimento solo per attivare',async()=>{
+ for(const [enabled,externalReference,status] of [[true,'',400],[true,'R1',200],[false,'R1',200]] as const){
+  const request=new NextRequest('http://localhost/api/organizations/billing',{
+   method:'PATCH',headers:{'content-type':'application/json'},
+   body:JSON.stringify({action:'set_notebook_module',organizationId:'org',gardenId:'g',actorId:'ignored',enabled,externalReference})
+  })
+  const calls:unknown[]=[]
+  const result=await handleAdminBillingAction(request,{
+   requireAdminFn:(async()=>({user:{id:'admin'},profile:{role:'admin'}})) as never,
+   getSupabaseClientFn:(()=>({rpc:async(name:string,args:unknown)=>{
+    calls.push([name,args])
+    return {data:enabled,error:null}
+   }})) as never,
+  })
+  assert.equal(result.status,status)
+  assert.deepEqual(calls,status===400?[]:[['set_notebook_module',{p_garden:'g',p_org:'org',p_actor:'admin',p_reference:enabled?'R1':null}]])
+ }
+})

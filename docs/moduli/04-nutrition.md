@@ -17,6 +17,12 @@
 - [x] 04.4 Stornare un intervento su due prodotti e verificare un reintegro per ciascun lotto senza duplicati.
 - [x] 04.5 Forzare in ambiente isolato un errore sulla seconda riga e verificare che nessuna quantità cambi.
 - [x] 04.6 Completare un trattamento su lotto di agrofarmaci e confrontare scarico, unità e registro dopo nuovo accesso.
+- [x] 04.7 Cercare un agrofarmaco nel catalogo precaricato e registrarlo senza una scheda aziendale.
+- [x] 04.8 Filtrare i campi per coltura e varietà del piano senza collegamenti a filari o zone.
+- [x] 04.9 Verificare dose, concentrazione, superficie, lotto, registro ed esportazioni con quantità frazionarie.
+- [x] 04.10 Distinguere le varietà di cicli diversi e verificare la coltura alla data effettiva.
+- [x] 04.11 Cercare nel piano, nelle ricorrenze e nelle giacenze. Distinguere errori di lettura e archivi vuoti.
+- [x] 04.12 Registrare e stornare con e senza magazzino. Verificare i tentativi ripetuti.
 - [ ] 04.V Ripetere i casi applicabili in preview con ruoli, isolamento e nuovo accesso secondo il [protocollo](README.md#protocollo). Allegare esiti e versione.
 - [ ] 04.R Risolvere le anomalie, ripetere le prove, allineare documentazione e stato nel registro, verificare menu e pagina nella versione distribuita.
 
@@ -31,4 +37,26 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 | 04.4 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Scarichi di 1 e 2 kg seguiti da due richieste di storno. Verificati due reintegri su prodotti distinti e ripristino esatto dei saldi. | Prova superata |
 | 04.5 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Richiesti 11 kg su 10 disponibili per la seconda riga. Operazione respinta, nessun movimento residuo e saldi invariati. [Test](../../supabase/tests/multiproduct_fertilization.sql). | Prova superata |
 | 04.6 | 12 dicembre 2026 · locale · PR #193 | Rilettura autenticata Supabase locale del trattamento già completato nella PR #185. Lotto QA185-LOT-SCARICO, carico 10 kg, una riga di registro collegata al piano 94986631 per 2 kg, residuo 8 kg. Nessun nuovo scarico. | Prova superata |
+| 04.7 | 15 dicembre 2026 · locale · base 6b627fad | Chrome sul modulo con ricerca PostgreSQL e servizi esterni simulati. Trovato Spintor Fly per nome, spinosad e 12768. Conservata la scelta prima del tipo. Prova separata con ruolo autenticato su Supabase locale, senza scheda aziendale. Registro con 012768 e SPINOSAD, senza nuova giacenza. | [Ricerca](../../supabase/tests/phyto_catalog_search.sql) e [registrazione](../../supabase/tests/phyto_catalog_registration.sql) superate. Da ripetere in preview. |
+| 04.8 | 15 dicembre 2026 · locale · base 85df8e7b | Chrome a 375 px con dati simulati. Verificati filtro Vite e Merlot per il solo campo associato, piano vuoto, ripristino dopo errore di lettura e campo Coltura modificabile su unità nuova ed esistente. | [Test di associazione](../../__tests__/capabilities/cultivationPlan.test.ts) superato. Da ripetere in preview. |
+| 04.9 | 15 dicembre 2026 · locale · base e932bc56 | Concentrazione 0,024 e dose 0,004 conservate. Su 1 ha rifiutati 20.000 m² anche in rettifica. Un solo scarico sul lotto L1. | [SQL](../../supabase/tests/phyto_catalog_workflow.sql) e [PDF, CSV e JSON con dati sintetici](../../__tests__/regulatory-exports-admin/notebookExport.test.ts) superati. |
+| 04.10 | 15 dicembre 2026 · locale · base e932bc56 | Chrome esclude Vite con Leccino su campo con due cicli. Verificate le nuove colture, il cambio di anno, più campi e il caso senza coltura riconoscibile. | [Cicli](../../__tests__/capabilities/productionCycleRegister.test.ts) e [filtri](../../__tests__/capabilities/cultivationPlan.test.ts) superati. |
+| 04.11 | 15 dicembre 2026 · locale · base e932bc56 | Chrome con catalogo PostgreSQL e salvataggio simulato nei tre percorsi. Ricerca per 012768, 12768 e sostanza attiva nelle giacenze. Quattro errori di accesso simulati. | [Giacenze](../../__tests__/capabilities/notebookStock.test.ts) e [servizi del piano](../../__tests__/precision-hub/notebookRetry.test.ts) superati. |
+| 04.12 | 15 dicembre 2026 · locale · base e932bc56 | Chrome a 375 px senza inventario con risposta persa simulata. In SQL verificati invio ripetuto, storno dopo riattivazione, due prodotti con saldo sufficiente e insufficiente, annullamento senza doppio reintegro. | [Transazione locale](../../supabase/tests/phyto_catalog_workflow.sql) superata con rollback. Rettifiche fitosanitarie con riconciliazione manuale. |
 | 04.V · preparazione | 12 dicembre 2026 · locale · PR #193 su 03371973 | Nutrizione, ricerca e apertura a 375 e 1440 px, quattro larghezze, rilettura e isolamento. [Verbale](../COLLAUDO-MODULI.md) | Locale superato, preview da eseguire |
+
+## Quaderno · 14 dicembre 2026
+
+Versione locale su 4342f974. Prospetti, azoto e fonti datate. Consultare il [verbale con prove e limiti](../superpowers/reports/2026-12-14-quaderno-35.md) prima di convalidare la release.
+
+14 dicembre 2026 · base bbbe76db, prova locale superata per bilancio NPK e quadratura. [Limiti e prove delle 18 voci](../superpowers/reports/2026-12-14-quaderno-18.md).
+
+14 dicembre 2026 · base 16d2e7cd, test locale notebookTechnicalReview superato per incrocio ZVN, periodo e sospensione del confronto in caso di incertezza.
+
+14 dicembre 2026 · base 11814fab, prova locale ID 13 superata. Estratto Piemonte confrontato con GEOS su tre geometrie sintetiche, inclusa la sospensione al confine.
+
+14 dicembre 2026 · base 585cefe4, ID 28. Riscontro puntuale su estratti datati nazionali ed elenchi UE. 32/32 test mirati locali superati. Resta fuori copertura la verifica generale per date e formulati privi di estratti.
+
+14 dicembre 2026 · base 3c8a0313, ID 28. Verificato il confronto BIO con elenchi datati per i casi descritti nel verbale. 17.763 registrazioni fitosanitarie in transazione locale, 1.778 iscrizioni nei tre aggiornamenti fertilizzanti. Nessuna estensione automatica ad altre date, categorie o formulazioni.
+
+- [x] Interfaccia · 14 dicembre 2026 · base 74d21431 · Chrome e Supabase locali. Pagina e menu controllati a 1440 e 375 px, senza etichetta di maturità. [Verbale comune](../COLLAUDO-MODULI.md#consolidamento).

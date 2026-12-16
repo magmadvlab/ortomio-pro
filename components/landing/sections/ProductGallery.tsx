@@ -8,29 +8,29 @@ const GALLERY = [
     id: 'orchard',
     src: '/landing/orchard.webp',
     alt: 'Schermata OrtoMio: gestione di 273 alberi in un frutteto, organizzati per fila e posizione, con stato di vigoria di ogni pianta',
-    title: '273 alberi, ognuno con la sua storia',
+    title: 'Sai dove tornare',
     text: 'Ogni albero ha fila, posizione e stato di vigoria, letti pianta per pianta.',
   },
   {
     id: 'plants',
     src: '/landing/plants.webp',
     alt: 'Schermata OrtoMio: monitoraggio piante con 231 piante sane e 29 malate su un totale di 273, sincronizzazione al 100%',
-    title: 'Sano o malato, per ogni pianta',
-    text: '231 sane, 29 da controllare. Il sistema separa i numeri: sai sempre dove intervenire.',
+    title: 'Le piante da rivedere',
+    text: 'In questo frutteto, 29 piante richiedono attenzione. Puoi cominciare il giro da quelle.',
   },
   {
     id: 'briefing-ai',
     src: '/landing/briefing-ai.webp',
     alt: 'Schermata OrtoMio: briefing giornaliero AI con azione consigliata, ROI stimato di 1043 euro e impatto netto calcolato',
     title: 'Ogni consiglio, con il suo perché',
-    text: 'Costo, ritardo, impatto netto stimato: ogni consiglio nasce da un calcolo che puoi aprire e verificare.',
+    text: 'Puoi confrontare il costo del lavoro con una stima di quanto peserebbe rimandarlo.',
   },
   {
     id: 'consigli-ai',
     src: '/landing/consigli-ai.webp',
     alt: 'Schermata OrtoMio: elenco di consigli AI con livello di priorità e percentuale di confidenza per ciascun suggerimento',
-    title: 'Suggerimenti ordinati per quanto dato hanno dietro',
-    text: 'Rotazione, nutrizione, filare per filare: chi ha più dati misurati sale in cima, gli altri ti dicono cosa manca per confermarli.',
+    title: 'Priorità e attendibilità dei consigli',
+    text: 'Per ogni proposta puoi confrontare la priorità e il livello di confidenza indicato.',
   },
   {
     id: 'semenzaio',
@@ -80,11 +80,10 @@ export default function ProductGallery() {
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
           <h2 className="font-display text-3xl font-extrabold leading-tight text-ortomio-green-900 sm:text-5xl">
-            Ogni pianta ha fila, posizione e una storia propria: dalla semina al raccolto.
+            Tra 273 alberi, qual era quello da ricontrollare?
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-gray-700">
-            Queste schermate arrivano da un&rsquo;azienda che usa OrtoMio ogni giorno: alberi, piante,
-            consigli, semenzaio e interventi, con i numeri veri che il sistema mostra a chi lavora in campo.
+            Hai fotografato le foglie la settimana scorsa. Oggi ritrovi la pianta, il filare e gli interventi fatti nel frattempo. Ecco un esempio in OrtoMio.
           </p>
         </div>
 
