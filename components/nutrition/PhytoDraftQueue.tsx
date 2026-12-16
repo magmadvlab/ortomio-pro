@@ -15,12 +15,14 @@ type Props={
   execute:(plan:NutritionTreatment)=>Promise<void>
   confirmed:(row:{dosage?:unknown;register_warnings?:string[]})=>void
   ready:boolean
+  startNew?:()=>void
 }
 
-export function PhytoDraftQueue({scope,userId,garden,resume,execute,ready,confirmed}:Props){
+export function PhytoDraftQueue({scope,userId,garden,resume,execute,ready,confirmed,startNew}:Props){
   const [list,setList]=useState<PhytoDraft[]>([])
   const [message,setMessage]=useState('')
   const [busy,setBusy]=useState(false)
+  const [reviewLaunch,setReviewLaunch]=useState(false)
   const [conflict,setConflict]=useState<{draft:PhytoDraft;remote:unknown}>()
   const sending=useRef(false)
   const mounted=useRef(true)
@@ -30,6 +32,24 @@ export function PhytoDraftQueue({scope,userId,garden,resume,execute,ready,confir
     setList(drafts)
     return drafts
   },[scope])
+
+  useEffect(()=>{
+    let current=true
+    if(!startNew){
+      setReviewLaunch(false)
+      return
+    }
+    void readDrafts(scope).then(drafts=>{
+      if(!current)return
+      if(drafts.some(d=>d.payload))setReviewLaunch(true)
+      else startNew()
+    }).catch(()=>{
+      if(!current)return
+      setMessage('Impossibile verificare gli invii su questo dispositivo. Controlla il registro prima di proseguire.')
+      setReviewLaunch(true)
+    })
+    return ()=>{current=false}
+  },[scope,startNew])
 
   async function verifySession(){
     const db=getSupabaseClient()
@@ -115,8 +135,15 @@ export function PhytoDraftQueue({scope,userId,garden,resume,execute,ready,confir
     } catch(e){setMessage(e instanceof Error?e.message:'Riapertura non riuscita.')}
   }
 
-  if(!list.length && !message)return null
+  if(!list.length && !message && !startNew)return null
   return <aside className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
+    {startNew && !reviewLaunch && <p role="status">Controllo degli invii precedenti…</p>}
+    {startNew && reviewLaunch && <div className="space-y-2">
+      <p className="font-semibold">Verifica gli invii precedenti prima di registrare un altro trattamento.</p>
+      <p>Se si tratta dello stesso lavoro, controlla la ricevuta nel Quaderno o riprova l’invio dalla coda.</p>
+      <button type="button" className="font-semibold underline" disabled={busy}
+        onClick={()=>{if(!sending.current)startNew()}}>Inizia un trattamento diverso</button>
+    </div>}
     {list.length>0 && <>
       <p role="status">Salvato su questo dispositivo · {list.length} {list.length===1?'lavoro da completare':'lavori da completare'} · {list.filter(d=>d.payload).length} in attesa di invio.</p>
       <p>Riapri il piano con la rete disponibile. Cancellando i dati del browser perderai le bozze.</p>

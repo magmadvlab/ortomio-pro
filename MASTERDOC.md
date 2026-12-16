@@ -229,6 +229,7 @@ La verita del prodotto non e in una sola pagina. E distribuita nei servizi. Per 
 ### 2.3 Quaderno di campagna e stampe
 
 - **Collaudo locale del 16 dicembre 2026**. Bozze di trattamenti diretti, interventi multiprodotto, compensazioni motivate, riferimenti storici, ispezioni e deleghe per periodo. Vedi [prove e limiti](docs/reports/QUADERNO_V3_2026-12-16.md).
+- Il collegamento diretto a un nuovo trattamento controlla gli invii pendenti per account e orto. Dopo una risposta persa, verificare la ricevuta prima di inserire un altro lavoro.
 - [Verifiche residue del Quaderno](docs/reports/QUADERNO_RESIDUI_2026-12-16.md) del 16 dicembre 2026. Due profili Chrome con quota esaurita, consegna simulata e controlli di conservazione. Il collaudo fisico e le conferme aziendali restano aperti.
 - **Registro dei trattamenti** ricerca anche per principio attivo, numero, lotto, categoria, avversità ed esecutore. Un codice esplicito raggruppa le righe dello stesso lavoro per orto e giorno. Le integrazioni distinguono prima annotazione e conversione. La revisione conserva lo storico. Lo scarico sospeso per volume richiede una conferma separata.
 - **Contesto delle operazioni** conserva i riferimenti registrati per le nuove operazioni e usa il ciclo solo quando univoco. Le righe pregresse richiedono riscontro. **Export** propone la versione 2 e consente di riunire più JSON autorizzati con indice e impronte. L’utente verifica il perimetro aziendale e conserva separatamente gli allegati.

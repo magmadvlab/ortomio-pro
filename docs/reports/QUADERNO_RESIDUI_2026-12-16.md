@@ -10,6 +10,7 @@ Con Chrome e due profili isolati sullo stesso Mac, il primo con finestra mobile,
 
 - **Durante il blocco** il modulo ha mantenuto a schermo le modifiche, lasciando intatta la bozza precedente e senza registrare interventi. L’avviso ora indica di verificare lo spazio disponibile.
 - **Dopo il ripristino** ho salvato di nuovo, chiuso la scheda senza rete e riaperto la pagina di recupero. Alla riconnessione il secondo profilo ha ritrovato il trattamento aggiornato. Un solo intervento, saldo finale di 0,998 L da 1 L.
+- **Riavvio e risposta persa** · Su base 2603bbf3 il collegamento diretto copriva la coda con un modulo vuoto. Ora mostra gli invii pendenti. Nel [test Chrome](../../scripts/test-notebook-pending-launch.mjs) la coda sopravvive alla sessione scaduta, resta invisibile nella pagina di un altro account e si riconcilia al rientro dopo una risposta interrotta a scrittura confermata. Un piano, una ricevuta, un solo scarico.
 - **Limite** · Due profili non riproducono il comportamento di due telefoni. Ripetere su dispositivi fisici con spazio limitato, sessione scaduta, arresto dell’app e perdita della risposta. Confrontare ID del piano, ricevuta, riga di registro e movimento di magazzino. Conservare modello, sistema, browser e video senza dati personali.
 
 ### T12b · P1 · Dal terzista al destinatario
@@ -44,3 +45,9 @@ Per registro, fatture, moduli, allegati e backup indicare separatamente responsa
 Usare la base locale notebook_browser, due account di prova e Chrome. Eseguire i due script test-notebook-quota.mjs e test-notebook-recipient.mjs nella cartella scripts. Eseguire notebook_retention_review.sql in supabase/tests sul database isolato. Le prove browser creano dati sintetici. La build Next.js e gli 884 test automatici sono passati.
 
 **Riferimenti per il riesame** · [Art. 16 del D.Lgs. 150/2012](https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.versione=1&art.idGruppo=0&art.flagTipoArticolo=0&art.codiceRedazionale=012G0171&art.idArticolo=16&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=2012-08-30&art.progressivo=0), [regolamento di esecuzione (UE) 2023/564](https://eur-lex.europa.eu/legal-content/IT/TXT/PDF/?uri=CELEX%3A02023R0564-20251123) e [artt. 5 e 17 del GDPR](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX%3A32016R0679). Il risultato descrive controlli tecnici e non certifica la conformità aziendale.
+
+### Riscontro sui backup prima delle ultime correzioni
+
+Il 16 dicembre l’elenco del progetto Supabase ha restituito un campo backup nullo, nessun dettaglio di copia fisica e ripristino puntuale disattivato. La presenza di WAL-G attivo da sola non dimostra che una copia sia recuperabile. Tra le copie accessibili non è emerso un archivio recente completo di registro, storico e originali di produzione. Prima del rilascio verificare disponibilità e data della copia, ripristinarla in isolamento e controllare anche i file privati.
+
+La verifica locale ha riconfermato le impronte delle due esportazioni di prova, i riscontri su 287 tabelle pubbliche e le impronte di 18 originali recuperati. Il diciannovesimo riferimento sintetico era privo di file già all’origine. Nessun ripristino in produzione.
