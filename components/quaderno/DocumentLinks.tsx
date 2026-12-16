@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
-import { directoryRows, directorySections, directoryTab, operationTarget, recordTarget, targetHref, type DirectorySection, type DocumentTarget } from '@/services/notebookDirectory'
+import { activityTarget, inspectionTarget, directoryRows, directorySections, directoryTab, operationTarget, recordTarget, targetHref, type DirectorySection, type DocumentTarget } from '@/services/notebookDirectory'
 import { notebookHref } from '@/services/workspaceNavigation'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
 import { control, secondary, registryError } from './FarmProfileForm'
@@ -88,7 +88,7 @@ function RecordFileList({garden,year,readOnly,target}:Props & {target:DocumentTa
 }
 
 export function FileTargets({garden,year,documentId,entries,readOnly,company=false}:Props & {documentId:string;entries:NotebookEntry[];company?:boolean}){
-  const [section,setSection]=useState<DirectorySection|'operations'>(company?'farm_profiles':'farm_parcels')
+  const [section,setSection]=useState<DirectorySection|'operations'|'activities'|'inspections'>(company?'farm_profiles':'farm_parcels')
   const [selected,setSelected]=useState<string[]>([])
   const [revision,setRevision]=useState(0)
   const [error,setError]=useState('')
@@ -99,6 +99,18 @@ export function FileTargets({garden,year,documentId,entries,readOnly,company=fal
     if(readOnly)return []
     if(section==='operations')return entries.map(operationTarget)
     const db=client()
+    if(section==='activities'){
+      const rows=await pages<{id:string;operation:string;occurred_on:string}>(offset=>db.from('notebook_operation_records')
+        .select('id,operation,occurred_on').eq('garden_id',garden).neq('operation','Calcola botte')
+        .order('occurred_on',{ascending:false}).order('id').range(offset,offset+99))
+      return rows.map(activityTarget)
+    }
+    if(section==='inspections'){
+      const rows=await pages<{payload:{id:string;date:string;parcel:string;finding:string}}>(offset=>db.from('notebook_monitoring_register')
+        .select('payload').eq('garden_id',garden).eq('payload->>kind','ispezione')
+        .order('sequence',{ascending:false}).range(offset,offset+99))
+      return rows.map(row=>inspectionTarget(row.payload))
+    }
     const rows=await directoryRows(db,garden,section)
     if(!company)return rows.map(row=>recordTarget(section,row))
     const plots=await pages<{farm_id:string}>(offset=>db.from('farm_parcels').select('farm_id')
@@ -126,7 +138,7 @@ export function FileTargets({garden,year,documentId,entries,readOnly,company=fal
     })}
     {!readOnly&&<fieldset disabled={busy} className="space-y-2">
       {company?<p>Collega il PDF all’azienda per consultarlo dagli altri orti associati.</p>:<label>Tipo di scheda<select className={control} value={section} onChange={e=>{setSection(e.target.value as typeof section);setSelected([])}}>
-        {Object.entries(directorySections).map(([v,n])=><option key={v} value={v}>{n}</option>)}<option value="operations">Operazioni</option>
+        {Object.entries(directorySections).map(([v,n])=><option key={v} value={v}>{n}</option>)}<option value="operations">Operazioni</option><option value="activities">Attività del diario</option><option value="inspections">Ispezioni</option>
       </select></label>}
       <div className="max-h-48 overflow-auto">{choices.rows.filter(t=>!links.rows.some(l=>key(l)===key(t))).map(t=>
         <label key={key(t)} className="flex items-center gap-2 py-1"><input type="checkbox" checked={selected.includes(key(t))}

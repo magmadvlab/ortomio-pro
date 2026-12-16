@@ -11,8 +11,8 @@ import { control, primary, secondary, registryError } from './FarmProfileForm'
 
 type Resource = { hourly_eur?:number|null; functional_check_due?:string|null; id: string; name: string; license_number?: string; license_expiry?: string; type?: string; plate_or_serial?: string; last_calibration_date?: string; calibration_months?: number }
 type Kind = 'farm_operators' | 'farm_equipment'
-export function FarmResources({ kind, value, onChange, disabled, recordId, createOnly, garden, year, onSaved }: {
-  onSaved?:(id:string)=>void; recordId?:string; createOnly?:boolean; garden?:string; year?:number
+export function FarmResources({ kind, value, applied, onChange, disabled, recordId, createOnly, garden, year, onSaved }: {
+  applied?:string; onSaved?:(id:string)=>void; recordId?:string; createOnly?:boolean; garden?:string; year?:number
   kind: Kind; value?: string | null; onChange?: (id: string | null, name?: string) => void; disabled?: boolean
 }) {
   const [records, setRecords] = useState<Resource[]>([])
@@ -35,13 +35,15 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
     {onChange ? <label className="block font-medium">{title}
       <select className={control} disabled={disabled} value={value ?? ''} onChange={e => onChange(e.target.value || null,records.find(row=>row.id===e.target.value)?.name)}>
         <option value="">{operator ? 'Nome dichiarato o profilo personale' : 'Nessun macchinario'}</option>
-        {records.map(r => <option key={r.id} value={r.id}>{r.name} {r.plate_or_serial}</option>)}
+        {records.map(r => <option key={r.id} value={r.id}>{r.name} {operator ? '· '+r.id.slice(0,8) : r.plate_or_serial}</option>)}
       </select>
     </label> : !createOnly && <ul>{records.filter(r=>!recordId||recordId===r.id).map(r => <li className="flex flex-wrap items-center justify-between gap-2 border-b py-3" key={r.id}>
       <span>{garden&&!recordId?<Link className="underline" href={notebookHref({garden,year,tab:directoryTab,detail:kind+':'+r.id})}>{r.name}</Link>:r.name} · {operator ? 'Scadenza patentino ' + (r.license_expiry || 'da inserire') : (r.plate_or_serial || r.type) + ' · Taratura ' + (r.last_calibration_date || 'da inserire')}</span>
       {!disabled&&<button type="button" className={secondary} onClick={() => setEdit(r)}>Modifica</button>}
     </li>)}</ul>}
     {selected&&<div className="space-y-2">
+      {operator && applied && (!selected.license_number || !selected.license_expiry || selected.license_expiry<applied) &&
+        <p className="text-amber-900">Verifica il patentino alla data del trattamento. Dati mancanti o titolo scaduto.</p>}
       {operator?<p>Patentino · {selected.license_number||'Da inserire'} · Scadenza {selected.license_expiry||'da inserire'}</p>:
         <p>Matricola · {selected.plate_or_serial||'Da inserire'} · Ultima taratura {selected.last_calibration_date||'da inserire'}</p>}
       <p>{selected.hourly_eur!=null?selected.hourly_eur+' €/h':'Tariffa non indicata'}{!operator&&' · Verifica funzionale · '+functionalStatus(selected.functional_check_due)}</p>

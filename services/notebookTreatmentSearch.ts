@@ -22,11 +22,12 @@ function match(query:string,number:unknown,fields:unknown[]) {
 export function matchesTreatment(entry:NotebookEntry, query:string) {
   const d=entry.details
   return match(query,d.registration_number,[entry.title,entry.parcel,entry.crop,d.registration_number,
-    d.active_ingredient,d.target_pest,d.product_lot_code,d.operator_name,categoryLabel(d.reason),d.notes])
+    d.phyto_job,(d.book_detail as unknown as {workCode?:string}|null)?.workCode,d.active_ingredient,d.target_pest,d.product_lot_code,d.operator_name,categoryLabel(d.reason),d.notes])
 }
 export function matchesPlan(t:NutritionTreatment,query:string,link?:NotebookRow,product?:TreatmentProduct) {
   const number=link?.registration_number||t.catalogRegistrationNumber||product?.registrationNumber
-  return match(query,number,[t.productName,t.notes,t.operatorName,t.targetPest,categoryLabel(t.treatmentType),
+  return !!t.phytoBatch?.products.some(line=>match(query,line.registration,[line.name,line.ingredient,line.registration,line.pest,categoryLabel(line.reason)])) ||
+    match(query,number,[t.productName,t.notes,t.operatorName,t.targetPest,categoryLabel(t.treatmentType),
     number,categoryLabel(link?.reason),link?.active_ingredient||product?.activeIngredient,link?.target_pest,link?.operator_name,
     link?.product_lot_code,link?.production_unit_labels,link?.product_name,link?.notes])
 }

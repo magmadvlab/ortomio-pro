@@ -28,3 +28,11 @@ export function catalogNumber(input:string) {
   const number=input.trim()
   return /^[0-9]{1,6}$/.test(number)?number.padStart(6,'0'):number
 }
+
+// An expired entry may document a past application. No automatic authorisation
+// is inferred, and the same restrictions are rechecked on the server.
+export function isDocumentableHistory(product:OfficialProduct, day:string|undefined, today:string) {
+  return !!day && !!product.authorization_expires && product.authorization_expires<today &&
+    day<=product.authorization_expires && (!product.revoked_from || day<product.revoked_from) &&
+    !!product.active_ingredient?.trim()
+}

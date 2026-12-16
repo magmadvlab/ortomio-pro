@@ -19,6 +19,7 @@ export type ExportEnvelope = {
   dataset: ExportDataset
   period: { from: string | null; to: string | null }
   sourceTables: string[]
+  evidence?: import('./notebookEvidenceIndex').EvidenceIndex
   registers?: {title:string;rows:string[][]}[]
   rows: Array<Record<string, string | number | boolean | null>>
 }
@@ -73,11 +74,13 @@ export async function loadAuthorizedExportDataset(
   period: { from?: string | null; to?: string | null; includeVoided?: boolean; sharedIds?: string[]; v2?: boolean; snapshot?: import("./campaignNotebookService").NotebookData } = {},
 ): Promise<ExportEnvelope> {
   let rows: ExportEnvelope['rows'] = []
+  let evidence:ExportEnvelope['evidence']
   let sourceTables: string[] = []
 
   const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
   if (notebook) {
     const result = await notebookRows(supabase, garden, dataset === 'phyto_register_eu', period)
+    evidence = result.evidence
     rows = result.rows
     sourceTables = result.sourceTables
   } else if (dataset === 'garden') {
@@ -214,6 +217,7 @@ export async function loadAuthorizedExportDataset(
     dataset,
     period: { from: period.from || null, to: period.to || null },
     sourceTables,
+    ...(evidence?{evidence}:{}),
     rows,
   }
 }

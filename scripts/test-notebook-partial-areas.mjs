@@ -48,6 +48,11 @@ try{
   const form=page.locator('form').filter({has:page.locator('textarea[name=notes]')})
   await form.getByLabel('Data',{exact:true}).fill('2025-04-05')
   await form.getByRole('checkbox',{name:'Nord',exact:true}).check()
+  const cycle=form.getByLabel(/Ciclo colturale · Nord/)
+  await cycle.waitFor()
+  assert.equal(await cycle.inputValue(),'')
+  assert.equal(await cycle.evaluate(e=>e.validity.valueMissing),true)
+  await cycle.selectOption(cycles[1].id)
   await form.getByLabel('Tipologia di operazione').fill('Erpicatura')
   await form.getByLabel('Superficie effettiva complessiva (m²)').fill('8000')
   await form.getByText('Dettaglio delle superfici parziali',{exact:true}).click()
@@ -58,6 +63,7 @@ try{
   const operations=()=>ok(db.from('notebook_operation_records').select('*').eq('garden_id',garden).order('id'))
   const recorded=await operations()
   assert.equal(recorded.length,1)
+  assert.equal(recorded[0].recorded_context[0].cycleId,cycles[1].id)
   assert.deepEqual([recorded[0].details.effectiveAreaSqm,recorded[0].details.bufferAreaSqm,recorded[0].details.fraction],
     [8000,125,'Settore argine'])
   const invalid=await db.from('notebook_operation_records').insert({garden_id:garden,occurred_on:'2025-04-05',

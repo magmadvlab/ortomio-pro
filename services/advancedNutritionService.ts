@@ -307,7 +307,7 @@ class AdvancedNutritionService {
     }
   }
 
-  async createNutritionTreatment(treatment: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'>, requestId?:string): Promise<NutritionTreatment> {
+  async createNutritionTreatment(treatment: Omit<NutritionTreatment, 'id' | 'createdAt' | 'updatedAt'>, requestId?:string, expectedUserId?:string): Promise<NutritionTreatment> {
     try {
       validateNutritionDose(treatment.dosage, treatment.dosageUnit)
       validateTreatmentWater(treatment.waterVolumeHlPerHa, treatment.totalWaterHl, treatment.waterApplicationMode)
@@ -319,6 +319,7 @@ class AdvancedNutritionService {
       // Get current user ID
       const { data: { user } } = await supabase.auth.getUser()
       
+      if(expectedUserId && user?.id!==expectedUserId)throw Error('Account cambiato. Accedi con il profilo che ha creato la bozza.')
       const shouldComplete = treatment.status === 'completed'
       const treatmentData = {
         ...(requestId ? {id:requestId} : {}),
@@ -327,7 +328,11 @@ class AdvancedNutritionService {
         operator_id: user?.id
       }
 
-      const result = await supabase
+      // A receipt predating a catalog change must remain recoverable.
+      const prior = requestId ? await supabase.from('nutrition_treatments').select('*')
+        .eq('garden_id',treatment.gardenId).eq('id',requestId).maybeSingle() : undefined
+      if(prior?.error)throw prior.error
+      const result = prior?.data ? prior : await supabase
         .from('nutrition_treatments')
         .insert([treatmentData])
         .select()
@@ -341,6 +346,19 @@ class AdvancedNutritionService {
         checkTreatmentWaterSchema(error)
         checkTreatmentUnitSchema(error)
         throw error
+      }
+      if(requestId && (prior?.data || result.error?.code==='23505')){
+        const canonical=(value:unknown):string=>JSON.stringify(value??null,(_,v)=>
+          v && typeof v==='object' && !Array.isArray(v)
+            ? Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))) : v)
+        const requested=this.mapTreatmentToDatabase(treatment)
+        const conflict=Object.keys(requested).some(k=>{
+          if(k==='status'||k==='production_unit_ids')return false
+          if(k==='application_time')return String(data[k]??'').slice(0,5)!==String(requested[k]??'').slice(0,5)
+          if(k==='actual_application_date')return String(data[k]??'').slice(0,10)!==String(requested[k]??'').slice(0,10)
+          return canonical(data[k])!==canonical(requested[k])
+        })
+        if(conflict || data.operator_id!==user?.id)throw Error('Il piano salvato è diverso dalla bozza. Confronta le due versioni.')
       }
       if (requestId && (data.id!==requestId || data.product_name!==treatment.productName ||
           data.dosage!==treatment.dosage || data.dosage_unit!==treatment.dosageUnit ||
@@ -1529,6 +1547,8 @@ class AdvancedNutritionService {
       farmOperatorId: data.farm_operator_id,
       equipmentId: data.equipment_id,
       inventoryId: data.inventory_id,
+      applicationContext: data.application_context,
+      phytoBatch: data.phyto_batch,
       mixtureLiters: data.mixture_liters,
       areaIdentificationMethod: data.area_identification_method,
       surfaceType: data.surface_type,
@@ -1596,6 +1616,8 @@ class AdvancedNutritionService {
       farm_operator_id: treatment.farmOperatorId,
       equipment_id: treatment.equipmentId,
       inventory_id: treatment.inventoryId,
+      application_context: treatment.applicationContext,
+      phyto_batch: treatment.phytoBatch,
       mixture_liters: treatment.mixtureLiters,
       area_identification_method: treatment.areaIdentificationMethod,
       surface_type: treatment.surfaceType,

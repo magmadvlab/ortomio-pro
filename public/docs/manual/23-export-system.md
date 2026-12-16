@@ -84,3 +84,7 @@ Prima di esportare verifica azienda, profilo e date. Nel dettaglio delle fertili
 Confronta il periodo e gli identificativi nei file scaricati. Lo ZIP globale può includere anche record annullati, riconoscibili dallo stato. Il JSON della Timeline segue i filtri della vista. Per le lavorazioni mostrate solo nella cronologia consulta il registro di origine.
 
 Per SRA01 indica la **Parcella dichiarativa** nell’unità produttiva e verifica la zona nitrati e i riferimenti catastali. Il codice interno non sostituisce la parcella dichiarativa. Se più cicli sono attivi sulla stessa unità, controlla il periodo prima di usare i dati. Un documento associato a Certificazioni → SQNPI viene individuato anche con titolo generico. Verifica campagna e validità. La Misura 10.1.1 riporta il riferimento alla proroga 2022.
+
+## Esportazioni del Quaderno per delega
+
+Nel Quaderno verifica orti autorizzati, periodo e validità della delega. Per una richiesta cumulativa occorre accesso a ciascun orto. In caso di revoca aggiorna la selezione. L’archivio contiene dati strutturati e riferimenti alle prove disponibili. I documenti originali rimangono riservati al titolare. Conserva la ricevuta dell’eventuale consegna separatamente.

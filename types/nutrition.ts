@@ -132,11 +132,18 @@ export interface NutritionTreatment {
   waterVolumeHlPerHa?: number | null
   totalWaterHl?: number | null
   targetPest?: string | null
+  applicationContext?: {
+    situation?: string
+    time?:'required'|'na'|'review'
+    stage?:'required'|'na'|'review'
+    reason?:string
+  } | null
   eppoCode?: string | null
   bbchStage?: number | null
   farmOperatorId?: string | null
   equipmentId?: string | null
   inventoryId?: string | null
+  phytoBatch?: PhytoBatch | null
   mixtureLiters?: number | null
   areaIdentificationMethod?: string | null
   surfaceType?: string | null
@@ -645,3 +652,16 @@ export interface CorrectiveAction {
   status: 'planned' | 'in_progress' | 'completed' | 'overdue'
   notes?: string
 }
+
+export interface PhytoShare { lot:string; quantity:number }
+export interface PhytoProductLine {
+  registration:string
+  name:string
+  ingredient:string
+  dose:number
+  unit:string
+  pest:string
+  reason:string
+  shares:PhytoShare[]
+}
+export interface PhytoBatch { shares:PhytoShare[]; products:PhytoProductLine[] }

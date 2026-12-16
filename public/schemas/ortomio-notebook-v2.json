@@ -540,6 +540,66 @@
               "null"
             ]
           },
+          "holder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "buyer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copyStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copyDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copyVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copyReceipt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "situation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timeApplicability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stageApplicability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contextReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "workCode": {
             "type": [
               "string",
@@ -866,6 +926,130 @@
         ],
         "additionalProperties": false
       }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "inspections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "finding": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "parcel": {
+                "type": "string"
+              },
+              "parcels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "finding",
+              "notes",
+              "parcel"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "category": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "supersedes": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "category",
+              "sha256",
+              "supersedes",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target_table": {
+                "type": "string"
+              },
+              "target_id": {
+                "type": "string"
+              },
+              "event_kind": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "target_table",
+              "target_id",
+              "event_kind",
+              "documentId"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "inspections",
+        "documents",
+        "links"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

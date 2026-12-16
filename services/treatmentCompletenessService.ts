@@ -16,11 +16,18 @@ const checks = {
   operator_name: 'Operatore', treatment_date: 'Data', application_time: 'Ora', area_treated: 'Superficie', target_pest: 'Avversità',
 }
 export type TreatmentRequiredField = keyof typeof checks
-type TreatmentCompletenessRow = Partial<Record<TreatmentRequiredField | 'use_type',unknown>>
+type TreatmentCompletenessRow = Partial<Record<TreatmentRequiredField | 'use_type',unknown>> & {
+  application_context?:unknown
+}
 
 export function missingTreatmentKeys(row: TreatmentCompletenessRow, strict = false) {
   return (Object.keys(checks) as (keyof typeof checks)[]).filter(key => {
-    if (key === 'application_time' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
+    const context=row.application_context as import('../types/nutrition').NutritionTreatment['applicationContext']
+    if (key==='eppo_code' && row.use_type==='ambiente_chiuso' && context?.situation?.trim())return false
+    if (key === 'application_time' && !row.application_time){
+      if(context?.reason?.trim() && context.time)return false // a required omission remains flagged in the register
+      if(row.use_type==='sementi'||row.use_type==='ambiente_chiuso')return false
+    }
     if (key === 'area_treated' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
     const value = row[key]
     if (key === 'dosage' || key === 'area_treated') return !Number.isFinite(Number(value)) || Number(value) <= 0
@@ -36,6 +43,7 @@ export function missingTreatmentFields(row:TreatmentCompletenessRow, strict=fals
 
 export function plannerTreatmentFields(treatment:Partial<import('../types/nutrition').NutritionTreatment>,registrationNumber?:string) {
   return {
+    application_context:treatment.applicationContext,
     use_type:treatment.useType, eppo_code:treatment.eppoCode, registration_number:registrationNumber,
     dosage:treatment.dosage, dosage_unit:treatment.dosageUnit, area_treated:treatment.actualCoverage,
     operator_name:treatment.operatorName, treatment_date:treatment.actualApplicationDate,

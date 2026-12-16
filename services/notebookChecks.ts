@@ -38,6 +38,22 @@ export function totalApplied(row:NotebookRow):Amounts|null {
   }
 }
 
+export function roleReminders(d:Note):string[] {
+  switch(d.recordRole){
+    case 'Utilizzatore':return ['Se diverso dal titolare, verifica la sottoscrizione del titolare a fine anno solare']
+    case 'Delegato':return ['Verifica la delega scritta del titolare e conservala con il registro quando prevista']
+    case 'Cooperativa':return ['Verifica deleghe dei soci, sottoscrizione del legale rappresentante e luogo di custodia']
+    case 'CAA':return ['Verifica la notifica preventiva all’ASL competente']
+    case 'Terzista con modulo':
+    case 'Terzista con controfirma':
+      return [d.recordRole==='Terzista con modulo'?'Il titolare annota e allega il modulo del terzista per questo intervento':
+        'Il terzista annota e controfirma questo intervento. Verifica il documento allegato',
+        ...(!d.client||!d.copyVersion||!d.copyDate||!d.copyReceipt||!['Accesso fornito','Copia consegnata'].includes(d.copyStatus)
+          ?['Documenta accesso o copia tempestiva per il committente']:[])]
+    default:return []
+  }
+}
+
 export function evidenceChecks(row:NotebookRow,kind:string,day:string):string[] {
   const d=detailOf(row), ctx=contextOf(row), warnings:string[]=[]
   if(row.book_recheck) warnings.push('Rettifica eseguita. Ricontrolla le integrazioni precedenti nello storico')
@@ -53,6 +69,8 @@ export function evidenceChecks(row:NotebookRow,kind:string,day:string):string[] 
     if(method==='catastale'&&!(ctx.municipality&&ctx.sheet&&ctx.parcel)&&!d.reference) warnings.push('Comune, foglio e particella da documentare')
     if(method==='altro'&&!d.reference) warnings.push('Indica il riferimento del metodo alternativo')
     if(!row.use_type||row.use_type==='superfici'){
+      if(Array.isArray(row.production_unit_ids) && row.production_unit_ids.length>1 &&
+        row.production_unit_ids.some(id=>!d['sqm_'+id])) warnings.push('Ripartisci la superficie trattata tra i campi')
       if(!d.cropHa) warnings.push('Estensione della coltura')
       else if(Number(row.area_treated)>Number(d.cropHa)*10000) warnings.push('Area trattata maggiore della coltura')
       else if(Number(row.area_treated)<Number(d.cropHa)*10000&&!d.fraction) warnings.push('Identifica la frazione trattata')
@@ -62,7 +80,7 @@ export function evidenceChecks(row:NotebookRow,kind:string,day:string):string[] 
     if(row.license_expiry && String(row.license_expiry)<day) warnings.push('Patentino scaduto alla data di utilizzo')
     if(needsMixture(row.dosage_unit,row.mixture_liters)) warnings.push('Volume della miscela mancante. Verifica totale e scarico')
     if((!row.use_type||row.use_type==='superfici') && preHarvestDays(row.pre_harvest_interval_days)===null) warnings.push('Intervallo di carenza sconosciuto. Verifica incompleta')
-    if(d.recordRole && d.recordRole!=='Titolare' && !d.signing) warnings.push('Documentazione di compilazione da verificare')
+    warnings.push(...roleReminders(d))
     if(d.stockReview==='Da verificare'||(row.book_recheck && row.inventory_used && !d.stockReview)) warnings.push('Riconcilia lo scarico con la giacenza reale')
     if(d.medium==='carta'&&!d.firstNote) warnings.push('Prima annotazione da verificare')
     if(d.medium==='carta'&&!d.converted) warnings.push('Conversione elettronica da documentare')

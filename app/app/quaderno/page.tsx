@@ -7,7 +7,7 @@ import {bbchCode} from '@/services/notebookBbch'
 import { CycleReferences } from '@/components/quaderno/CycleReferences'
 import { treatmentWaterModes, type TreatmentWaterMode } from '@/services/treatmentWater'
 import { useRegistrationDay } from '@/components/quaderno/useRegistrationDay'
-import { loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
+import { retentionReview, loadExecutionPlans, registrationReminders, remindersForCampaign, type ExecutionPlan } from '@/services/registrationReminders'
 import { TreatmentMonitoring } from '@/components/quaderno/TreatmentMonitoring'
 import { NotebookMonitoring } from '@/components/quaderno/NotebookMonitoring'
 import { CultivationPlan } from '@/components/quaderno/CultivationPlan'
@@ -15,6 +15,8 @@ import { GardenOptions } from '@/components/quaderno/GardenOptions'
 
 import { sectionInventory } from '@/services/sian/notebookReadiness'
 import { NotebookDirectory } from '@/components/quaderno/NotebookDirectory'
+import { NotebookDelegations } from '@/components/quaderno/NotebookDelegations'
+import { activityTarget } from '@/services/notebookDirectory'
 import { RecordDocuments } from '@/components/quaderno/DocumentLinks'
 import { directoryTab, operationTarget } from '@/services/notebookDirectory'
 import { NotebookDossier } from '@/components/quaderno/NotebookDossier'
@@ -31,6 +33,7 @@ import { NotebookBrowserRecovery } from '@/components/quaderno/NotebookBrowserRe
 import { NotebookImport } from '@/components/quaderno/NotebookImport'
 import { NotebookEvidence } from '@/components/quaderno/NotebookEvidence'
 import { VoidFertilization } from '@/components/quaderno/VoidFertilization'
+import { PhytoPending } from '@/components/quaderno/PhytoReview'
 import { TreatmentRevisions } from '@/components/quaderno/TreatmentRevisions'
 import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -142,6 +145,7 @@ export default function NotebookPage() {
 }
 
 function Notebook() {
+  const {user}=useAuth()
   const params=useSearchParams()
   const today=useRegistrationDay()
   const [calendar,setCalendar]=useState<{garden:string;start:CampaignStart}>()
@@ -245,6 +249,7 @@ function Notebook() {
     for (const unit of entry.productionUnits ?? []) if (!parcels.has(unit.id)) parcels.set(unit.id, unit.name)
   }
   const campaignOperations=registered.filter(row=>inCampaign(row.date,period)&&(!parcel||matchesNotebookParcel(row,parcel)))
+  const retention=retentionReview(year,today)
   const review=reviewTreatments(treatments,campaignOperations)
   const {workCount}=review
   const ordered=(tab==='Operazioni'||tab==='Riepilogo') ? [
@@ -265,6 +270,7 @@ function Notebook() {
     <label>Orto <select className={control} value={garden} onChange={e=>navigate({garden:e.target.value,parcel:'',detail:''})}><GardenOptions gardens={gardens}/></select></label>
     <label>Campagna <input key={year} type="number" className={control} defaultValue={year} min={1900} max={2200}
       onBlur={e=>{const y=e.target.valueAsNumber;if(Number.isInteger(y)&&y>=1900&&y<=2200)navigate({year:y})}}/></label>
+    {user&&<NotebookDelegations key={user.id} user={user.id} period={period}/>}
     <AssignedNotebook key={[garden,year,detail].join(':')} location={location}/></div>
   return <div data-highlight-filters={highlightFilters} className="workspace space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
@@ -276,6 +282,7 @@ function Notebook() {
         <button className={secondary} aria-label="Aggiorna quaderno" onClick={refresh}><RefreshCw size={16}/></button>
       </div>
     </header>
+    {user&&<NotebookDelegations key={[user.id,garden,period.from].join(':')} user={user.id} garden={data&&!archived?garden:undefined} period={period}/>}
     {isInitialized && storage.persistenceKind!=='cloud' ? <p>Accedi al tuo account cloud per usare il quaderno.</p> :
     error ? <p role="alert">{error} <button className={secondary} onClick={refresh}>Riprova</button> <Link className="underline" href="/app/quaderno">Scegli orto</Link></p> :
     !data ? <p role="status">Caricamento del quaderno…</p> :
@@ -331,10 +338,15 @@ function Notebook() {
       {!archived && plans===null && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
         Impossibile verificare i trattamenti in attesa di registrazione. <button className="underline" onClick={refresh}>Riprova</button>
       </p>}
+      {data && !basic && !archived && stockEnabled && (tab==='Controlli'||tab==='Magazzino') &&
+        <PhytoPending key={garden+revision} garden={garden} refresh={refresh}/>}
       {data && !basic && (tab==='Controlli'||tab==='Trattamenti') && (treatments.length>0||review.unlinked.length>0) &&
         <details className="rounded-xl border bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold">Verifica registro · {review.pending.length} conversioni da controllare · {review.unlinked.length} attività da confrontare</summary>
           <p className="my-2">Orto e campagna selezionati · {Array.from(review.conversion,([label,n])=>label+' '+n).join(' · ')}</p>
+          <p className="my-2">{retention.review
+            ? 'Riesamina la conservazione con il responsabile. Verifica gli altri obblighi e le controversie prima di decidere su registro, documenti e copie di sicurezza.'
+            : 'Conserva il registro dei trattamenti almeno fino al '+dateIt(retention.through)+' per gli interventi del '+year+'.'} Nessuna cancellazione automatica.</p>
           <p>Verifica i registri cartacei anche fuori dall’app. Per gli utilizzi del 2026 la conversione è prevista entro il 31 dicembre 2026. Controlla separatamente l’annotazione e la raccolta.</p>
           <ul>{review.pending.map(({entry,status,deadline})=><li key={entry.sourceId}>
             <Link className="block py-2 underline" href={notebookHref({...location,tab:'Trattamenti',detail:entryKey(entry)})}
@@ -457,6 +469,9 @@ function Notebook() {
           {selectedOperation && notebookOperationForms[tab] && <PersistentOperation manualArea={manualArea} bbchEnabled={bbchEnabled} onSaved={refresh}
             key={[garden,period.from,parcel,tab].join(':')} garden={garden} period={period} parcel={parcel} operation={tab} selectedId={detail.startsWith('operation:')?detail.slice(10):undefined}
             today={today} readOnly={archived || basic} plots={[...parcels].map(([id,name])=>({id,name,hectares:parcelAreas.get(id)}))}/>}
+          {detail.startsWith('operation:')&&registered.filter(op=>op.sourceId===detail.slice(10)&&op.title===tab).map(op=>
+            <RecordDocuments key={op.sourceId} garden={garden} year={year} readOnly={archived||basic}
+              target={activityTarget({id:op.sourceId,operation:op.title,occurred_on:op.date})}/>)}
           {(tab==='Operazioni'||tab==='Riepilogo')&&timeline.map(item=>item.record
             ? <p key={item.record.sourceId} className="border-b py-3"><Link className="underline" href={notebookHref({...location,
                 tab:operationMenu.find(option=>option.tab===item.record.title)?.tab,detail:'operation:'+item.record.sourceId})}>

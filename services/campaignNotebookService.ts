@@ -4,7 +4,7 @@ import { loadOperationRecords } from './notebookOperationEntries'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
 import { contextOf, evidenceChecks } from './notebookChecks'
-import { recordedWarning } from './registrationReminders'
+import { recordedWarning, harvestReview } from './registrationReminders'
 import { isNotebookFertilizationDetails, recordedFertilizationArea, type NotebookFertilizationDetails } from './notebookFertilizationService'
 import { missingTreatmentFields } from './treatmentCompletenessService'
 
@@ -19,7 +19,7 @@ export type NotebookEntry = {
 }
 
 const sources = {
-  treatment_register: 'id,planner_execution_id,production_unit_ids,production_unit_labels,production_unit_farm_id,production_unit_farm_name,production_unit_cuaa,registered_parcel_sqm,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixing_instructions,mixture_liters,water_application_mode,water_volume_hl_per_ha,total_water_hl,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
+  treatment_register: 'id,application_context,phyto_job,planner_execution_id,production_unit_ids,production_unit_labels,production_unit_farm_id,production_unit_farm_name,production_unit_cuaa,registered_parcel_sqm,treatment_date,application_time,field_row_id,bed_row_id,zone_id,parcel_id,parcel_label,crop_name,eppo_code,bbch_stage,product_name,active_ingredient,product_lot_code,registration_number,target_pest,dosage,dosage_unit,area_treated,method,operator_id,operator_name,license_number,license_expiry,equipment_id,equipment_name,equipment_serial,pre_harvest_interval_days,mixing_instructions,mixture_liters,water_application_mode,water_volume_hl_per_ha,total_water_hl,register_warnings,inventory_used,inventory_unit,reason,notes,revision_no,voided_at,void_reason,created_at,area_identification_method,surface_type,use_type,structure_ref,structure_volume_m3,structure_surface_m2,seed_quantity,seed_quantity_unit,seed_lot_code',
   fertilizer_application_logs:'id,voided_at,application_date,field_row_id,bed_row_id,zone_id,crop_name,fertilizer_name,fertilizer_type,nitrogen_n,phosphorus_p,potassium_k,dosage,dosage_unit,area_applied,application_method,operator_name,notes,notebook_operation_id,notebook_details,requested_area:notebook_request->effectiveAreaSqm',
   watering_logs:'id,date,completed,field_row_id,bed_row_id,zone_id,liters_applied,duration_minutes,method',
   mechanical_work_register:'id,work_date,field_row_id,bed_row_id,zone_id,work_type,area_m2,equipment_type,duration_minutes',
@@ -40,7 +40,7 @@ export type NotebookData = Partial<Record<Exclude<Source,'fertilizer_application
   notebook_operation_records?: {
     id:string; operation:string; occurred_on:string; parcel_ids:string[]; operator_ids:string[]; equipment_ids:string[]
     details:Record<string,string|number|boolean>; notes:string
-    recorded_context?:{id:string;name:string;farmId:string;farmName:string;cuaa:string;cycleId:string|null;crop:string|null}[]|null
+    recorded_context?:{id:string;name:string;farmId:string;farmName:string;cuaa:string;cycleId:string|null;crop:string|null;variety?:string|null}[]|null
   }[]
   fertilizer_application_logs?:FertilizationSourceRow[]
 }
@@ -117,7 +117,7 @@ async function readTables(db: SupabaseClient, gardenId: string, ownerId?:string,
       const {data,error,count} = await q.order('id').range(rows.length,rows.length+499)
       if (error) {
         // A missing optional column should not hide the rest of the parcel or operation.
-        const optional=table==='treatment_register' ? ['registered_parcel_sqm','mixing_instructions','production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa','water_application_mode','water_volume_hl_per_ha','total_water_hl'] : table==='fertilizer_application_logs' ? ['notebook_operation_id','notebook_details','voided_at'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
+        const optional=table==='treatment_register' ? ['application_context','phyto_job','registered_parcel_sqm','mixing_instructions','production_unit_ids','production_unit_labels','production_unit_farm_id','production_unit_farm_name','production_unit_cuaa','water_application_mode','water_volume_hl_per_ha','total_water_hl'] : table==='fertilizer_application_logs' ? ['notebook_operation_id','notebook_details','voided_at'] : table==='farm_parcels' ? ['belfiore_code','census_section'] :
           table==='garden_tasks' || table==='planting_batches' ? ['seed_packet_id','seeds_used','seedling_batch_id'] : []
         if (table==='fertilizer_application_logs' && error.code==='42703' && error.message.includes('notebook_request') && columns.includes('requested_area:')) {
           columns=columns.split(',').filter(k=>!k.startsWith('requested_area:')).join(',')
@@ -222,6 +222,16 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     if (!day || (!includeVoided && r.voided_at)) return
     const date=String(day).slice(0,10)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+    const saved=fertilization?.recordedContext
+    const complete=saved && saved.length===fertilization?.productionUnits.length &&
+      fertilization.productionUnits.every(u=>saved.some(h=>h.id===u.id))
+    const common=complete && saved.every(h=>h.farmId===saved[0].farmId) ? saved[0] : null
+    if(common?.farmId && common.farmName && common.cuaa) {
+      // The generic audit trigger only knows zones and rows. For an explicit
+      // unit selection use the server snapshot, never today's farm directory.
+      const ctx={...contextOf(r),origin:'recorded',farm_id:common.farmId,farm:common.farmName,cuaa:common.cuaa}
+      r={...r,book_context:ctx as unknown as NotebookRow[string]}
+    }
     const zone=zones.get(r.field_row_id) || r.zone_id
     const ctx=contextOf(r)
     const parcel=kind==='Trattamento'||ctx.origin ? undefined :
@@ -232,6 +242,7 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
       const checks = [...missingTreatmentFields(r), ...missingQdcaFields(r),
         ...(Array.isArray(r.register_warnings) ? r.register_warnings : [])]
       if (warning) checks.push(warning)
+      if (!r.voided_at && (r.use_type || 'superfici') === 'superfici') checks.push(...harvestReview(r,data))
       warnings.push(...new Set<string>(checks))
     }
     const unitIds = kind === 'Trattamento' && Array.isArray(r.production_unit_ids) ? r.production_unit_ids : []
@@ -242,6 +253,15 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     // Dosage and NPK on the source row refer only to its own product.
     const details = fertilization && fertilization.products.length > 1 ? {...r, dosage:null, dosage_unit:null,
       fertilizer_name:String(title), fertilizer_type:null, nitrogen_n:null, phosphorus_p:null, potassium_k:null} : r
+    if (fertilization) {
+      Object.assign(details,{
+        production_unit_farm_id:common?.farmId??null,production_unit_farm_name:common?.farmName??null,
+        production_unit_cuaa:common?.cuaa??null,recorded_cycles:complete?saved.flatMap(h=>h.cycleId?[h.cycleId]:[]):[],
+        variety:complete?[...new Set(saved.map(h=>h.variety).filter(Boolean))].join(', ')||null:null,
+      })
+      if(!common?.farmName || !common.cuaa) warnings.push('Azienda e CUAA della concimazione da verificare')
+      if(!complete || saved.some(h=>!h.cycleId)) warnings.push('Ciclo colturale da verificare')
+    }
     if(fertilization?.bbchStage!=null) details.bbch_stage=fertilization.bbchStage
     rows.push({sourceTable,sourceId:String(fertilization ? r.notebook_operation_id : r.id),kind,date,title:String(title || kind),details,
       ...(fertilization ? {fertilization} : {}),

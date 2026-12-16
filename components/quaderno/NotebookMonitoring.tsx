@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { RecordDocuments } from './DocumentLinks'
+import { inspectionTarget } from '@/services/notebookDirectory'
 import { useRef, useState, type FormEvent } from 'react'
 import { notebookHref, type NotebookLocation } from '@/services/workspaceNavigation'
 import { getFlyMonitoringReadings } from '@/services/oliveAdvancedFeaturesService'
@@ -188,6 +190,7 @@ export function NotebookMonitoring(props: Props) {
                             {r.equipment?.length ? (
                               <p>Attrezzature · {r.equipment.map((v) => v.name).join(', ')}</p>
                             ) : null}
+                            <div id={'inspection-'+r.id}><RecordDocuments garden={garden} year={year} target={inspectionTarget(r)} readOnly={readOnly}/></div>
                             {r.scouting && <p>Scouting: {r.scouting.title}</p>}
                             {reading?.kind === 'rilievo' && (
                               <p>

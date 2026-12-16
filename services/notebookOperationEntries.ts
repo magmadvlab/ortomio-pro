@@ -5,7 +5,7 @@ import { isOperationWaterField, notebookOperationForms } from './notebookOperati
 
 export function loadOperationRecords(db: SupabaseClient, garden: string) {
   return planPages(offset => db.from('notebook_operation_records')
-    .select('id,operation,occurred_on,parcel_ids,operator_ids,equipment_ids,details,notes')
+    .select('id,operation,occurred_on,parcel_ids,operator_ids,equipment_ids,details,notes,recorded_context')
     .eq('garden_id',garden).order('id').range(offset,offset+99))
 }
 
@@ -42,7 +42,8 @@ export function operationEntries(data:NotebookData): ElaborationEntry[] {
       sourceTable:'notebook_operation_records',sourceId:row.id,parcelId:units.length===1?units[0].id:'',
       parcel:exportUnitLabel(units),productionUnits:units,crop:crops,warnings,fertilization:undefined,
       details:{...(history?{production_unit_farm_id:commonFarm?.farmId??null,production_unit_farm_name:commonFarm?.farmName??null,
-          production_unit_cuaa:commonFarm?.cuaa??null,recorded_cycles:history.flatMap(h=>h.cycleId?[h.cycleId]:[])}:{}),
+          production_unit_cuaa:commonFarm?.cuaa??null,
+          variety:[...new Set(history.map(h=>h.variety).filter(Boolean))].join(', ')||null,recorded_cycles:history.flatMap(h=>h.cycleId?[h.cycleId]:[])}:{}),
         fraction:d.fraction,bufferAreaSqm:d.bufferAreaSqm,bbch_stage:typeof d.bbchStage==='number'?d.bbchStage:null,area_m2:typeof d.effectiveAreaSqm==='number'?d.effectiveAreaSqm:null,wholeParcel:d.wholeParcel===true,notes:row.notes,operationDetails:description(false),operationWaterDetails:description(true),product_name:typeof d.product==='string'?d.product:null,method:typeof d.method==='string'?d.method:null,
         quantity:typeof quantity==='number'?quantity:null,unit:typeof unit==='string'?unit:null,
         operator_name:row.operator_ids?.join(', ')||null,equipment_name:row.equipment_ids?.join(', ')||null} as NotebookEntry['details']}

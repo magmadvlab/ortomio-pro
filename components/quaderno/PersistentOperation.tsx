@@ -14,7 +14,9 @@ import { control, primary, secondary } from './FarmProfileForm'
 import { planClient, PlanList } from './PlanList'
 
 type Choice = { id: string; name: string; hectares?:number }
+type Cycle = {id:string; parcel_id:string; fields:{start:string;end:string;name?:string;crop:string;variety?:string}}
 type RecordRow = {
+  recorded_context?:{id:string;name:string;crop:string|null;variety?:string|null;cycleId:string|null}[]|null
   id: string; occurred_on: string; details: Record<string, string | number | boolean>
   parcel_ids: string[]; operator_ids: string[]; equipment_ids: string[]; notes: string
 }
@@ -35,6 +37,17 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
   const calculator = operation === 'Calcola botte'
   const [creating, setCreating] = useState(false)
   const [selectedIds,setSelectedIds]=useState<string[]>([])
+  const [day,setDay]=useState('')
+  const [cycles,setCycles]=useState<Cycle[]|null>()
+  useEffect(()=>{
+    if(!creating || !definition.units) return
+    let current=true
+    setCycles(undefined)
+    void planPages<Cycle>(offset=>planClient().from('notebook_production_cycles')
+      .select('id,parcel_id,fields').eq('garden_id',garden).order('id').range(offset,offset+99))
+      .then(rows=>{if(current)setCycles(rows)},()=>{if(current)setCycles(null)})
+    return ()=>{current=false}
+  },[garden,creating,definition.units])
   const wholeArea=selectedAreaSqm(plots.filter(p=>selectedIds.includes(p.id)))
   const [localized, setLocalized] = useState(false)
   const [revision, refresh] = useState(0)
@@ -73,6 +86,7 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
       const form = new FormData(event.currentTarget)
       const date = String(form.get('date'))
       const parcels = form.getAll('parcel').map(String)
+      if (definition.units && parcels.length && !cycles) throw Error('Verifica i cicli colturali prima di confermare.')
       if (!inCampaign(date,period) || date>today) throw Error('Seleziona una data valida nella campagna.')
       if (definition.units && !parcels.length) throw Error('Seleziona almeno un’unità produttiva.')
       const details: Record<string, string | number | boolean> = {}
@@ -111,7 +125,10 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
       const {error} = await planClient().from('notebook_operation_records').insert({
         id: requestId.current, garden_id: garden, operation, occurred_on: date, parcel_ids: parcels,
         operator_ids: form.getAll('operator').map(String), equipment_ids: form.getAll('equipment').map(String),
-        details, notes: String(form.get('notes') ?? '').trim(),
+        details:{...details,...(parcels.length?{cycleChoices:Object.fromEntries(parcels.flatMap(id=>{
+          const cycle=form.get('cycle-'+id)
+          return cycle?[[id,String(cycle)]]:[]
+        }))}:{})}, notes: String(form.get('notes') ?? '').trim(),
       })
       if (error) throw Error(error.message)
       requestId.current = ''
@@ -127,7 +144,7 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
   return <div className="space-y-4 py-3">
     <div className="flex flex-wrap gap-2">
       <button type="button" className={secondary} disabled={busy} onClick={() => setCreating(false)}>Elenco</button>
-      {!readOnly && <button type="button" className={primary} onClick={() => {setSelectedIds([]);setCreating(true)}}>
+      {!readOnly && <button type="button" className={primary} onClick={() => {setSelectedIds([]);setDay('');setCreating(true)}}>
         {calculator ? 'Nuovo calcolo' : 'Nuova operazione'}
       </button>}
     </div>
@@ -135,9 +152,21 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
     {creating ? <form onChange={event=>{
       if ((event.target as HTMLInputElement).name==='parcel')setSelectedIds(new FormData(event.currentTarget).getAll('parcel').map(String))
     }} onSubmit={save} className="space-y-4">
-      <label className="block">Data<input name="date" type="date" required min={period.from}
+      <label className="block">Data<input name="date" type="date" required onChange={event=>setDay(event.target.value)} min={period.from}
         max={period.to<today ? period.to : today} className={control}/></label>
       {definition.units && <Choices name="parcel" label="Unità produttive" rows={plots}/>}
+      {definition.units && day && selectedIds.map(id=>{
+        const field=plots.find(p=>p.id===id)?.name??id
+        if(!cycles) return <p key={id} role="status">{field} · {cycles===null?'Cicli non disponibili. Verifica prima di confermare.':'Lettura dei cicli…'}</p>
+        const choices=cycles.filter(c=>c.parcel_id===id && c.fields.start<=day && c.fields.end>=day)
+        if(!choices.length) return <p key={id}>{field} · Ciclo da verificare</p>
+        return <label key={id+day} className="block">Ciclo colturale · {field}
+          <select className={control} name={'cycle-'+id} required defaultValue={choices.length===1?choices[0].id:''}>
+            {choices.length>1&&<option value="">Scegli il ciclo del lavoro</option>}
+            {choices.map(c=><option key={c.id} value={c.id}>{c.fields.name} · {c.fields.crop} {c.fields.variety} · {c.fields.start} – {c.fields.end} · {c.id.slice(0,8)}</option>)}
+          </select>
+        </label>
+      })}
       {definition.units && bbchEnabled && <NotebookBbchField/>}
       {definition.units && manualArea && <details><summary>Dettaglio delle superfici parziali</summary>
         <label>Porzione interessata<input name="fraction" className={control} maxLength={500}/></label>
@@ -199,7 +228,8 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
               {partialAreaText(row.details) && <div>{partialAreaText(row.details)}</div>}
               {calculator && <><div>Acqua totale · {Number(row.details.waterLitres).toLocaleString('it-IT')} L</div>
                 <div>Botti · {row.details.tanks}</div><div>Durata · {Number(row.details.minutes).toLocaleString('it-IT')} min</div></>}
-              {([[row.parcel_ids, plots, 'Unità produttive'], [row.operator_ids, resources?.operators, 'Operatori'],
+              {row.recorded_context?.map(u=><div key={u.id}>{u.name} · {u.crop || 'Ciclo da verificare'} {u.variety}</div>)}
+              {([[row.parcel_ids, row.recorded_context??plots, 'Unità produttive'], [row.operator_ids, resources?.operators, 'Operatori'],
                 [row.equipment_ids, resources?.equipment, 'Attrezzature']] as const).map(([ids, choices, label]) =>
                   ids.length ? <div key={label}>{label} · {ids.map(id => choices?.find(choice => choice.id===id)?.name ?? id).join(', ')}</div> : null)}
               {row.notes && <div>Nota · {row.notes}</div>}

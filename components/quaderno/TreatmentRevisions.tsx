@@ -1,5 +1,6 @@
 'use client'
 
+import { PhytoReview } from './PhytoReview'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { refreshTreatmentShares } from '@/services/refreshTreatmentShares'
 import { totalApplied } from '@/services/notebookChecks'
@@ -115,6 +116,8 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
     finally {setBusy(false)}
   }
   return <div className="mt-4 space-y-3 text-sm">
+    {!readOnly && (!!row.phyto_job || (Number(row.revision_no)>0 && Number(row.inventory_used)>0)) &&
+      <PhytoReview key={entry.sourceId+'/'+row.revision_no} id={entry.sourceId} refresh={refresh}/>}
     <div className="flex flex-wrap gap-2">
       {!readOnly && !row.voided_at && <button type="button" disabled={busy} className={secondary}
         onClick={recalculate}>Ricalcola quote esistenti</button>}

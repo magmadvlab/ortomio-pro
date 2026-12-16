@@ -28,7 +28,7 @@ export function reviewTreatments(rows:NotebookEntry[],operations:ElaborationEntr
     if(entry.kind!=='Trattamento'||entry.details.voided_at)continue
     const {workCode,operationRef}=detailOf(entry.details)
     if(operationRef)links.add(operationRef)
-    groups.add(workCode?entry.date+'/'+workCode:entry.sourceId)
+    groups.add(typeof entry.details.phyto_job==='string' ? entry.details.phyto_job : workCode?entry.date+'/'+workCode:entry.sourceId)
     const {status,deadline}=conversionReview(entry)
     conversion.set(status,(conversion.get(status)??0)+1)
     if(status!=='Digitale'&&status!=='Convertito')pending.push({entry,status,deadline})

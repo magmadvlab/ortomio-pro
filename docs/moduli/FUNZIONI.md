@@ -236,3 +236,7 @@ Apri Confronto con etichette e piani aziendali. Nel file tecnico, per il concime
 Per l’ossicloruro di rame controlla il cumulato sulla stessa superficie e la completezza dei sette anni. Un titolo di rame nullo o pari a zero su un prodotto identificato come rame non dimostra l’assenza di apporto. Se l’app segnala uno storico incompleto verifica i registri precedenti. Il riscontro dell’elenco e il confronto con l’etichetta sono distinti dalla decisione agronomica.
 
 Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato. L’app esclude dal confronto le operazioni precedenti alla prova di adesione e ne indica il numero. Rifiuta date inserite fuori copertura. Più interventi nella stessa sezione nello stesso giorno o più unità nello stesso intervento richiedono riscontro manuale.
+
+## Quaderno · terzo collaudo del 16 dicembre 2026
+
+Il piano usa PhytoDraftQueue e IndexedDB per i nuovi trattamenti diretti cloud. Verificare insieme ID del piano, ricevuta del registro e chiave phyto_job. Il database conserva le quote in notebook_phyto_lines e le verifiche in notebook_phyto_reviews. Un saldo sospeso richiede un controllo esplicito. Le concimazioni leggono recordedContext e le operazioni recorded_context. La delega esplicita usa notebook_export_grants e l’API quaderno/delegated. Verificare anche la revoca prima di consegnare l’archivio. [Verbale e criteri](../reports/QUADERNO_V3_2026-12-16.md).
