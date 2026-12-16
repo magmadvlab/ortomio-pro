@@ -50,8 +50,13 @@ Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le mi
 
 **Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
 
+- [Ricerca in piano e registro](../../services/notebookTreatmentSearch.ts) usa anche le sostanze e il lotto salvati. [Lettura per pagine](../../services/nutritionPages.ts) verifica conteggio e ID. [Controlli](../../services/notebookReview.ts) distingue i codici di lavoro, le conversioni e le attività da collegare.
+- [Invii pendenti](../../components/nutrition/PhytoDraftQueue.tsx) controlla la coda locale prima di aprire un nuovo trattamento dal collegamento diretto. [Prova di riavvio](../../scripts/test-notebook-pending-launch.mjs).
+- Prima del rilascio eseguire il [controllo dello storico](../../supabase/snippets/notebook_preflight.sql) su una copia autorizzata per orto e periodo. Le differenze rispetto al piano attuale richiedono riscontro umano. Il controllo è in sola lettura.
+- Applicare in ordine [contesto e operatore](../../supabase/migrations/20261216093000_notebook_integrity.sql) e [rettifiche e scarico](../../supabase/migrations/20261216094000_notebook_corrections.sql). Una rettifica non aggiorna il saldo. Solo la conferma esplicita di uno scarico sospeso per dose al litro può addebitare il lotto una volta.
 - [PhytoProductionUnits](../../components/nutrition/PhytoProductionUnits.tsx) combina colture e varietà dei cicli del piano con i dati di filari, zone e lotti di semina. Se manca una voce controllare il collegamento tra `notebook_production_cycles.parcel_id` e `farm_parcels.id`. Il filtro precede la scelta della data di esecuzione.
 - [TreatmentPlanner](../../components/nutrition/TreatmentPlanner.tsx) consulta le schede aziendali e [il catalogo ministeriale](../../components/quaderno/MinistryCatalog.tsx). Controllare edizione e numero di registrazione in `phyto_catalog`, poi la ricerca `search_phyto_catalog_page` e il riferimento `catalog_registration_number` sul piano. La selezione diretta non crea una scheda aziendale. [Prova di registrazione](../../supabase/tests/phyto_catalog_registration.sql).
+- Il [controllo giornaliero](../../app/api/cron/phyto-catalog/route.ts) aggiorna anche una tabella già popolata. Provare la pubblicazione via [API locale](../../scripts/test-phyto-catalog-refresh.mjs) e controllare la data della fonte. Per i salvataggi consultare la [procedura di backup](../../scripts/backup/README.md).
 - Il filtro confronta coppie coltura e varietà. [Controllo dei cicli](../../services/productionCycleRegister.ts) confronta la data e i codici riconoscibili per campo. I nomi liberi senza corrispondenza richiedono verifica manuale.
 - Nel piano e nelle ricorrenze verificare anche la ricerca ministeriale. Nelle giacenze controllare il numero a sei cifre e la lettura delle sostanze mancanti. Un errore di accesso alle liste del piano richiede una nuova lettura.
 - La [migrazione sulla precisione](../../supabase/migrations/20261215210000_notebook_precision.sql) conserva fino a sei decimali e confronta i m² trattati con la somma degli ettari selezionati. Le cifre già arrotondate non sono recuperabili automaticamente.
@@ -68,6 +73,7 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 
 **File e registri regionali** · [Pagina /app/export](../../app/app/export/page.tsx)
 
+- [Archivio di più orti](../../services/notebookBundle.ts) verifica identità, periodo, dataset e SHA-256 di ciascun JSON v2 prima di creare lo ZIP. La selezione degli orti è manuale. Gli originali dei documenti restano separati.
 - [app/api/export/handler.ts](../../app/api/export/handler.ts)
 - [services/basilicataMeasure10.server.ts](../../services/basilicataMeasure10.server.ts) · `loadBasilicataPrintSections`
 - Dati da seguire — Intervallo, garden_id, profilo, movimenti e superficie effettiva.
@@ -232,3 +238,9 @@ Apri Confronto con etichette e piani aziendali. Nel file tecnico, per il concime
 Per l’ossicloruro di rame controlla il cumulato sulla stessa superficie e la completezza dei sette anni. Un titolo di rame nullo o pari a zero su un prodotto identificato come rame non dimostra l’assenza di apporto. Se l’app segnala uno storico incompleto verifica i registri precedenti. Il riscontro dell’elenco e il confronto con l’etichetta sono distinti dalla decisione agronomica.
 
 Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato. L’app esclude dal confronto le operazioni precedenti alla prova di adesione e ne indica il numero. Rifiuta date inserite fuori copertura. Più interventi nella stessa sezione nello stesso giorno o più unità nello stesso intervento richiedono riscontro manuale.
+
+## Quaderno · terzo collaudo del 16 dicembre 2026
+
+Il piano usa PhytoDraftQueue e IndexedDB per i nuovi trattamenti diretti cloud. Verificare insieme ID del piano, ricevuta del registro e chiave phyto_job. Il database conserva le quote in notebook_phyto_lines e le verifiche in notebook_phyto_reviews. Un saldo sospeso richiede un controllo esplicito. Le concimazioni leggono recordedContext e le operazioni recorded_context. La delega esplicita usa notebook_export_grants e l’API quaderno/delegated. Verificare anche la revoca prima di consegnare l’archivio. [Verbale e criteri](../reports/QUADERNO_V3_2026-12-16.md).
+
+Il registro condiviso aggiorna il modulo al cambio di frammento nella stessa scheda e scarta il valore precedente se il nuovo link è incompleto. La coda locale distingue il limite di spazio dall’indisponibilità dell’archivio. Per verificare quota, consegna con revoca, allegati e chiusura account seguire le [Prove residue](../reports/QUADERNO_RESIDUI_2026-12-16.md).

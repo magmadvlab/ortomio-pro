@@ -1,3 +1,4 @@
+import { preHarvestDays } from './preHarvestInterval'
 import type { IStorageProvider } from '@/packages/core/storage/interface'
 import { calendarDate, requireTreatmentExecutionDate } from './qdcaCompliance'
 import { checkTreatmentWaterSchema, validateTreatmentWater } from './treatmentWater'
@@ -20,15 +21,16 @@ export interface TreatmentRecord {
   applicationMethod: string
   targetPestDisease: string
   weatherConditions?: { temp: number; humidity: number; wind: number }
-  safetyIntervalEndDate: Date
+  safetyIntervalEndDate: Date | null
   notes?: string
   createdAt: Date
 }
 
 const mapRecord = (row: TreatmentRecordDB): TreatmentRecord => {
-  const interval = row.pre_harvest_interval_days || 0
-  const end = new Date(row.treatment_date)
-  end.setUTCDate(end.getUTCDate() + interval)
+  const days = preHarvestDays(row.pre_harvest_interval_days)
+  const applied = Date.parse(row.treatment_date)
+  const end = days !== null && Number.isFinite(applied)
+    ? new Date(applied + days * 86400000) : null
   return { id: row.id, gardenId: row.garden_id || '', taskId: row.task_id || undefined, productId: row.registration_number || row.product_name, productName: row.product_name, plantName: row.crop_name, treatmentDate: new Date(row.treatment_date), dosage: `${row.dosage ?? ''} ${row.dosage_unit ?? ''}`.trim(), applicationMethod: row.method || 'spray', targetPestDisease: row.reason || '', weatherConditions: row.weather_conditions ? { temp: row.weather_conditions.temp || 0, humidity: row.weather_conditions.humidity || 0, wind: Number(row.weather_conditions.wind) || 0 } : undefined, safetyIntervalEndDate: end, notes: row.notes, createdAt: new Date(row.created_at) }
 }
 
@@ -63,14 +65,14 @@ export async function getTreatmentHistory(storage: TreatmentStorage, gardenId: s
   return rows.map(mapRecord).filter(row => !plantName || row.plantName.toLocaleLowerCase('it-IT').includes(plantName.toLocaleLowerCase('it-IT'))).sort((a, b) => b.treatmentDate.getTime() - a.treatmentDate.getTime())
 }
 
-export const checkSafetyInterval = (treatment: TreatmentRecord, currentDate = new Date()) => currentDate < treatment.safetyIntervalEndDate
-export async function getActiveSafetyIntervals(storage: TreatmentStorage, gardenId: string) { return (await getTreatmentHistory(storage, gardenId)).filter(row => checkSafetyInterval(row)) }
+export const checkSafetyInterval = (treatment: TreatmentRecord, currentDate = new Date()) => treatment.safetyIntervalEndDate == null ? null : currentDate < treatment.safetyIntervalEndDate
+export async function getActiveSafetyIntervals(storage: TreatmentStorage, gardenId: string) { return (await getTreatmentHistory(storage, gardenId)).filter(row => checkSafetyInterval(row) !== false) }
 
 export async function exportRegistry(storage: TreatmentStorage, gardenId: string, format: 'pdf' | 'csv'): Promise<string> {
   const records = await getTreatmentHistory(storage, gardenId)
   if (format === 'pdf') return JSON.stringify(records, null, 2)
   const escape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`
-  return [['Data','Prodotto','Pianta','Dosaggio','Metodo','Target','Fine Carenza','Note'].map(escape).join(','), ...records.map(row => [row.treatmentDate.toISOString().slice(0, 10), row.productName, row.plantName, row.dosage, row.applicationMethod, row.targetPestDisease, row.safetyIntervalEndDate.toISOString().slice(0, 10), row.notes].map(escape).join(','))].join('\n')
+  return [['Data','Prodotto','Pianta','Dosaggio','Metodo','Target','Fine Carenza','Note'].map(escape).join(','), ...records.map(row => [row.treatmentDate.toISOString().slice(0, 10), row.productName, row.plantName, row.dosage, row.applicationMethod, row.targetPestDisease, row.safetyIntervalEndDate?.toISOString().slice(0, 10) ?? 'Da verificare', row.notes].map(escape).join(','))].join('\n')
 }
 
 export function treatmentRevisions(db: Pick<import('@supabase/supabase-js').SupabaseClient,'rpc'>, revision: number) {

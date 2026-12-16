@@ -114,7 +114,19 @@ Durante il carico di un lotto puoi richiamare nome, numero e sostanza attiva con
 
 Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per registrare un lavoro già eseguito. Seleziona una o più unità produttive e premi **Procedi**. Puoi cambiare filtro per aggiungere un’altra unità. I filtri per coltura e varietà comprendono i cicli del piano, anche se il campo non ha filari associati. Se non ci sono colture, seleziona il campo per nome. La coltura dell’intervento si indica nel campo **Coltura EPPO** dopo **Procedi**. Cerca il prodotto per nome commerciale, principio attivo o numero di registrazione, anche senza gli zeri iniziali. Il menu **Prodotto** mostra le schede aziendali e il catalogo ministeriale già caricato. Seleziona il prodotto verificando il numero in etichetta. Le voci indicate come **Solo consultazione** non sono selezionabili. Scegli il tipo di trattamento, inserisci la data effettiva e gli altri dati richiesti, controlla dose e unità e premi **Registra trattamento**. Usa **Torna al Quaderno** per ritrovare l’elenco. Un trattamento su più unità compare una sola volta e puoi ritrovarlo filtrando per ciascuna unità.
 
-Se la connessione si interrompe durante il salvataggio, riprova dallo stesso modulo lasciando invariati i dati. Se hai chiuso la pagina, verifica prima il piano e il registro. Ogni registrazione fitosanitaria si riferisce a un prodotto.
+Per un nuovo trattamento fitosanitario diretto con account cloud, controlla il messaggio di salvataggio sul dispositivo. **Chiudi e conserva** mantiene una bozza. **Registra trattamento** richiede anche l’invio. Se manca la connessione, torna nel piano con lo stesso account, orto e browser appena sei online. Controlla le voci in attesa. Usa **Riprendi** per continuare una bozza e **Riprova invio** per verificare una richiesta già inviata. La conferma richiede una ricevuta del registro. Se compare un conflitto, confronta i dati prima di creare altre righe.
+
+Al rientro usa lo stesso dispositivo, account e orto. Se il collegamento a un nuovo trattamento mostra invii in attesa, controlla prima la ricevuta nel Quaderno. Per il lavoro già in coda usa **Riprova invio** se necessario. Evita di reinserirlo.
+
+Se riapri la pagina senza rete, può comparire una schermata di recupero. Il modulo completo richiede la connessione. Non cancellare i dati del browser e non usare profili condivisi. Se il salvataggio locale fallisce, mantieni aperta la pagina.
+
+Se il browser segnala spazio insufficiente, libera spazio senza eliminare i dati di OrtoMio. Ripeti il salvataggio e verifica l’ora della bozza. Fino alla conferma le ultime modifiche possono essere presenti solo nella pagina aperta. Su un altro dispositivo verifica il lavoro dopo la sincronizzazione.
+
+Se leggi **Spazio sul dispositivo esaurito**, tieni aperta la pagina e conserva i dati di OrtoMio. Dopo aver liberato spazio, riprova e controlla la conferma di salvataggio prima di uscire.
+
+**Più prodotti e lotti.** Usa **Aggiungi prodotto** per un altro prodotto del catalogo nello stesso intervento. Per indicare più prelievi usa **Ripartisci tra lotti**. Verifica che il totale di ogni prodotto corrisponda alle sue quote. Se un lotto è insufficiente, controlla tutte le righe in Magazzino o Controlli. Dopo aver verificato le giacenze e le quote, premi **Riprova tutti gli scarichi**. Il trattamento eseguito resta nel registro anche durante la sospensione.
+
+**Ciclo e documenti.** Se il modulo delle operazioni mostra più cicli per lo stesso campo e giorno, scegli il ciclo del lavoro, anche alla raccolta. Nei documenti puoi collegare lo stesso referto a operazione e ispezione. La delega di esportazione riguarda solo gli orti e il periodo autorizzati. Lo ZIP contiene il JSON e l’indice delle prove. Conserva gli originali separatamente. Per un terzista registra anche il riferimento alla consegna o all’accesso.
 
 Nel **Registro fitosanitario**, scegli la modalità di irrorazione in **Volume d’acqua impiegato**. Il volume per ettaro si esprime in hL/ha e il totale dell’acqua in hL. Inserisci il totale effettivo se differisce da quello ricavato dalla superficie trattata. Il **Volume effettivo miscela (L)** si riferisce alla miscela distribuita. Dopo la registrazione ritrovi i valori dichiarati nel dettaglio del trattamento.
 
@@ -127,11 +139,23 @@ Per un lavoro già pianificato segui questi passaggi.
 4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. Con **Completa trattamento** verifica la data effettiva e conferma la registrazione. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
 5. Nel Quaderno apri **Operazioni → Trattamenti fitosanitari** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
 
+## Ritrovare un intervento e completare i dati
+
+Nell’elenco dei trattamenti controlla prima orto, campagna e appezzamento. Cerca per nome commerciale, principio attivo, numero di registrazione, lotto, avversità, categoria o esecutore. Seleziona la riga e apri **Dati integrativi e storico**.
+
+- Se un intervento comprende più prodotti, assegna lo stesso **Codice intervento** alle relative righe dello stesso orto e giorno. Usa un altro codice per un secondo lavoro. La data e l’ora da sole non uniscono le righe.
+- Per un trattamento su più campi apri i dati integrativi e indica i metri quadrati trattati per ciascun campo. Con un codice intervento le quote sono richieste insieme. La loro somma deve coincidere con la superficie trattata. Per lo stesso giorno, orto, codice e prodotto il controllo somma anche le porzioni già registrate su ciascun campo. I lavori privi di ripartizione restano da verificare.
+- Se hai già annotato una concia o un trattamento in magazzino o su derrata, seleziona l’operazione compatibile dello stesso giorno. Verifica prima che sia davvero un impiego fitosanitario.
+- Distingui esecutore e compilatore. Verifica il patentino della persona che ha eseguito il lavoro e allega i documenti pertinenti. La scelta del ruolo non costituisce una firma.
+- Indica il supporto iniziale, la data della prima annotazione e, quando presente, quella della conversione. Motiva la modifica e premi **Salva integrazioni**. Dopo una rettifica ricontrolla anche lo storico delle integrazioni.
+
+Apri **Verifica registro** per confrontare le operazioni rimaste senza collegamento e le annotazioni da verificare. Controlla anche i fogli cartacei esterni all’app. Per gli impieghi 2026 il promemoria usa il 31 dicembre 2026 come termine di conversione secondo il [decreto italiano del 30 dicembre 2025](https://www.gazzettaufficiale.it/eli/id/2026/04/23/26A01955/SG). Prima annotazione, raccolta e conversione sono controlli distinti.
+
 ## Verificare gli avvisi
 
-Prima di registrare un trattamento fitosanitario, compila coltura EPPO, numero di autorizzazione, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. In **Controlli** esamina i dati mancanti nelle registrazioni precedenti o importate e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
+Per un trattamento fitosanitario su superfici, compila coltura EPPO, numero di autorizzazione, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. In **Controlli** esamina i dati mancanti nelle registrazioni precedenti o importate e le raccolte che ricadono nell’intervallo di carenza registrato. Un intervallo mancante lascia la verifica aperta anche in presenza di altri intervalli noti. Lo zero esplicito è distinto dal dato assente. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
 
-Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
+Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per uno scarico sospeso con dose al litro, recupera il volume effettivo della miscela, inseriscilo in **Rettifica** e salva. Riapri la riga, controlla il lotto e il totale e scegli **Conferma scarico** solo se manca davvero il movimento. La sola verifica della giacenza nei dati integrativi lascia il saldo invariato. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
 
 ## Controllare le quantità e la data di registrazione
 
@@ -157,6 +181,7 @@ Per una verifica AMS registra la comunicazione, l’organismo e la corrispondenz
 
 ## Rettificare o annullare
 
+Dopo una rettifica o un annullamento verifica il consumo reale. Se il prodotto è stato utilizzato, conferma la quantità effettiva. Se non è stato utilizzato, indica zero. Inserisci il motivo e controlla la giacenza dopo la conferma. L’annullamento da solo lascia il saldo invariato.
 In **Operazioni → Trattamenti fitosanitari** espandi la riga. Se il lavoro è avvenuto e un dato è errato, scegli **Rettifica**, correggi il dato, indica il motivo e premi **Salva rettifica**. Per una registrazione duplicata scegli **Annulla registrazione**, indica il motivo e premi **Conferma annullamento**.
 
 Consulta **Storico** per vedere le versioni precedenti. Trovi le righe annullate in **Annullati**, escluse dai conteggi ordinari. Se un collega ha modificato la riga nel frattempo, aggiorna e rileggi i dati prima di riprovare. Gli avvisi e i movimenti di magazzino originali restano invariati. Dopo una modifica verifica e riconcilia la giacenza.

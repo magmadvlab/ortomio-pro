@@ -55,7 +55,7 @@ export async function loadPlannerLinks(db:SupabaseClient, garden:string, ids:str
   const links:NotebookRow[]=[]
   for(let i=0;i<ids.length;i+=100) {
     const {data,error}=await db.from('treatment_register')
-      .select('planner_execution_id,voided_at,treatment_date,created_at')
+      .select('planner_execution_id,voided_at,treatment_date,created_at,product_name,reason,notes,active_ingredient,registration_number,product_lot_code,target_pest,operator_name,production_unit_labels,register_warnings,dosage_unit,mixture_liters')
       .eq('garden_id',garden).in('planner_execution_id',ids.slice(i,i+100))
     if(error) throw new Error('Collegamenti al registro non disponibili')
     links.push(...(data??[]))
@@ -89,10 +89,13 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
     const explicitUnits=orderedUnitIds(plan.production_unit_ids ?? [])
     const legacyParcel=explicitUnits.length ? undefined : parcelFor(plan.field_row_id,plan.zone_id)
     const parcelIds=explicitUnits.length ? explicitUnits : legacyParcel ? [legacyParcel] : []
+    const recordedHarvests=(data.notebook_operation_records??[])
+      .filter(r=>r.operation==='Raccolte' && r.parcel_ids.some(id=>parcelIds.includes(id)))
+      .map(r=>r.occurred_on)
     const harvest=harvests.filter(r=>explicitUnits.length
         ? explicitUnits.includes(parcelFor(r.field_row_id,r.zone_id) ?? '')
         : plan.field_row_id ? r.field_row_id===plan.field_row_id : !!plan.zone_id && r.zone_id===plan.zone_id)
-      .map(r=>calendarDate(String(r.harvest_date??r.date??''))).filter(d=>d>=date).sort()[0]
+      .map(r=>calendarDate(String(r.harvest_date??r.date??''))).concat(recordedHarvests).filter(d=>d>=date).sort()[0]
     if(status!=='due_soon' && status!=='late' && !immediate && !harvest) continue
     const deadline=registrationDeadline(date)
     if(!deadline) continue
@@ -123,4 +126,45 @@ export function recordedWarning(row:NotebookRow) {
   if(delay.status!=='late') return null
   const deadline=registrationDeadline(String(row.treatment_date))
   return 'Registrato in ritardo dopo '+delay.days+' giorni'+(deadline?' (soglia indicativa del '+display(deadline)+')':'')
+}
+
+// Compare actual harvests, never a forecast, with the original annotation.
+// A parcel match alone is an invitation to verify, not proof of infringement.
+export function harvestReview(row:NotebookRow,data:NotebookData) {
+  const day=calendarDate(String(row.treatment_date??''))
+  const detail=detailOf(row)
+  const first=calendarDate(detail.firstNote || (['carta','ignoto'].includes(detail.medium) ? '' : String(row.created_at??'')))
+  if(!day || (first && first===day)) return []
+  const plots=new Set(Array.isArray(row.production_unit_ids)?row.production_unit_ids:[])
+  if(row.parcel_id) plots.add(String(row.parcel_id))
+  const crop=String(row.crop_name||'').trim().toLowerCase()
+  const dates=new Set<string>()
+  const record=(value:unknown)=>{
+    const date=calendarDate(String(value??''))
+    const deadline=registrationDeadline(day)
+    if(date && date>=day && (date<=day.slice(0,4)+'-12-31' || deadline && date<=deadline)) dates.add(date)
+  }
+  for(const op of data.notebook_operation_records??[]){
+    if(op.operation!=='Raccolte'||!op.parcel_ids.some(id=>plots.has(id))) continue
+    const relevant=op.recorded_context?.filter(c=>plots.has(c.id))
+    if(crop && relevant?.length && relevant.every(c=>c.crop && c.crop.trim().toLowerCase()!==crop)) continue
+    record(op.occurred_on)
+  }
+  for(const harvest of data.harvest_logs??[]){
+    if(crop && harvest.plant_name && String(harvest.plant_name).trim().toLowerCase()!==crop)continue
+    const linked=data.farm_parcels?.some(p=>plots.has(String(p.id)) &&
+      (p.field_row_id && p.field_row_id===harvest.field_row_id || p.zone_id && p.zone_id===harvest.zone_id))
+    if(linked || row.field_row_id && row.field_row_id===harvest.field_row_id || row.zone_id && row.zone_id===harvest.zone_id)
+      record(harvest.harvest_date)
+  }
+  const ordered=[...dates].sort()
+  if(!ordered.length) return ['Raccolta da verificare per la prima annotazione']
+  if(first && first<=ordered[0]) return []
+  return ['Verifica la prima annotazione'+(first?' del '+display(first):' mancante')+
+    ' rispetto alle raccolte della stessa area del '+ordered.map(display).join(', ')]
+}
+
+export function retentionReview(year:number,today:string) {
+  const through=String(year+3)+'-12-31'
+  return {through,review:today>through}
 }

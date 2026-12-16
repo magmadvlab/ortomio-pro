@@ -192,6 +192,7 @@ try{
     await page.getByRole('button',{name:'Nuova operazione',exact:true}).click()
     await page.getByLabel('Data',{exact:true}).fill(enabled?'2025-07-02':'2025-07-01')
     await page.getByRole('checkbox',{name:'Nord',exact:true}).check()
+    await page.getByLabel(/Ciclo colturale · Nord/).selectOption(cycles[0].id)
     assert.equal(await manual.count(),Number(enabled))
     if(enabled)await manual.fill('3500')
     else{

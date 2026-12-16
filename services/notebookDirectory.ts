@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NotebookEntry } from './campaignNotebookService'
-import { entryKey, notebookHref } from './workspaceNavigation'
+import { operationMenu, entryKey, notebookHref } from './workspaceNavigation'
 
 export const directorySections = {
   farm_profiles: 'Anagrafica azienda', farm_estates: 'Isole aziendali / Poderi / Lotti', farm_parcels: 'Unità produttive e appezzamenti',
@@ -38,7 +38,21 @@ export function recordTarget(section:DirectorySection,row:DirectoryRow):Document
 export function operationTarget(entry:NotebookEntry):DocumentTarget {
   return {target_table:entry.sourceTable,target_id:entry.sourceId,event_kind:entry.kind,label:[entry.date,entry.kind,entry.title].join(' · ').slice(0,500)}
 }
+export function inspectionTarget(item:{id:string;date:string;parcel:string;finding:string}):DocumentTarget{
+  return {target_table:'notebook_monitoring_register',target_id:item.id,event_kind:'Ispezione',
+    label:[item.date,'Ispezione',item.parcel,item.finding,item.id].filter(Boolean).join(' · ').slice(0,500)}
+}
+export function activityTarget(row:{id:string;occurred_on:string;operation:string}):DocumentTarget{
+  return {target_table:'notebook_operation_records',target_id:row.id,event_kind:'Operazione',
+    label:[row.occurred_on,row.operation,row.id].join(' · ')}
+}
 export function targetHref(garden:string,year:number,target:DocumentTarget,entries:NotebookEntry[]) {
+  if(target.target_table==='notebook_monitoring_register')
+    return notebookHref({garden,year,tab:'Monitoraggi',detail:'ispezioni'})+'#inspection-'+target.target_id
+  if(target.target_table==='notebook_operation_records'){
+    const tab=operationMenu.find(item=>item.tab===target.label.split(' · ')[1])?.tab
+    return notebookHref({garden,year,tab:tab??'Operazioni',detail:'operation:'+target.target_id})
+  }
   if(target.event_kind){
     const entry=entries.find(e=>e.sourceId===target.target_id&&e.sourceTable===target.target_table&&e.kind===target.event_kind)
     if(!entry)return null

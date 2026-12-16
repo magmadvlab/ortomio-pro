@@ -27,6 +27,10 @@ export type NotebookFertilizationInput = z.infer<typeof form>
 
 const named = z.object({ id: z.uuid(), name: z.string().min(1) })
 const details = z.object({
+  recordedContext:z.array(named.extend({
+    farmId:z.string().nullable(),farmName:z.string().nullable(),cuaa:z.string().nullable(),
+    cycleId:z.string().nullable(),crop:z.string().nullable(),variety:z.string().nullable(),
+  })).optional(),
   bbchStage,wholeParcel:z.boolean().optional(), productionUnits: z.array(named).min(1), products: z.array(product.extend({ name: z.string().min(1) })).min(1),
   labelSource: z.enum(['local_transfer', 'directory']).optional(),
   operators: z.array(named), equipment: z.array(named), waterVolume: z.string().nullable(), totalWater: z.string().nullable(),

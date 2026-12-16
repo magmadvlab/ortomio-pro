@@ -2289,16 +2289,31 @@ export const getDailyGardenPlan = async (
     const treatmentStorage = getSupabaseStorageProvider();
     if (!treatmentStorage) throw new Error('Cloud treatment registry unavailable');
     const activeIntervals = await getActiveSafetyIntervals(treatmentStorage, garden.id);
-    if (activeIntervals.length > 0) {
+    const unknown = activeIntervals.filter(row => row.safetyIntervalEndDate === null).length;
+    if (unknown) {
       urgentAlerts.push({
         type: 'Safety',
-        message: `⚠️ ${activeIntervals.length} trattamenti ancora in periodo carenza`,
+        message: `Intervallo di carenza da verificare per ${unknown} trattamenti`,
+        action: 'Verifica il registro e le etichette prima della raccolta',
+        blockOperations: false,
+      });
+    }
+    if (activeIntervals.length > unknown) {
+      urgentAlerts.push({
+        type: 'Safety',
+        message: `⚠️ ${activeIntervals.length - unknown} trattamenti ancora in periodo carenza`,
         action: 'Non raccogliere fino a fine periodo carenza',
         blockOperations: false,
       });
     }
   } catch (error) {
     console.error('Error checking safety intervals:', error);
+    urgentAlerts.push({
+      type: 'Safety',
+      message: 'Controllo degli intervalli di carenza non disponibile',
+      action: 'Verifica il registro prima della raccolta',
+      blockOperations: false,
+    });
   }
 
   // LAVORAZIONI MECCANICHE (per terreni > 1000 m²)

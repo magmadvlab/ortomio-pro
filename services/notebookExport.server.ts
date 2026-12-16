@@ -1,3 +1,5 @@
+import { evidenceIndex, indexSchema } from './notebookEvidenceIndex'
+import {categoryLabel} from './notebookTreatmentSearch'
 import {partialAreaText} from './notebookPartialAreas'
 import {bbchCode} from './notebookBbch'
 import 'server-only'
@@ -48,6 +50,11 @@ export const notebookSchema = z.strictObject({
   registers:registerSections.optional(),sourceTables:z.array(z.string()), rows:z.array(rowSchema),
 })
 const extraSchema = {
+  holder:nullableText.optional(),buyer:nullableText.optional(),copyStatus:nullableText.optional(),
+  copyDate:nullableText.optional(),copyVersion:nullableText.optional(),copyReceipt:nullableText.optional(),
+  situation:nullableText.optional(),timeApplicability:nullableText.optional(),stageApplicability:nullableText.optional(),contextReason:nullableText.optional(),
+  workCode:nullableText.optional(),operationRef:nullableText.optional(),recordRole:nullableText.optional(),
+  stockReview:nullableText.optional(),cycleIds:nullableText.optional(),revisedAt:nullableText.optional(),
   sourceVersion:amount, historyOrigin:nullableText, totalProduct:amount, totalProductUnit:nullableText,
   firstNote:nullableText, medium:nullableText, converted:nullableText, cropHa:amount, fraction:nullableText,
   latitude:amount,longitude:amount,reference:nullableText,labelVersion:nullableText,
@@ -57,7 +64,7 @@ const extraSchema = {
   adjusted:nullableText,sprayVolume:amount,declaredTotal:amount,totalUnit:nullableText,
 }
 const rowV2=rowSchema.extend(extraSchema)
-export const notebookSchemaV2=notebookSchema.extend({schemaVersion:z.literal(notebookV2),rows:z.array(rowV2)})
+export const notebookSchemaV2=notebookSchema.extend({evidence:indexSchema.optional(),schemaVersion:z.literal(notebookV2),rows:z.array(rowV2)})
 export function renderExportJson(envelope:ExportEnvelope) {
   return new TextEncoder().encode(JSON.stringify((envelope.schemaVersion===notebookV2?notebookSchemaV2:notebookSchema).parse(envelope),null,2))
 }
@@ -105,6 +112,7 @@ export function treatmentWaterColumns(row: Record<string, unknown>): Record<stri
 }
 
 export function exportPdfValue(field: string, value: unknown): unknown {
+  if(field==='reason' && value)return categoryLabel(value)
   if(field==='bbch')return bbchCode(value)
   if (field === 'waterApplicationMode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
     return treatmentWaterModes[value as keyof typeof treatmentWaterModes]
@@ -206,24 +214,33 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     const extra=Object.fromEntries(Object.entries(extraSchema).map(([k,schema])=>[
       k,detail[k]==null?null:schema===amount?Number(detail[k]):detail[k]
     ]))
-    return rowV2.parse({...base,...extra,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
+    const declared=d.application_context as unknown as Record<string,unknown>|null
+    const context=declared?{situation:declared.situation??null,timeApplicability:declared.time??null,
+      stageApplicability:declared.stage??null,contextReason:declared.reason??null}:{}
+    return rowV2.parse({...base,...extra,...context,...(typeof d.phyto_job==='string' && !detail.workCode?{workCode:d.phyto_job}:{}),revisedAt:d.last_revision_at??null,cycleIds:Array.isArray(d.recorded_cycles)?d.recorded_cycles.join(', ')||null:null,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
       reference:detail.reference??(productionUnits && productionUnits.length > 1 ? null : d.area_identification_method==='catastale'?
         [ctx.municipality,ctx.sheet,ctx.parcel].filter(Boolean).join(' / ')||null:ctx.pcg??null),
       fertilizerKind:detail.fertilizerKind??d.fertilizer_type??null,
       totalProduct:total?.value??null,totalProductUnit:total?.unit??null})
 
   })
-  return {rows,sourceTables:[...Object.keys(data),...(period.v2?['notebook_history']:ids.length?['farm_profiles']:[])]}
+  const source=(data as {evidence?:unknown}).evidence
+  const evidence=period.v2 && !phyto && source ? evidenceIndex(source,rows,period) : undefined
+  return {rows,evidence,sourceTables:[...Object.keys(data).filter(t=>t!=='evidence'),
+    ...(evidence?['notebook_monitoring_register','notebook_document_links','notebook_documents']:[]),...(period.v2?['notebook_history']:ids.length?['farm_profiles']:[])]}
 }
 
 const columns:Record<string,string>={
   partialAreaDetails:'Dettaglio superfici',operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
+  situation:'Situazione',timeApplicability:'Pertinenza ora',stageApplicability:'Pertinenza BBCH',contextReason:'Fonte per ora e stadio',
+  revisedAt:'Ultima revisione',workCode:'Codice intervento',operationRef:'Operazione collegata',recordRole:'Compilazione',stockReview:'Controllo giacenza',cycleIds:'Cicli',
   historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',
   firstNote:'Prima annotazione',medium:'Supporto',converted:'Conversione',cropHa:'Coltura (ha)',fraction:'Porzione',
   latitude:'Lat.',longitude:'Lon.',reference:'Riferimento',labelVersion:'Etichetta',fertilizerKind:'Tipo concime',
   phosphorus:'Titolo (%)',basis:'Base',nitrogen:'N (%)',potassium:'K (%)',waterSource:'Fonte',permit:'Concessione',
   permitExpiry:'Scadenza concessione',waterArea:'Area irrigata (m²)',fertilizerId:'Apporto collegato',
-  client:'Committente',compiler:'Compilatore',executor:'Esecutore',signing:'Firma',equipmentCheck:'Scadenza controllo',
+  holder:'Titolare',buyer:'Acquirente',copyStatus:'Consegna dichiarata',copyDate:'Data consegna',copyVersion:'Versione copia',copyReceipt:'Riferimento ricevuta',
+  client:'Committente',compiler:'Compilatore',executor:'Esecutore',signing:'Riferimento alla scheda o alla firma',equipmentCheck:'Scadenza controllo',
   adjusted:'Regolazione',sprayVolume:'Volume (L/ha)',declaredTotal:'Totale dichiarato',totalUnit:'Unità dichiarata',
   quantity:'Quantità',unit:'Unità',registeredAt:'Inserimento',
   farm:'Azienda',cuaa:'CUAA',fieldRowId:'Filare',bedRowId:'Aiuola',time:'Ora',

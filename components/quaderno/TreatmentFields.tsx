@@ -1,5 +1,6 @@
 'use client'
 
+import { PhytoBatchFields } from './PhytoBatchFields'
 import Link from 'next/link'
 import { directoryTab } from '@/services/notebookDirectory'
 import { notebookHref } from '@/services/workspaceNavigation'
@@ -83,16 +84,34 @@ export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, pro
       <option value="">{eppoCandidates(crop).length>1 ? 'Più colture possibili, scegli' : 'Seleziona coltura'}</option>
       {choices.map(([code,names])=><option key={code} value={code}>{names.join(' / ')} · {code}</option>)}
     </select>{fieldError?.('eppo_code')}</label>
+    {form.useType==='ambiente_chiuso' && !form.eppoCode && <label>Situazione trattata in assenza di coltura
+      <input className={control} placeholder="Es. deposito vuoto, livelli 1 e 2" value={form.applicationContext?.situation??''}
+        onChange={e=>change({applicationContext:{...form.applicationContext,situation:e.target.value}})}/>
+    </label>}
+    <details className="sm:col-span-2">
+      <summary>Pertinenza di ora e stadio BBCH</summary>
+      <p>Indica la fonte verificata per questo impiego. Un dato richiesto ma assente resta da completare.</p>
+      {(['time','stage'] as const).map(key=><label key={key}>{key==='time'?'Ora iniziale':'Stadio della coltura'}
+        <select className={control} value={form.applicationContext?.[key]??''}
+          onChange={e=>change({applicationContext:{...form.applicationContext,[key]:e.target.value||undefined}})}>
+          <option value="">Regola del modulo</option><option value="required">Richiesto</option>
+          <option value="na">Non pertinente</option><option value="review">Da verificare</option>
+        </select>
+      </label>)}
+      <label>Fonte o motivo<input className={control} value={form.applicationContext?.reason??''}
+        onChange={e=>change({applicationContext:{...form.applicationContext,reason:e.target.value}})}/></label>
+    </details>
     <label>Avversità bersaglio<input className={control} list="target-pests" value={form.targetPest ?? ''} onChange={e=>change({targetPest:e.target.value})}/>
       <datalist id="target-pests">{suggestions.map(v=><option value={v} key={v}/>)}</datalist>{fieldError?.('target_pest')}</label>
     {bbchEnabled && <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
       {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>}
-    <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={(farmOperatorId,operatorName)=>change({farmOperatorId,operatorName})} disabled={disabled}/>
+    <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" applied={date} value={form.farmOperatorId} onChange={(farmOperatorId,operatorName)=>change({farmOperatorId,operatorName,operatorId:undefined})} disabled={disabled}/>
+    {!form.farmOperatorId && <p className="text-sm text-gray-600">Indica chi ha eseguito il lavoro. Per associare il patentino di un altro operatore selezionalo dall’elenco.</p>}
     <label>Nome dell’operatore<input className={control} value={form.operatorName??''}
       readOnly={!!form.farmOperatorId&&!!form.operatorName}
       onChange={event=>change({operatorName:event.target.value})}/>{fieldError?.('operator_name')}</label>
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_equipment" value={form.equipmentId} onChange={equipmentId=>change({equipmentId})} disabled={disabled}/>
-    {stockEnabled ? <div>
+    {form.phytoBatch ? null : stockEnabled ? <div>
       <label>Lotto da scaricare<select name="inventoryId" className={control} value={form.inventoryId??''} onChange={e=>change({inventoryId:e.target.value||null})}>
         <option value="">Automatico se univoco</option>
         {matchingLots.map(lot => <option key={lot.id} value={lot.id}>{lot.product_name} · {lot.lot_code || lot.id.slice(0,8)} · {lot.quantity} {lot.quantity_unit || lot.unit}</option>)}
@@ -101,7 +120,9 @@ export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, pro
         Corrispondono {matchingLots.length} lotti. Seleziona un lotto per lo scarico. In automatico il trattamento verrà registrato con lo scarico sospeso.
       </p>}
     </div> : <p>Gestione magazzino disattivata. Il trattamento viene registrato senza scarico.</p>}
-    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
+    <PhytoBatchFields lots={inventory.filter(lot=>lot.garden_id===gardenId)} registration={registration} stock={stockEnabled}
+      value={form.phytoBatch} initialLot={form.inventoryId} disabled={disabled} change={phytoBatch=>change({phytoBatch})}/>
+    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({applicationContext:null,actualCoverage:undefined,dosageUnit:'',dosage:undefined,useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
       {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>
     <label>Metodo di identificazione area<select name="areaIdentificationMethod" className={control} value={form.areaIdentificationMethod??''} onChange={e=>change({areaIdentificationMethod:e.target.value||null})}>

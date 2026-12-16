@@ -1,7 +1,9 @@
 'use client'
 
+import { PhytoReview } from './PhytoReview'
 import { useStorage } from '@/packages/core/hooks/useStorage'
 import { refreshTreatmentShares } from '@/services/refreshTreatmentShares'
+import { totalApplied } from '@/services/notebookChecks'
 import { useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { treatmentWaterModes } from '@/services/treatmentWater'
@@ -11,6 +13,7 @@ import { IDENTIFICATION_METHODS, SEED_UNITS, SURFACE_TYPES, USE_TYPES } from '@/
 import { control, primary, secondary } from './FarmProfileForm'
 
 const fields = [
+  ['reason','Categoria o finalità','select'],['operator_name','Esecutore'],['mixture_liters','Volume effettivo della miscela (L)','number'],
   ['treatment_date','Data','date'],['application_time','Ora','time'],['crop_name','Coltura'],
   ['eppo_code','EPPO'],['bbch_stage','BBCH','number'],['product_name','Prodotto'],
   ['active_ingredient','Principio attivo'],['registration_number','N. autorizzazione'],
@@ -24,7 +27,7 @@ const fields = [
   ['structure_volume_m3','Volume struttura (m³)','number'],['structure_surface_m2','Superficie struttura (m²)','number'],
   ['seed_quantity','Sementi trattate','number'],['seed_quantity_unit','Unità sementi','select'],['seed_lot_code','Lotto sementi']
 ]
-const options:Record<string,Record<string,string>>={water_application_mode:treatmentWaterModes,area_identification_method:IDENTIFICATION_METHODS,surface_type:SURFACE_TYPES,use_type:USE_TYPES,seed_quantity_unit:SEED_UNITS}
+const options:Record<string,Record<string,string>>={reason:{weed_control:'Controllo infestanti',growth_regulation:'Regolazione crescita',pest_control:'Controllo parassiti',disease_control:'Controllo malattie',preventive:'Preventivo',curative:'Curativo',nutrient:'Nutrizione'},water_application_mode:treatmentWaterModes,area_identification_method:IDENTIFICATION_METHODS,surface_type:SURFACE_TYPES,use_type:USE_TYPES,seed_quantity_unit:SEED_UNITS}
 type Revision = {revision:number; changed_at:string; reason:string; before:NotebookRow; after:NotebookRow}
 const labels = new Map(fields.map(([k,label])=>[k,label]))
 labels.set('void_reason','Annullamento')
@@ -44,6 +47,21 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
   const [busy,setBusy]=useState(false)
   const editableFields=fields.filter(([key])=>(bbchEnabled || key!=='bbch_stage') && (manualArea || key!=='area_treated'))
   const row=entry.details
+  const total=totalApplied(row)
+  const suspended=Array.isArray(row.register_warnings) && row.register_warnings.includes('Scarico sospeso. Verifica unità, superficie o volume miscela')
+  async function confirmDebit(){
+    if(busy||readOnly||!total)return
+    setBusy(true);setError('')
+    try{
+      const db=getSupabaseClient()
+      if(!db)throw Error()
+      const {error}=await db.rpc('confirm_notebook_mixture',{p_id:entry.sourceId,p_revision:row.revision_no,
+        p_reason:'Conferma scarico dopo integrazione del volume'})
+      if(error)throw error
+      refresh()
+    }catch{setError('Scarico non confermato. Ricarica e verifica disponibilità, lotto, unità e data di acquisto.')}
+    finally{setBusy(false)}
+  }
   async function view() {
     setError(''); setBusy(true)
     try {
@@ -81,7 +99,7 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
       else {
         const patch:Record<string,string|number|null>={}
         for(const [key,,type] of editableFields) {
-          const value=String(form.get(key)??'').trim()
+          const value=String(form.get(key==='reason'?'category':key)??'').trim()
           if(value===String(row[key]??'') || (type==='time' && value+':00'===row[key])) continue
           patch[key]=!value?null:type==='number'?Number(value):key==='eppo_code'?value.toUpperCase():value
         }
@@ -98,6 +116,8 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
     finally {setBusy(false)}
   }
   return <div className="mt-4 space-y-3 text-sm">
+    {!readOnly && (!!row.phyto_job || (Number(row.revision_no)>0 && Number(row.inventory_used)>0)) &&
+      <PhytoReview key={entry.sourceId+'/'+row.revision_no} id={entry.sourceId} refresh={refresh}/>}
     <div className="flex flex-wrap gap-2">
       {!readOnly && !row.voided_at && <button type="button" disabled={busy} className={secondary}
         onClick={recalculate}>Ricalcola quote esistenti</button>}
@@ -105,6 +125,11 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
       {!readOnly && !row.voided_at && <><button disabled={busy} className={secondary} onClick={()=>{setMode('edit');setError('')}}>Rettifica</button>
       <button disabled={busy} className={secondary} onClick={()=>{setMode('void');setError('')}}>Annulla registrazione</button></>}
     </div>
+    {!readOnly && !row.voided_at && suspended && row.inventory_used==null && total &&
+      (row.dosage_unit==='ml_per_liter'||row.dosage_unit==='g_per_liter') &&
+      <button type="button" className={secondary} disabled={busy} onClick={confirmDebit}>
+        Conferma scarico di {total.value} {total.unit} dal lotto {String(row.product_lot_code||'registrato')}
+      </button>}
     {mode==='history' && <ol>{!history.length && <li>Nessuna rettifica.</li>}{history.map(h=><li className="break-words border-t py-2" key={h.revision}>
       <strong>Rev. {h.revision} · {new Date(h.changed_at).toLocaleString('it-IT')}</strong> · {h.reason}
       {[...labels].map(([key,title])=>(h.before[key]??null)!==(h.after[key]??null) && <p key={key}>{title} · {historyValue(key,h.before[key])} → {historyValue(key,h.after[key])}</p>)}
@@ -112,7 +137,7 @@ export function TreatmentRevisions({entry,refresh,readOnly,bbchEnabled,manualAre
     {!readOnly && (mode==='edit'||mode==='void') && <form key={mode} onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget))}} className="space-y-3 rounded-lg border p-4">
       {mode==='edit' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{editableFields.map(([key,label,type])=>
         <label key={key} className="min-w-0">{label}{type==='select'
-          ? <select className={control} name={key} defaultValue={String(row[key]??'')}><option value="">Non indicato</option>
+          ? <select className={control} name={key==='reason'?'category':key} defaultValue={String(row[key]??'')}><option value="">Non indicato</option>
               {row[key] != null && row[key] !== '' && !Object.hasOwn(options[key], String(row[key])) && <option value={String(row[key])}>{String(row[key])}</option>}
               {Object.entries(options[key]).map(([code,name])=><option key={code} value={code}>{name}</option>)}</select>
           : <input className={control} name={key} pattern={key==='eppo_code'?'[a-zA-Z0-9]{5}':undefined} type={type||'text'} min={key==='water_volume_hl_per_ha' || key==='total_water_hl' ? 0 : undefined} step={type==='time'?1:type==='number'?'any':undefined} defaultValue={String(row[key]??'')}/>}</label>)}</div>}

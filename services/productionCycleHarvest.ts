@@ -1,3 +1,4 @@
+import { preHarvestDays } from './preHarvestInterval'
 import { matchesNotebookParcel, type NotebookEntry } from './campaignNotebookService'
 
 export function earliestCycleHarvest(
@@ -12,9 +13,8 @@ export function earliestCycleHarvest(
   for (const entry of entries) {
     if (entry.kind !== 'Trattamento' || entry.details.voided_at ||
       !matchesNotebookParcel(entry,parcel) || entry.date < start || entry.date > end) continue
-    const raw = entry.details.pre_harvest_interval_days
-    const days = Number(raw)
-    if (raw == null || raw === '' || !Number.isInteger(days) || days < 0 || days > 3650) {
+    const days = preHarvestDays(entry.details.pre_harvest_interval_days)
+    if (days === null) {
       incomplete = true
       continue
     }

@@ -36,7 +36,7 @@ Dati demo e simulazioni non sono evidenze certificative. Un file vuoto può dipe
 
 Dal [Quaderno di campagna](./47-quaderno-campagna.md) scegli **Esporta** per riprendere orto e anno. Il file comprende tutti gli appezzamenti dell’orto. Scegli **Quaderno di campagna** per tutte le operazioni o **Registro fitosanitario** per i soli trattamenti. Nei PDF controlla anche i riferimenti a campo e filare, quando presenti. Per vedere gli annullamenti attiva **Includi trattamenti annullati e motivi**. Ogni riga riporta la versione disponibile al momento del download. Puoi consultare le versioni precedenti nel Quaderno.
 
-Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export identifica la versione `ortomio-notebook-v1`. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
+Per questi due contenuti puoi usare anche **JSON strutturato**. Lo schema scaricabile dalla pagina Export corrisponde alla versione scelta. Il formato è interno a Orto Mio Pro. Verifica con il tuo CAA quale tracciato accetta. Il download non trasmette dati ad AGEA. Proteggi i file perché possono contenere CUAA, nominativi e patentini.
 
 ### Misura 10.1.1 – Produzione integrata (Basilicata)
 
@@ -50,7 +50,11 @@ Apri **Quaderno → Stampe → SRA01 – Produzione integrata (Basilicata)**. Il
 
 ### Dati integrativi e copia privata
 
-Con il database aggiornato seleziona **Versione 2** nel modulo di esportazione e scegli il periodo. Lo schema `ortomio-notebook-v2` aggiunge totali calcolati, dati dichiarati e riferimenti storici. Le righe precedenti all’attivazione possono avere riferimenti mancanti. Verificale sugli originali. La versione 1 resta disponibile per compatibilità e non comprende le integrazioni.
+Controlla il periodo e la casella **Versione 2**, preselezionata per il Quaderno e il registro privati. Serve il database aggiornato. Lo schema `ortomio-notebook-v2` aggiunge totali calcolati, dati dichiarati e riferimenti storici. Le righe precedenti all’attivazione possono avere riferimenti mancanti. Verificale sugli originali. La versione 1 resta disponibile per compatibilità e non comprende le integrazioni.
+
+Quando disponibili, i file estesi riportano codice intervento, collegamento all’operazione, ruolo, verifica della giacenza, cicli e data dell’ultima revisione del trattamento. Il JSON conserva il numero di registrazione come testo. Importa anche la colonna corrispondente del CSV come testo per conservare gli zeri iniziali.
+
+In **Riunisci i file di più orti** spunta tutti e soli gli orti della stessa azienda. Controlla le date e la scelta degli annullati, poi premi **Scarica ZIP degli orti selezionati**. Apri `indice.json` e confronta nomi, identificativi e conteggi. Ogni orto ha un JSON versione 2 separato. Se una lettura o una verifica fallisce, lo ZIP viene interrotto. Scarica separatamente gli allegati.
 
 **Scarica ZIP privato** usa tutte le campagne dell’orto, indipendentemente dal periodo selezionato. Comprende CSV, PDF, JSON, revisioni disponibili, importazioni, pratiche e indice con impronte SHA-256. Contiene dati personali. Conservalo in un luogo protetto e scarica a parte i documenti originali da **Quaderno → Controlli**. Se superi il limite di 4 MB dello ZIP, esporta i singoli periodi. I file per periodo contengono le operazioni, senza lo storico completo dello ZIP.
 
@@ -64,6 +68,8 @@ Con **PDF per controllo** o **JSON leggibile da macchina** scarichi il registro 
 2. Scegli una scadenza da 1 a 365 giorni. Il nome è un promemoria per te. Chi possiede il link può usarlo senza account.
 3. Premi **Crea link**, copialo subito e invialo solo al destinatario. Il link consente di scaricare PDF, CSV e JSON delle righe selezionate ancora valide nel periodo. Sono esclusi annullati, CUAA, dati dell’operatore, patentino e note. Ogni download è tracciato.
 4. Usa **Revoca** per interrompere l’accesso. Anche l’archiviazione dell’orto revoca i link. I file già scaricati restano al destinatario.
+
+Se apri un altro link nella stessa scheda, il download riguarda l’ultimo link valido aperto. Con un link incompleto i pulsanti vengono nascosti. Verifica le righe nel file prima di conservarlo. Il link dà accesso alla copia del registro. Gli allegati originali restano privati e vanno gestiti separatamente. La traccia del download non identifica chi ha aperto il link.
 
 ## Conservazione
 
@@ -80,3 +86,7 @@ Prima di esportare verifica azienda, profilo e date. Nel dettaglio delle fertili
 Confronta il periodo e gli identificativi nei file scaricati. Lo ZIP globale può includere anche record annullati, riconoscibili dallo stato. Il JSON della Timeline segue i filtri della vista. Per le lavorazioni mostrate solo nella cronologia consulta il registro di origine.
 
 Per SRA01 indica la **Parcella dichiarativa** nell’unità produttiva e verifica la zona nitrati e i riferimenti catastali. Il codice interno non sostituisce la parcella dichiarativa. Se più cicli sono attivi sulla stessa unità, controlla il periodo prima di usare i dati. Un documento associato a Certificazioni → SQNPI viene individuato anche con titolo generico. Verifica campagna e validità. La Misura 10.1.1 riporta il riferimento alla proroga 2022.
+
+## Esportazioni del Quaderno per delega
+
+Nel Quaderno verifica orti autorizzati, periodo e validità della delega. Per una richiesta cumulativa occorre accesso a ciascun orto. In caso di revoca aggiorna la selezione. L’archivio contiene dati strutturati e riferimenti alle prove disponibili. I documenti originali rimangono riservati al titolare. Conserva la ricevuta dell’eventuale consegna separatamente.

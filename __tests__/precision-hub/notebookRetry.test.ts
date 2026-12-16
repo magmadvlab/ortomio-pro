@@ -27,7 +27,7 @@ test('il piano distingue gli errori di lettura e recupera un inserimento già co
     }
     assert.equal(url.searchParams.get('garden_id'),'eq.g')
     assert.equal(url.searchParams.get('id'),'eq.p1')
-    return Response.json(rows.get('p1'))
+    return Response.json([...rows.values()])
   })
   const {advancedNutritionService:planner,validateNutritionDose,validateProductConcentration}=await import('../../services/advancedNutritionService')
   for (const read of [planner.getTreatmentProducts('g'),planner.getFertilizerProducts('g'),planner.getNutritionTreatments('g'),planner.getNutritionSchedules('g')]) {
@@ -43,6 +43,6 @@ test('il piano distingue gli errori di lettura e recupera un inserimento già co
   assert.equal(rows.size,1)
   const saved=await planner.createNutritionTreatment(draft,'p1')
   assert.deepEqual([saved.id,saved.catalogRegistrationNumber,saved.dosage],['p1','012768',0.004])
-  await assert.rejects(planner.createNutritionTreatment({...draft,dosage:2},'p1'),/Dati salvati diversi/)
+  await assert.rejects(planner.createNutritionTreatment({...draft,dosage:2},'p1'),/Il piano salvato è diverso dalla bozza/)
   assert.equal(rows.size,1)
 })

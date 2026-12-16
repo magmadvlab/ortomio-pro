@@ -21,6 +21,8 @@ Identifica il terreno, il prodotto effettivo, il tipo di operazione, l’unità 
 
 In **Prodotti → Trattamenti** cerca per nome commerciale, principio attivo o numero di registrazione. Puoi consultare il catalogo ministeriale anche se l’azienda non ha ancora salvato prodotti. Nel Quaderno, quando registri una nuova operazione, puoi scegliere direttamente il prodotto dal menu **Prodotto**.
 
+Il sistema cerca ogni giorno un aggiornamento del catalogo. Se un prodotto manca, controlla il numero di registrazione e la data della fonte. Se il problema persiste, segnala il nome e il numero all’assistenza.
+
 Nel piano ordinario e nelle programmazioni ricorrenti scegli prima un tipo di trattamento fitosanitario. Cerca il prodotto e selezionalo nel menu **Prodotto**. Se compare un errore di lettura, premi **Riprova** prima di aggiungere una nuova scheda.
 
 Per creare una scheda aziendale con dati aggiuntivi, apri **Prodotti → Trattamenti → Nuovo Prodotto** e ripeti la ricerca. Il catalogo riporta la data dell’edizione e lo stato amministrativo. Per le voci disponibili scegli **Compila** e verifica nome, numero e sostanza attiva. Inserisci la concentrazione e l’unità riportate in etichetta. Solo **Salva** modifica il tuo catalogo aziendale.
@@ -44,11 +46,15 @@ Per una programmazione ripetuta, il modulo richiede anche nome, frequenza, descr
 
 In **Nuova operazione** puoi filtrare le unità produttive per coltura e varietà del piano. Se il filtro manca, seleziona l’unità per nome e premi **Procedi**. Verifica la coltura effettiva nella sezione **Registro fitosanitario**.
 
+Per una concia o una struttura scegli **Sementi o ambiente chiuso senza appezzamento**, quindi verifica il tipo di utilizzo e l’unità. Indica i dati effettivi delle sementi o della struttura. Lascia vuota la superficie agricola se non pertinente.
+
+Nel piano cerca anche per sostanza, numero di registrazione, avversità, categoria o esecutore. Il lotto è ricercabile quando risulta nel registro collegato. Se due prodotti hanno lo stesso nome, confronta i numeri di registrazione. Verifica eventuali differenze fra la scheda aziendale e il catalogo prima della scelta.
+
 Una volta scelta la coltura, la lista delle varietà mostra quelle associate. Alla data effettiva il Quaderno confronta la coltura EPPO con le colture riconosciute dei cicli attivi di ogni campo. Se nel piano hai usato un nome personalizzato, controlla direttamente la corrispondenza.
 
 La dose del trattamento e la concentrazione nella scheda aziendale ammettono fino a sei decimali. Per un trattamento su superfici, la superficie effettiva non può superare il totale dei campi selezionati. Un ettaro corrisponde a 10.000 m².
 
-Per registrare un trattamento fitosanitario, indica coltura EPPO, numero di autorizzazione del prodotto, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. Il Quaderno blocca la registrazione finché mancano dati obbligatori, anche quando si parte da un lavoro pianificato. In **Controlli** restano gli avvisi sulle righe precedenti o importate e sulle raccolte nell’intervallo di carenza.
+Per registrare un trattamento fitosanitario su una superficie, indica coltura EPPO, numero di autorizzazione del prodotto, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. Il Quaderno blocca la registrazione finché mancano dati obbligatori, anche quando si parte da un lavoro pianificato. In **Controlli** restano gli avvisi sulle righe precedenti o importate e sulle raccolte nell’intervallo di carenza.
 
 1. In **Trattamenti** scegli **Avvia trattamento** all’inizio del lavoro. Al termine apri **Modifica**.
 2. Verifica superficie e posizione, orario, prodotto e numero di autorizzazione, dose e unità, coltura, **Avversità bersaglio** e stadio BBCH. Controlla operatore e attrezzatura.
@@ -90,3 +96,11 @@ In caso di annullamento di una fertilizzazione con più prodotti verifica il rei
 ## Schermi piccoli
 
 Su schermi stretti le schede di Nutrizione si dispongono su più righe. Il comando di aggiornamento può comparire sotto il titolo.
+
+## Bozze e trattamenti con più prodotti
+
+Se dal collegamento a un nuovo trattamento compare un invio precedente, attendi il controllo. Cerca la ricevuta nel Quaderno. Se manca e il lavoro è ancora in coda, usa **Riprova invio**. Scegli **Inizia un trattamento diverso** solo per un altro lavoro.
+
+Nel nuovo trattamento diretto controlla l’ora di salvataggio sul dispositivo. Per un impiego passato di un prodotto scaduto, indica la data effettiva e documenta la fonte se l’opzione è disponibile. Verifica le condizioni dell’etichetta applicabili a quella data. Per più prodotti aggiungi le righe prima della conferma. Controlla le quote di ciascun lotto e lo stato dell’intero intervento. Consulta la [procedura di recupero e verifica](./47-quaderno-campagna.md#preparare-la-prima-registrazione).
+
+Se compare **Bozza non salvata**, mantieni aperta la pagina. Verifica lo spazio libero e la disponibilità dell’archivio del browser, poi riprova. Prima di chiudere verifica il messaggio di salvataggio.

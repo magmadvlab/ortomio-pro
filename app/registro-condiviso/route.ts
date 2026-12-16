@@ -17,13 +17,20 @@ h1{line-height:1.2;font-size:1.7rem}button{font:inherit;font-weight:600;backgrou
 <button name="format" value="pdf">PDF</button><button name="format" value="csv">CSV</button><button name="format" value="json">JSON</button>
 </form>
 <script nonce="${nonce}">
-const token=location.hash.slice(1)
-history.replaceState(null,'',location.pathname)
-if (/^[a-zA-Z0-9_-]{43}$/.test(token)) {
-  document.querySelector('input').value=token
-  document.querySelector('form').hidden=false
-  document.querySelector('#info').textContent='Scarica i trattamenti condivisi dal titolare. Ogni download viene registrato.'
+const info=document.querySelector('#info')
+const instructions=info.textContent
+const form=document.querySelector('form')
+const input=document.querySelector('input')
+function useLink(){
+  const token=location.hash.slice(1)
+  const valid=/^[a-zA-Z0-9_-]{43}$/.test(token)
+  input.value=valid?token:''
+  form.hidden=!valid
+  info.textContent=valid?'Scarica i trattamenti condivisi dal titolare. Ogni download viene registrato.':instructions
+  history.replaceState(null,'',location.pathname)
 }
+window.addEventListener('hashchange',useLink)
+useLink()
 </script></main></body></html>`, { headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',

@@ -41,3 +41,37 @@ test('Il cron rifiuta richieste anonime e non importa file incompleti',async()=>
   await assert.rejects(syncCatalog(db,async url=>new Response(String(url).endsWith('.json')?JSON.stringify([record]):html)))
   assert.equal(calls,0)
 })
+
+function edition() {
+  return JSON.stringify(Array.from({length:15000},(_,i)=>({...record,num_registrazione:String(i+1).padStart(6,'0')})))
+}
+
+test('Catalogo · recupera una risposta temporaneamente indisponibile e pubblica una volta sola',async()=>{
+  let reads=0, writes=0
+  const db={rpc:async(name:string,args:{p_source_date:string;p_rows:unknown[]})=>{
+    writes++
+    assert.equal(name,'publish_phyto_catalog')
+    assert.equal(args.p_source_date,'2026-11-30')
+    assert.equal(args.p_rows.length,15000)
+    return {data:15000,error:null}
+  }} as unknown as Parameters<typeof syncCatalog>[0]
+  const result=await syncCatalog(db,async url=>{
+    reads++
+    if(reads===1)return new Response('',{status:503})
+    return new Response(String(url).endsWith('.json')?edition():html)
+  })
+  assert.equal(reads,3)
+  assert.equal(writes,1)
+  assert.deepEqual(result,{sourceDate:'2026-11-30',rows:15000})
+})
+
+test('Catalogo · intercetta il rifiuto API o il conteggio incompleto senza ripetere la scrittura',async()=>{
+  const data=edition()
+  for(const error of [{code:'21000',message:'dettagli privati'},null]){
+    let calls=0
+    const db={rpc:async()=>{calls++;return {error,data:14999}}} as unknown as Parameters<typeof syncCatalog>[0]
+    await assert.rejects(syncCatalog(db,async url=>new Response(String(url).endsWith('.json')?data:html)),
+      {message:'catalog_publication_failed_'+(error?'21000':'unconfirmed')})
+    assert.equal(calls,1)
+  }
+})

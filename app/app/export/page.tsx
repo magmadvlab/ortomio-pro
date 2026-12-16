@@ -3,6 +3,7 @@
 import {getSupabaseClient} from '@/config/supabase'
 import {readNotebookSettings} from '@/services/notebookSettings'
 import {campaignPeriod,campaignYear} from '@/services/notebookCampaign'
+import {NotebookBundle} from '@/components/quaderno/NotebookBundle'
 import { GardenOptions } from '@/components/quaderno/GardenOptions'
 
 import { NotebookBack } from '@/components/quaderno/NotebookBack'
@@ -118,7 +119,7 @@ export default function ExportPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [includeVoided,setIncludeVoided] = useState(false)
-  const [v2,setV2]=useState(false)
+  const [v2,setV2]=useState(true)
   const notebook = dataset === 'campaign_notebook' || dataset === 'phyto_register_eu'
   const [loading, setLoading] = useState(true)
 
@@ -197,7 +198,7 @@ export default function ExportPage() {
               {gardens.length === 0 && <option value="">Nessun orto disponibile</option>}
               <GardenOptions gardens={gardens}/>
             </select>
-            <p className="mt-1 text-xs text-gray-500">L'export multi-orto è disabilitato: ownership e audit vengono verificati per ogni garden.</p>
+            <p className="mt-1 text-xs text-gray-500">Ogni file ha una verifica di accesso e una registrazione di scaricamento separate.</p>
           </div>
 
           <div>
@@ -218,6 +219,7 @@ export default function ExportPage() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={includeVoided} onChange={e=>setIncludeVoided(e.target.checked)}/>Includi trattamenti annullati e motivi</label>
             <p>Il file comprende tutti gli appezzamenti dell’orto nel periodo indicato. Può contenere CUAA e dati del patentino. Il download non invia dati al SIAN.</p>
             <label className="flex items-center gap-2"><input type="checkbox" checked={v2} onChange={e=>setV2(e.target.checked)}/>Versione 2 · Totali, integrazioni e dati storici. Richiede il database aggiornato.</label>
+            {!v2 && <p className="text-sm text-amber-900">Versione 1 ridotta. Non include il totale calcolato e le integrazioni storiche della versione 2.</p>}
             <a className="inline-block text-green-800 underline" href={v2?'/schemas/ortomio-notebook-v2.json':'/schemas/ortomio-notebook-v1.json'} download>Scarica lo schema JSON</a>
           </div>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -230,7 +232,10 @@ export default function ExportPage() {
           <div className="flex justify-end"><button disabled={!gardenId || (notebook && calendarGarden!==gardenId) || Boolean(from && to && from > to)} onClick={startExport} className="bg-green-600 disabled:opacity-50 text-white px-6 py-3 rounded-lg flex items-center gap-2"><Download size={20} />Esporta {format.toUpperCase()}</button></div>
         </section>
 
-        <section aria-labelledby="authority-export" className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-3">
+        {notebook && gardens.length>1 && calendarGarden===gardenId &&
+          <NotebookBundle key={gardenId+dataset} gardens={gardens} selection={{dataset,from,to,includeVoided}}/>}
+
+        <section aria-labelledby="authority-export"  className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-3">
           <h2 id="authority-export" className="text-lg font-semibold text-gray-900">Esporta per controllo</h2>
           <p className="text-sm text-gray-600">Registro fitosanitario degli ultimi 12 mesi, con i trattamenti annullati e i motivi. Controlla il periodo richiesto e prepara la consegna tempestivamente. Il termine di 10 giorni lavorativi riguarda solo le richieste elettroniche anticipate previste dall’art. 4, se anteriore alla scadenza della conversione. Ogni download è tracciato.</p>
           <div className="flex flex-wrap gap-3">
