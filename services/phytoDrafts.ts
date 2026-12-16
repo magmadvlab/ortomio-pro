@@ -15,20 +15,25 @@ export type PhytoDraft = {
   payload?:Omit<NutritionTreatment,'id'|'createdAt'|'updatedAt'>
 }
 
+function storageError(error:DOMException|null){
+  if(error?.name==='QuotaExceededError') return new Error('Spazio sul dispositivo esaurito. Libera spazio senza cancellare i dati del browser.')
+  return new Error('Archivio locale non disponibile. Controlla lo spazio libero e le impostazioni del browser.')
+}
+
 function transact<T>(write:boolean, run:(store:IDBObjectStore,done:(value:T)=>void,fail:(reason:string)=>void)=>void) {
   return new Promise<T>((resolve,reject)=>{
     const connection=indexedDB.open('ortomio-phyto',1)
     connection.onupgradeneeded=()=>{
       connection.result.createObjectStore('v1',{keyPath:['scope','id']}).createIndex('scope','scope')
     }
-    connection.onerror=()=>reject(connection.error)
+    connection.onerror=()=>reject(storageError(connection.error))
     connection.onsuccess=()=>{
       const db=connection.result
       let value:T
       try {
         const tx=db.transaction('v1',write?'readwrite':'readonly',{durability:'strict'})
         tx.oncomplete=()=>resolve(value)
-        tx.onabort=()=>reject(tx.error)
+        tx.onabort=()=>reject(storageError(tx.error))
         run(tx.objectStore('v1'),v=>{ value=v },reason=>{
           reject(new Error(reason))
           tx.abort()

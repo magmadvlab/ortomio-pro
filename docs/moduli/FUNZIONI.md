@@ -240,3 +240,5 @@ Nel CSV dei registri storici o CCPB controlla il periodo di copertura riportato.
 ## Quaderno · terzo collaudo del 16 dicembre 2026
 
 Il piano usa PhytoDraftQueue e IndexedDB per i nuovi trattamenti diretti cloud. Verificare insieme ID del piano, ricevuta del registro e chiave phyto_job. Il database conserva le quote in notebook_phyto_lines e le verifiche in notebook_phyto_reviews. Un saldo sospeso richiede un controllo esplicito. Le concimazioni leggono recordedContext e le operazioni recorded_context. La delega esplicita usa notebook_export_grants e l’API quaderno/delegated. Verificare anche la revoca prima di consegnare l’archivio. [Verbale e criteri](../reports/QUADERNO_V3_2026-12-16.md).
+
+Il registro condiviso aggiorna il modulo al cambio di frammento nella stessa scheda e scarta il valore precedente se il nuovo link è incompleto. La coda locale distingue il limite di spazio dall’indisponibilità dell’archivio. Per verificare quota, consegna con revoca, allegati e chiusura account seguire le [Prove residue](../reports/QUADERNO_RESIDUI_2026-12-16.md).

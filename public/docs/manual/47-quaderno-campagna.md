@@ -118,6 +118,8 @@ Per un nuovo trattamento fitosanitario diretto con account cloud, controlla il m
 
 Se riapri la pagina senza rete, può comparire una schermata di recupero. Il modulo completo richiede la connessione. Non cancellare i dati del browser e non usare profili condivisi. Se il salvataggio locale fallisce, mantieni aperta la pagina.
 
+Se il browser segnala spazio insufficiente, libera spazio senza eliminare i dati di OrtoMio. Ripeti il salvataggio e verifica l’ora della bozza. Fino alla conferma le ultime modifiche possono essere presenti solo nella pagina aperta. Su un altro dispositivo verifica il lavoro dopo la sincronizzazione.
+
 **Più prodotti e lotti.** Usa **Aggiungi prodotto** per un altro prodotto del catalogo nello stesso intervento. Per indicare più prelievi usa **Ripartisci tra lotti**. Verifica che il totale di ogni prodotto corrisponda alle sue quote. Se un lotto è insufficiente, controlla tutte le righe in Magazzino o Controlli. Dopo aver verificato le giacenze e le quote, premi **Riprova tutti gli scarichi**. Il trattamento eseguito resta nel registro anche durante la sospensione.
 
 **Ciclo e documenti.** Se il modulo delle operazioni mostra più cicli per lo stesso campo e giorno, scegli il ciclo del lavoro, anche alla raccolta. Nei documenti puoi collegare lo stesso referto a operazione e ispezione. La delega di esportazione riguarda solo gli orti e il periodo autorizzati. Lo ZIP contiene il JSON e l’indice delle prove. Conserva gli originali separatamente. Per un terzista registra anche il riferimento alla consegna o all’accesso.

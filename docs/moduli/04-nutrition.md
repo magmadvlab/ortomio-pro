@@ -34,6 +34,7 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 04.6–04.12 | 16 dicembre 2026 · Chrome e Supabase locali · revisione su 07dd3dd9 | T11a parziale. Quota esaurita, versione precedente conservata, ripresa e una sola registrazione su due profili isolati. | [Prove residue](../reports/QUADERNO_RESIDUI_2026-12-16.md) · Mancano due dispositivi fisici. |
 | 04.6–04.12 | 16 dicembre 2026 · Chrome e Supabase locali · v3 su de804b24 | Prove su bozze, catalogo, ripartizione tra lotti, esaurimento e ripresa, rettifica e annullamento. | [Esiti e limiti](../reports/QUADERNO_V3_2026-12-16.md) |
 | 04.4–04.5 | 16 dicembre 2026 · Supabase locale · 5e9d3c94 | Su due concimi il rifiuto della seconda riga lascia entrambi i saldi a 10 kg. Gli agrofarmaci usano due registrazioni indipendenti. Con il secondo lotto insufficiente, il primo passa da 1 a 0,4 L. | [Prova di concorrenza](../../scripts/test-notebook-phyto-concurrency.mjs). Resta aperto il salvataggio unico dei prodotti di uno stesso lavoro. |
 | 04.6 e 04.12 | 16 dicembre 2026 · Supabase locale e Chrome · 5e9d3c94 | Tre conferme simultanee dopo rettifica fanno un unico scarico di 0,006 L. Due annullamenti simultanei producono una sola revisione senza reintegro. | Aperta la compensazione motivata. Con rete assente, chiudendo la scheda prima della riconnessione mancano piano e trattamento al rientro. |

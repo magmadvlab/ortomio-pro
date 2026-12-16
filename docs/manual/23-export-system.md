@@ -69,6 +69,8 @@ Con **PDF per controllo** o **JSON leggibile da macchina** scarichi il registro 
 3. Premi **Crea link**, copialo subito e invialo solo al destinatario. Il link consente di scaricare PDF, CSV e JSON delle righe selezionate ancora valide nel periodo. Sono esclusi annullati, CUAA, dati dell’operatore, patentino e note. Ogni download è tracciato.
 4. Usa **Revoca** per interrompere l’accesso. Anche l’archiviazione dell’orto revoca i link. I file già scaricati restano al destinatario.
 
+Se apri un altro link nella stessa scheda, il download riguarda l’ultimo link valido aperto. Con un link incompleto i pulsanti vengono nascosti. Verifica le righe nel file prima di conservarlo. Il link dà accesso alla copia del registro. Gli allegati originali restano privati e vanno gestiti separatamente. La traccia del download non identifica chi ha aperto il link.
+
 ## Conservazione
 
 Il Quaderno non prevede cancellazione automatica dei trattamenti e delle revisioni. Le registrazioni protette impediscono anche la cancellazione a cascata dell’orto o dell’account associato. Per una richiesta di cancellazione occorre valutare gli obblighi di conservazione applicabili.

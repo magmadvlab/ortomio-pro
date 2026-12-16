@@ -98,3 +98,5 @@ Su schermi stretti le schede di Nutrizione si dispongono su più righe. Il coman
 ## Bozze e trattamenti con più prodotti
 
 Nel nuovo trattamento diretto controlla l’ora di salvataggio sul dispositivo. Per un impiego passato di un prodotto scaduto, indica la data effettiva e documenta la fonte se l’opzione è disponibile. Verifica le condizioni dell’etichetta applicabili a quella data. Per più prodotti aggiungi le righe prima della conferma. Controlla le quote di ciascun lotto e lo stato dell’intero intervento. Consulta la [procedura di recupero e verifica](./47-quaderno-campagna.md#preparare-la-prima-registrazione).
+
+Se compare **Bozza non salvata**, mantieni aperta la pagina. Verifica lo spazio libero e la disponibilità dell’archivio del browser, poi riprova. Prima di chiudere verifica il messaggio di salvataggio.

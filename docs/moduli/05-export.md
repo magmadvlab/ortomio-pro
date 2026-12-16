@@ -27,6 +27,7 @@ Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 05.3–05.4 | 16 dicembre 2026 · Chrome e Supabase locali · revisione su 07dd3dd9 | T12b e T14d parziali. Due link successivi, revoca, ZIP e originali integri, riesame obbligatorio per chiusura account. | [Prove residue](../reports/QUADERNO_RESIDUI_2026-12-16.md) · Conferma esterna e politica di conservazione da verificare. |
 | 05.3–05.4 | 16 dicembre 2026 · Chrome e Supabase locali · v3 su de804b24 | Verifica su due orti, delega revocata, identità aziendale, indice delle analisi e ripristino. | [Esiti e limiti](../reports/QUADERNO_V3_2026-12-16.md) |
 | 05.3 | 16 dicembre 2026 · due build locali · 5e9d3c94 | JSON v2 prima e dopo ripristino con 8 righe nel Quaderno e 2 nel registro dell’orto di prova, 4 nel registro scorte separato. PDF e CSV riaperti, verificati 0,006 L, operatori e riferimenti ai campi. | Aperto il controllo della concimazione senza azienda e CUAA. La dicitura Firma presenta un riferimento dichiarato. |
 | 05.4 | 16 dicembre 2026 · due Supabase locali · 5e9d3c94 | Impronte dei dati uguali su 286 tabelle e dei 6 documenti originali. Matrice di cinque account identica prima e dopo il ripristino. Confermati isolamento e revoca delle condivisioni. | [Verbale](../reports/QUADERNO_REGRESSIONE_2026-12-16.md) e [prova archivio](../../supabase/tests/notebook_archive_ages.sql). Restano aperti i legami documentali di ispezioni e operazioni generiche. |
