@@ -53,7 +53,7 @@ export function registerFields(entries:NotebookEntry[],profile:Profile){
      Object.assign(fields,{operatore:d.operator_name,avversita:d.target_pest,attrezzatura:d.equipment_name})
    const missing=Object.entries(fields).filter(([,v])=>!String(v??'').trim()).map(([k])=>k)
    missing.push(...missingQdcaFields(d))
-   const conditional=[!special&&!d.application_time&&'ora',!d.eppo_code&&'EPPO',!special&&!d.bbch_stage&&'BBCH'].filter(Boolean)
+   const conditional=[!special&&!d.application_time&&'ora',!d.eppo_code&&'EPPO',!special&&(d.bbch_stage==null||d.bbch_stage==='')&&'BBCH'].filter(Boolean)
    Object.assign(fields,{ora:d.application_time,eppo:d.eppo_code,bbch:d.bbch_stage})
    return {id,fields,revision:d.revision_no,missing,conditional,special}
  })

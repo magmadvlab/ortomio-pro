@@ -37,6 +37,7 @@ import { buildNutritionMeasuredFeedback } from '@/services/agronomicMeasuredFeed
 import { buildNutritionOperatorEvidence } from '@/services/agronomicOperatorEvidenceService'
 import type { PhytoUnitOption } from '@/services/cultivationPlan'
 import { PhytoProductionUnits } from './PhytoProductionUnits'
+import { matchesPlan, needsMixture } from '@/services/notebookTreatmentSearch'
 import { canCopyProduct, catalogNumber, productMatches } from '@/services/ministryCatalog'
 import { CatalogSource, useCatalogProducts } from '@/components/quaderno/MinistryCatalog'
 import {WholeAreaField} from '@/components/quaderno/WholeAreaField'
@@ -117,6 +118,8 @@ export default function TreatmentPlanner({
   const {user}=useAuth()
   const [viewMode, setViewMode] = useState<ViewMode>('treatments')
   const [treatments, setTreatments] = useState<NutritionTreatment[]>([])
+  const [catalogStatus,setCatalogStatus]=useState<'ready'|'loading'|'error'>('ready')
+  const [catalogIngredients,setCatalogIngredients]=useState<Map<string,string>>(new Map())
   const [links,setLinks] = useState<NotebookRow[] | null>()
   const today = useRegistrationDay()
   const [schedules, setSchedules] = useState<NutritionSchedule[]>([])
@@ -249,7 +252,7 @@ export default function TreatmentPlanner({
     try {
       setExecutionError(null)
       setConfirmation('')
-      if(treatment.treatmentType!=='fertilization' && treatment.productionUnitIds?.length) {
+      if(treatment.treatmentType!=='fertilization' && (!treatment.useType||treatment.useType==='superfici') && treatment.productionUnitIds?.length) {
         await verifyCycleCoverage(user?.id,garden.id,treatment.productionUnitIds,date,treatment.eppoCode)
       }
       const treatmentForExecution: NutritionTreatment = {
@@ -329,8 +332,22 @@ export default function TreatmentPlanner({
     let current = true
     const ids = treatments.filter(t=>t.gardenId===garden.id && t.treatmentType!=='fertilization' &&
       (t.status==='in_progress' || t.status==='completed')).map(t=>t.id)
-    loadPlannerLinks(db,garden.id,ids).then(rows=>{if(current)setLinks(rows)})
-      .catch(()=>{if(current)setLinks(null)})
+    const numbers=[...new Set(treatments.filter(t=>t.gardenId===garden.id&&t.status!=='completed')
+      .map(t=>t.catalogRegistrationNumber).filter((n):n is string=>!!n).map(catalogNumber))]
+    setCatalogIngredients(new Map())
+    setCatalogStatus('loading')
+    void loadPlannerLinks(db,garden.id,ids).then(async rows=>{
+      if(!current)return
+      setLinks(rows)
+      const lookup=new Map<string,string>()
+      for(let i=0;current&&i<numbers.length;i+=80){
+        const {data,error}=await db.from('phyto_catalog').select('registration_number,active_ingredient')
+          .in('registration_number',numbers.slice(i,i+80))
+        if(error){if(current)setCatalogStatus('error');return}
+        for(const row of data??[])lookup.set(row.registration_number,row.active_ingredient??'')
+      }
+      if(current){setCatalogIngredients(lookup);setCatalogStatus('ready')}
+    }).catch(()=>{if(current)setLinks(null)})
     return ()=>{current=false}
   },[treatments,garden.id,storageProvider.persistenceKind,viewMode])
 
@@ -348,7 +365,9 @@ export default function TreatmentPlanner({
     for(const row of links) {
       if (row.voided_at || !row.planner_execution_id) continue
       const warning=recordedWarning(row)
-      if(warning) messages.set(String(row.planner_execution_id),warning)
+      const missingVolume=needsMixture(row.dosage_unit,row.mixture_liters)
+      const message=[warning,missingVolume && 'Eseguito · dati incompleti. Verifica volume e scarico.',...(Array.isArray(row.register_warnings)?row.register_warnings:[])].filter(Boolean).join(' · ')
+      if(message) messages.set(String(row.planner_execution_id),message)
     }
     return messages
   },[links,treatments,garden.id,today])
@@ -359,9 +378,10 @@ export default function TreatmentPlanner({
     }
   },[focusPlan,loading,viewMode])
 
+  const records = new Map(links?.map(row=>[row.planner_execution_id,row]))
+  const privateProducts = new Map(products.filter((p):p is TreatmentProduct=>'treatmentType' in p).map(p=>[p.id,p]))
   const filteredTreatments = treatments.filter(treatment => {
-    const matchesSearch = treatment.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (treatment.notes && treatment.notes.toLowerCase().includes(searchTerm.toLowerCase()))
+    const matchesSearch = matchesPlan(treatment,searchTerm,records.get(treatment.id)??{active_ingredient:catalogIngredients.get(catalogNumber(treatment.catalogRegistrationNumber??''))},privateProducts.get(treatment.productId))
     const matchesStatus = statusFilter === 'all' || treatment.status === statusFilter
     return matchesSearch && matchesStatus
   })
@@ -456,13 +476,16 @@ export default function TreatmentPlanner({
               </select>
             )}
             
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button type="button" onClick={()=>{setSearchTerm('');setStatusFilter('all')}} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter size={16} />
-              Filtri
+              Azzera filtri
             </button>
           </div>
         </div>
 
+        {viewMode==='treatments' && catalogStatus==='error' && <p role="alert" className="px-6 pt-4 text-sm text-amber-900">
+          Ricerca per sostanza incompleta. <button className="underline" onClick={loadData}>Riprova il catalogo</button>
+        </p>}
         {viewMode==='treatments' && links===null && <p role="alert" className="px-6 pt-4 text-sm text-amber-900">
           Promemoria di registrazione non disponibili. <button className="underline" onClick={loadData}>Riprova</button>
         </p>}
@@ -480,7 +503,7 @@ export default function TreatmentPlanner({
             filteredTreatments.length === 0 ? (
               <div className="text-center py-12">
                 <Droplets className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Nessun trattamento trovato</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">{links===null || catalogStatus==='error'?'Ricerca incompleta. Riprova la lettura dei dati.':(links===undefined || catalogStatus==='loading') && storageProvider.persistenceKind==='cloud'?'Lettura del registro…':'Nessun trattamento trovato'}</h3>
                 <p className="text-gray-600 mb-6">
                   {searchTerm || statusFilter !== 'all' ? 'Prova a modificare i filtri' : 'Inizia pianificando il primo trattamento'}
                 </p>
@@ -892,7 +915,8 @@ function TreatmentModal({
   const matchingProducts = searchTerm ? treatmentProducts.filter(product =>
     productMatches(product, searchTerm) || officialNumbers.has(catalogNumber(product.registrationNumber || ''))
   ) : treatmentProducts
-  const officialProducts = catalog.items.filter(item => !localNumbers.has(item.registration_number))
+  const officialProducts = catalog.items
+  const duplicates=officialProducts.filter(item=>localNumbers.has(item.registration_number))
   const selectedProduct = (newPhyto ? treatmentProducts : products).find(product => product.id === formData.productId)
   const catalogNumberSelected = scheduleMode ? formData.scheduleRegistration : formData.catalogRegistrationNumber
   const registerProduct = catalogNumberSelected
@@ -922,6 +946,7 @@ function TreatmentModal({
                       })}
                     </optgroup>
   const catalogFeedback = searchTerm && <div className="mt-2 space-y-1 text-sm text-gray-700">
+                    {duplicates.length>0 && <p className="text-amber-900">Schede aziendali e ministeriali con lo stesso numero ({duplicates.map(p=>p.registration_number).join(', ')}). Confronta nome e sostanze prima di scegliere.</p>}
                     <p role="status">{catalog.message || (officialProducts.length === 1 && !matchingProducts.length
                       ? `${officialProducts[0].name} · ${canCopyProduct(officialProducts[0], today) ? 'Seleziona nel menu Prodotto' : 'Solo consultazione'}`
                       : `${matchingProducts.length + officialProducts.length} risultati nel menu Prodotto`)}</p>
@@ -1009,8 +1034,13 @@ function TreatmentModal({
       setSaveError('')
       
       if (viewMode === 'treatments') {
-        if (newPhyto && (choosingUnits || !selectedUnits.length)) {
+        const specialUse=formData.useType==='sementi'||formData.useType==='ambiente_chiuso'
+        if (newPhyto && (choosingUnits || (!specialUse&&!selectedUnits.length))) {
           setSaveError('Seleziona almeno una unità produttiva.')
+          return
+        }
+        if(specialUse && !['kg','g','L','ml','ml_per_liter','g_per_liter'].includes(formData.dosageUnit||'')){
+          setSaveError('Per questo utilizzo indica una quantità totale o una dose per litro di miscela.')
           return
         }
         if(missingRegister.length){
@@ -1032,7 +1062,7 @@ function TreatmentModal({
               const maximum=selectedAreaSqm(selectedUnits)
               if(maximum!=null && Number(formData.actualCoverage)>maximum) throw Error('La superficie trattata supera i '+maximum.toLocaleString('it-IT')+' m² selezionati.')
             }
-            await verifyCycleCoverage(user?.id,garden.id,parcelIds,executionDate,formData.eppoCode)
+            if(!specialUse) await verifyCycleCoverage(user?.id,garden.id,parcelIds,executionDate,formData.eppoCode)
             if (newPhyto) scheduledDate = executionDate
           } catch (error) {
             setSaveError((error as Error).message)
@@ -1098,7 +1128,7 @@ function TreatmentModal({
           applicationDurationMinutes: formData.applicationDurationMinutes,
           calibrationCheck: Boolean(formData.calibrationCheck),
           mixingRatio: formData.mixingRatio,
-          actualCoverage: formData.actualCoverage,
+          actualCoverage: specialUse ? undefined : formData.actualCoverage,
           effectiveness: formData.effectiveness,
           sideEffects: formData.sideEffects || [],
           plantResponse: formData.plantResponse,
@@ -1237,7 +1267,7 @@ function TreatmentModal({
           {newPhyto && choosingUnits ? (
             <PhytoProductionUnits gardenId={garden.id} selected={selectedUnits} onProceed={units => {
               setSelectedUnits(units)
-              setFormData(prev => ({ ...prev, productionUnitIds: units.map(unit => unit.id), ...(!manualArea ? {actualCoverage:undefined} : {}) }))
+              setFormData(prev => ({ ...prev, useType:units.length?null:'sementi', productionUnitIds: units.map(unit => unit.id), ...(!manualArea ? {actualCoverage:undefined} : {}) }))
               setChoosingUnits(false)
               setSaveError('')
             }}/>
@@ -1329,7 +1359,7 @@ function TreatmentModal({
                       <option value="segnali di stress">Segnali di stress</option>
                     </select>
                   </div>
-                  <div>
+                  {(!formData.useType || formData.useType==='superfici') && <div>
                     <label htmlFor="treatment-actual-coverage" className="block text-sm font-medium text-gray-700 mb-2">Superficie effettiva (m²)</label>
                     {manualArea ? <input
                       type="number"
@@ -1352,7 +1382,7 @@ function TreatmentModal({
                         onChange={actualCoverage=>setFormData(prev=>({...prev,actualCoverage}))}/> :
                       <p>{formData.actualCoverage==null?'Superficie non registrata':formData.actualCoverage.toLocaleString('it-IT')+' m²'}</p>}
                     {fieldError('area_treated')}
-                  </div>
+                  </div>}
                 </div>
               </div>
 
@@ -1404,7 +1434,7 @@ function TreatmentModal({
                         productId: product?.id || '',
                         catalogRegistrationNumber: official?.registration_number ?? null,
                         productName: official?.name ?? product?.name ?? '',
-                        ...productDose(product),
+                        ...(prev.useType && prev.useType!=='superfici' ? {dosage:undefined,dosageUnit:''} : productDose(product)),
                         applicationMethod: showSearch ? product?.applicationMethod || '' : prev.applicationMethod || product?.applicationMethod || 'spray',
                         organicCompliant: product?.organicApproved ?? false
                       }))
@@ -1467,9 +1497,14 @@ function TreatmentModal({
                     <option value="" disabled>Seleziona unità</option>
                     <option value="ml_per_liter">ml/L</option>
                     <option value="g_per_liter">g/L</option>
-                    <option value="g_per_sqm">g/m²</option>
-                    <option value="kg_per_ha">kg/ha</option>
-                    <option value="l_per_ha">L/ha</option>
+                    {(!formData.useType||formData.useType==='superfici') ? <>
+                      <option value="g_per_sqm">g/m²</option>
+                      <option value="kg_per_ha">kg/ha</option>
+                      <option value="l_per_ha">L/ha</option>
+                    </> : <>
+                      <option value="kg">kg totali</option><option value="g">g totali</option>
+                      <option value="L">L totali</option><option value="ml">ml totali</option>
+                    </>}
                   </select>
                     {fieldError('dosage_unit')}
                 </div>
@@ -1789,6 +1824,8 @@ function TreatmentModal({
           )}
         </div>
 
+        {requiresCompleteRegister && needsMixture(formData.dosageUnit,formData.mixtureLiters) &&
+          <p role="status" className="px-6 text-amber-900">Manca il volume effettivo della miscela. Se registri ora, il totale resterà da verificare e lo scarico sarà sospeso.</p>}
         {saveError && <p role="alert" className="px-6 text-red-700">{saveError}</p>}
         {/* Footer */}
         <div className="flex justify-between p-6 border-t border-gray-200">

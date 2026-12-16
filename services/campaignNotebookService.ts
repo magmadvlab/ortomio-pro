@@ -1,3 +1,4 @@
+import { preHarvestDays } from './preHarvestInterval'
 import {campaignPeriod,inCampaign} from './notebookCampaign'
 import { loadOperationRecords } from './notebookOperationEntries'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -39,6 +40,7 @@ export type NotebookData = Partial<Record<Exclude<Source,'fertilizer_application
   notebook_operation_records?: {
     id:string; operation:string; occurred_on:string; parcel_ids:string[]; operator_ids:string[]; equipment_ids:string[]
     details:Record<string,string|number|boolean>; notes:string
+    recorded_context?:{id:string;name:string;farmId:string;farmName:string;cuaa:string;cycleId:string|null;crop:string|null}[]|null
   }[]
   fertilizer_application_logs?:FertilizationSourceRow[]
 }
@@ -288,7 +290,8 @@ export const campaignView=(rows:NotebookEntry[],year:number,parcelId='',period=c
   inCampaign(r.date,period) && (!parcelId || matchesNotebookParcel(r,parcelId)))
 
 export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year)) {
-  const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at && Number(r.details.pre_harvest_interval_days)>0)
+  const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at &&
+    (!r.details.use_type || r.details.use_type==='superfici') && preHarvestDays(r.details.pre_harvest_interval_days)!==0)
   return campaignView(rows,year,parcelId,period).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
     const sameArea=harvest.productionUnits?.length
       ? harvest.productionUnits.some(unit=>(!parcelId||parcelId===unit.id)&&matchesNotebookParcel(treatment,unit.id))
@@ -298,8 +301,8 @@ export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',pe
       ? harvest.details.field_row_id===treatment.details.field_row_id
       : harvest.parcelId ? harvest.parcelId===treatment.parcelId : harvest.details.zone_id && harvest.details.zone_id===treatment.details.zone_id
     const days=(Date.parse(harvest.date)-Date.parse(treatment.date))/86400000
-    const interval=Number(treatment.details.pre_harvest_interval_days)
-    if(!sameArea || days<0 || days>=interval) return []
+    const interval=preHarvestDays(treatment.details.pre_harvest_interval_days)
+    if(!sameArea || !Number.isFinite(days) || days<0 || (interval!==null && days>=interval)) return []
     return [{harvest,treatment,days,interval}]
   }))
 }

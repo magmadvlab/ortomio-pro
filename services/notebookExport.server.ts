@@ -1,3 +1,4 @@
+import {categoryLabel} from './notebookTreatmentSearch'
 import {partialAreaText} from './notebookPartialAreas'
 import {bbchCode} from './notebookBbch'
 import 'server-only'
@@ -48,6 +49,8 @@ export const notebookSchema = z.strictObject({
   registers:registerSections.optional(),sourceTables:z.array(z.string()), rows:z.array(rowSchema),
 })
 const extraSchema = {
+  workCode:nullableText.optional(),operationRef:nullableText.optional(),recordRole:nullableText.optional(),
+  stockReview:nullableText.optional(),cycleIds:nullableText.optional(),revisedAt:nullableText.optional(),
   sourceVersion:amount, historyOrigin:nullableText, totalProduct:amount, totalProductUnit:nullableText,
   firstNote:nullableText, medium:nullableText, converted:nullableText, cropHa:amount, fraction:nullableText,
   latitude:amount,longitude:amount,reference:nullableText,labelVersion:nullableText,
@@ -105,6 +108,7 @@ export function treatmentWaterColumns(row: Record<string, unknown>): Record<stri
 }
 
 export function exportPdfValue(field: string, value: unknown): unknown {
+  if(field==='reason' && value)return categoryLabel(value)
   if(field==='bbch')return bbchCode(value)
   if (field === 'waterApplicationMode' && typeof value === 'string' && Object.hasOwn(treatmentWaterModes, value)) {
     return treatmentWaterModes[value as keyof typeof treatmentWaterModes]
@@ -206,7 +210,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
     const extra=Object.fromEntries(Object.entries(extraSchema).map(([k,schema])=>[
       k,detail[k]==null?null:schema===amount?Number(detail[k]):detail[k]
     ]))
-    return rowV2.parse({...base,...extra,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
+    return rowV2.parse({...base,...extra,revisedAt:d.last_revision_at??null,cycleIds:Array.isArray(d.recorded_cycles)?d.recorded_cycles.join(', ')||null:null,sourceVersion:d.book_version??null,historyOrigin:ctx.origin??'legacy',
       reference:detail.reference??(productionUnits && productionUnits.length > 1 ? null : d.area_identification_method==='catastale'?
         [ctx.municipality,ctx.sheet,ctx.parcel].filter(Boolean).join(' / ')||null:ctx.pcg??null),
       fertilizerKind:detail.fertilizerKind??d.fertilizer_type??null,
@@ -218,6 +222,7 @@ export async function notebookRows(db:SupabaseClient, garden:{id:string; user_id
 
 const columns:Record<string,string>={
   partialAreaDetails:'Dettaglio superfici',operationDetails:'Dettagli operazione',operationWaterDetails:'Acqua',
+  revisedAt:'Ultima revisione',workCode:'Codice intervento',operationRef:'Operazione collegata',recordRole:'Compilazione',stockReview:'Controllo giacenza',cycleIds:'Cicli',
   historyOrigin:'Origine storico',sourceVersion:'Versione',totalProduct:'Totale prodotto',totalProductUnit:'Unità totale',
   firstNote:'Prima annotazione',medium:'Supporto',converted:'Conversione',cropHa:'Coltura (ha)',fraction:'Porzione',
   latitude:'Lat.',longitude:'Lon.',reference:'Riferimento',labelVersion:'Etichetta',fertilizerKind:'Tipo concime',

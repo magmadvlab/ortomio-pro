@@ -30,6 +30,8 @@ import {
   type AgronomicQualityLearningAdjustment,
 } from '@/services/agronomicProfileLearningService'
 
+import { nutritionPages } from './nutritionPages'
+
 type SnakeCase<Value extends string> =
   Value extends `${infer Head}${infer Tail}`
     ? `${Head extends Lowercase<Head> ? Head : `_${Lowercase<Head>}`}${SnakeCase<Tail>}`
@@ -101,7 +103,7 @@ class AdvancedNutritionService {
       const supabase = requireNutritionSupabaseClient()
       let query = supabase
         .from('fertilizer_products')
-        .select('*')
+        .select('*',{count:'exact'})
         .eq('garden_id', gardenId)
         .eq('is_active', true)
         .order('created_at', { ascending: false })
@@ -110,9 +112,8 @@ class AdvancedNutritionService {
         query = query.eq('organic_approved', true)
       }
 
-      const { data, error } = await query
-
-      if (error) throw error
+      query = query.order('id',{ascending:true})
+      const data = await nutritionPages((start,end)=>query.range(start,end))
 
       return data?.map(this.mapFertilizerFromDatabase) || []
     } catch (error) {
@@ -181,7 +182,7 @@ class AdvancedNutritionService {
       const supabase = requireNutritionSupabaseClient()
       let query = supabase
         .from('treatment_products')
-        .select('*')
+        .select('*',{count:'exact'})
         .eq('garden_id', gardenId)
         .eq('is_active', true)
         .order('created_at', { ascending: false })
@@ -194,9 +195,8 @@ class AdvancedNutritionService {
         query = query.in('treatment_type', filters.treatmentTypes)
       }
 
-      const { data, error } = await query
-
-      if (error) throw error
+      query = query.order('id',{ascending:true})
+      const data = await nutritionPages((start,end)=>query.range(start,end))
 
       return data?.map(this.mapTreatmentProductFromDatabase) || []
     } catch (error) {
@@ -272,7 +272,7 @@ class AdvancedNutritionService {
       const supabase = requireNutritionSupabaseClient()
       let query = supabase
         .from('nutrition_treatments')
-        .select('*')
+        .select('*',{count:'exact'})
         .eq('garden_id', gardenId)
         .order('scheduled_date', { ascending: false })
 
@@ -298,9 +298,8 @@ class AdvancedNutritionService {
         query = query.eq('organic_compliant', true)
       }
 
-      const { data, error } = await query
-
-      if (error) throw error
+      query = query.order('id',{ascending:true})
+      const data = await nutritionPages((start,end)=>query.range(start,end))
 
       return data?.map(this.mapTreatmentFromDatabase) || []
     } catch (error) {
@@ -534,14 +533,15 @@ class AdvancedNutritionService {
   async getNutritionSchedules(gardenId: string): Promise<NutritionSchedule[]> {
     try {
       const supabase = requireNutritionSupabaseClient()
-      const { data, error } = await supabase
+      let query = supabase
         .from('nutrition_schedules')
-        .select('*')
+        .select('*',{count:'exact'})
         .eq('garden_id', gardenId)
         .eq('is_active', true)
         .order('next_execution_date', { ascending: true })
 
-      if (error) throw error
+      query = query.order('id',{ascending:true})
+      const data = await nutritionPages((start,end)=>query.range(start,end))
 
       return data?.map(this.mapScheduleFromDatabase) || []
     } catch (error) {

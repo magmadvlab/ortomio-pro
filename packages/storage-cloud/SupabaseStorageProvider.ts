@@ -1,3 +1,4 @@
+import { nutritionPages } from '../../services/nutritionPages';
 /**
  * Supabase Storage Provider Implementation
  * Implements IStorageProvider for cloud storage via Supabase
@@ -4781,9 +4782,9 @@ export class SupabaseStorageProvider implements IStorageProvider {
     const client = this.ensureClient();
     let query = client
       .from('treatment_register')
-      .select('*')
+      .select('*', { count: 'exact' })
       .is('voided_at', null)
-      .order('treatment_date', { ascending: false });
+      .order('treatment_date', { ascending: false }).order('id');
 
     if (gardenId) {
       query = query.eq('garden_id', gardenId);
@@ -4795,9 +4796,8 @@ export class SupabaseStorageProvider implements IStorageProvider {
       query = query.lte('treatment_date', options.dateTo);
     }
 
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data || []).map(db => this.mapTreatmentFromDB(db));
+    const data = await nutritionPages((start, end) => query.range(start, end));
+    return data.map(db => this.mapTreatmentFromDB(db));
   }
 
   async getTreatment(id: string): Promise<TreatmentRecordDB | null> {

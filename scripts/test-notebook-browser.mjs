@@ -186,19 +186,19 @@ try {
     for(const pathname of ['/','/come-funziona']) {
       await marketing.goto(app.origin+pathname)
       await marketing.getByRole('heading',{level:1}).waitFor()
-      await marketing.getByText('Gestione professionale', {exact:true}).first().waitFor()
+      await marketing.getByRole('heading',{name:'Quaderno di campagna digitale',exact:true}).first().waitFor()
       assert.equal(await marketing.getByText(/Gestione professionale.*Beta/i).count(), 0)
       await find(marketing,'Controlla').click()
       await marketing.getByRole('heading',{name:'Prima di chiudere il registro'}).waitFor()
       await find(marketing,'Esporta').click()
       await marketing.getByRole('heading',{name:'Un file da condividere'}).waitFor()
-      await find(marketing,'Richiedi la prova guidata con i tuoi dati').click()
+      await find(marketing,'Richiedi la prova guidata').click()
       await marketing.locator('#prova-guidata form').waitFor()
     }
   } finally {await publicPage.close()}
   console.log('PASS browser: shared cadastre, permissions, retry, conflict, rotations, areas, local recovery, three replays, PDF/CSV/JSON/ZIP, cross-garden document and both landing pages')
 } catch(error) {
-  if(last) console.error('Last page',new URL(last.url()).pathname,(await last.locator('body').innerText()).slice(-1800))
+  if(last && !last.isClosed()) console.error('Last page',new URL(last.url()).pathname,(await last.locator('body').innerText().catch(()=>'' )).slice(-1800))
   throw error
 } finally {
   await browser.close()

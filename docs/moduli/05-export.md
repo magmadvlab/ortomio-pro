@@ -27,6 +27,8 @@ Se il PDF e la vista divergono, confronta profilo, date e voided_at. Se mancano 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 05.3 | 16 dicembre 2026 · Chrome e Supabase locali · base 5b3df4ba | Periodo 2025–2026. JSON con 9 registrazioni valide e 10 includendo l’annullata. Generati PDF e CSV. Verificati ora della revisione e collegamento nel JSON v2. | ZIP di due orti riletto con indice, inclusa una sezione vuota. Prova locale. |
+| 05.4 | 16 dicembre 2026 · Chrome locale e Node · base 5b3df4ba | Verifica delle impronte dei JSON prima dello ZIP. Simulati accesso negato al secondo orto, impronta errata e orto diverso. | [Prova di regressione](../../__tests__/precision-hub/notebookIntegrity.test.ts) superata. Restano da verificare i profili delegati in preview. |
 | 05.3 | 12 dicembre 2026 · locale · PR #193 | Aperti CSV, JSON, PDF e ZIP. Sette righe attive 2026 con ID coerenti, 3+5+7 kg e 125 m². ZIP globale con ottava riga annullata esplicitamente marcata, indice verificato. Applicate 20261211123000 e 20261211124000 dopo errore 503. | Prova superata |
 | 05.4 | 12 dicembre 2026 · locale · PR #193 | SHA-256 valido per tutti i formati e per i file interni. Periodo 2019 vuoto con zero righe JSON. Altro terreno non autorizzato, 404 su tutti i quattro formati. | Prova superata |
 | 05.5 | 12 dicembre 2026 · locale · PR #193 | Confronto documentato nel verbale con DD 217 annualità 2022, DD 99 annualità 2026 e DPI 2026. PDF locali riaperti 2022, 2025 e 2026. Prospetti interni, nessuna attestazione di conformità o invio. | Prova superata |

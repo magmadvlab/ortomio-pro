@@ -127,11 +127,22 @@ Per un lavoro già pianificato segui questi passaggi.
 4. Se usi il magazzino, verifica **Lotto da scaricare** e, quando richiesto, **Volume effettivo miscela (L)**. Premi **Salva** e torna alla lista. Con **Completa trattamento** verifica la data effettiva e conferma la registrazione. Per un trattamento fitosanitario attendi il messaggio **Trattamento registrato nel quaderno.**
 5. Nel Quaderno apri **Operazioni → Trattamenti fitosanitari** ed espandi la riga. Verifica la posizione, il prodotto, l’operatore e l’eventuale avviso di magazzino. Confronta la giacenza del lotto con quella reale.
 
+## Ritrovare un intervento e completare i dati
+
+Nell’elenco dei trattamenti controlla prima orto, campagna e appezzamento. Cerca per nome commerciale, principio attivo, numero di registrazione, lotto, avversità, categoria o esecutore. Seleziona la riga e apri **Dati integrativi e storico**.
+
+- Se un intervento comprende più prodotti, assegna lo stesso **Codice intervento** alle relative righe dello stesso orto e giorno. Usa un altro codice per un secondo lavoro. La data e l’ora da sole non uniscono le righe.
+- Se hai già annotato una concia o un trattamento in magazzino o su derrata, seleziona l’operazione compatibile dello stesso giorno. Verifica prima che sia davvero un impiego fitosanitario.
+- Distingui esecutore e compilatore. Verifica il patentino della persona che ha eseguito il lavoro e allega i documenti pertinenti. La scelta del ruolo non costituisce una firma.
+- Indica il supporto iniziale, la data della prima annotazione e, quando presente, quella della conversione. Motiva la modifica e premi **Salva integrazioni**. Dopo una rettifica ricontrolla anche lo storico delle integrazioni.
+
+Apri **Verifica registro** per confrontare le operazioni rimaste senza collegamento e le annotazioni da verificare. Controlla anche i fogli cartacei esterni all’app. Per gli impieghi 2026 il promemoria usa il 31 dicembre 2026 come termine di conversione secondo il [decreto italiano del 30 dicembre 2025](https://www.gazzettaufficiale.it/eli/id/2026/04/23/26A01955/SG). Prima annotazione, raccolta e conversione sono controlli distinti.
+
 ## Verificare gli avvisi
 
-Prima di registrare un trattamento fitosanitario, compila coltura EPPO, numero di autorizzazione, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. In **Controlli** esamina i dati mancanti nelle registrazioni precedenti o importate e le raccolte che ricadono nell’intervallo di carenza registrato. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
+Per un trattamento fitosanitario su superfici, compila coltura EPPO, numero di autorizzazione, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. In **Controlli** esamina i dati mancanti nelle registrazioni precedenti o importate e le raccolte che ricadono nell’intervallo di carenza registrato. Un intervallo mancante lascia la verifica aperta anche in presenza di altri intervalli noti. Lo zero esplicito è distinto dal dato assente. Il confronto dipende dalle date e dalla posizione disponibili. Controlla sempre la coltura, l’etichetta e le condizioni di impiego, anche se non vedi avvisi.
 
-Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
+Se la quantità è incerta, il lotto è ambiguo o la giacenza è insufficiente, il trattamento può risultare salvato senza scarico automatico. Controlla **Magazzino** prima di intervenire. Per uno scarico sospeso con dose al litro, recupera il volume effettivo della miscela, inseriscilo in **Rettifica** e salva. Riapri la riga, controlla il lotto e il totale e scegli **Conferma scarico** solo se manca davvero il movimento. La sola verifica della giacenza nei dati integrativi lascia il saldo invariato. Per altri casi consulta la [risoluzione dei problemi](./42-troubleshooting.md#quaderno-di-campagna).
 
 ## Controllare le quantità e la data di registrazione
 

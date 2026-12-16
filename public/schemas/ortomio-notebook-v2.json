@@ -540,6 +540,42 @@
               "null"
             ]
           },
+          "workCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operationRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recordRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stockReview": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cycleIds": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revisedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "sourceVersion": {
             "type": [
               "number",

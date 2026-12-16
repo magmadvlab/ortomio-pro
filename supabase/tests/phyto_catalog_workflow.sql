@@ -14,11 +14,15 @@ declare
   op uuid:=gen_random_uuid();
   req jsonb;
   entry public.treatment_register;
+  sample_cuaa text;
 begin
   select user_id into strict owner_id from public.gardens limit 1;
   perform set_config('request.jwt.claim.sub',owner_id::text,true);
   insert into public.gardens(id,user_id,name) values(garden,owner_id,'Collaudo quaderno');
-  insert into public.farm_profiles(id,user_id,cuaa,legal_name) values(garden,owner_id,'00743110157','Test');
+  select candidate into strict sample_cuaa from (values ('00743110157'),('12345678903'),('11111111115')) v(candidate)
+    where public.farm_valid_cuaa(candidate) and not exists(
+      select from public.farm_profiles where user_id=owner_id and cuaa=candidate) limit 1;
+  insert into public.farm_profiles(id,user_id,cuaa,legal_name) values(garden,owner_id,sample_cuaa,'Test');
   insert into public.farm_parcels(id,farm_id,garden_id,name,area_ha,source) values(parcel,garden,garden,'Test',1,'manual');
   insert into public.notebook_settings(garden_id,stock_management_enabled) values(garden,true);
   insert into public.notebook_stock_activation(garden_id,kind,confirmed_by)

@@ -268,6 +268,7 @@ export async function executeNutritionTreatmentThroughUnifiedService(
     operationDate,
     operationTime: treatment.applicationTime,
     treatmentKind: treatment.treatmentType,
+    useType: treatment.useType ?? undefined,
     cropName: registerContext.cropName,
     eppoCode: treatment.eppoCode ?? undefined,
     registrationNumber,
@@ -288,7 +289,7 @@ export async function executeNutritionTreatmentThroughUnifiedService(
       treatment.sourceTaskId
         ? appendSourceTaskReference(treatment.notes, treatment.sourceTaskId)
         : treatment.notes,
-      `Nutrition treatment source: ${treatment.id}`
+      fertilization ? `Nutrition treatment source: ${treatment.id}` : undefined
     ].filter(Boolean).join(' | ') || undefined,
     sourceTaskId: treatment.sourceTaskId,
     weatherConditions: treatment.weatherConditions

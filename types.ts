@@ -1961,7 +1961,7 @@ export interface TreatmentRecordDB {
   target_pest?: string // Avversità bersaglio
   operator_id?: string
   method?: 'spray' | 'soil' | 'seed' | 'foliar'
-  reason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient'
+  reason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient' | 'weed_control' | 'growth_regulation'
   
   // ⭐ Nuovi campi per distinzione Bio/Tradizionale
   treatment_type?: 'organic' | 'conventional' | 'integrated'

@@ -44,6 +44,7 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
   if (!options) return <p role="status">Caricamento delle unità produttive…</p>
   if (!options.length) return <div className="space-y-3">
     <p>Nessuna unità produttiva censita per questo orto.</p>
+    <button type="button" className="underline" onClick={()=>onProceed([])}>Sementi o ambiente chiuso senza appezzamento</button>
     <Link className="underline" href={notebookHref({ garden: gardenId, tab: 'Piano di coltivazione', detail: 'unita' })}>Apri le unità produttive del piano di coltivazione</Link>
   </div>
 
@@ -88,6 +89,7 @@ export function PhytoProductionUnits({ gardenId, selected, onProceed }: {
         </span>
       </label>
     </li>)}</ul>
+    <button type="button" className="text-sm underline" onClick={()=>onProceed([])}>Sementi o ambiente chiuso senza appezzamento</button>
     <div className="flex items-center justify-between gap-3">
       <span aria-live="polite">Unità selezionate: {selectedUnits.length}</span>
       <button type="button" className={primary} disabled={!selectedUnits.length} onClick={() => onProceed(selectedUnits)}>Procedi</button>

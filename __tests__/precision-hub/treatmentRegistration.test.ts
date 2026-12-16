@@ -50,7 +50,7 @@ test('explicit crop wins; unknown falls back to generic', async () => {
 })
 
 test('reason derived, overridable', async () => {
-  for (const [type, reason] of [['pest_control', 'pest_control'], ['disease_control', 'disease_control'], ['fertilization', 'nutrient'], ['weed_control', 'preventive']]) {
+  for (const [type, reason] of [['pest_control', 'pest_control'], ['disease_control', 'disease_control'], ['fertilization', 'nutrient'], ['weed_control', 'weed_control'], ['growth_regulation', 'growth_regulation']]) {
     const { saved, svc } = setup(); await svc.createTreatmentOperation({ ...base, quantity: 1, unit: 'g', treatmentKind: type })
     assert.equal(saved[0].reason, reason)
   }

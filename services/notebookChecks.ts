@@ -1,3 +1,5 @@
+import { preHarvestDays } from './preHarvestInterval'
+import { needsMixture } from './notebookTreatmentSearch'
 import { calendarDate, registrationDeadline, type Amounts } from './qdcaCompliance'
 import type { NotebookRow } from './campaignNotebookService'
 
@@ -58,13 +60,19 @@ export function evidenceChecks(row:NotebookRow,kind:string,day:string):string[] 
     if(!d.labelVersion) warnings.push('Verifica etichetta e prescrizioni alla data di utilizzo')
     if(d.equipmentCheck && d.equipmentCheck<day) warnings.push('Controllo funzionale scaduto alla data di utilizzo')
     if(row.license_expiry && String(row.license_expiry)<day) warnings.push('Patentino scaduto alla data di utilizzo')
+    if(needsMixture(row.dosage_unit,row.mixture_liters)) warnings.push('Volume della miscela mancante. Verifica totale e scarico')
+    if((!row.use_type||row.use_type==='superfici') && preHarvestDays(row.pre_harvest_interval_days)===null) warnings.push('Intervallo di carenza sconosciuto. Verifica incompleta')
+    if(d.recordRole && d.recordRole!=='Titolare' && !d.signing) warnings.push('Documentazione di compilazione da verificare')
+    if(d.stockReview==='Da verificare'||(row.book_recheck && row.inventory_used && !d.stockReview)) warnings.push('Riconcilia lo scarico con la giacenza reale')
     if(d.medium==='carta'&&!d.firstNote) warnings.push('Prima annotazione da verificare')
     if(d.medium==='carta'&&!d.converted) warnings.push('Conversione elettronica da documentare')
     if(d.medium==='ignoto'||ctx.origin==='legacy'&&!d.medium) warnings.push('Supporto iniziale da verificare')
     const limit=registrationDeadline(day)
-    if(limit && day>='2027-01-01' && d.firstNote>limit) warnings.push('Prima annotazione oltre la soglia di 30 giorni')
+    if(limit && d.firstNote>limit) warnings.push('Prima annotazione oltre la soglia di 30 giorni')
     if(limit && day>='2027-01-01' && d.medium==='carta' && d.converted>limit) warnings.push('Conversione oltre la soglia ordinaria')
-    if(day<'2027-01-01' && (d.medium==='carta'||d.firstNote)) warnings.push('Verifica la disciplina transitoria del pregresso')
+    if(day.startsWith('2026-') && d.medium==='carta' && (!d.converted || d.converted>'2026-12-31'))
+      warnings.push(d.converted?'Conversione dopo il 31 dicembre 2026':'Conversione prevista entro il 31 dicembre 2026')
+    if(day<'2026-01-01' && (d.medium==='carta'||d.firstNote)) warnings.push('Verifica la disciplina transitoria del pregresso')
   }
   if(kind==='Concimazione'){
     if(!d.fertilizerKind&&!row.fertilizer_type) warnings.push('Tipo di concime')

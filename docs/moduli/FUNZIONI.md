@@ -50,6 +50,9 @@ Se i litri divergono, confronta zona e ID del piano con il consuntivo. Per le mi
 
 **Lotti, impieghi e storni** · [Pagina /app/nutrition](../../app/app/nutrition/page.tsx)
 
+- [Ricerca in piano e registro](../../services/notebookTreatmentSearch.ts) usa anche le sostanze e il lotto salvati. [Lettura per pagine](../../services/nutritionPages.ts) verifica conteggio e ID. [Controlli](../../services/notebookReview.ts) distingue i codici di lavoro, le conversioni e le attività da collegare.
+- Prima del rilascio eseguire il [controllo dello storico](../../supabase/snippets/notebook_preflight.sql) su una copia autorizzata per orto e periodo. Le differenze rispetto al piano attuale richiedono riscontro umano. Il controllo è in sola lettura.
+- Applicare in ordine [contesto e operatore](../../supabase/migrations/20261216093000_notebook_integrity.sql) e [rettifiche e scarico](../../supabase/migrations/20261216094000_notebook_corrections.sql). Una rettifica non aggiorna il saldo. Solo la conferma esplicita di uno scarico sospeso per dose al litro può addebitare il lotto una volta.
 - [PhytoProductionUnits](../../components/nutrition/PhytoProductionUnits.tsx) combina colture e varietà dei cicli del piano con i dati di filari, zone e lotti di semina. Se manca una voce controllare il collegamento tra `notebook_production_cycles.parcel_id` e `farm_parcels.id`. Il filtro precede la scelta della data di esecuzione.
 - [TreatmentPlanner](../../components/nutrition/TreatmentPlanner.tsx) consulta le schede aziendali e [il catalogo ministeriale](../../components/quaderno/MinistryCatalog.tsx). Controllare edizione e numero di registrazione in `phyto_catalog`, poi la ricerca `search_phyto_catalog_page` e il riferimento `catalog_registration_number` sul piano. La selezione diretta non crea una scheda aziendale. [Prova di registrazione](../../supabase/tests/phyto_catalog_registration.sql).
 - Il filtro confronta coppie coltura e varietà. [Controllo dei cicli](../../services/productionCycleRegister.ts) confronta la data e i codici riconoscibili per campo. I nomi liberi senza corrispondenza richiedono verifica manuale.
@@ -68,6 +71,7 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 
 **File e registri regionali** · [Pagina /app/export](../../app/app/export/page.tsx)
 
+- [Archivio di più orti](../../services/notebookBundle.ts) verifica identità, periodo, dataset e SHA-256 di ciascun JSON v2 prima di creare lo ZIP. La selezione degli orti è manuale. Gli originali dei documenti restano separati.
 - [app/api/export/handler.ts](../../app/api/export/handler.ts)
 - [services/basilicataMeasure10.server.ts](../../services/basilicataMeasure10.server.ts) · `loadBasilicataPrintSections`
 - Dati da seguire — Intervallo, garden_id, profilo, movimenti e superficie effettiva.

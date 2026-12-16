@@ -44,11 +44,15 @@ Per una programmazione ripetuta, il modulo richiede anche nome, frequenza, descr
 
 In **Nuova operazione** puoi filtrare le unità produttive per coltura e varietà del piano. Se il filtro manca, seleziona l’unità per nome e premi **Procedi**. Verifica la coltura effettiva nella sezione **Registro fitosanitario**.
 
+Per una concia o una struttura scegli **Sementi o ambiente chiuso senza appezzamento**, quindi verifica il tipo di utilizzo e l’unità. Indica i dati effettivi delle sementi o della struttura. Lascia vuota la superficie agricola se non pertinente.
+
+Nel piano cerca anche per sostanza, numero di registrazione, avversità, categoria o esecutore. Il lotto è ricercabile quando risulta nel registro collegato. Se due prodotti hanno lo stesso nome, confronta i numeri di registrazione. Verifica eventuali differenze fra la scheda aziendale e il catalogo prima della scelta.
+
 Una volta scelta la coltura, la lista delle varietà mostra quelle associate. Alla data effettiva il Quaderno confronta la coltura EPPO con le colture riconosciute dei cicli attivi di ogni campo. Se nel piano hai usato un nome personalizzato, controlla direttamente la corrispondenza.
 
 La dose del trattamento e la concentrazione nella scheda aziendale ammettono fino a sei decimali. Per un trattamento su superfici, la superficie effettiva non può superare il totale dei campi selezionati. Un ettaro corrisponde a 10.000 m².
 
-Per registrare un trattamento fitosanitario, indica coltura EPPO, numero di autorizzazione del prodotto, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. Il Quaderno blocca la registrazione finché mancano dati obbligatori, anche quando si parte da un lavoro pianificato. In **Controlli** restano gli avvisi sulle righe precedenti o importate e sulle raccolte nell’intervallo di carenza.
+Per registrare un trattamento fitosanitario su una superficie, indica coltura EPPO, numero di autorizzazione del prodotto, dose e unità, superficie trattata, operatore, data e ora effettive e avversità. Dose e superficie devono essere positive. Il Quaderno blocca la registrazione finché mancano dati obbligatori, anche quando si parte da un lavoro pianificato. In **Controlli** restano gli avvisi sulle righe precedenti o importate e sulle raccolte nell’intervallo di carenza.
 
 1. In **Trattamenti** scegli **Avvia trattamento** all’inizio del lavoro. Al termine apri **Modifica**.
 2. Verifica superficie e posizione, orario, prodotto e numero di autorizzazione, dose e unità, coltura, **Avversità bersaglio** e stadio BBCH. Controlla operatore e attrezzatura.

@@ -34,7 +34,7 @@ export function FarmResources({ kind, value, onChange, disabled, recordId, creat
   return <div className="min-w-0 space-y-2 text-sm">
     {onChange ? <label className="block font-medium">{title}
       <select className={control} disabled={disabled} value={value ?? ''} onChange={e => onChange(e.target.value || null,records.find(row=>row.id===e.target.value)?.name)}>
-        <option value="">{operator ? 'Profilo personale' : 'Nessun macchinario'}</option>
+        <option value="">{operator ? 'Nome dichiarato o profilo personale' : 'Nessun macchinario'}</option>
         {records.map(r => <option key={r.id} value={r.id}>{r.name} {r.plate_or_serial}</option>)}
       </select>
     </label> : !createOnly && <ul>{records.filter(r=>!recordId||recordId===r.id).map(r => <li className="flex flex-wrap items-center justify-between gap-2 border-b py-3" key={r.id}>

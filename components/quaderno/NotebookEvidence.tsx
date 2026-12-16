@@ -4,6 +4,8 @@ import { useRef, useState } from 'react'
 import { getSupabaseClient } from '@/config/supabase'
 import { detailOf, totalApplied } from '@/services/notebookChecks'
 import type { NotebookEntry } from '@/services/campaignNotebookService'
+import type { ElaborationEntry } from '@/services/notebookOperationEntries'
+import { isSpecialOperation } from '@/services/notebookReview'
 import { control, primary } from './FarmProfileForm'
 
 type Field=[string,string,('number'|'date'|string[])?]
@@ -17,7 +19,12 @@ function fieldsFor(e:NotebookEntry):Field[]{
     ['waterArea','Superficie irrigata (m²)','number'],['waterSource','Fonte idrica'],['permit','Concessione ed ente'],
     ['permitExpiry','Scadenza concessione','date'],['fertilizerId','ID concimazione collegata'],...actors]
   if(e.kind!=='Trattamento') return [...actors]
-  const fields:Field[]=[['medium','Supporto iniziale',['carta','digitale','ignoto']],['firstNote','Prima annotazione','date'],
+  const fields:Field[]=[
+    ['workCode','Codice intervento comune ai prodotti dello stesso lavoro'],
+    ['operationRef','Concia, magazzino o derrata dello stesso giorno'],
+    ['recordRole','Compilazione',['Titolare','Utilizzatore','Delegato','Terzista con modulo','Terzista con controfirma','CAA','Cooperativa']],
+    ['stockReview','Verifica giacenza · non modifica il saldo',['Da verificare','Consumo confermato','Movimento compensativo documentato']],
+    ['medium','Supporto iniziale',['carta','digitale','ignoto']],['firstNote','Prima annotazione','date'],
     ['converted','Conversione digitale','date'],['reference','Riferimento area e campagna'],['labelVersion','Etichetta e versione']]
   if(e.details.area_identification_method==='gps') fields.push(['latitude','Latitudine','number'],['longitude','Longitudine','number'])
   if((e.details.use_type||'superfici')==='superfici') fields.push(['cropHa','Coltura (ha)','number'],['fraction','Porzione trattata'])
@@ -26,7 +33,7 @@ function fieldsFor(e:NotebookEntry):Field[]{
 }
 
 type Version={seq:number;recorded_at:string;reason:string|null;operation:string;payload:Record<string,unknown>}
-export function NotebookEvidence({entry:e,readOnly,refresh}:{entry:NotebookEntry;readOnly:boolean;refresh:()=>void}) {
+export function NotebookEvidence({entry:e,operations,readOnly,refresh}:{entry:NotebookEntry;operations:ElaborationEntry[];readOnly:boolean;refresh:()=>void}) {
   const [versions,setVersions]=useState<Version[]>([])
   const [message,setMessage]=useState('')
   const [busy,setBusy]=useState(false)
@@ -36,6 +43,8 @@ export function NotebookEvidence({entry:e,readOnly,refresh}:{entry:NotebookEntry
     if(!fields.some(([key])=>key==='fraction'))fields.push(['fraction','Porzione interessata'])
     fields.push(['bufferAreaSqm','Buffer zone esclusa (m²)','number'])
   }
+  const candidates=operations.filter(op=>op.date===e.date && isSpecialOperation(op) &&
+    (op.title!=='Concia sementi'||e.details.use_type==='sementi'))
   const garden=e.details.garden_id
   if(!garden || !e.details.book_context) return null
   const load=async()=>{
@@ -53,6 +62,7 @@ export function NotebookEvidence({entry:e,readOnly,refresh}:{entry:NotebookEntry
     <details className="rounded-xl border border-emerald-100 p-3" open={!!e.details.book_recheck||undefined}>
       <summary className="cursor-pointer font-semibold text-emerald-900">Dati integrativi e storico</summary>
       <p className="my-2 break-all text-xs">ID operazione · {e.sourceId}</p>
+      {e.kind==='Trattamento' && <p className="mb-3 text-gray-700">Usa lo stesso codice solo per i prodotti di un unico intervento nello stesso giorno e orto. Sono ammessi lettere senza accenti, numeri, punti, trattini, barra e tratto basso, fino a 60 caratteri. Per un terzista allega il modulo o la controfirma per ogni intervento. Verifica le deleghe e la firma di fine anno ove richieste. Il riferimento non sostituisce il documento.</p>}
       <form onSubmit={async event=>{
         event.preventDefault()
         if(readOnly||busy)return
@@ -74,7 +84,14 @@ export function NotebookEvidence({entry:e,readOnly,refresh}:{entry:NotebookEntry
       }}>
         <fieldset disabled={readOnly||busy} className="grid gap-3 sm:grid-cols-2">
           {fields.map(([name,label,type])=><label key={name}>{label}
-            {Array.isArray(type)?<select className={control} name={name} defaultValue={details[name]??''}>
+            {name==='operationRef'?<select className={control} name={name} defaultValue={details[name]??''}>
+              <option value="">{candidates.length?'Nessun collegamento':'Nessuna operazione compatibile'}</option>
+              {details[name]&&!candidates.some(op=>op.sourceId===details[name])&&
+                <option value={details[name]}>Da verificare · {details[name]}</option>}
+              {candidates.map(op=><option key={op.sourceId} value={op.sourceId}>
+                {[op.title,op.details.product_name,op.parcel,op.sourceId].filter(Boolean).join(' · ')}
+              </option>)}
+            </select>:Array.isArray(type)?<select className={control} name={name} defaultValue={details[name]??''}>
               <option value="">Da verificare</option>{type.map(t=><option key={t}>{t}</option>)}</select>:
               <input className={control} type={type??'text'} step={type==='number'?'any':undefined}
                 maxLength={500} defaultValue={details[name]??''} name={name}/>}</label>)}

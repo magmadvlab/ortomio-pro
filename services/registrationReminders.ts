@@ -55,7 +55,7 @@ export async function loadPlannerLinks(db:SupabaseClient, garden:string, ids:str
   const links:NotebookRow[]=[]
   for(let i=0;i<ids.length;i+=100) {
     const {data,error}=await db.from('treatment_register')
-      .select('planner_execution_id,voided_at,treatment_date,created_at')
+      .select('planner_execution_id,voided_at,treatment_date,created_at,product_name,reason,notes,active_ingredient,registration_number,product_lot_code,target_pest,operator_name,production_unit_labels,register_warnings,dosage_unit,mixture_liters')
       .eq('garden_id',garden).in('planner_execution_id',ids.slice(i,i+100))
     if(error) throw new Error('Collegamenti al registro non disponibili')
     links.push(...(data??[]))
@@ -89,10 +89,13 @@ export function registrationReminders(plans:ExecutionPlan[], data:NotebookData, 
     const explicitUnits=orderedUnitIds(plan.production_unit_ids ?? [])
     const legacyParcel=explicitUnits.length ? undefined : parcelFor(plan.field_row_id,plan.zone_id)
     const parcelIds=explicitUnits.length ? explicitUnits : legacyParcel ? [legacyParcel] : []
+    const recordedHarvests=(data.notebook_operation_records??[])
+      .filter(r=>r.operation==='Raccolte' && r.parcel_ids.some(id=>parcelIds.includes(id)))
+      .map(r=>r.occurred_on)
     const harvest=harvests.filter(r=>explicitUnits.length
         ? explicitUnits.includes(parcelFor(r.field_row_id,r.zone_id) ?? '')
         : plan.field_row_id ? r.field_row_id===plan.field_row_id : !!plan.zone_id && r.zone_id===plan.zone_id)
-      .map(r=>calendarDate(String(r.harvest_date??r.date??''))).filter(d=>d>=date).sort()[0]
+      .map(r=>calendarDate(String(r.harvest_date??r.date??''))).concat(recordedHarvests).filter(d=>d>=date).sort()[0]
     if(status!=='due_soon' && status!=='late' && !immediate && !harvest) continue
     const deadline=registrationDeadline(date)
     if(!deadline) continue

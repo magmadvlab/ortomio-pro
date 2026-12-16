@@ -88,6 +88,7 @@ export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, pro
     {bbchEnabled && <label>Stadio BBCH<input name="bbch" className={control} type="number" min={0} max={99} value={form.bbchStage ?? ''} onChange={e=>change({bbchStage:e.target.value===''?null:Number(e.target.value)})}/>
       {suggested!==undefined && <span>Ultima osservazione entro 14 giorni · {suggested}</span>}</label>}
     <FarmResources garden={gardenId} year={Number(date.slice(0,4)) || new Date().getFullYear()} kind="farm_operators" value={form.farmOperatorId} onChange={(farmOperatorId,operatorName)=>change({farmOperatorId,operatorName})} disabled={disabled}/>
+    {!form.farmOperatorId && <p className="text-sm text-gray-600">Indica chi ha eseguito il lavoro. Per associare il patentino di un altro operatore selezionalo dall’elenco.</p>}
     <label>Nome dell’operatore<input className={control} value={form.operatorName??''}
       readOnly={!!form.farmOperatorId&&!!form.operatorName}
       onChange={event=>change({operatorName:event.target.value})}/>{fieldError?.('operator_name')}</label>
@@ -101,7 +102,7 @@ export function TreatmentFields({ bbchEnabled, stockEnabled, gardenId, form, pro
         Corrispondono {matchingLots.length} lotti. Seleziona un lotto per lo scarico. In automatico il trattamento verrà registrato con lo scarico sospeso.
       </p>}
     </div> : <p>Gestione magazzino disattivata. Il trattamento viene registrato senza scarico.</p>}
-    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
+    <label>Tipo di utilizzo<select name="useType" className={control} value={form.useType??'superfici'} onChange={e=>change({actualCoverage:undefined,dosageUnit:'',dosage:undefined,useType:e.target.value==='superfici'?null:e.target.value,surfaceType:null,structureRef:null,structureVolumeM3:null,structureSurfaceM2:null,seedQuantity:null,seedQuantityUnit:null,seedLotCode:null})}>
       {Object.entries(USE_TYPES).map(([k,v])=><option key={k} value={k}>{v}</option>)}
     </select></label>
     <label>Metodo di identificazione area<select name="areaIdentificationMethod" className={control} value={form.areaIdentificationMethod??''} onChange={e=>change({areaIdentificationMethod:e.target.value||null})}>

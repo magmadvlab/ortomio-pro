@@ -168,6 +168,8 @@ export function PersistentOperation({ manualArea, bbchEnabled, operation, garden
         <ul className="divide-y">{rows.map(row => <li key={row.id} className="py-2">
           <details open={row.id===selectedId || undefined}>
             <summary>{row.occurred_on.split('-').reverse().join('/')} · {String(row.details.product ?? row.details.method ?? operation)}</summary>
+            {['Concia sementi','Disinfestazione magazzini derrate','Trattamenti su Derrata'].includes(operation) &&
+              <p className="my-2 break-words">Se è stato usato un fitosanitario, verifica la riga nel registro e collega questa attività nei dati integrativi. ID operazione <code>{row.id}</code></p>}
             {operation==='Raccolte' && !readOnly && !(row.details.product && Number(row.details.quantity)>0 && row.details.unit) &&
               <form className="space-y-2" onSubmit={async event=>{
                 event.preventDefault()

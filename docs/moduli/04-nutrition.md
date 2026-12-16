@@ -34,6 +34,10 @@ Se il saldo cambia due volte confronta operationId, movementId e lotto. Per una 
 
 | Caso | Data, ambiente e commit | Atteso e osservato | Prova o anomalia |
 |---|---|---|---|
+| 04.6 | 16 dicembre 2026 · Supabase locale · base 5b3df4ba | Scarico sospeso per volume mancante. Dopo rettifica due conferme portano 10 L a 9,994 L una sola volta. | [SQL autenticato](../../supabase/tests/notebook_integrity.sql) superato due volte. |
+| 04.7 | 16 dicembre 2026 · Chrome e Supabase locali · base 5b3df4ba | Spintor Fly, spinosad, 12768 e 012768 restituiscono la voce ufficiale. Una scheda aziendale discordante resta separata. | Prova locale superata. Verificare anche la copia del catalogo in preview. |
+| 04.9 | 16 dicembre 2026 · Chrome e Supabase locali · base 5b3df4ba | Superficie di 5.000 m², dose frazionaria, lotto e operatore riletti. Sementi e ambiente chiuso registrati senza superficie agricola. | [Controlli](../../__tests__/precision-hub/notebookIntegrity.test.ts) e prova locale superati. |
+| 04.11 | 16 dicembre 2026 · Chrome e Supabase locali · base 5b3df4ba | Ritrovata la voce oltre il limite di 1.000 righe nel piano. Verificati sette termini nel registro. | Con client locale autenticato i quattro servizi hanno restituito ciascuno 1.001 ID distinti per piano, ricorrenze, prodotti e concimi. Pagine mancanti o ripetute intercettate nei test. |
 | 04.4 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Scarichi di 1 e 2 kg seguiti da due richieste di storno. Verificati due reintegri su prodotti distinti e ripristino esatto dei saldi. | Prova superata |
 | 04.5 | 12 dicembre 2026 · locale · PR #193 | SQL autenticato. Richiesti 11 kg su 10 disponibili per la seconda riga. Operazione respinta, nessun movimento residuo e saldi invariati. [Test](../../supabase/tests/multiproduct_fertilization.sql). | Prova superata |
 | 04.6 | 12 dicembre 2026 · locale · PR #193 | Rilettura autenticata Supabase locale del trattamento già completato nella PR #185. Lotto QA185-LOT-SCARICO, carico 10 kg, una riga di registro collegata al piano 94986631 per 2 kg, residuo 8 kg. Nessun nuovo scarico. | Prova superata |

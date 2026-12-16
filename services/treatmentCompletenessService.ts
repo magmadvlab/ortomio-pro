@@ -20,8 +20,8 @@ type TreatmentCompletenessRow = Partial<Record<TreatmentRequiredField | 'use_typ
 
 export function missingTreatmentKeys(row: TreatmentCompletenessRow, strict = false) {
   return (Object.keys(checks) as (keyof typeof checks)[]).filter(key => {
-    if (!strict && key === 'application_time' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
-    if (!strict && key === 'area_treated' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
+    if (key === 'application_time' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
+    if (key === 'area_treated' && (row.use_type === 'sementi' || row.use_type === 'ambiente_chiuso')) return false
     const value = row[key]
     if (key === 'dosage' || key === 'area_treated') return !Number.isFinite(Number(value)) || Number(value) <= 0
     if(strict&&key==='treatment_date')return typeof value!=='string'||!value||calendarDate(value)!==value
@@ -36,7 +36,7 @@ export function missingTreatmentFields(row:TreatmentCompletenessRow, strict=fals
 
 export function plannerTreatmentFields(treatment:Partial<import('../types/nutrition').NutritionTreatment>,registrationNumber?:string) {
   return {
-    eppo_code:treatment.eppoCode, registration_number:registrationNumber,
+    use_type:treatment.useType, eppo_code:treatment.eppoCode, registration_number:registrationNumber,
     dosage:treatment.dosage, dosage_unit:treatment.dosageUnit, area_treated:treatment.actualCoverage,
     operator_name:treatment.operatorName, treatment_date:treatment.actualApplicationDate,
     application_time:treatment.applicationTime, target_pest:treatment.targetPest,

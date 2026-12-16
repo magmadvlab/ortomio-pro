@@ -64,7 +64,8 @@ export interface UnifiedOperationRequest {
   cropName?: string;
   eppoCode?: string;
   treatmentKind?: string;
-  treatmentReason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient';
+  useType?: string;
+  treatmentReason?: 'preventive' | 'curative' | 'pest_control' | 'disease_control' | 'nutrient' | 'weed_control' | 'growth_regulation';
   operatorName?: string;
   operatorId?: string;
   registrationNumber?: string;
@@ -137,10 +138,12 @@ function normalizeDosageUnit(unit: string | undefined): TreatmentDosageUnit {
   return normalized;
 }
 
-const TREATMENT_REASON_BY_KIND: Record<string, 'pest_control' | 'disease_control' | 'nutrient' | 'preventive'> = {
+const TREATMENT_REASON_BY_KIND: Record<string, 'pest_control' | 'disease_control' | 'nutrient' | 'weed_control' | 'growth_regulation'> = {
   pest_control: 'pest_control',
   disease_control: 'disease_control',
   fertilization: 'nutrient',
+  weed_control: 'weed_control',
+  growth_regulation: 'growth_regulation',
 };
 
 /**
@@ -577,6 +580,7 @@ export class UnifiedOperationsService {
       total_water_hl: request.totalWaterHl ?? undefined,
       production_unit_ids: request.productionUnitIds?.length ? orderedUnitIds(request.productionUnitIds) : undefined,
       crop_name: cropName,
+      use_type: request.useType,
       eppo_code: request.eppoCode || resolveEppo(cropName),
       treatment_date: request.operationDate,
       application_time: request.operationTime,
@@ -586,8 +590,7 @@ export class UnifiedOperationsService {
       area_treated: request.areaSqm,
       method: registerMethod ?? (request.plannerExecutionId ? undefined : 'spray'),
       reason: request.treatmentReason
-        ?? TREATMENT_REASON_BY_KIND[request.treatmentKind ?? '']
-        ?? 'preventive',
+        ?? TREATMENT_REASON_BY_KIND[request.treatmentKind ?? ''],
       registration_number: request.registrationNumber,
       target_pest: request.targetPest,
       operator_name: request.operatorName,
