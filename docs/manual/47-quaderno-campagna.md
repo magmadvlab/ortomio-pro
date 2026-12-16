@@ -116,6 +116,8 @@ Da **Operazioni → Trattamenti fitosanitari** premi **Nuova operazione** per re
 
 Per un nuovo trattamento fitosanitario diretto con account cloud, controlla il messaggio di salvataggio sul dispositivo. **Chiudi e conserva** mantiene una bozza. **Registra trattamento** richiede anche l’invio. Se manca la connessione, torna nel piano con lo stesso account, orto e browser appena sei online. Controlla le voci in attesa. Usa **Riprendi** per continuare una bozza e **Riprova invio** per verificare una richiesta già inviata. La conferma richiede una ricevuta del registro. Se compare un conflitto, confronta i dati prima di creare altre righe.
 
+Al rientro usa lo stesso dispositivo, account e orto. Se il collegamento a un nuovo trattamento mostra invii in attesa, controlla prima la ricevuta nel Quaderno. Per il lavoro già in coda usa **Riprova invio** se necessario. Evita di reinserirlo.
+
 Se riapri la pagina senza rete, può comparire una schermata di recupero. Il modulo completo richiede la connessione. Non cancellare i dati del browser e non usare profili condivisi. Se il salvataggio locale fallisce, mantieni aperta la pagina.
 
 Se il browser segnala spazio insufficiente, libera spazio senza eliminare i dati di OrtoMio. Ripeti il salvataggio e verifica l’ora della bozza. Fino alla conferma le ultime modifiche possono essere presenti solo nella pagina aperta. Su un altro dispositivo verifica il lavoro dopo la sincronizzazione.

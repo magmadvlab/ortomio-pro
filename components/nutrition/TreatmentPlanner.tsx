@@ -143,6 +143,11 @@ export default function TreatmentPlanner({
   const [statusFilter, setStatusFilter] = useState<TreatmentStatus>('all')
   const [newPhyto, setNewPhyto] = useState(false)
   const [showModal, setShowModal] = useState(false)
+  const [launchScope,setLaunchScope]=useState('')
+  const openNewPhyto=useCallback(()=>{
+    setLaunchScope('')
+    setShowModal(true)
+  },[])
   const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create')
   const [selectedItem, setSelectedItem] = useState<NutritionTreatment | NutritionSchedule | null>(null)
   const [initialModalData, setInitialModalData] = useState<
@@ -215,11 +220,16 @@ export default function TreatmentPlanner({
         : (launchRequest.initialData || null)
     )
     setModalMode('create')
-    setShowModal(true)
+    // A direct link must not cover an earlier submission before the queue
+    // has read the receipt or the user has chosen to start a different job.
+    const checkScope=launchRequest.newPhyto ? draftScope : ''
+    setLaunchScope(checkScope)
+    setShowModal(!checkScope)
     onLaunchHandled?.()
-  }, [launchRequest, onLaunchHandled])
+  }, [launchRequest, onLaunchHandled, draftScope])
 
   const handleCreateTreatment = () => {
+    setLaunchScope('')
     setNewPhyto(false)
     setSelectedItem(null)
     setInitialModalData(null)
@@ -228,6 +238,7 @@ export default function TreatmentPlanner({
   }
 
   const handleEditItem = (item: NutritionTreatment | NutritionSchedule) => {
+    setLaunchScope('')
     setSelectedItem(item)
     setInitialModalData(null)
     setModalMode('edit')
@@ -235,6 +246,7 @@ export default function TreatmentPlanner({
   }
 
   const handleViewItem = (item: NutritionTreatment | NutritionSchedule) => {
+    setLaunchScope('')
     setSelectedItem(item)
     setInitialModalData(null)
     setModalMode('view')
@@ -424,6 +436,7 @@ export default function TreatmentPlanner({
     <div className="space-y-6">
       {draftScope && user && !showModal && <PhytoDraftQueue key={draftScope} scope={draftScope} userId={user.id}
         garden={garden.id} ready={loadedGarden===garden.id}
+        startNew={launchScope===draftScope ? openNewPhyto : undefined}
         execute={async plan=>{
           if(plan.status==='completed') await loadData()
           else await handleCompleteTreatment(plan,plan.actualApplicationDate||'',true)
@@ -432,6 +445,7 @@ export default function TreatmentPlanner({
           ...missingTreatmentFields(row).map(field=>'Da completare · '+field),
           ...missingQdcaFields(row).map(field=>'Da completare · '+field)].join(' '))}
         resume={draft=>{
+          setLaunchScope('')
           setRestored(draft)
           setNewPhyto(true)
           setSelectedItem(null)
