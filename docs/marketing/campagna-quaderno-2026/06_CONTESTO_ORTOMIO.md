@@ -43,3 +43,7 @@ Segnalate, non modificate: decide il CEO.
 | PlantIntelligence | «Tracciabilità totale dalla semina alla raccolta» | Assoluto non verificabile |
 | PrecisionEvidence | «Zero stime al buio» | Accettabile solo se riferito alla dichiarazione dell'origine del dato |
 | CampaignNotebook | «Il download non invia dati al SIAN o ad AGEA» | Vero, ma in chiave marketing meglio: «Il formato da consegnare lo concordi con il tuo CAA. Collegamento con il SIAN in sviluppo.» |
+
+## Indicazioni per le demo · 12 dicembre 2026
+
+Per mostrare il Quaderno non occorre attivare Copernicus o collegare sensori. Se la presentazione include NDVI, specificare che l’amministratore deve configurare Sentinel Hub. Per Smart Hub distinguere l’associazione del dispositivo dalla ricezione delle misure e dalla conferma della valvola. Segnalare a schermo le scene sintetiche e i dati simulati. Verificare i requisiti nel [documento commerciale](../../DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-15_APPROFONDITO.md).

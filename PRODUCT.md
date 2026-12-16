@@ -32,6 +32,10 @@ Flusso reale: configurazione azienda/garden/zone → registrazione colture, suol
 
 Confermate: gestione garden/zone/filari/piante, motore di priorità agronomiche, moduli irrigazione/nutrizione/salute, diario e ledger operativo persistente, NDVI e mappe di prescrizione (in fase di validazione, dipendenti da provider e qualità dato), organizzazioni/inviti/ruoli/piano PRO.
 
+**Attivazione dei servizi esterni · 12 dicembre 2026**
+
+Per nuove osservazioni NDVI serve un account Copernicus Data Space con Sentinel Hub configurato dall’amministratore. L’utente trova le istruzioni cercando NDVI nel menu. Le mappe salvate restano consultabili. Smart Hub distingue registrazione manuale, telemetria tramite gateway e comandi ThingsBoard con conferma. Tuya consente la registrazione del dispositivo. Restano da validare la scena reale e il banco fisico. Per le demo consultare il [documento commerciale](docs/DOCUMENTO_COMMERCIALE_ORTOMIO_PRO_2026-08-15_APPROFONDITO.md) e il [piano](docs/moduli/README.md).
+
 Stato reale del prodotto: release candidate tecnica, non ancora una certificazione commerciale 1.0. Drone e blockchain sono laboratori simulati. Decisione di prodotto confermata il 2026-08-18: la landing **non** dedica una sezione/banner allo stato beta/NO-GO — la sezione `MaturitySection` che lo faceva è stata rimossa deliberatamente il 15/8 (commit `53dbdcf`) durante il redesign della landing, e la rimozione resta la scelta corretta. Questo non è un requisito di prodotto per questo surface.
 
 ## Brand Commitments
