@@ -7,7 +7,7 @@
   "crons": [
     {
       "path": "/api/cron/phyto-catalog",
-      "schedule": "15 4 * * 2"
+      "schedule": "15 4 * * *"
     },
     {
       "path": "/api/cron/daily-diary",
