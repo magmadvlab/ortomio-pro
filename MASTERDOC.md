@@ -228,6 +228,10 @@ La verita del prodotto non e in una sola pagina. E distribuita nei servizi. Per 
 
 ### 2.3 Quaderno di campagna e stampe
 
+**Controlli del Quaderno** · Le raccolte prive di posizione confrontabile richiedono verifica e consentono di aprire la voce. Lo storico per campo usa le quote della revisione e distingue il lavoro dalle righe di prodotto. Il bilancio reflui evidenzia i movimenti incerti e sospende il confronto per ettaro. La classificazione per movimento e il collegamento al campo delle raccolte prive di posizione usano la cronologia delle integrazioni. [Collaudo locale](docs/reports/quaderno-audit-2026-12-16/RICOLLAUDO.md).
+
+Se una fila è associata a campi diversi nelle due registrazioni, il controllo dell’intervallo mantiene il dubbio in entrambi i filtri. Vedi la [verifica finale](docs/reports/quaderno-audit-2026-12-16/VERIFICA-FINALE.md).
+
 - **Collaudo locale del 16 dicembre 2026**. Bozze di trattamenti diretti, interventi multiprodotto, compensazioni motivate, riferimenti storici, ispezioni e deleghe per periodo. Vedi [prove e limiti](docs/reports/QUADERNO_V3_2026-12-16.md).
 - Il collegamento diretto a un nuovo trattamento controlla gli invii pendenti per account e orto. Dopo una risposta persa, verificare la ricevuta prima di inserire un altro lavoro.
 - Il catalogo viene controllato ogni giorno alle 04.15 UTC. [Aggiornamento](supabase/migrations/20261216121000_phyto_catalog_refresh.sql) e [prova API](scripts/test-phyto-catalog-refresh.mjs). La [copia periodica](scripts/backup/README.md) richiede un agente locale installato separatamente.

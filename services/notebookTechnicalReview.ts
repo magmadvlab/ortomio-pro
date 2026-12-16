@@ -6,9 +6,10 @@ import {z} from 'zod'
 import type {NotebookEntry} from './campaignNotebookService'
 import {matchesNotebookParcel} from './campaignNotebookService'
 import {catalogNumber,type OfficialProduct} from './ministryCatalog'
-import {totalApplied} from './notebookChecks'
+import {treatmentWorkKey} from './notebookReview'
+import {detailOf,totalApplied} from './notebookChecks'
 import {inCampaign,type CampaignPeriod} from './notebookCampaign'
-import {notebookNitrateControl} from './notebookNitrateControl'
+import {fertilizerMovements,notebookNitrateControl} from './notebookNitrateControl'
 import type {NotebookData} from './campaignNotebookService'
 
 const text=z.string().trim().min(1).max(300)
@@ -50,6 +51,20 @@ function applied(e:NotebookEntry,unit:string){
   return Number((amount.value*10000/sqm).toPrecision(13))
 }
 
+function fieldShares(entry:NotebookEntry){
+  const units=entry.productionUnits
+  if(!units || units.length<2)return entry.parcelId ? [{id:entry.parcelId,name:entry.parcel,share:null}] : []
+  const detail=detailOf(entry.details)
+  const ids=new Set(units.map(u=>u.id))
+  const area=Number(entry.details.area_treated)
+  const shares=units.map(u=>({...u,share:Number(detail['sqm_'+u.id])}))
+  if(entry.details.book_recheck || ids.size!==units.length || !Number.isFinite(area) ||
+    Object.keys(detail).some(k=>k.startsWith('sqm_')&&!ids.has(k.slice(4))) ||
+    shares.some(u=>!u.id || !Number.isFinite(u.share) || u.share<=0) ||
+    Math.abs(shares.reduce((sum,u)=>sum+u.share,0)-area)>1e-8)return []
+  return shares
+}
+
 export type TechnicalDoc={id:string;category:string;valid_from:string|null;valid_until:string|null;reference:string|null;notebook_document_links:{target_table:string;target_id:string}[]}
 export function applicationDocs(docs:TechnicalDoc[],entry:NotebookEntry,label:string,sds:string|null){
  const eligible=docs.filter(d=>d.valid_from&&d.valid_until&&d.valid_from<=entry.date&&entry.date<=d.valid_until&&
@@ -65,6 +80,8 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
   const active=new Map<string,NotebookEntry>()
   for(const entry of entries)if(!entry.details.voided_at)active.set(JSON.stringify([entry.sourceTable,entry.sourceId,entry.kind]),entry)
   const treatments=[...active.values()].filter(e=>e.kind==='Trattamento')
+  const shares=new Map(treatments.map(e=>[e,fieldShares(e)]))
+  const keys=new Map(treatments.map(e=>[e,treatmentWorkKey(e)]))
   const rules=new Map<NotebookEntry,z.infer<typeof rule>|undefined>()
   for(const e of treatments){
     rules.set(e,unique(file.fitosanitari.filter(r=>valid(e.date,r)&&catalogNumber(r.numero)===numberOf(e)&&
@@ -74,7 +91,8 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
   for(const [event,e] of active){
     if(!inCampaign(e.date,period)||(parcel&&!matchesNotebookParcel(e,parcel))||!['Trattamento','Concimazione'].includes(e.kind))continue
     const notes:string[]=[]
-    output.push({event,date:e.date,plot:e.parcel,title:e.title,notes})
+    const plot=parcel ? e.productionUnits?.find(u=>u.id===parcel)?.name??e.parcel : e.parcel
+    output.push({event,date:e.date,plot,title:e.title,notes})
     if(e.kind==='Concimazione'){
       if(!e.fertilization?.products.length)notes.push('Identificativo del concime mancante')
       for(const product of e.fertilization?.products??[]){
@@ -95,40 +113,65 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
     if(!r.ammesso)notes.push('Uso non ammesso nella fonte')
     if(r.bio===false||!r.ammesso)notes.push('BIO non ammesso nella fonte tecnica')
     const rate=applied(e,r.unita)
-    notes.push(rate===null?'Dose non verificabile':display(rate)+' '+r.unita+'/ha'+(rate<r.minHa||rate>r.maxHa?' · fuori intervallo':' · entro intervallo della fonte'))
-    if(!e.parcelId){notes.push('Storico non ripartibile tra le unità');continue}
-    const y=Number(e.date.slice(0,4))
-    const yearStart=y+'-01-01',start=(y-6)+'-01-01'
-    const history=treatments.filter(v=>v.date<=e.date&&matchesNotebookParcel(v,e.parcelId))
-    const product=history.filter(v=>numberOf(v)===numberOf(e))
-    const sameYear=product.filter(v=>v.date>=yearStart)
-    const previous=product.filter(v=>v!==e).map(v=>day(e.date)-day(v.date)).sort((a,b)=>a-b)[0]
-    const known=(from:string)=>!!file.storicoDal&&file.storicoDal<=from&&
-      !treatments.some(v=>v.date>=from&&v.date<=e.date&&((!v.parcelId&&!v.productionUnits?.length)||(!numberOf(v)&&matchesNotebookParcel(v,e.parcelId))))
-    notes.push('Passaggi registrati nell’anno '+sameYear.length+(r.passaggiAnno===null?' · limite mancante':sameYear.length>r.passaggiAnno?' · limite superato':!known(yearStart)?' · storico incompleto':''))
-    if(r.giorni===null)notes.push('Intervallo minimo non disponibile')
-    else if(previous!==undefined&&previous<r.giorni)notes.push('Intervallo insufficiente · '+previous+' giorni')
-    else if(!known(new Date((day(e.date)-r.giorni)*86400000).toISOString().slice(0,10)))notes.push('Intervallo non verificabile')
-    else notes.push(previous===undefined?'Nessun precedente nel periodo':'Intervallo · '+previous+' giorni')
-    const sameArea=(v:NotebookEntry)=>full(v)&&v.details.area_treated===e.details.area_treated
-    const annual=sameYear.map(v=>sameArea(v)?applied(v,r.unita):null)
-    if(!known(yearStart)||annual.some(n=>n===null))notes.push('Dose annua non determinabile')
-    else{
-      const sum=annual.reduce<number>((s,n)=>s+(n??0),0)
-      notes.push('Dose annua '+display(sum)+' '+r.unita+'/ha'+(r.maxAnnoHa===null?' · limite mancante':Number(sum.toPrecision(13))>r.maxAnnoHa?' · limite superato':''))
+    if((e.productionUnits?.length??0)>1){
+      notes.push(rate===null?'Dose non verificabile':'Dose media dell’intero intervento · '+display(rate)+' '+r.unita+'/ha · verifica i singoli campi')
+    }else notes.push(rate===null?'Dose non verificabile':display(rate)+' '+r.unita+'/ha'+(rate<r.minHa||rate>r.maxHa?' · fuori intervallo':' · entro intervallo della fonte'))
+    const fields=shares.get(e)??[]
+    if(!fields.length){notes.push('Storico non ripartibile tra le unità · verifica le quote della revisione corrente');continue}
+    for(const unit of fields){
+      if(parcel && parcel!==unit.id)continue
+      if(unit.share!==null){
+        notes.push(unit.name+' ['+unit.id+'] · '+display(unit.share)+' m² · quantità per campo non documentata')
+      }
+      const y=Number(e.date.slice(0,4))
+      const yearStart=y+'-01-01',start=(y-6)+'-01-01'
+      const candidates=treatments.filter(v=>v.date<=e.date && v.details.garden_id===e.details.garden_id &&
+        (matchesNotebookParcel(v,unit.id) || (!v.parcelId && !v.productionUnits?.length)))
+      const history=candidates.filter(v=>shares.get(v)?.some(u=>u.id===unit.id))
+      const product=history.filter(v=>numberOf(v)===numberOf(e))
+      const sameYear=product.filter(v=>v.date>=yearStart)
+      const passes=new Map<string,NotebookEntry[]>()
+      for(const row of sameYear){
+        const key=keys.get(row)!
+        const group=passes.get(key)??[]
+        group.push(row)
+        passes.set(key,group)
+      }
+      const previous=product.filter(v=>keys.get(v)!==keys.get(e)).map(v=>day(e.date)-day(v.date)).sort((a,b)=>a-b)[0]
+      const known=(from:string)=>!!file.storicoDal&&file.storicoDal<=from&&
+        !candidates.some(v=>v.date>=from&&(!shares.get(v)?.length||!numberOf(v)))
+      notes.push('Passaggi registrati nell’anno '+passes.size+(r.passaggiAnno===null?' · limite mancante':passes.size>r.passaggiAnno?' · limite superato':!known(yearStart)?' · storico incompleto':''))
+      for(const group of passes.values()){
+        if(group.length<2)continue
+        const portions=group.map(v=>normalized(detailOf(v.details).fraction))
+        if(portions.some(p=>!p) || new Set(portions).size!==group.length)
+          notes.push('Conferma le porzioni del passaggio del '+group[0].date+' · riferimenti mancanti o ripetuti')
+        else notes.push('Porzioni dello stesso passaggio · verifica eventuali sovrapposizioni')
+      }
+      if(r.giorni===null)notes.push('Intervallo minimo non disponibile')
+      else if(previous!==undefined&&previous<r.giorni)notes.push('Intervallo insufficiente · '+previous+' giorni')
+      else if(!known(new Date((day(e.date)-r.giorni)*86400000).toISOString().slice(0,10)))notes.push('Intervallo non verificabile')
+      else notes.push(previous===undefined?'Nessun precedente nel periodo':'Intervallo · '+previous+' giorni')
+      const sameArea=(v:NotebookEntry)=>full(e)&&full(v)&&v.details.area_treated===e.details.area_treated
+      const annual=sameYear.map(v=>sameArea(v)?applied(v,r.unita):null)
+      if(!known(yearStart)||annual.some(n=>n===null))notes.push('Dose annua non determinabile')
+      else{
+        const sum=annual.reduce<number>((s,n)=>s+(n??0),0)
+        notes.push('Dose annua '+display(sum)+' '+r.unita+'/ha'+(r.maxAnnoHa===null?' · limite mancante':Number(sum.toPrecision(13))>r.maxAnnoHa?' · limite superato':''))
+      }
+      const metal=history.filter(v=>v.date>=start).map(v=>{
+        const source=rules.get(v)
+        if(!source||source.rameGrammiPerUnita===null)return null
+        if(source.rameGrammiPerUnita===0)return /copper|rame/i.test(String(v.details.active_ingredient??''))?null:0
+        const amount=applied(v,source.unita)
+        return amount===null||!sameArea(v)?null:amount*source.rameGrammiPerUnita/1000
+      })
+      const copper=metal.reduce<number>((s,n)=>s+(n??0),0)
+      notes.push(!known(start)||metal.some(n=>n===null)?'Rame non determinabile · storico, titolo o superfici incompleti':
+        'Rame dal '+start+' · '+display(copper)+' kg/ha'+(e.date.startsWith('2026-')&&Number(copper.toPrecision(13))>28?' · oltre 28 kg/ha in sette anni, controllare allegato I BIO':''))
     }
-    const metal=history.filter(v=>v.date>=start).map(v=>{
-      const source=rules.get(v)
-      if(!source||source.rameGrammiPerUnita===null)return null
-      if(source.rameGrammiPerUnita===0)return /copper|rame/i.test(String(v.details.active_ingredient??''))?null:0
-      const amount=applied(v,source.unita)
-      return amount===null||!sameArea(v)?null:amount*source.rameGrammiPerUnita/1000
-    })
-    const copper=metal.reduce<number>((s,n)=>s+(n??0),0)
-    notes.push(!known(start)||metal.some(n=>n===null)?'Rame non determinabile · storico, titolo o superfici incompleti':
-      'Rame dal '+start+' · '+display(copper)+' kg/ha'+(e.date.startsWith('2026-')&&Number(copper.toPrecision(13))>28?' · oltre 28 kg/ha in sette anni, controllare allegato I BIO':''))
   }
-  const movements=new Map(logs.map(({notebook_details,...row})=>[String(row.id),row]))
+  const movements=fertilizerMovements(logs)
   const applications=[...active.values()].filter(e=>e.kind==='Concimazione'&&inCampaign(e.date,period))
   for(const id of new Set(file.piani.filter(p=>p.npk).map(p=>p.appezzamento))){
     if(parcel&&id!==parcel)continue
@@ -158,6 +201,7 @@ export function technicalReview(entries:NotebookEntry[],file:TechnicalFile,perio
     const p=unique(file.piani.filter(r=>r.appezzamento===plot.id&&valid(period.from,r)&&valid(period.to,r)))
     const kg=plot.kgPerHa
     const notes=[kg===null?'Azoto non determinabile':display(kg)+' kg N/ha da reflui']
+    if(plot.incomplete)notes.push('Confronto sospeso',...plot.passes.flatMap(pass=>pass.issues))
     if(location)notes.push(location.note)
     else notes.push('Zona dichiarata, senza verifica geografica')
     if(location&&(!parcel||plot.id!==parcel||!location.zone||location.zone!==p?.zona||location.region!==p?.regione))

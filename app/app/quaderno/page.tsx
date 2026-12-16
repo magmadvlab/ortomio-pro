@@ -97,7 +97,7 @@ function showField(key:string, entry:NotebookEntry) {
   if (key === 'area_treated' || key === 'surface_type') return type === 'superfici'
   return true
 }
-function Events({operations,manualArea,bbchEnabled,stockEnabled,showSheets,garden,year,entries,refresh,detail,onDetail,readOnly,extended}:{operations:ReturnType<typeof operationEntries>;manualArea:boolean;bbchEnabled:boolean;stockEnabled:boolean;showSheets:boolean;garden:string;year:number;extended:boolean;readOnly:boolean;entries:NotebookEntry[];refresh:()=>void;detail:string;onDetail:(key:string)=>void}) {
+function Events({farmParcels,operations,manualArea,bbchEnabled,stockEnabled,showSheets,garden,year,entries,refresh,detail,onDetail,readOnly,extended}:{farmParcels?:NotebookData['farm_parcels'];operations:ReturnType<typeof operationEntries>;manualArea:boolean;bbchEnabled:boolean;stockEnabled:boolean;showSheets:boolean;garden:string;year:number;extended:boolean;readOnly:boolean;entries:NotebookEntry[];refresh:()=>void;detail:string;onDetail:(key:string)=>void}) {
   if (!entries.length) return <p className="py-6 text-sm text-gray-600">Nessuna registrazione con questi filtri.</p>
   return <ul className="divide-y divide-gray-200">{entries.map(e=><li key={entryKey(e)} className="py-4">
     <details open={detail===entryKey(e)} ref={node=>{if(node?.open) node.scrollIntoView({block:'center'})}}>
@@ -131,7 +131,7 @@ function Events({operations,manualArea,bbchEnabled,stockEnabled,showSheets,garde
       <VoidFertilization garden={garden} operation={e.sourceId} refresh={()=>{onDetail('');refresh()}}/>}
     {e.fertilization && e.details.browser_only === true && <p className="text-sm text-gray-600">Fertilizzazione registrata in questo browser.</p>}
     {extended&&!e.details.browser_only&&detail===entryKey(e)&&<RecordDocuments garden={garden} year={Number(e.date.slice(0,4))} target={operationTarget(e)} readOnly={readOnly||!!e.details.voided_at}/>}
-    {extended&&!e.details.browser_only&&detail===entryKey(e)&&<NotebookEvidence operations={operations} key={entryKey(e)+'/'+e.details.book_version} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
+    {extended&&!e.details.browser_only&&detail===entryKey(e)&&<NotebookEvidence farmParcels={farmParcels} operations={operations} key={entryKey(e)+'/'+e.details.book_version} entry={e} readOnly={readOnly||!!e.details.voided_at} refresh={refresh}/>}
     {showSheets && e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentSheetsPanel garden={garden} sheets={recordedTreatmentSheets(e)}/>}
     {e.kind==='Trattamento' && detail===entryKey(e) && <TreatmentMonitoring key={garden+entryKey(e)} garden={garden} entry={e} readOnly={readOnly||!!e.details.voided_at}/>}
     {e.kind==='Trattamento' && <TreatmentRevisions manualArea={manualArea} bbchEnabled={bbchEnabled} readOnly={readOnly} entry={e} refresh={refresh}/>}
@@ -442,11 +442,19 @@ function Notebook() {
             <dl>{sectionInventory(filtered).map(([name,value])=><div key={name} className="flex justify-between gap-3 border-t py-2"><dt>{name}</dt><dd>{value??'Da censire'}</dd></div>)}</dl>
           </details>
           <h2 className="font-semibold">Intervalli di carenza da verificare</h2>
-          <p className="my-2 text-sm text-gray-600">Confronto fra raccolte e trattamenti con posizione comune. Verifica la coltura interessata e i dati in etichetta.</p>
+          <p className="my-2 text-sm text-gray-600">Verifica coltura e intervallo in etichetta. Sono incluse anche le voci senza campo da confrontare.</p>
           {!warnings.length && <p className="text-sm">Nessuna sovrapposizione rilevata nei dati confrontabili.</p>}
-          {warnings.map(({harvest,treatment,days,interval})=><p className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceTable+harvest.sourceId+treatment.sourceId}>{harvest.crop} · {dateIt(harvest.date)} · {days} giorni dal trattamento con {treatment.title} del {dateIt(treatment.date)}. {interval===null?'Intervallo da verificare in etichetta.':'Intervallo registrato di '+interval+' giorni.'} {treatment.crop && harvest.crop && treatment.crop===harvest.crop
-              ? 'Verifica il ciclo interessato.' : 'Avviso territoriale. Verifica coltura, ciclo e vincoli di successione. L’esposizione della raccolta non è accertata.'}</p>)}
-          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
+          {warnings.map(({harvest,treatment,days,interval,unlocated,conflicting})=><div className="my-2 rounded-lg bg-amber-50 p-3 text-sm" key={harvest.sourceTable+harvest.sourceId+treatment.sourceId}>
+            <strong>{conflicting?'Da confrontare · la stessa fila risulta in campi diversi. Verifica entrambe le registrazioni.'
+              :unlocated?'Da confrontare · verifica il campo e la fila della raccolta e del trattamento.':'Possibile sovrapposizione.'}</strong>
+            <p>{harvest.crop} · {dateIt(harvest.date)} · {days} {days===1?'giorno':'giorni'} dal trattamento con {treatment.title} del {dateIt(treatment.date)}.
+              {interval===null?' Intervallo da verificare in etichetta.':' Intervallo registrato di '+interval+(interval===1?' giorno.':' giorni.')}
+              {unlocated?' La posizione comune non è accertata.':' Verifica coltura, ciclo e vincoli di successione.'}</p>
+            <Link className="mr-4 underline" href={notebookHref({garden,year,...(harvest.sourceTable==='notebook_operation_records'
+              ? {tab:'Raccolte' as const,detail:'operation:'+harvest.sourceId} : {tab:'Operazioni' as const,detail:entryKey(harvest)})})}>Apri raccolta</Link>
+            <Link className="underline" href={notebookHref({garden,year:campaignYear(treatment.date,start),tab:'Trattamenti',detail:entryKey(treatment)})}>Apri trattamento</Link>
+          </div>)}
+          <h2 className="mt-6 font-semibold">Registrazioni da verificare ({issues.length})</h2><Events farmParcels={data?.farm_parcels} operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={issues}/>
         </> : <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{selectedOperation?.label ?? (tab==='Riepilogo'?'Ultime operazioni':section)}</h2>
@@ -476,7 +484,7 @@ function Notebook() {
             ? <p key={item.record.sourceId} className="border-b py-3"><Link className="underline" href={notebookHref({...location,
                 tab:operationMenu.find(option=>option.tab===item.record.title)?.tab,detail:'operation:'+item.record.sourceId})}>
                 {dateIt(item.date)} · {item.record.kind} · {item.record.parcel} {item.record.details.notes}{bbchCode(item.record.details.bbch_stage) && ' · BBCH '+bbchCode(item.record.details.bbch_stage)}</Link></p>
-            : <Events operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} key={entryKey(item.entry)} year={year} garden={garden} extended={!legacy} readOnly={archived||basic}
+            : <Events farmParcels={data?.farm_parcels} operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} key={entryKey(item.entry)} year={year} garden={garden} extended={!legacy} readOnly={archived||basic}
                 detail={detail} onDetail={onDetail} refresh={refresh} entries={[item.entry]}/>)}
           {tab === 'Concimazioni' && !creatingFertilization && !archived &&
             <Link href={notebookHref({...location, detail: 'nuova'})} className={primary+' my-3 inline-flex items-center gap-1'}>
@@ -487,8 +495,8 @@ function Notebook() {
             onSaved={(date, id) => {
               navigate({year: campaignYear(date,start), parcel: '', detail: entryKey({sourceTable: 'fertilizer_application_logs', sourceId: id, kind: 'Concimazione'})}, true)
               refresh()
-            }}/> : (selectedOperation && !activeKind) || timeline.length>0 ? null : <Events operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind && (tab!=='Trattamenti'||matchesTreatment(e,search))) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>}
-          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided.filter(e=>matchesTreatment(e,search))}/></details>}
+            }}/> : (selectedOperation && !activeKind) || timeline.length>0 ? null : <Events farmParcels={data?.farm_parcels} operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={(activeKind ? filtered.filter(e=>e.kind===activeKind && (tab!=='Trattamenti'||matchesTreatment(e,search))) : tab==='Riepilogo' ? filtered.slice(-6) : filtered).slice().reverse()}/>}
+          {tab==='Trattamenti' && !!voided.length && <details className="mt-4"><summary className="cursor-pointer">Annullati ({voided.length})</summary><Events farmParcels={data?.farm_parcels} operations={registered} manualArea={manualArea} bbchEnabled={bbchEnabled} stockEnabled={stockEnabled} showSheets={showSheets} year={year} garden={garden} extended={!legacy} readOnly={archived||basic} detail={detail} onDetail={onDetail} refresh={refresh} entries={voided.filter(e=>matchesTreatment(e,search))}/></details>}
         </>}
       </section>
         </div>

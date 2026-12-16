@@ -104,3 +104,9 @@ Se dal collegamento a un nuovo trattamento compare un invio precedente, attendi 
 Nel nuovo trattamento diretto controlla l’ora di salvataggio sul dispositivo. Per un impiego passato di un prodotto scaduto, indica la data effettiva e documenta la fonte se l’opzione è disponibile. Verifica le condizioni dell’etichetta applicabili a quella data. Per più prodotti aggiungi le righe prima della conferma. Controlla le quote di ciascun lotto e lo stato dell’intero intervento. Consulta la [procedura di recupero e verifica](./47-quaderno-campagna.md#preparare-la-prima-registrazione).
 
 Se compare **Bozza non salvata**, mantieni aperta la pagina. Verifica lo spazio libero e la disponibilità dell’archivio del browser, poi riprova. Prima di chiudere verifica il messaggio di salvataggio.
+
+## Riconoscere un passaggio nel Quaderno
+
+Se più righe descrivono lo stesso lavoro, indica lo stesso **Codice intervento** nei dati integrativi e identifica le porzioni. Per due lavori distinti usa codici diversi, anche nello stesso giorno. Il confronto tecnico per campo e prodotto conta un solo passaggio per il lavoro comune. Le quantità dei lotti restano separate. Verifica le porzioni mancanti, ripetute o potenzialmente sovrapposte prima di interpretare i cumuli.
+
+Se nei controlli del Quaderno la stessa fila risulta in due campi diversi, apri la raccolta e il trattamento. Verifica dove è avvenuto ciascun lavoro prima di interpretare l’avviso sull’intervallo di carenza.

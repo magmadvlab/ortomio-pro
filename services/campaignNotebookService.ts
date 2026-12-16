@@ -3,7 +3,7 @@ import {campaignPeriod,inCampaign} from './notebookCampaign'
 import { loadOperationRecords } from './notebookOperationEntries'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { missingQdcaFields } from './qdcaCompliance'
-import { contextOf, evidenceChecks } from './notebookChecks'
+import { contextOf, detailOf, evidenceChecks } from './notebookChecks'
 import { recordedWarning, harvestReview } from './registrationReminders'
 import { isNotebookFertilizationDetails, recordedFertilizationArea, type NotebookFertilizationDetails } from './notebookFertilizationService'
 import { missingTreatmentFields } from './treatmentCompletenessService'
@@ -248,8 +248,10 @@ export function buildEntries(data: NotebookData, includeVoided = false): Noteboo
     const unitIds = kind === 'Trattamento' && Array.isArray(r.production_unit_ids) ? r.production_unit_ids : []
     const names = Array.isArray(r.production_unit_labels) ? r.production_unit_labels : []
     const productionUnits = fertilization?.productionUnits ?? unitIds.map((id, i) => ({ id, name: String(names[i] || parcelNames.get(id) || id) }))
-    const historicParcelId = String(r.parcel_id || ctx.parcel_id || parcel?.id || '')
-    const historicParcelName = String(r.parcel_label || ctx.parcel_label || parcel?.name || '')
+    const linked = kind==='Raccolta' && !r.field_row_id && !r.zone_id && !ctx.parcel_id && !r.book_recheck
+      ? detailOf(r).harvestParcel : undefined
+    const historicParcelId = String(r.parcel_id || ctx.parcel_id || linked || parcel?.id || '')
+    const historicParcelName = String(r.parcel_label || ctx.parcel_label || (linked && (parcelNames.get(linked) || linked)) || parcel?.name || '')
     // Dosage and NPK on the source row refer only to its own product.
     const details = fertilization && fertilization.products.length > 1 ? {...r, dosage:null, dosage_unit:null,
       fertilizer_name:String(title), fertilizer_type:null, nitrogen_n:null, phosphorus_p:null, potassium_k:null} : r
@@ -312,17 +314,34 @@ export const campaignView=(rows:NotebookEntry[],year:number,parcelId='',period=c
 export function harvestWarnings(rows: NotebookEntry[],year:number,parcelId='',period=campaignPeriod(year)) {
   const treatments=rows.filter(r=>r.kind==='Trattamento' && !r.details.voided_at &&
     (!r.details.use_type || r.details.use_type==='superfici') && preHarvestDays(r.details.pre_harvest_interval_days)!==0)
-  return campaignView(rows,year,parcelId,period).filter(r=>r.kind==='Raccolta').flatMap(harvest=>treatments.flatMap(treatment=>{
-    const sameArea=harvest.productionUnits?.length
-      ? harvest.productionUnits.some(unit=>(!parcelId||parcelId===unit.id)&&matchesNotebookParcel(treatment,unit.id))
-      : treatment.productionUnits?.length && harvest.parcelId
-      ? matchesNotebookParcel(treatment,harvest.parcelId)
-      : harvest.details.field_row_id && treatment.details.field_row_id
-      ? harvest.details.field_row_id===treatment.details.field_row_id
-      : harvest.parcelId ? harvest.parcelId===treatment.parcelId : harvest.details.zone_id && harvest.details.zone_id===treatment.details.zone_id
-    const days=(Date.parse(harvest.date)-Date.parse(treatment.date))/86400000
-    const interval=preHarvestDays(treatment.details.pre_harvest_interval_days)
-    if(!sameArea || !Number.isFinite(days) || days<0 || (interval!==null && days>=interval)) return []
-    return [{harvest,treatment,days,interval}]
-  }))
+  const located=(e:NotebookEntry)=>!!(e.parcelId || e.productionUnits?.length)
+  const relevant=(e:NotebookEntry)=>!parcelId || !located(e) || matchesNotebookParcel(e,parcelId)
+  return rows.filter(r=>r.kind==='Raccolta' && !r.details.voided_at && inCampaign(r.date,period))
+    .flatMap(harvest=>treatments.flatMap(treatment=>{
+      const days=(Date.parse(harvest.date)-Date.parse(treatment.date))/86400000
+      const interval=preHarvestDays(treatment.details.pre_harvest_interval_days)
+      if(!Number.isFinite(days) || days<0 || (interval!==null && days>=interval))return []
+      // A missing reference is not proof of either exposure or a different location.
+      const h=harvest.details, t=treatment.details
+      if(h.garden_id && t.garden_id && h.garden_id!==t.garden_id)return []
+      const sameRow=h.field_row_id && t.field_row_id ? h.field_row_id===t.field_row_id : null
+      // Compare all recorded parcels before applying the view filter. An
+      // intersection elsewhere must not turn into a conflict in this view.
+      const shared=located(harvest) && located(treatment)
+        ? (harvest.productionUnits?.length ? harvest.productionUnits : [{id:harvest.parcelId}])
+            .some(unit=>matchesNotebookParcel(treatment,unit.id))
+        : null
+      const conflicting=shared===false && sameRow===true
+      if(conflicting){
+        if(parcelId && !relevant(harvest) && !relevant(treatment))return []
+      }else{
+        if(!relevant(harvest) || !relevant(treatment))return []
+        if(shared===false)return []
+        if(shared===null && (sameRow===false ||
+          (sameRow===null && h.zone_id && t.zone_id && h.zone_id!==t.zone_id)))return []
+      }
+      const unlocated=conflicting || sameRow===false ||
+        (shared===null && sameRow===null && !(h.zone_id && t.zone_id))
+      return [{harvest,treatment,days,interval,unlocated,conflicting}]
+    }))
 }

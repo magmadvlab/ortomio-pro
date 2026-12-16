@@ -19,6 +19,15 @@ export function isSpecialOperation(op:ElaborationEntry){
   return ['Concia sementi','Disinfestazione magazzini derrate','Trattamenti su Derrata'].includes(op.title)
 }
 
+// A work code identifies an operation in a garden on one date. Product and
+// parcel are additional filters for the technical comparison, not the register.
+export function treatmentWorkKey(entry:NotebookEntry){
+  const code=!entry.details.book_recheck && detailOf(entry.details).workCode?.trim()
+  const job=entry.details.phyto_job
+  return JSON.stringify([entry.details.garden_id,entry.date,
+    ...(code ? ['code',code] : typeof job==='string' && job ? ['job',job] : ['row',entry.sourceId])])
+}
+
 export function reviewTreatments(rows:NotebookEntry[],operations:ElaborationEntry[]) {
   const links=new Set<string>()
   const groups=new Set<string>()
@@ -26,9 +35,9 @@ export function reviewTreatments(rows:NotebookEntry[],operations:ElaborationEntr
   const pending=[]
   for(const entry of rows){
     if(entry.kind!=='Trattamento'||entry.details.voided_at)continue
-    const {workCode,operationRef}=detailOf(entry.details)
+    const {operationRef}=detailOf(entry.details)
     if(operationRef)links.add(operationRef)
-    groups.add(typeof entry.details.phyto_job==='string' ? entry.details.phyto_job : workCode?entry.date+'/'+workCode:entry.sourceId)
+    groups.add(treatmentWorkKey(entry))
     const {status,deadline}=conversionReview(entry)
     conversion.set(status,(conversion.get(status)??0)+1)
     if(status!=='Digitale'&&status!=='Convertito')pending.push({entry,status,deadline})
